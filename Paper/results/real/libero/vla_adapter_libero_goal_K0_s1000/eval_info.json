@@ -1,0 +1,94 @@
+{
+ "per_task": [
+  {
+   "task_group": "libero_goal",
+   "task_id": 1,
+   "instruction": "put the bowl on the stove",
+   "metrics": {
+    "successes": [
+     true,
+     true
+    ],
+    "seeds": [
+     1000,
+     1001
+    ]
+   }
+  },
+  {
+   "task_group": "libero_goal",
+   "task_id": 4,
+   "instruction": "put the bowl on top of the cabinet",
+   "metrics": {
+    "successes": [
+     true,
+     true
+    ],
+    "seeds": [
+     1000,
+     1001
+    ]
+   }
+  },
+  {
+   "task_group": "libero_goal",
+   "task_id": 6,
+   "instruction": "put the cream cheese in the bowl",
+   "metrics": {
+    "successes": [
+     true,
+     true
+    ],
+    "seeds": [
+     1000,
+     1001
+    ]
+   }
+  },
+  {
+   "task_group": "libero_goal",
+   "task_id": 8,
+   "instruction": "put the bowl on the plate",
+   "metrics": {
+    "successes": [
+     true,
+     true
+    ],
+    "seeds": [
+     1000,
+     1001
+    ]
+   }
+  },
+  {
+   "task_group": "libero_goal",
+   "task_id": 9,
+   "instruction": "put the wine bottle on the rack",
+   "metrics": {
+    "successes": [
+     true,
+     true
+    ],
+    "seeds": [
+     1000,
+     1001
+    ]
+   }
+  }
+ ],
+ "overall": {
+  "pc_success": 100.0,
+  "n_episodes": 10,
+  "eval_s": 36.4
+ },
+ "config": {
+  "checkpoint": "VLA-Adapter/LIBERO-Goal",
+  "arm": "K0",
+  "suite": "libero_goal",
+  "num_open_loop_steps": 8,
+  "max_steps": 300,
+  "center_crop": true,
+  "use_pro_version": false,
+  "max_memory_allocated_gib": 3.32
+ }
+}

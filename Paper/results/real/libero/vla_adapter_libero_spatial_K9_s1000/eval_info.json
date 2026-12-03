@@ -1,0 +1,94 @@
+{
+ "per_task": [
+  {
+   "task_group": "libero_spatial",
+   "task_id": 1,
+   "instruction": "masan\u0131n ortas\u0131ndaki siyah kaseyi al ve taba\u011f\u0131n \u00fcst\u00fcne koy",
+   "metrics": {
+    "successes": [
+     false,
+     false
+    ],
+    "seeds": [
+     1000,
+     1001
+    ]
+   }
+  },
+  {
+   "task_group": "libero_spatial",
+   "task_id": 4,
+   "instruction": "sufle kab\u0131n\u0131n \u00fcst\u00fcndeki siyah kaseyi al ve taba\u011f\u0131n \u00fcst\u00fcne koy",
+   "metrics": {
+    "successes": [
+     false,
+     false
+    ],
+    "seeds": [
+     1000,
+     1001
+    ]
+   }
+  },
+  {
+   "task_group": "libero_spatial",
+   "task_id": 6,
+   "instruction": "oca\u011f\u0131n \u00fcst\u00fcndeki siyah kaseyi al ve taba\u011f\u0131n \u00fcst\u00fcne koy",
+   "metrics": {
+    "successes": [
+     false,
+     false
+    ],
+    "seeds": [
+     1000,
+     1001
+    ]
+   }
+  },
+  {
+   "task_group": "libero_spatial",
+   "task_id": 8,
+   "instruction": "ah\u015fap dolab\u0131n \u00fcst\u00fcndeki siyah kaseyi al ve taba\u011f\u0131n \u00fcst\u00fcne koy",
+   "metrics": {
+    "successes": [
+     false,
+     false
+    ],
+    "seeds": [
+     1000,
+     1001
+    ]
+   }
+  },
+  {
+   "task_group": "libero_spatial",
+   "task_id": 9,
+   "instruction": "tabakla sufle kab\u0131n\u0131n aras\u0131ndaki siyah kaseyi al ve taba\u011f\u0131n \u00fcst\u00fcne koy",
+   "metrics": {
+    "successes": [
+     false,
+     false
+    ],
+    "seeds": [
+     1000,
+     1001
+    ]
+   }
+  }
+ ],
+ "overall": {
+  "pc_success": 0.0,
+  "n_episodes": 10,
+  "eval_s": 82.4
+ },
+ "config": {
+  "checkpoint": "VLA-Adapter/LIBERO-Spatial",
+  "arm": "K9",
+  "suite": "libero_spatial",
+  "num_open_loop_steps": 8,
+  "max_steps": 220,
+  "center_crop": true,
+  "use_pro_version": false,
+  "max_memory_allocated_gib": 3.34
+ }
+}

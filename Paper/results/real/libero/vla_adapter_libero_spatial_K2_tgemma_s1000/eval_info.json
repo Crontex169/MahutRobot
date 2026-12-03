@@ -1,0 +1,94 @@
+{
+ "per_task": [
+  {
+   "task_group": "libero_spatial",
+   "task_id": 1,
+   "instruction": "take the black bowl next to the souffl\u00e9 dish and place it on top of the plate",
+   "metrics": {
+    "successes": [
+     false,
+     false
+    ],
+    "seeds": [
+     1000,
+     1001
+    ]
+   }
+  },
+  {
+   "task_group": "libero_spatial",
+   "task_id": 4,
+   "instruction": "take the black bowl from the top drawer of the wooden cabinet and place it on top of the plate",
+   "metrics": {
+    "successes": [
+     false,
+     false
+    ],
+    "seeds": [
+     1000,
+     1001
+    ]
+   }
+  },
+  {
+   "task_group": "libero_spatial",
+   "task_id": 6,
+   "instruction": "take the black bowl next to the cookie box and place it on top of your plate",
+   "metrics": {
+    "successes": [
+     true,
+     true
+    ],
+    "seeds": [
+     1000,
+     1001
+    ]
+   }
+  },
+  {
+   "task_group": "libero_spatial",
+   "task_id": 8,
+   "instruction": "take the black bowl next to the plate and place it on top of the plate",
+   "metrics": {
+    "successes": [
+     true,
+     true
+    ],
+    "seeds": [
+     1000,
+     1001
+    ]
+   }
+  },
+  {
+   "task_group": "libero_spatial",
+   "task_id": 9,
+   "instruction": "take the black bowl that is on top of the wooden cabinet and place it on top of the plate",
+   "metrics": {
+    "successes": [
+     false,
+     false
+    ],
+    "seeds": [
+     1000,
+     1001
+    ]
+   }
+  }
+ ],
+ "overall": {
+  "pc_success": 40.0,
+  "n_episodes": 10,
+  "eval_s": 67.4
+ },
+ "config": {
+  "checkpoint": "VLA-Adapter/LIBERO-Spatial",
+  "arm": "K2_tgemma",
+  "suite": "libero_spatial",
+  "num_open_loop_steps": 8,
+  "max_steps": 220,
+  "center_crop": true,
+  "use_pro_version": false,
+  "max_memory_allocated_gib": 3.34
+ }
+}

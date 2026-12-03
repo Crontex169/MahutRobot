@@ -1,0 +1,94 @@
+{
+ "per_task": [
+  {
+   "task_group": "libero_goal",
+   "task_id": 1,
+   "instruction": "\u015farap \u015fi\u015fesini dolab\u0131n \u00fcst\u00fcne koy",
+   "metrics": {
+    "successes": [
+     false,
+     false
+    ],
+    "seeds": [
+     1000,
+     1001
+    ]
+   }
+  },
+  {
+   "task_group": "libero_goal",
+   "task_id": 4,
+   "instruction": "taba\u011f\u0131 oca\u011f\u0131n \u00f6n\u00fcne it",
+   "metrics": {
+    "successes": [
+     false,
+     false
+    ],
+    "seeds": [
+     1000,
+     1001
+    ]
+   }
+  },
+  {
+   "task_group": "libero_goal",
+   "task_id": 6,
+   "instruction": "oca\u011f\u0131 a\u00e7",
+   "metrics": {
+    "successes": [
+     false,
+     false
+    ],
+    "seeds": [
+     1000,
+     1001
+    ]
+   }
+  },
+  {
+   "task_group": "libero_goal",
+   "task_id": 8,
+   "instruction": "\u015farap \u015fi\u015fesini rafa koy",
+   "metrics": {
+    "successes": [
+     true,
+     false
+    ],
+    "seeds": [
+     1000,
+     1001
+    ]
+   }
+  },
+  {
+   "task_group": "libero_goal",
+   "task_id": 9,
+   "instruction": "dolab\u0131n orta \u00e7ekmecesini a\u00e7",
+   "metrics": {
+    "successes": [
+     false,
+     false
+    ],
+    "seeds": [
+     1000,
+     1001
+    ]
+   }
+  }
+ ],
+ "overall": {
+  "pc_success": 10.0,
+  "n_episodes": 10,
+  "eval_s": 99.3
+ },
+ "config": {
+  "checkpoint": "VLA-Adapter/LIBERO-Goal",
+  "arm": "K9",
+  "suite": "libero_goal",
+  "num_open_loop_steps": 8,
+  "max_steps": 300,
+  "center_crop": true,
+  "use_pro_version": false,
+  "max_memory_allocated_gib": 3.33
+ }
+}
