@@ -84,6 +84,7 @@ def main():
                     "VLA-Adapter/LIBERO-<Suite> (original, not Pro) downloaded with --local-dir (the repo's loader "
                     "registers the model class only for local paths)")
     ap.add_argument("--out-root", default="results/real/libero", help="relative to Paper/")
+    ap.add_argument("--max-steps", type=int, default=None, help="override the repo's per-suite limit (spatial 220)")
     ap.add_argument("--video", action="store_true", help="save the agentview rollout as mp4")
     ap.add_argument("--check-init", action="store_true")
     args = ap.parse_args()
@@ -96,6 +97,8 @@ def main():
     from experiments.robot.libero.libero_utils import get_libero_env
     from libero.libero import benchmark
 
+    if args.max_steps:
+        R.TASK_MAX_STEPS[args.suite] = args.max_steps  # str key == TaskSuite str-enum key: updates the same entry
     mapping = load_mapping(args.arm, args.suite)
     out_dir = os.path.join(ROOT, args.out_root, f"vla_adapter_{args.suite}_{args.arm}_s{args.seed}")
     assert not os.path.exists(os.path.join(out_dir, "eval_info.json")), f"{out_dir} exists, not overwriting"
