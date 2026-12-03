@@ -1,0 +1,185 @@
+{
+ "policy": "lerobot/pi05_libero_finetuned_v044",
+ "gpu": "NVIDIA A10G",
+ "extra": "--policy.compile_model=false",
+ "suite": "libero_spatial",
+ "arm": "K1",
+ "task": "1,4,6,8,9",
+ "n": 2,
+ "batch": 1,
+ "seed": 1000,
+ "wall_s": 239.6,
+ "os_log": [],
+ "instruction": [
+  "[instruction] 'pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate' -> 'ah\u015fap dolab\u0131n \u00fcst \u00e7ekmecesindeki siyah kaseyi al ve taba\u011f\u0131n \u00fcst\u00fcne koy'",
+  "[instruction] 'pick up the black bowl next to the cookie box and place it on the plate' -> 'kurabiye kutusunun yan\u0131ndaki siyah kaseyi al ve taba\u011f\u0131n \u00fcst\u00fcne koy'",
+  "[instruction] 'pick up the black bowl next to the plate and place it on the plate' -> 'taba\u011f\u0131n yan\u0131ndaki siyah kaseyi al ve taba\u011f\u0131n \u00fcst\u00fcne koy'",
+  "[instruction] 'pick up the black bowl next to the ramekin and place it on the plate' -> 'sufle kab\u0131n\u0131n yan\u0131ndaki siyah kaseyi al ve taba\u011f\u0131n \u00fcst\u00fcne koy'",
+  "[instruction] 'pick up the black bowl on the wooden cabinet and place it on the plate' -> 'ah\u015fap dolab\u0131n \u00fcst\u00fcndeki siyah kaseyi al ve taba\u011f\u0131n \u00fcst\u00fcne koy'"
+ ],
+ "pkgs": [
+  "bddl                      1.0.1",
+  "gymnasium                 1.4.0",
+  "lerobot                   0.4.4",
+  "mujoco                    3.8.1",
+  "numpy                     2.2.6",
+  "robosuite                 1.4.0",
+  "torch                     2.6.0",
+  "transformers              4.53.3"
+ ],
+ "log_tail": "te=0.0%]\u001b[A\n\nRunning rollout with at most 280 steps:  95%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c| 267/280 [00:12<00:00, 22.24it/s, running_success_rate=0.0%]\u001b[A\n\nRunning rollout with at most 280 steps:  96%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c| 268/280 [00:12<00:00, 23.69it/s, running_success_rate=0.0%]\u001b[A\n\nRunning rollout with at most 280 steps:  96%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c| 268/280 [00:12<00:00, 23.69it/s, running_success_rate=0.0%]\u001b[A\n\nRunning rollout with at most 280 steps:  96%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c| 269/280 [00:12<00:00, 23.69it/s, running_success_rate=0.0%]\u001b[A\n\nRunning rollout with at most 280 steps:  96%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 270/280 [00:12<00:00, 23.69it/s, running_success_rate=0.0%]\u001b[A\n\nRunning rollout with at most 280 steps:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 271/280 [00:12<00:00, 24.53it/s, running_success_rate=0.0%]\u001b[A\n\nRunning rollout with at most 280 steps:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 271/280 [00:12<00:00, 24.53it/s, running_success_rate=0.0%]\u001b[A\n\nRunning rollout with at most 280 steps:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 272/280 [00:12<00:00, 24.53it/s, running_success_rate=0.0%]\u001b[A\n\nRunning rollout with at most 280 steps:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 273/280 [00:12<00:00, 24.53it/s, running_success_rate=0.0%]\u001b[A\n\nRunning rollout with at most 280 steps:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 274/280 [00:12<00:00, 24.91it/s, running_success_rate=0.0%]\u001b[A\n\nRunning rollout with at most 280 steps:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 274/280 [00:12<00:00, 24.91it/s, running_success_rate=0.0%]\u001b[A\n\nRunning rollout with at most 280 steps:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 275/280 [00:12<00:00, 24.91it/s, running_success_rate=0.0%]\u001b[A\n\nRunning rollout with at most 280 steps:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 276/280 [00:12<00:00, 24.91it/s, running_success_rate=0.0%]\u001b[A\n\nRunning rollout with at most 280 steps:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 277/280 [00:12<00:00, 25.52it/s, running_success_rate=0.0%]\u001b[A\n\nRunning rollout with at most 280 steps:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 277/280 [00:12<00:00, 25.52it/s, running_success_rate=0.0%]\u001b[A\n\nRunning rollout with at most 280 steps:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 278/280 [00:12<00:00, 25.52it/s, running_success_rate=0.0%]\u001b[A\n\nRunning rollout with at most 280 steps: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 279/280 [00:12<00:00, 25.52it/s, running_success_rate=0.0%]\u001b[A\n\nRunning rollout with at most 280 steps: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 280/280 [00:12<00:00, 26.18it/s, running_success_rate=0.0%]\u001b[A\n\n                                                                                                                    \u001b[A\nStepping through eval batches:  50%|\u2588\u2588\u2588\u2588\u2588     | 1/2 [00:28<00:14, 14.00s/it, running_success_rate=0.0%]\nStepping through eval batches: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 2/2 [00:28<00:00, 14.04s/it, running_success_rate=0.0%]\nStepping through eval batches: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 2/2 [00:28<00:00, 14.03s/it, running_success_rate=0.0%]\nhuggingface/tokenizers: The current process just got forked, after parallelism has already been used. Disabling parallelism to avoid deadlocks...\nTo disable this warning, you can either:\n\t- Avoid using `tokenizers` before the fork if possible\n\t- Explicitly set the environment variable TOKENIZERS_PARALLELISM=(true | false)\nINFO 2026-12-03 15:27:19 bot_eval.py:579 End of eval\n",
+ "eval_info": {
+  "per_task": [
+   {
+    "task_group": "libero_spatial",
+    "task_id": 1,
+    "metrics": {
+     "sum_rewards": [
+      0.0,
+      1.0
+     ],
+     "max_rewards": [
+      0.0,
+      1.0
+     ],
+     "successes": [
+      false,
+      true
+     ],
+     "video_paths": [
+      "/tmp/tmpbx3x43bo/pi05_libero_finetuned_v044_libero_spatial_K1_s1000/videos/libero_spatial_1/eval_episode_0.mp4",
+      "/tmp/tmpbx3x43bo/pi05_libero_finetuned_v044_libero_spatial_K1_s1000/videos/libero_spatial_1/eval_episode_1.mp4"
+     ]
+    }
+   },
+   {
+    "task_group": "libero_spatial",
+    "task_id": 4,
+    "metrics": {
+     "sum_rewards": [
+      0.0,
+      0.0
+     ],
+     "max_rewards": [
+      0.0,
+      0.0
+     ],
+     "successes": [
+      false,
+      false
+     ],
+     "video_paths": [
+      "/tmp/tmpbx3x43bo/pi05_libero_finetuned_v044_libero_spatial_K1_s1000/videos/libero_spatial_4/eval_episode_0.mp4",
+      "/tmp/tmpbx3x43bo/pi05_libero_finetuned_v044_libero_spatial_K1_s1000/videos/libero_spatial_4/eval_episode_1.mp4"
+     ]
+    }
+   },
+   {
+    "task_group": "libero_spatial",
+    "task_id": 6,
+    "metrics": {
+     "sum_rewards": [
+      0.0,
+      1.0
+     ],
+     "max_rewards": [
+      0.0,
+      1.0
+     ],
+     "successes": [
+      false,
+      true
+     ],
+     "video_paths": [
+      "/tmp/tmpbx3x43bo/pi05_libero_finetuned_v044_libero_spatial_K1_s1000/videos/libero_spatial_6/eval_episode_0.mp4",
+      "/tmp/tmpbx3x43bo/pi05_libero_finetuned_v044_libero_spatial_K1_s1000/videos/libero_spatial_6/eval_episode_1.mp4"
+     ]
+    }
+   },
+   {
+    "task_group": "libero_spatial",
+    "task_id": 8,
+    "metrics": {
+     "sum_rewards": [
+      1.0,
+      0.0
+     ],
+     "max_rewards": [
+      1.0,
+      0.0
+     ],
+     "successes": [
+      true,
+      false
+     ],
+     "video_paths": [
+      "/tmp/tmpbx3x43bo/pi05_libero_finetuned_v044_libero_spatial_K1_s1000/videos/libero_spatial_8/eval_episode_0.mp4",
+      "/tmp/tmpbx3x43bo/pi05_libero_finetuned_v044_libero_spatial_K1_s1000/videos/libero_spatial_8/eval_episode_1.mp4"
+     ]
+    }
+   },
+   {
+    "task_group": "libero_spatial",
+    "task_id": 9,
+    "metrics": {
+     "sum_rewards": [
+      0.0,
+      0.0
+     ],
+     "max_rewards": [
+      0.0,
+      0.0
+     ],
+     "successes": [
+      false,
+      false
+     ],
+     "video_paths": [
+      "/tmp/tmpbx3x43bo/pi05_libero_finetuned_v044_libero_spatial_K1_s1000/videos/libero_spatial_9/eval_episode_0.mp4",
+      "/tmp/tmpbx3x43bo/pi05_libero_finetuned_v044_libero_spatial_K1_s1000/videos/libero_spatial_9/eval_episode_1.mp4"
+     ]
+    }
+   }
+  ],
+  "per_group": {
+   "libero_spatial": {
+    "avg_sum_reward": 0.3,
+    "avg_max_reward": 0.3,
+    "pc_success": 30.0,
+    "n_episodes": 10,
+    "video_paths": [
+     "/tmp/tmpbx3x43bo/pi05_libero_finetuned_v044_libero_spatial_K1_s1000/videos/libero_spatial_1/eval_episode_0.mp4",
+     "/tmp/tmpbx3x43bo/pi05_libero_finetuned_v044_libero_spatial_K1_s1000/videos/libero_spatial_1/eval_episode_1.mp4",
+     "/tmp/tmpbx3x43bo/pi05_libero_finetuned_v044_libero_spatial_K1_s1000/videos/libero_spatial_4/eval_episode_0.mp4",
+     "/tmp/tmpbx3x43bo/pi05_libero_finetuned_v044_libero_spatial_K1_s1000/videos/libero_spatial_4/eval_episode_1.mp4",
+     "/tmp/tmpbx3x43bo/pi05_libero_finetuned_v044_libero_spatial_K1_s1000/videos/libero_spatial_6/eval_episode_0.mp4",
+     "/tmp/tmpbx3x43bo/pi05_libero_finetuned_v044_libero_spatial_K1_s1000/videos/libero_spatial_6/eval_episode_1.mp4",
+     "/tmp/tmpbx3x43bo/pi05_libero_finetuned_v044_libero_spatial_K1_s1000/videos/libero_spatial_8/eval_episode_0.mp4",
+     "/tmp/tmpbx3x43bo/pi05_libero_finetuned_v044_libero_spatial_K1_s1000/videos/libero_spatial_8/eval_episode_1.mp4",
+     "/tmp/tmpbx3x43bo/pi05_libero_finetuned_v044_libero_spatial_K1_s1000/videos/libero_spatial_9/eval_episode_0.mp4",
+     "/tmp/tmpbx3x43bo/pi05_libero_finetuned_v044_libero_spatial_K1_s1000/videos/libero_spatial_9/eval_episode_1.mp4"
+    ]
+   }
+  },
+  "overall": {
+   "avg_sum_reward": 0.3,
+   "avg_max_reward": 0.3,
+   "pc_success": 30.0,
+   "n_episodes": 10,
+   "eval_s": 132.2635316848755,
+   "eval_ep_s": 13.226353526115417,
+   "video_paths": [
+    "/tmp/tmpbx3x43bo/pi05_libero_finetuned_v044_libero_spatial_K1_s1000/videos/libero_spatial_1/eval_episode_0.mp4",
+    "/tmp/tmpbx3x43bo/pi05_libero_finetuned_v044_libero_spatial_K1_s1000/videos/libero_spatial_1/eval_episode_1.mp4",
+    "/tmp/tmpbx3x43bo/pi05_libero_finetuned_v044_libero_spatial_K1_s1000/videos/libero_spatial_4/eval_episode_0.mp4",
+    "/tmp/tmpbx3x43bo/pi05_libero_finetuned_v044_libero_spatial_K1_s1000/videos/libero_spatial_4/eval_episode_1.mp4",
+    "/tmp/tmpbx3x43bo/pi05_libero_finetuned_v044_libero_spatial_K1_s1000/videos/libero_spatial_6/eval_episode_0.mp4",
+    "/tmp/tmpbx3x43bo/pi05_libero_finetuned_v044_libero_spatial_K1_s1000/videos/libero_spatial_6/eval_episode_1.mp4",
+    "/tmp/tmpbx3x43bo/pi05_libero_finetuned_v044_libero_spatial_K1_s1000/videos/libero_spatial_8/eval_episode_0.mp4",
+    "/tmp/tmpbx3x43bo/pi05_libero_finetuned_v044_libero_spatial_K1_s1000/videos/libero_spatial_8/eval_episode_1.mp4",
+    "/tmp/tmpbx3x43bo/pi05_libero_finetuned_v044_libero_spatial_K1_s1000/videos/libero_spatial_9/eval_episode_0.mp4",
+    "/tmp/tmpbx3x43bo/pi05_libero_finetuned_v044_libero_spatial_K1_s1000/videos/libero_spatial_9/eval_episode_1.mp4"
+   ]
+  }
+ }
+}

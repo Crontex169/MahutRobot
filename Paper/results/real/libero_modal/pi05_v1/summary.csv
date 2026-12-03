@@ -1,0 +1,17 @@
+suite,arm,success_pc,ci_low,ci_high,k,n,tasks
+libero_goal,K0,90,60,98,9,10,1,4,6,8,9:9/10
+libero_goal,K1,0,0,28,0,10,1,4,6,8,9:0/10
+libero_goal,K2,40,17,69,4,10,1,4,6,8,9:4/10
+libero_goal,K2_google,80,49,94,8,10,1,4,6,8,9:8/10
+libero_goal,K2_nllb,90,60,98,9,10,1,4,6,8,9:9/10
+libero_goal,K2_tgemma,80,49,94,8,10,1,4,6,8,9:8/10
+libero_goal,K2_tgemma_gloss,90,60,98,9,10,1,4,6,8,9:9/10
+libero_goal,K9,0,0,28,0,10,1,4,6,8,9:0/10
+libero_spatial,K0,100,72,100,10,10,1,4,6,8,9:10/10
+libero_spatial,K1,30,11,60,3,10,1,4,6,8,9:3/10
+libero_spatial,K2,90,60,98,9,10,1,4,6,8,9:9/10
+libero_spatial,K2_google,80,49,94,8,10,1,4,6,8,9:8/10
+libero_spatial,K2_nllb,90,60,98,9,10,1,4,6,8,9:9/10
+libero_spatial,K2_tgemma,90,60,98,9,10,1,4,6,8,9:9/10
+libero_spatial,K2_tgemma_gloss,100,72,100,10,10,1,4,6,8,9:10/10
+libero_spatial,K9,50,24,76,5,10,1,4,6,8,9:5/10
