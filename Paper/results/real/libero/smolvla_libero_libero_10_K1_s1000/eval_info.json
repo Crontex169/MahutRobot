@@ -1,0 +1,154 @@
+{
+  "per_task": [
+    {
+      "task_group": "libero_10",
+      "task_id": 1,
+      "metrics": {
+        "sum_rewards": [
+          0.0,
+          0.0
+        ],
+        "max_rewards": [
+          0.0,
+          0.0
+        ],
+        "successes": [
+          false,
+          false
+        ],
+        "video_paths": [
+          "/home/deniz/Ortak/MahutKol/Paper/results/real/libero/smolvla_libero_libero_10_K1_s1000/videos/libero_10_1/eval_episode_0.mp4",
+          "/home/deniz/Ortak/MahutKol/Paper/results/real/libero/smolvla_libero_libero_10_K1_s1000/videos/libero_10_1/eval_episode_1.mp4"
+        ]
+      }
+    },
+    {
+      "task_group": "libero_10",
+      "task_id": 4,
+      "metrics": {
+        "sum_rewards": [
+          0.0,
+          0.0
+        ],
+        "max_rewards": [
+          0.0,
+          0.0
+        ],
+        "successes": [
+          false,
+          false
+        ],
+        "video_paths": [
+          "/home/deniz/Ortak/MahutKol/Paper/results/real/libero/smolvla_libero_libero_10_K1_s1000/videos/libero_10_4/eval_episode_0.mp4",
+          "/home/deniz/Ortak/MahutKol/Paper/results/real/libero/smolvla_libero_libero_10_K1_s1000/videos/libero_10_4/eval_episode_1.mp4"
+        ]
+      }
+    },
+    {
+      "task_group": "libero_10",
+      "task_id": 6,
+      "metrics": {
+        "sum_rewards": [
+          0.0,
+          0.0
+        ],
+        "max_rewards": [
+          0.0,
+          0.0
+        ],
+        "successes": [
+          false,
+          false
+        ],
+        "video_paths": [
+          "/home/deniz/Ortak/MahutKol/Paper/results/real/libero/smolvla_libero_libero_10_K1_s1000/videos/libero_10_6/eval_episode_0.mp4",
+          "/home/deniz/Ortak/MahutKol/Paper/results/real/libero/smolvla_libero_libero_10_K1_s1000/videos/libero_10_6/eval_episode_1.mp4"
+        ]
+      }
+    },
+    {
+      "task_group": "libero_10",
+      "task_id": 8,
+      "metrics": {
+        "sum_rewards": [
+          0.0,
+          0.0
+        ],
+        "max_rewards": [
+          0.0,
+          0.0
+        ],
+        "successes": [
+          false,
+          false
+        ],
+        "video_paths": [
+          "/home/deniz/Ortak/MahutKol/Paper/results/real/libero/smolvla_libero_libero_10_K1_s1000/videos/libero_10_8/eval_episode_0.mp4",
+          "/home/deniz/Ortak/MahutKol/Paper/results/real/libero/smolvla_libero_libero_10_K1_s1000/videos/libero_10_8/eval_episode_1.mp4"
+        ]
+      }
+    },
+    {
+      "task_group": "libero_10",
+      "task_id": 9,
+      "metrics": {
+        "sum_rewards": [
+          0.0,
+          0.0
+        ],
+        "max_rewards": [
+          0.0,
+          0.0
+        ],
+        "successes": [
+          false,
+          false
+        ],
+        "video_paths": [
+          "/home/deniz/Ortak/MahutKol/Paper/results/real/libero/smolvla_libero_libero_10_K1_s1000/videos/libero_10_9/eval_episode_0.mp4",
+          "/home/deniz/Ortak/MahutKol/Paper/results/real/libero/smolvla_libero_libero_10_K1_s1000/videos/libero_10_9/eval_episode_1.mp4"
+        ]
+      }
+    }
+  ],
+  "per_group": {
+    "libero_10": {
+      "avg_sum_reward": 0.0,
+      "avg_max_reward": 0.0,
+      "pc_success": 0.0,
+      "n_episodes": 10,
+      "video_paths": [
+        "/home/deniz/Ortak/MahutKol/Paper/results/real/libero/smolvla_libero_libero_10_K1_s1000/videos/libero_10_1/eval_episode_0.mp4",
+        "/home/deniz/Ortak/MahutKol/Paper/results/real/libero/smolvla_libero_libero_10_K1_s1000/videos/libero_10_1/eval_episode_1.mp4",
+        "/home/deniz/Ortak/MahutKol/Paper/results/real/libero/smolvla_libero_libero_10_K1_s1000/videos/libero_10_4/eval_episode_0.mp4",
+        "/home/deniz/Ortak/MahutKol/Paper/results/real/libero/smolvla_libero_libero_10_K1_s1000/videos/libero_10_4/eval_episode_1.mp4",
+        "/home/deniz/Ortak/MahutKol/Paper/results/real/libero/smolvla_libero_libero_10_K1_s1000/videos/libero_10_6/eval_episode_0.mp4",
+        "/home/deniz/Ortak/MahutKol/Paper/results/real/libero/smolvla_libero_libero_10_K1_s1000/videos/libero_10_6/eval_episode_1.mp4",
+        "/home/deniz/Ortak/MahutKol/Paper/results/real/libero/smolvla_libero_libero_10_K1_s1000/videos/libero_10_8/eval_episode_0.mp4",
+        "/home/deniz/Ortak/MahutKol/Paper/results/real/libero/smolvla_libero_libero_10_K1_s1000/videos/libero_10_8/eval_episode_1.mp4",
+        "/home/deniz/Ortak/MahutKol/Paper/results/real/libero/smolvla_libero_libero_10_K1_s1000/videos/libero_10_9/eval_episode_0.mp4",
+        "/home/deniz/Ortak/MahutKol/Paper/results/real/libero/smolvla_libero_libero_10_K1_s1000/videos/libero_10_9/eval_episode_1.mp4"
+      ]
+    }
+  },
+  "overall": {
+    "avg_sum_reward": 0.0,
+    "avg_max_reward": 0.0,
+    "pc_success": 0.0,
+    "n_episodes": 10,
+    "eval_s": 1227.3999962806702,
+    "eval_ep_s": 122.73999962806701,
+    "video_paths": [
+      "/home/deniz/Ortak/MahutKol/Paper/results/real/libero/smolvla_libero_libero_10_K1_s1000/videos/libero_10_1/eval_episode_0.mp4",
+      "/home/deniz/Ortak/MahutKol/Paper/results/real/libero/smolvla_libero_libero_10_K1_s1000/videos/libero_10_1/eval_episode_1.mp4",
+      "/home/deniz/Ortak/MahutKol/Paper/results/real/libero/smolvla_libero_libero_10_K1_s1000/videos/libero_10_4/eval_episode_0.mp4",
+      "/home/deniz/Ortak/MahutKol/Paper/results/real/libero/smolvla_libero_libero_10_K1_s1000/videos/libero_10_4/eval_episode_1.mp4",
+      "/home/deniz/Ortak/MahutKol/Paper/results/real/libero/smolvla_libero_libero_10_K1_s1000/videos/libero_10_6/eval_episode_0.mp4",
+      "/home/deniz/Ortak/MahutKol/Paper/results/real/libero/smolvla_libero_libero_10_K1_s1000/videos/libero_10_6/eval_episode_1.mp4",
+      "/home/deniz/Ortak/MahutKol/Paper/results/real/libero/smolvla_libero_libero_10_K1_s1000/videos/libero_10_8/eval_episode_0.mp4",
+      "/home/deniz/Ortak/MahutKol/Paper/results/real/libero/smolvla_libero_libero_10_K1_s1000/videos/libero_10_8/eval_episode_1.mp4",
+      "/home/deniz/Ortak/MahutKol/Paper/results/real/libero/smolvla_libero_libero_10_K1_s1000/videos/libero_10_9/eval_episode_0.mp4",
+      "/home/deniz/Ortak/MahutKol/Paper/results/real/libero/smolvla_libero_libero_10_K1_s1000/videos/libero_10_9/eval_episode_1.mp4"
+    ]
+  }
+}

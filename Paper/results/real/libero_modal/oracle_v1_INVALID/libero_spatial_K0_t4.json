@@ -1,0 +1,108 @@
+{
+ "suite": "libero_spatial",
+ "arm": "K0",
+ "task": 4,
+ "n": 10,
+ "batch": 10,
+ "seed": 1000,
+ "wall_s": 196.2,
+ "os_log": [],
+ "eval_info": {
+  "per_task": [
+   {
+    "task_group": "libero_goal",
+    "task_id": 1,
+    "metrics": {
+     "sum_rewards": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "max_rewards": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "successes": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "video_paths": [
+      "/tmp/out/smolvla_libero_libero_goal_K1_s1000/videos/libero_goal_1/eval_episode_0.mp4",
+      "/tmp/out/smolvla_libero_libero_goal_K1_s1000/videos/libero_goal_1/eval_episode_1.mp4",
+      "/tmp/out/smolvla_libero_libero_goal_K1_s1000/videos/libero_goal_1/eval_episode_2.mp4",
+      "/tmp/out/smolvla_libero_libero_goal_K1_s1000/videos/libero_goal_1/eval_episode_3.mp4",
+      "/tmp/out/smolvla_libero_libero_goal_K1_s1000/videos/libero_goal_1/eval_episode_4.mp4",
+      "/tmp/out/smolvla_libero_libero_goal_K1_s1000/videos/libero_goal_1/eval_episode_5.mp4",
+      "/tmp/out/smolvla_libero_libero_goal_K1_s1000/videos/libero_goal_1/eval_episode_6.mp4",
+      "/tmp/out/smolvla_libero_libero_goal_K1_s1000/videos/libero_goal_1/eval_episode_7.mp4",
+      "/tmp/out/smolvla_libero_libero_goal_K1_s1000/videos/libero_goal_1/eval_episode_8.mp4",
+      "/tmp/out/smolvla_libero_libero_goal_K1_s1000/videos/libero_goal_1/eval_episode_9.mp4"
+     ]
+    }
+   }
+  ],
+  "per_group": {
+   "libero_goal": {
+    "avg_sum_reward": 0.0,
+    "avg_max_reward": 0.0,
+    "pc_success": 0.0,
+    "n_episodes": 10,
+    "video_paths": [
+     "/tmp/out/smolvla_libero_libero_goal_K1_s1000/videos/libero_goal_1/eval_episode_0.mp4",
+     "/tmp/out/smolvla_libero_libero_goal_K1_s1000/videos/libero_goal_1/eval_episode_1.mp4",
+     "/tmp/out/smolvla_libero_libero_goal_K1_s1000/videos/libero_goal_1/eval_episode_2.mp4",
+     "/tmp/out/smolvla_libero_libero_goal_K1_s1000/videos/libero_goal_1/eval_episode_3.mp4",
+     "/tmp/out/smolvla_libero_libero_goal_K1_s1000/videos/libero_goal_1/eval_episode_4.mp4",
+     "/tmp/out/smolvla_libero_libero_goal_K1_s1000/videos/libero_goal_1/eval_episode_5.mp4",
+     "/tmp/out/smolvla_libero_libero_goal_K1_s1000/videos/libero_goal_1/eval_episode_6.mp4",
+     "/tmp/out/smolvla_libero_libero_goal_K1_s1000/videos/libero_goal_1/eval_episode_7.mp4",
+     "/tmp/out/smolvla_libero_libero_goal_K1_s1000/videos/libero_goal_1/eval_episode_8.mp4",
+     "/tmp/out/smolvla_libero_libero_goal_K1_s1000/videos/libero_goal_1/eval_episode_9.mp4"
+    ]
+   }
+  },
+  "overall": {
+   "avg_sum_reward": 0.0,
+   "avg_max_reward": 0.0,
+   "pc_success": 0.0,
+   "n_episodes": 10,
+   "eval_s": 226.9988980293274,
+   "eval_ep_s": 22.69988989830017,
+   "video_paths": [
+    "/tmp/out/smolvla_libero_libero_goal_K1_s1000/videos/libero_goal_1/eval_episode_0.mp4",
+    "/tmp/out/smolvla_libero_libero_goal_K1_s1000/videos/libero_goal_1/eval_episode_1.mp4",
+    "/tmp/out/smolvla_libero_libero_goal_K1_s1000/videos/libero_goal_1/eval_episode_2.mp4",
+    "/tmp/out/smolvla_libero_libero_goal_K1_s1000/videos/libero_goal_1/eval_episode_3.mp4",
+    "/tmp/out/smolvla_libero_libero_goal_K1_s1000/videos/libero_goal_1/eval_episode_4.mp4",
+    "/tmp/out/smolvla_libero_libero_goal_K1_s1000/videos/libero_goal_1/eval_episode_5.mp4",
+    "/tmp/out/smolvla_libero_libero_goal_K1_s1000/videos/libero_goal_1/eval_episode_6.mp4",
+    "/tmp/out/smolvla_libero_libero_goal_K1_s1000/videos/libero_goal_1/eval_episode_7.mp4",
+    "/tmp/out/smolvla_libero_libero_goal_K1_s1000/videos/libero_goal_1/eval_episode_8.mp4",
+    "/tmp/out/smolvla_libero_libero_goal_K1_s1000/videos/libero_goal_1/eval_episode_9.mp4"
+   ]
+  }
+ }
+}

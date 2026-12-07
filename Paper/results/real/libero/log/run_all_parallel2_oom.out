@@ -1,0 +1,10 @@
+== pass 1 PARALLEL=2 Cts 28 Kas 2026 12:13:24 +03
+skip libero_goal K0 (done)
+skip libero_goal K1 (done)
+skip libero_goal K2 (done)
+skip libero_goal K9 (done)
+### libero_goal: K2_nllb K2_tgemma K2_tgemma_gloss K2_google
+== K2_nllb 12:13:24
+== K2_tgemma 12:13:24
+== K2_tgemma_gloss 12:13:52
+== K2_google 12:13:52

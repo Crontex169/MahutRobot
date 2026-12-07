@@ -1,0 +1,26 @@
+== libero_goal SC_verb 17:46:47
+libero_goal SC_verb 'pc_success': 70.0
+== libero_goal SC_noun 17:53:30
+libero_goal SC_noun 'pc_success': 10.0
+== libero_goal SC_function 18:04:55
+libero_goal SC_function 'pc_success': 20.0
+== libero_goal SC_please 18:15:36
+libero_goal SC_please 'pc_success': 30.0
+== libero_spatial SC_verb 18:25:40
+libero_spatial SC_verb 'pc_success': 30.0
+== libero_spatial SC_noun 18:35:27
+libero_spatial SC_noun 'pc_success': 30.0
+== libero_spatial SC_function 18:45:11
+libero_spatial SC_function 'pc_success': 90.0
+== libero_spatial SC_please 18:51:13
+libero_spatial SC_please 'pc_success': 60.0
+| suite | arm | K0 | one-word | 95% CI | lost | gained | offline shift | task:successes |
+|---|---|---|---|---|---|---|---|---|
+| libero_goal | SC_function | 80% | 20% | 6%–51% | 7 | 1 | 0.179 | 1:0/2 4:0/2 6:1/2 8:1/2 9:0/2 |
+| libero_goal | SC_noun | 80% | 10% | 2%–40% | 7 | 0 | 0.46 | 1:0/2 4:1/2 6:0/2 8:0/2 9:0/2 |
+| libero_goal | SC_please | 80% | 30% | 11%–60% | 6 | 1 | 0.31 | 1:0/2 4:0/2 6:2/2 8:1/2 9:0/2 |
+| libero_goal | SC_verb | 80% | 70% | 40%–89% | 2 | 1 | 0.212 | 1:1/2 4:2/2 6:1/2 8:2/2 9:1/2 |
+| libero_spatial | SC_function | 90% | 90% | 60%–98% | 1 | 1 | 0.182 | 1:2/2 4:2/2 6:1/2 8:2/2 9:2/2 |
+| libero_spatial | SC_noun | 90% | 30% | 11%–60% | 6 | 0 | 0.434 | 1:0/2 4:2/2 6:0/2 8:1/2 9:0/2 |
+| libero_spatial | SC_please | 90% | 60% | 31%–83% | 3 | 0 | 0.286 | 1:0/2 4:2/2 6:2/2 8:2/2 9:0/2 |
+| libero_spatial | SC_verb | 90% | 30% | 11%–60% | 6 | 0 | 0.243 | 1:0/2 4:0/2 6:0/2 8:2/2 9:1/2 |

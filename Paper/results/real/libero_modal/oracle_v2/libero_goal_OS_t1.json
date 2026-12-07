@@ -1,0 +1,122 @@
+{
+ "suite": "libero_goal",
+ "arm": "OS",
+ "task": 1,
+ "n": 10,
+ "batch": 10,
+ "seed": 1000,
+ "wall_s": 543.8,
+ "os_log": [
+  "[OS] image value |EN-TR|/|EN| per layer: 0 0.00091 0.0063 0.0087 0.011 0.013 0.014 0.015 0.016 0.018 0.019 0.019 0.019 0.02 0.021 0.022 0.023 0.025 0.028 0.037 0.038 0.034 0.042 0.033 0.033 0.035 0.037 0.033 0.041 0.05 0.066 0.066"
+ ],
+ "instruction": [],
+ "pkgs": [
+  "bddl                      1.0.1",
+  "gymnasium                 1.4.0",
+  "lerobot                   0.4.4",
+  "mujoco                    3.8.1",
+  "numpy                     2.2.6",
+  "robosuite                 1.4.0",
+  "torch                     2.6.0",
+  "transformers              4.57.6"
+ ],
+ "log_tail": "\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 290/300 [07:59<00:17,  1.75s/it, running_success_rate=80.0%]\u001b[A\n\nRunning rollout with at most 300 steps:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 290/300 [08:01<00:17,  1.75s/it, running_success_rate=80.0%]\u001b[A\n\nRunning rollout with at most 300 steps:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 291/300 [08:01<00:15,  1.69s/it, running_success_rate=80.0%]\u001b[A\n\nRunning rollout with at most 300 steps:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 291/300 [08:02<00:15,  1.69s/it, running_success_rate=80.0%]\u001b[A\n\nRunning rollout with at most 300 steps:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 292/300 [08:02<00:13,  1.65s/it, running_success_rate=80.0%]\u001b[A\n\nRunning rollout with at most 300 steps:  97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 292/300 [08:04<00:13,  1.65s/it, running_success_rate=80.0%]\u001b[A\n\nRunning rollout with at most 300 steps:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 293/300 [08:04<00:11,  1.62s/it, running_success_rate=80.0%]\u001b[A\n\nRunning rollout with at most 300 steps:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 293/300 [08:06<00:11,  1.62s/it, running_success_rate=80.0%]\u001b[A\n\nRunning rollout with at most 300 steps:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 294/300 [08:06<00:09,  1.60s/it, running_success_rate=80.0%]\u001b[A\n\nRunning rollout with at most 300 steps:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 294/300 [08:07<00:09,  1.60s/it, running_success_rate=80.0%]\u001b[A\n\nRunning rollout with at most 300 steps:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 295/300 [08:07<00:07,  1.59s/it, running_success_rate=80.0%]\u001b[A\n\nRunning rollout with at most 300 steps:  98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 295/300 [08:09<00:07,  1.59s/it, running_success_rate=80.0%]\u001b[A\n\nRunning rollout with at most 300 steps:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 296/300 [08:09<00:06,  1.58s/it, running_success_rate=80.0%]\u001b[A\n\nRunning rollout with at most 300 steps:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 296/300 [08:10<00:06,  1.58s/it, running_success_rate=80.0%]\u001b[A\n\nRunning rollout with at most 300 steps:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 297/300 [08:10<00:04,  1.57s/it, running_success_rate=80.0%]\u001b[A\n\nRunning rollout with at most 300 steps:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 297/300 [08:12<00:04,  1.57s/it, running_success_rate=80.0%]\u001b[A\n\nRunning rollout with at most 300 steps:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 298/300 [08:12<00:03,  1.56s/it, running_success_rate=80.0%]\u001b[A\n\nRunning rollout with at most 300 steps:  99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 298/300 [08:13<00:03,  1.56s/it, running_success_rate=80.0%]\u001b[A\n\nRunning rollout with at most 300 steps: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 299/300 [08:13<00:01,  1.55s/it, running_success_rate=80.0%]\u001b[A\n\nRunning rollout with at most 300 steps: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 299/300 [08:15<00:01,  1.55s/it, running_success_rate=80.0%]\u001b[A\n\nRunning rollout with at most 300 steps: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 300/300 [08:15<00:00,  1.56s/it, running_success_rate=80.0%]\u001b[A\n\n                                                                                                                     \u001b[A\nStepping through eval batches:   0%|          | 0/1 [08:24<?, ?it/s, running_success_rate=80.0%]\nStepping through eval batches: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 1/1 [08:24<00:00, 504.57s/it, running_success_rate=80.0%]\nStepping through eval batches: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 1/1 [08:24<00:00, 504.57s/it, running_success_rate=80.0%]\nINFO 2026-11-30 14:27:25 bot_eval.py:579 End of eval\n",
+ "eval_info": {
+  "per_task": [
+   {
+    "task_group": "libero_goal",
+    "task_id": 1,
+    "metrics": {
+     "sum_rewards": [
+      1.0,
+      0.0,
+      1.0,
+      1.0,
+      0.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "max_rewards": [
+      1.0,
+      0.0,
+      1.0,
+      1.0,
+      0.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "successes": [
+      true,
+      false,
+      true,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "video_paths": [
+      "/tmp/tmpgyu0iu3m/smolvla_libero_libero_goal_OS_s1000/videos/libero_goal_1/eval_episode_0.mp4",
+      "/tmp/tmpgyu0iu3m/smolvla_libero_libero_goal_OS_s1000/videos/libero_goal_1/eval_episode_1.mp4",
+      "/tmp/tmpgyu0iu3m/smolvla_libero_libero_goal_OS_s1000/videos/libero_goal_1/eval_episode_2.mp4",
+      "/tmp/tmpgyu0iu3m/smolvla_libero_libero_goal_OS_s1000/videos/libero_goal_1/eval_episode_3.mp4",
+      "/tmp/tmpgyu0iu3m/smolvla_libero_libero_goal_OS_s1000/videos/libero_goal_1/eval_episode_4.mp4",
+      "/tmp/tmpgyu0iu3m/smolvla_libero_libero_goal_OS_s1000/videos/libero_goal_1/eval_episode_5.mp4",
+      "/tmp/tmpgyu0iu3m/smolvla_libero_libero_goal_OS_s1000/videos/libero_goal_1/eval_episode_6.mp4",
+      "/tmp/tmpgyu0iu3m/smolvla_libero_libero_goal_OS_s1000/videos/libero_goal_1/eval_episode_7.mp4",
+      "/tmp/tmpgyu0iu3m/smolvla_libero_libero_goal_OS_s1000/videos/libero_goal_1/eval_episode_8.mp4",
+      "/tmp/tmpgyu0iu3m/smolvla_libero_libero_goal_OS_s1000/videos/libero_goal_1/eval_episode_9.mp4"
+     ]
+    }
+   }
+  ],
+  "per_group": {
+   "libero_goal": {
+    "avg_sum_reward": 0.8,
+    "avg_max_reward": 0.8,
+    "pc_success": 80.0,
+    "n_episodes": 10,
+    "video_paths": [
+     "/tmp/tmpgyu0iu3m/smolvla_libero_libero_goal_OS_s1000/videos/libero_goal_1/eval_episode_0.mp4",
+     "/tmp/tmpgyu0iu3m/smolvla_libero_libero_goal_OS_s1000/videos/libero_goal_1/eval_episode_1.mp4",
+     "/tmp/tmpgyu0iu3m/smolvla_libero_libero_goal_OS_s1000/videos/libero_goal_1/eval_episode_2.mp4",
+     "/tmp/tmpgyu0iu3m/smolvla_libero_libero_goal_OS_s1000/videos/libero_goal_1/eval_episode_3.mp4",
+     "/tmp/tmpgyu0iu3m/smolvla_libero_libero_goal_OS_s1000/videos/libero_goal_1/eval_episode_4.mp4",
+     "/tmp/tmpgyu0iu3m/smolvla_libero_libero_goal_OS_s1000/videos/libero_goal_1/eval_episode_5.mp4",
+     "/tmp/tmpgyu0iu3m/smolvla_libero_libero_goal_OS_s1000/videos/libero_goal_1/eval_episode_6.mp4",
+     "/tmp/tmpgyu0iu3m/smolvla_libero_libero_goal_OS_s1000/videos/libero_goal_1/eval_episode_7.mp4",
+     "/tmp/tmpgyu0iu3m/smolvla_libero_libero_goal_OS_s1000/videos/libero_goal_1/eval_episode_8.mp4",
+     "/tmp/tmpgyu0iu3m/smolvla_libero_libero_goal_OS_s1000/videos/libero_goal_1/eval_episode_9.mp4"
+    ]
+   }
+  },
+  "overall": {
+   "avg_sum_reward": 0.8,
+   "avg_max_reward": 0.8,
+   "pc_success": 80.0,
+   "n_episodes": 10,
+   "eval_s": 505.5974633693695,
+   "eval_ep_s": 50.55974640846252,
+   "video_paths": [
+    "/tmp/tmpgyu0iu3m/smolvla_libero_libero_goal_OS_s1000/videos/libero_goal_1/eval_episode_0.mp4",
+    "/tmp/tmpgyu0iu3m/smolvla_libero_libero_goal_OS_s1000/videos/libero_goal_1/eval_episode_1.mp4",
+    "/tmp/tmpgyu0iu3m/smolvla_libero_libero_goal_OS_s1000/videos/libero_goal_1/eval_episode_2.mp4",
+    "/tmp/tmpgyu0iu3m/smolvla_libero_libero_goal_OS_s1000/videos/libero_goal_1/eval_episode_3.mp4",
+    "/tmp/tmpgyu0iu3m/smolvla_libero_libero_goal_OS_s1000/videos/libero_goal_1/eval_episode_4.mp4",
+    "/tmp/tmpgyu0iu3m/smolvla_libero_libero_goal_OS_s1000/videos/libero_goal_1/eval_episode_5.mp4",
+    "/tmp/tmpgyu0iu3m/smolvla_libero_libero_goal_OS_s1000/videos/libero_goal_1/eval_episode_6.mp4",
+    "/tmp/tmpgyu0iu3m/smolvla_libero_libero_goal_OS_s1000/videos/libero_goal_1/eval_episode_7.mp4",
+    "/tmp/tmpgyu0iu3m/smolvla_libero_libero_goal_OS_s1000/videos/libero_goal_1/eval_episode_8.mp4",
+    "/tmp/tmpgyu0iu3m/smolvla_libero_libero_goal_OS_s1000/videos/libero_goal_1/eval_episode_9.mp4"
+   ]
+  }
+ }
+}

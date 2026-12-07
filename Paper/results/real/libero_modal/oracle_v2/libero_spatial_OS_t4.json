@@ -1,0 +1,122 @@
+{
+ "suite": "libero_spatial",
+ "arm": "OS",
+ "task": 4,
+ "n": 10,
+ "batch": 10,
+ "seed": 1000,
+ "wall_s": 384.6,
+ "os_log": [
+  "[OS] image value |EN-TR|/|EN| per layer: 0 0.00098 0.0064 0.0092 0.011 0.015 0.016 0.017 0.018 0.021 0.022 0.023 0.024 0.025 0.026 0.027 0.027 0.034 0.035 0.043 0.044 0.04 0.049 0.04 0.041 0.043 0.046 0.041 0.05 0.057 0.077 0.075"
+ ],
+ "instruction": [],
+ "pkgs": [
+  "bddl                      1.0.1",
+  "gymnasium                 1.4.0",
+  "lerobot                   0.4.4",
+  "mujoco                    3.8.1",
+  "numpy                     2.2.6",
+  "robosuite                 1.4.0",
+  "torch                     2.6.0",
+  "transformers              4.57.6"
+ ],
+ "log_tail": "\u258d   | 181/280 [05:11<02:29,  1.51s/it, running_success_rate=90.0%]\u001b[A\n\nRunning rollout with at most 280 steps:  65%|\u2588\u2588\u2588\u2588\u2588\u2588\u258d   | 181/280 [05:13<02:29,  1.51s/it, running_success_rate=90.0%]\u001b[A\n\nRunning rollout with at most 280 steps:  65%|\u2588\u2588\u2588\u2588\u2588\u2588\u258c   | 182/280 [05:13<02:27,  1.50s/it, running_success_rate=90.0%]\u001b[A\n\nRunning rollout with at most 280 steps:  65%|\u2588\u2588\u2588\u2588\u2588\u2588\u258c   | 182/280 [05:14<02:27,  1.50s/it, running_success_rate=90.0%]\u001b[A\n\nRunning rollout with at most 280 steps:  65%|\u2588\u2588\u2588\u2588\u2588\u2588\u258c   | 183/280 [05:14<02:25,  1.50s/it, running_success_rate=90.0%]\u001b[A\n\nRunning rollout with at most 280 steps:  65%|\u2588\u2588\u2588\u2588\u2588\u2588\u258c   | 183/280 [05:16<02:25,  1.50s/it, running_success_rate=90.0%]\u001b[A\n\nRunning rollout with at most 280 steps:  66%|\u2588\u2588\u2588\u2588\u2588\u2588\u258c   | 184/280 [05:16<02:23,  1.50s/it, running_success_rate=90.0%]\u001b[A\n\nRunning rollout with at most 280 steps:  66%|\u2588\u2588\u2588\u2588\u2588\u2588\u258c   | 184/280 [05:17<02:23,  1.50s/it, running_success_rate=90.0%]\u001b[A\n\nRunning rollout with at most 280 steps:  66%|\u2588\u2588\u2588\u2588\u2588\u2588\u258c   | 185/280 [05:17<02:22,  1.50s/it, running_success_rate=90.0%]\u001b[A\n\nRunning rollout with at most 280 steps:  66%|\u2588\u2588\u2588\u2588\u2588\u2588\u258c   | 185/280 [05:19<02:22,  1.50s/it, running_success_rate=90.0%]\u001b[A\n\nRunning rollout with at most 280 steps:  66%|\u2588\u2588\u2588\u2588\u2588\u2588\u258b   | 186/280 [05:19<02:24,  1.54s/it, running_success_rate=90.0%]\u001b[A\n\nRunning rollout with at most 280 steps:  66%|\u2588\u2588\u2588\u2588\u2588\u2588\u258b   | 186/280 [05:21<02:24,  1.54s/it, running_success_rate=90.0%]\u001b[A\n\nRunning rollout with at most 280 steps:  67%|\u2588\u2588\u2588\u2588\u2588\u2588\u258b   | 187/280 [05:21<02:22,  1.53s/it, running_success_rate=90.0%]\u001b[A\n\nRunning rollout with at most 280 steps:  67%|\u2588\u2588\u2588\u2588\u2588\u2588\u258b   | 187/280 [05:22<02:22,  1.53s/it, running_success_rate=90.0%]\u001b[A\n\nRunning rollout with at most 280 steps:  67%|\u2588\u2588\u2588\u2588\u2588\u2588\u258b   | 188/280 [05:22<02:20,  1.52s/it, running_success_rate=90.0%]\u001b[A\n\nRunning rollout with at most 280 steps:  67%|\u2588\u2588\u2588\u2588\u2588\u2588\u258b   | 188/280 [05:24<02:20,  1.52s/it, running_success_rate=90.0%]\u001b[A\n\nRunning rollout with at most 280 steps:  68%|\u2588\u2588\u2588\u2588\u2588\u2588\u258a   | 189/280 [05:24<02:17,  1.51s/it, running_success_rate=90.0%]\u001b[A\n\nRunning rollout with at most 280 steps:  68%|\u2588\u2588\u2588\u2588\u2588\u2588\u258a   | 189/280 [05:25<02:17,  1.51s/it, running_success_rate=90.0%]\u001b[A\n\nRunning rollout with at most 280 steps:  68%|\u2588\u2588\u2588\u2588\u2588\u2588\u258a   | 190/280 [05:25<02:15,  1.51s/it, running_success_rate=90.0%]\u001b[A\n\nRunning rollout with at most 280 steps:  68%|\u2588\u2588\u2588\u2588\u2588\u2588\u258a   | 190/280 [05:28<02:15,  1.51s/it, running_success_rate=100.0%]\u001b[A\n\nRunning rollout with at most 280 steps:  68%|\u2588\u2588\u2588\u2588\u2588\u2588\u258a   | 191/280 [05:28<02:41,  1.82s/it, running_success_rate=100.0%]\u001b[A\n\n                                                                                                                      \u001b[A\nStepping through eval batches:   0%|          | 0/1 [05:39<?, ?it/s, running_success_rate=100.0%]\nStepping through eval batches: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 1/1 [05:39<00:00, 339.20s/it, running_success_rate=100.0%]\nStepping through eval batches: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 1/1 [05:39<00:00, 339.20s/it, running_success_rate=100.0%]\nINFO 2026-11-30 14:41:14 bot_eval.py:579 End of eval\n",
+ "eval_info": {
+  "per_task": [
+   {
+    "task_group": "libero_spatial",
+    "task_id": 4,
+    "metrics": {
+     "sum_rewards": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "max_rewards": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "successes": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "video_paths": [
+      "/tmp/tmp_xy_rojs/smolvla_libero_libero_spatial_OS_s1000/videos/libero_spatial_4/eval_episode_0.mp4",
+      "/tmp/tmp_xy_rojs/smolvla_libero_libero_spatial_OS_s1000/videos/libero_spatial_4/eval_episode_1.mp4",
+      "/tmp/tmp_xy_rojs/smolvla_libero_libero_spatial_OS_s1000/videos/libero_spatial_4/eval_episode_2.mp4",
+      "/tmp/tmp_xy_rojs/smolvla_libero_libero_spatial_OS_s1000/videos/libero_spatial_4/eval_episode_3.mp4",
+      "/tmp/tmp_xy_rojs/smolvla_libero_libero_spatial_OS_s1000/videos/libero_spatial_4/eval_episode_4.mp4",
+      "/tmp/tmp_xy_rojs/smolvla_libero_libero_spatial_OS_s1000/videos/libero_spatial_4/eval_episode_5.mp4",
+      "/tmp/tmp_xy_rojs/smolvla_libero_libero_spatial_OS_s1000/videos/libero_spatial_4/eval_episode_6.mp4",
+      "/tmp/tmp_xy_rojs/smolvla_libero_libero_spatial_OS_s1000/videos/libero_spatial_4/eval_episode_7.mp4",
+      "/tmp/tmp_xy_rojs/smolvla_libero_libero_spatial_OS_s1000/videos/libero_spatial_4/eval_episode_8.mp4",
+      "/tmp/tmp_xy_rojs/smolvla_libero_libero_spatial_OS_s1000/videos/libero_spatial_4/eval_episode_9.mp4"
+     ]
+    }
+   }
+  ],
+  "per_group": {
+   "libero_spatial": {
+    "avg_sum_reward": 1.0,
+    "avg_max_reward": 1.0,
+    "pc_success": 100.0,
+    "n_episodes": 10,
+    "video_paths": [
+     "/tmp/tmp_xy_rojs/smolvla_libero_libero_spatial_OS_s1000/videos/libero_spatial_4/eval_episode_0.mp4",
+     "/tmp/tmp_xy_rojs/smolvla_libero_libero_spatial_OS_s1000/videos/libero_spatial_4/eval_episode_1.mp4",
+     "/tmp/tmp_xy_rojs/smolvla_libero_libero_spatial_OS_s1000/videos/libero_spatial_4/eval_episode_2.mp4",
+     "/tmp/tmp_xy_rojs/smolvla_libero_libero_spatial_OS_s1000/videos/libero_spatial_4/eval_episode_3.mp4",
+     "/tmp/tmp_xy_rojs/smolvla_libero_libero_spatial_OS_s1000/videos/libero_spatial_4/eval_episode_4.mp4",
+     "/tmp/tmp_xy_rojs/smolvla_libero_libero_spatial_OS_s1000/videos/libero_spatial_4/eval_episode_5.mp4",
+     "/tmp/tmp_xy_rojs/smolvla_libero_libero_spatial_OS_s1000/videos/libero_spatial_4/eval_episode_6.mp4",
+     "/tmp/tmp_xy_rojs/smolvla_libero_libero_spatial_OS_s1000/videos/libero_spatial_4/eval_episode_7.mp4",
+     "/tmp/tmp_xy_rojs/smolvla_libero_libero_spatial_OS_s1000/videos/libero_spatial_4/eval_episode_8.mp4",
+     "/tmp/tmp_xy_rojs/smolvla_libero_libero_spatial_OS_s1000/videos/libero_spatial_4/eval_episode_9.mp4"
+    ]
+   }
+  },
+  "overall": {
+   "avg_sum_reward": 1.0,
+   "avg_max_reward": 1.0,
+   "pc_success": 100.0,
+   "n_episodes": 10,
+   "eval_s": 340.38976645469666,
+   "eval_ep_s": 34.03897669315338,
+   "video_paths": [
+    "/tmp/tmp_xy_rojs/smolvla_libero_libero_spatial_OS_s1000/videos/libero_spatial_4/eval_episode_0.mp4",
+    "/tmp/tmp_xy_rojs/smolvla_libero_libero_spatial_OS_s1000/videos/libero_spatial_4/eval_episode_1.mp4",
+    "/tmp/tmp_xy_rojs/smolvla_libero_libero_spatial_OS_s1000/videos/libero_spatial_4/eval_episode_2.mp4",
+    "/tmp/tmp_xy_rojs/smolvla_libero_libero_spatial_OS_s1000/videos/libero_spatial_4/eval_episode_3.mp4",
+    "/tmp/tmp_xy_rojs/smolvla_libero_libero_spatial_OS_s1000/videos/libero_spatial_4/eval_episode_4.mp4",
+    "/tmp/tmp_xy_rojs/smolvla_libero_libero_spatial_OS_s1000/videos/libero_spatial_4/eval_episode_5.mp4",
+    "/tmp/tmp_xy_rojs/smolvla_libero_libero_spatial_OS_s1000/videos/libero_spatial_4/eval_episode_6.mp4",
+    "/tmp/tmp_xy_rojs/smolvla_libero_libero_spatial_OS_s1000/videos/libero_spatial_4/eval_episode_7.mp4",
+    "/tmp/tmp_xy_rojs/smolvla_libero_libero_spatial_OS_s1000/videos/libero_spatial_4/eval_episode_8.mp4",
+    "/tmp/tmp_xy_rojs/smolvla_libero_libero_spatial_OS_s1000/videos/libero_spatial_4/eval_episode_9.mp4"
+   ]
+  }
+ }
+}

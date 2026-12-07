@@ -1,0 +1,110 @@
+{
+ "suite": "libero_spatial",
+ "arm": "OS",
+ "task": 8,
+ "n": 10,
+ "batch": 10,
+ "seed": 1000,
+ "wall_s": 560.5,
+ "os_log": [
+  "[OS] image value |EN-TR|/|EN| per layer: 0 0.00092 0.0069 0.0096 0.012 0.015 0.016 0.017 0.017 0.019 0.02 0.021 0.022 0.022 0.023 0.025 0.025 0.03 0.031 0.039 0.041 0.038 0.044 0.037 0.037 0.039 0.042 0.038 0.047 0.057 0.074 0.071"
+ ],
+ "eval_info": {
+  "per_task": [
+   {
+    "task_group": "libero_goal",
+    "task_id": 1,
+    "metrics": {
+     "sum_rewards": [
+      1.0,
+      0.0,
+      1.0,
+      1.0,
+      0.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "max_rewards": [
+      1.0,
+      0.0,
+      1.0,
+      1.0,
+      0.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "successes": [
+      true,
+      false,
+      true,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "video_paths": [
+      "/tmp/out/smolvla_libero_libero_goal_OS_s1000/videos/libero_goal_1/eval_episode_0.mp4",
+      "/tmp/out/smolvla_libero_libero_goal_OS_s1000/videos/libero_goal_1/eval_episode_1.mp4",
+      "/tmp/out/smolvla_libero_libero_goal_OS_s1000/videos/libero_goal_1/eval_episode_2.mp4",
+      "/tmp/out/smolvla_libero_libero_goal_OS_s1000/videos/libero_goal_1/eval_episode_3.mp4",
+      "/tmp/out/smolvla_libero_libero_goal_OS_s1000/videos/libero_goal_1/eval_episode_4.mp4",
+      "/tmp/out/smolvla_libero_libero_goal_OS_s1000/videos/libero_goal_1/eval_episode_5.mp4",
+      "/tmp/out/smolvla_libero_libero_goal_OS_s1000/videos/libero_goal_1/eval_episode_6.mp4",
+      "/tmp/out/smolvla_libero_libero_goal_OS_s1000/videos/libero_goal_1/eval_episode_7.mp4",
+      "/tmp/out/smolvla_libero_libero_goal_OS_s1000/videos/libero_goal_1/eval_episode_8.mp4",
+      "/tmp/out/smolvla_libero_libero_goal_OS_s1000/videos/libero_goal_1/eval_episode_9.mp4"
+     ]
+    }
+   }
+  ],
+  "per_group": {
+   "libero_goal": {
+    "avg_sum_reward": 0.8,
+    "avg_max_reward": 0.8,
+    "pc_success": 80.0,
+    "n_episodes": 10,
+    "video_paths": [
+     "/tmp/out/smolvla_libero_libero_goal_OS_s1000/videos/libero_goal_1/eval_episode_0.mp4",
+     "/tmp/out/smolvla_libero_libero_goal_OS_s1000/videos/libero_goal_1/eval_episode_1.mp4",
+     "/tmp/out/smolvla_libero_libero_goal_OS_s1000/videos/libero_goal_1/eval_episode_2.mp4",
+     "/tmp/out/smolvla_libero_libero_goal_OS_s1000/videos/libero_goal_1/eval_episode_3.mp4",
+     "/tmp/out/smolvla_libero_libero_goal_OS_s1000/videos/libero_goal_1/eval_episode_4.mp4",
+     "/tmp/out/smolvla_libero_libero_goal_OS_s1000/videos/libero_goal_1/eval_episode_5.mp4",
+     "/tmp/out/smolvla_libero_libero_goal_OS_s1000/videos/libero_goal_1/eval_episode_6.mp4",
+     "/tmp/out/smolvla_libero_libero_goal_OS_s1000/videos/libero_goal_1/eval_episode_7.mp4",
+     "/tmp/out/smolvla_libero_libero_goal_OS_s1000/videos/libero_goal_1/eval_episode_8.mp4",
+     "/tmp/out/smolvla_libero_libero_goal_OS_s1000/videos/libero_goal_1/eval_episode_9.mp4"
+    ]
+   }
+  },
+  "overall": {
+   "avg_sum_reward": 0.8,
+   "avg_max_reward": 0.8,
+   "pc_success": 80.0,
+   "n_episodes": 10,
+   "eval_s": 528.888067483902,
+   "eval_ep_s": 52.88880681991577,
+   "video_paths": [
+    "/tmp/out/smolvla_libero_libero_goal_OS_s1000/videos/libero_goal_1/eval_episode_0.mp4",
+    "/tmp/out/smolvla_libero_libero_goal_OS_s1000/videos/libero_goal_1/eval_episode_1.mp4",
+    "/tmp/out/smolvla_libero_libero_goal_OS_s1000/videos/libero_goal_1/eval_episode_2.mp4",
+    "/tmp/out/smolvla_libero_libero_goal_OS_s1000/videos/libero_goal_1/eval_episode_3.mp4",
+    "/tmp/out/smolvla_libero_libero_goal_OS_s1000/videos/libero_goal_1/eval_episode_4.mp4",
+    "/tmp/out/smolvla_libero_libero_goal_OS_s1000/videos/libero_goal_1/eval_episode_5.mp4",
+    "/tmp/out/smolvla_libero_libero_goal_OS_s1000/videos/libero_goal_1/eval_episode_6.mp4",
+    "/tmp/out/smolvla_libero_libero_goal_OS_s1000/videos/libero_goal_1/eval_episode_7.mp4",
+    "/tmp/out/smolvla_libero_libero_goal_OS_s1000/videos/libero_goal_1/eval_episode_8.mp4",
+    "/tmp/out/smolvla_libero_libero_goal_OS_s1000/videos/libero_goal_1/eval_episode_9.mp4"
+   ]
+  }
+ }
+}

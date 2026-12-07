@@ -1,0 +1,44 @@
+{
+  "per_task": [
+    {
+      "task_group": "libero_goal",
+      "task_id": 1,
+      "metrics": {
+        "sum_rewards": [
+          1.0
+        ],
+        "max_rewards": [
+          1.0
+        ],
+        "successes": [
+          true
+        ],
+        "video_paths": [
+          "/home/deniz/Ortak/MahutKol/Paper/results/other/libero_smoke/xvla-libero_libero_goal_K0_s1000/videos/libero_goal_1/eval_episode_0.mp4"
+        ]
+      }
+    }
+  ],
+  "per_group": {
+    "libero_goal": {
+      "avg_sum_reward": 1.0,
+      "avg_max_reward": 1.0,
+      "pc_success": 100.0,
+      "n_episodes": 1,
+      "video_paths": [
+        "/home/deniz/Ortak/MahutKol/Paper/results/other/libero_smoke/xvla-libero_libero_goal_K0_s1000/videos/libero_goal_1/eval_episode_0.mp4"
+      ]
+    }
+  },
+  "overall": {
+    "avg_sum_reward": 1.0,
+    "avg_max_reward": 1.0,
+    "pc_success": 100.0,
+    "n_episodes": 1,
+    "eval_s": 4.376400947570801,
+    "eval_ep_s": 4.37640118598938,
+    "video_paths": [
+      "/home/deniz/Ortak/MahutKol/Paper/results/other/libero_smoke/xvla-libero_libero_goal_K0_s1000/videos/libero_goal_1/eval_episode_0.mp4"
+    ]
+  }
+}

@@ -1,4 +1,5 @@
 .venv_libero/
 .libero/
-sonuclar/libero/*/videos/
-sonuclar/libero/log/
+results/real/libero/*/videos/
+*.log
+docs/other/kaynaklar/

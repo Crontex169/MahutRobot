@@ -1,0 +1,48 @@
+== PARALLEL=1 Cts 28 Kas 2026 12:14:09 +03
+skip libero_goal K0 (done)
+skip libero_goal K1 (done)
+skip libero_goal K2 (done)
+skip libero_goal K9 (done)
+### libero_goal: K2_nllb K2_tgemma K2_tgemma_gloss K2_google
+== K2_nllb 12:14:09
+== K2_tgemma 12:21:50
+== K2_tgemma_gloss 12:31:43
+== K2_google 12:40:24
+K2_nllb 'pc_success': 60.0
+K2_tgemma 'pc_success': 30.0
+K2_tgemma_gloss 'pc_success': 50.0
+K2_google 'pc_success': 20.0
+skip libero_spatial K0 (done)
+skip libero_spatial K1 (done)
+skip libero_spatial K2 (done)
+### libero_spatial: K2_nllb K2_tgemma K2_tgemma_gloss K2_google K9
+== K2_nllb 12:50:50
+== K2_tgemma 13:02:20
+== K2_tgemma_gloss 13:13:50
+== K2_google 13:25:32
+== K9 13:36:30
+K2_nllb 'pc_success': 0.0
+K2_tgemma 'pc_success': 0.0
+K2_tgemma_gloss 'pc_success': 0.0
+K2_google 'pc_success': 10.0
+K9 'pc_success': 0.0
+### libero_object: K0 K1 K2 K2_nllb K2_tgemma K2_tgemma_gloss K2_google K9
+== K0 13:48:08
+== K1 13:54:36
+== K2 14:05:41
+== K2_nllb 14:15:40
+== K2_tgemma 14:26:20
+== K2_tgemma_gloss 14:37:23
+== K2_google 14:47:05
+== K9 14:58:11
+K0 'pc_success': 100.0
+K1 'pc_success': 0.0
+K2 'pc_success': 30.0
+K2_nllb 'pc_success': 10.0
+K2_tgemma 'pc_success': 0.0
+K2_tgemma_gloss 'pc_success': 40.0
+K2_google 'pc_success': 10.0
+K9 'pc_success': 0.0
+### libero_10: K0 K1 K2 K2_nllb K2_tgemma K2_tgemma_gloss K2_google K9
+== K0 15:10:15
+== K1 15:29:10
