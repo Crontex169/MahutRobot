@@ -269,7 +269,8 @@ Each step is one commit. After every step, run the related tests, then the full 
   Printed output, queue state, sidecar, report and every recorded state/action were identical in a scripted run and a simulated teleop session (reset, discard, failure, save, quit).
 - [x] **10.** `act_dataset.py` and `evaluation.py`: split `build` and `main`; flatten `language_variants`.
   Evaluation reports were identical (training, held-out and language parts); derived dataset files were identical byte for byte.
-- [ ] **11.** `mahut_cloud.py` and `train_entry.py`: readable argument definitions and local names.
+- [x] **11.** `mahut_cloud.py` and `train_entry.py`: readable argument definitions and local names.
+  Compared with a fake Modal volume and a fake trainer: help texts, refusals, resume, downloads and written files were identical. No real Modal job was started.
 - [ ] **12.** `scripts/`: share the grasp sequence, split long `main` functions, clearer names in `reach_benchmark.py`
   and `arm_capacity.py`. Compare printed output before and after. `mjcf_to_urdf.py` is left for step 18.
 
