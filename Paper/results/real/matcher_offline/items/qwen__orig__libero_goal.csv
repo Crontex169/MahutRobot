@@ -1,0 +1,11 @@
+method,set,sub,type,command,gold,pred,score
+qwen,orig,libero_goal,,dolabın orta çekmecesini aç,open the middle drawer of the cabinet,,0.0
+qwen,orig,libero_goal,,kaseyi ocağın üstüne koy,put the bowl on the stove,put the bowl on the plate,1.0
+qwen,orig,libero_goal,,şarap şişesini dolabın üstüne koy,put the wine bottle on top of the cabinet,put the bowl on the plate,1.0
+qwen,orig,libero_goal,,üst çekmeceyi aç ve kaseyi içine koy,open the top drawer and put the bowl inside,open the top drawer and put the bowl inside,1.0
+qwen,orig,libero_goal,,kaseyi dolabın üstüne koy,put the bowl on top of the cabinet,put the bowl on top of the cabinet,1.0
+qwen,orig,libero_goal,,tabağı ocağın önüne it,push the plate to the front of the stove,open the top drawer and put the bowl inside,1.0
+qwen,orig,libero_goal,,krem peyniri kasenin içine koy,put the cream cheese in the bowl,put the cream cheese in the bowl,1.0
+qwen,orig,libero_goal,,ocağı aç,turn on the stove,put the bowl on the plate,1.0
+qwen,orig,libero_goal,,kaseyi tabağın üstüne koy,put the bowl on the plate,put the bowl on top of the cabinet,1.0
+qwen,orig,libero_goal,,şarap şişesini rafa koy,put the wine bottle on the rack,put the bowl on the plate,1.0

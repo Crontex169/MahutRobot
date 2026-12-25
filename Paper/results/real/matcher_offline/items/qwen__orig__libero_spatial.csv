@@ -1,0 +1,11 @@
+method,set,sub,type,command,gold,pred,score
+qwen,orig,libero_spatial,,tabakla sufle kabının arasındaki siyah kaseyi al ve tabağın üstüne koy,pick up the black bowl between the plate and the ramekin and place it on the plate,pick up the black bowl from table center and place it on the plate,1.0
+qwen,orig,libero_spatial,,sufle kabının yanındaki siyah kaseyi al ve tabağın üstüne koy,pick up the black bowl next to the ramekin and place it on the plate,pick up the black bowl next to the cookie box and place it on the plate,1.0
+qwen,orig,libero_spatial,,masanın ortasındaki siyah kaseyi al ve tabağın üstüne koy,pick up the black bowl from table center and place it on the plate,pick up the black bowl next to the plate and place it on the plate,1.0
+qwen,orig,libero_spatial,,kurabiye kutusunun üstündeki siyah kaseyi al ve tabağın üstüne koy,pick up the black bowl on the cookie box and place it on the plate,,0.0
+qwen,orig,libero_spatial,,ahşap dolabın üst çekmecesindeki siyah kaseyi al ve tabağın üstüne koy,pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate,pick up the black bowl on the wooden cabinet and place it on the plate,1.0
+qwen,orig,libero_spatial,,sufle kabının üstündeki siyah kaseyi al ve tabağın üstüne koy,pick up the black bowl on the ramekin and place it on the plate,pick up the black bowl on the wooden cabinet and place it on the plate,1.0
+qwen,orig,libero_spatial,,kurabiye kutusunun yanındaki siyah kaseyi al ve tabağın üstüne koy,pick up the black bowl next to the cookie box and place it on the plate,pick up the black bowl next to the cookie box and place it on the plate,1.0
+qwen,orig,libero_spatial,,ocağın üstündeki siyah kaseyi al ve tabağın üstüne koy,pick up the black bowl on the stove and place it on the plate,pick up the black bowl on the wooden cabinet and place it on the plate,1.0
+qwen,orig,libero_spatial,,tabağın yanındaki siyah kaseyi al ve tabağın üstüne koy,pick up the black bowl next to the plate and place it on the plate,pick up the black bowl next to the cookie box and place it on the plate,1.0
+qwen,orig,libero_spatial,,ahşap dolabın üstündeki siyah kaseyi al ve tabağın üstüne koy,pick up the black bowl on the wooden cabinet and place it on the plate,pick up the black bowl on the wooden cabinet and place it on the plate,1.0

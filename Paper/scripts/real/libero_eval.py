@@ -14,6 +14,8 @@ Arms (--arm):
   K9     wrong instruction (baseline)    data/real/<suite>_tr_wrong.json (Turkish of another task)
   K9en   wrong instruction, English      data/real/<suite>_en_wrong.json
   SC_<c> one English word changed        structral_change_test/sim/<suite>_SC_<c>.json (c = verb, noun, function, please)
+  PARA_EN / PARA_TR  LIBERO-Para paraphrase (English / Turkish), a different one per episode:
+         data/real/para/<suite>_para_{en,tr}.json maps a task to a list; episode i (init state i) gets item i
   empty  empty instruction ("")
   OS     oracle swap: Turkish image-token key/values, English word/state key/values (see patch_model)
   FL<k>  English word embeddings pooled to k = 4, 8, 16 tokens (see patch_model)
@@ -39,6 +41,11 @@ MAPPINGS = {
     **{f"K2_{b}": f"data/real/tr2en/{{suite}}_{b}.json" for b in BACKENDS},
     # one-word English changes, made by structral_change_test/make_sim_arms.py
     **{f"SC_{c}": f"structral_change_test/sim/{{suite}}_SC_{c}.json" for c in ("verb", "noun", "function", "please")},
+    # LIBERO-Para (Goal only): one paraphrase per episode, made by para_sample.py
+    "PARA_EN": "data/real/para/{suite}_para_en.json",
+    "PARA_TR": "data/real/para/{suite}_para_tr.json",
+    "PARA_TR2EN": "data/real/para/{suite}_para_tr2en.json",  # para_arms.py: NLLB TR -> EN
+    "PARA_MATCH": "data/real/para/{suite}_para_match.json",  # para_arms.py: LaBSE matcher, nearest training sentence
     "K9": "data/real/{suite}_tr_wrong.json",
     "K9en": "data/real/{suite}_en_wrong.json",
     "empty": "",
@@ -46,23 +53,46 @@ MAPPINGS = {
 MODEL_ARMS = ("OS", "FL4", "FL8", "FL16")  # model-side arms, see patch_model; env instruction stays English
 
 
-def patch_instruction(mapping):
-    """Replace the LiberoEnv task instruction. mapping None: leave as is, {}: empty instruction."""
-    if mapping is None:
+def patch_instruction(mapping, pin_init=False):
+    """Replace the LiberoEnv task instruction. mapping None: leave as is, {}: empty instruction.
+    A list value gives one instruction per episode: episode i gets item i.
+    pin_init: episode i loads init state i (as vla_adapter_eval.py), so arms are paired episode by episode.
+
+    LiberoEnv.reset is also called by LiberoEnv.step and by gym's SAME_STEP autoreset when an episode ends,
+    and every call advances init_state_id. Only the eval loop's reset passes a seed, so only seeded resets
+    count as episode starts."""
+    if mapping is None and not pin_init:
         return
     from lerobot.envs import libero as L
 
-    original = L.LiberoEnv._make_envs_task
+    original, original_reset = L.LiberoEnv._make_envs_task, L.LiberoEnv.reset
 
     def patched(self, task_suite, task_id=0):
         result = original(self, task_suite, task_id)
         en = self.task_description
         # KeyError on a missing entry on purpose: no silent fallback to English
         self.task_description = "" if mapping == {} else mapping[en]
+        if isinstance(self.task_description, list):
+            self._per_episode, self.task_description = self.task_description, None
+            return result
         print(f"[instruction] {en!r} -> {self.task_description!r}", flush=True)
         return result
 
-    L.LiberoEnv._make_envs_task = patched
+    def reset(self, seed=None, **kwargs):
+        if seed is not None:  # a real episode start (auto-resets after an episode pass no seed)
+            ep = self._episode = getattr(self, "_episode", -1) + 1
+            assert self._reset_stride == 1, "per-episode pinning assumes --batch 1"
+            if pin_init:
+                self.init_state_id = ep
+            if getattr(self, "_per_episode", None) is not None:
+                # IndexError past the list on purpose: more episodes than paraphrases is a setup error
+                self.task_description = self._per_episode[ep]
+            print(f"[instruction] episode {ep} init {self.init_state_id} -> {self.task_description!r}", flush=True)
+        return original_reset(self, seed=seed, **kwargs)
+
+    if mapping is not None:
+        L.LiberoEnv._make_envs_task = patched
+    L.LiberoEnv.reset = reset
 
 
 def patch_model(arm, suite):
@@ -146,11 +176,12 @@ def main():
     ap.add_argument("--batch", type=int, default=1)
     ap.add_argument("--seed", type=int, default=1000)
     ap.add_argument("--out-root", default="results/real/libero", help="relative to Paper/")
+    ap.add_argument("--pin-init", action="store_true", help="episode i = init state i (pairs arms; batch 1)")
     args, extra = ap.parse_known_args()
 
     path = MAPPINGS.get(args.arm)
     mapping = None if path is None else {} if path == "" else json.load(open(os.path.join(ROOT, path.format(suite=args.suite)), encoding="utf-8"))
-    patch_instruction(mapping)
+    patch_instruction(mapping, args.pin_init)
     patch_model(args.arm, args.suite)
 
     out_dir = os.path.join(ROOT, args.out_root,

@@ -1,0 +1,10 @@
+method,set,sub,type,command,gold,pred,score
+labse,langgap_en,libero_goal,,put the wine bottle on the stove,,put the wine bottle on the rack,0.9373
+labse,langgap_en,libero_goal,,put the cream cheese on the stove,,put the cream cheese in the bowl,0.8972
+labse,langgap_en,libero_goal,,put the cream cheese on top of the cabinet,,put the bowl on top of the cabinet,0.8504
+labse,langgap_en,libero_goal,,put the wine bottle on the plate,,put the wine bottle on the rack,0.955
+labse,langgap_en,libero_goal,,put the cream cheese on the plate,,put the cream cheese in the bowl,0.885
+labse,langgap_en,libero_goal,,open the top drawer and put the cream cheese inside,,open the top drawer and put the bowl inside,0.8779
+labse,langgap_en,libero_goal,,open the bottom drawer of the cabinet,,open the middle drawer of the cabinet,0.8591
+labse,langgap_en,libero_goal,,put the bowl in front of the stove,,push the plate to the front of the stove,0.8668
+labse,langgap_en,libero_goal,,put the wine bottle in front of the stove,,put the wine bottle on top of the cabinet,0.857

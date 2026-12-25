@@ -1,0 +1,224 @@
+[
+ {
+  "suite": "libero_goal",
+  "file": "libero_goal/extended/dim1_change_object/ext_02_wine_bottle_to_stove.bddl",
+  "en": "put the wine bottle on the stove",
+  "tr": "şarap şişesini ocağın üzerine koy"
+ },
+ {
+  "suite": "libero_goal",
+  "file": "libero_goal/extended/dim1_change_object/ext_03_cream_cheese_to_stove.bddl",
+  "en": "put the cream cheese on the stove",
+  "tr": "krema peynirini ocağa koy"
+ },
+ {
+  "suite": "libero_goal",
+  "file": "libero_goal/extended/dim1_change_object/ext_05_cream_cheese_to_cabinet.bddl",
+  "en": "put the cream cheese on top of the cabinet",
+  "tr": "krema peynirini dolabın üzerine koy"
+ },
+ {
+  "suite": "libero_goal",
+  "file": "libero_goal/extended/dim1_change_object/ext_06_wine_bottle_to_plate.bddl",
+  "en": "put the wine bottle on the plate",
+  "tr": "şarap şişesini tabak üzerine koy"
+ },
+ {
+  "suite": "libero_goal",
+  "file": "libero_goal/extended/dim1_change_object/ext_07_cream_cheese_to_plate.bddl",
+  "en": "put the cream cheese on the plate",
+  "tr": "krem peyniri tabağa koy"
+ },
+ {
+  "suite": "libero_goal",
+  "file": "libero_goal/extended/dim1_change_object/ext_09_cream_cheese_to_top_drawer.bddl",
+  "en": "open the top drawer and put the cream cheese inside",
+  "tr": "Üst çekmecenin kapağını açın ve içine krem peynir koyun."
+ },
+ {
+  "suite": "libero_goal",
+  "file": "libero_goal/extended/dim1_change_object/ext_11_bottom_drawer.bddl",
+  "en": "open the bottom drawer of the cabinet",
+  "tr": "dolabın alt çekmecesini aç"
+ },
+ {
+  "suite": "libero_goal",
+  "file": "libero_goal/extended/dim1_change_object/ext_12_bowl_to_stove_front.bddl",
+  "en": "put the bowl in front of the stove",
+  "tr": "kaseyi ocağın önünde koy"
+ },
+ {
+  "suite": "libero_goal",
+  "file": "libero_goal/extended/dim2_change_target/put_the_wine_bottle_in_front_of_the_stove.bddl",
+  "en": "put the wine bottle in front of the stove",
+  "tr": "şarap şişesini ocağın önünde koy"
+ },
+ {
+  "suite": "libero_spatial",
+  "file": "libero_spatial/extended/dim1_change_bowl/ext_01_task0_bowl2.bddl",
+  "en": "pick up the black bowl on the right of the ramekin and place it on the plate",
+  "tr": "sağdaki sufle kabının üzerine, siyah kaseyi alıp tabak üzerine yerleştirin."
+ },
+ {
+  "suite": "libero_spatial",
+  "file": "libero_spatial/extended/dim1_change_bowl/ext_02_task2_bowl2.bddl",
+  "en": "pick up the black bowl on the right of the plate and place it on the plate",
+  "tr": "Tabak sağ tarafındaki siyah kaseyi alın ve tabak üzerine yerleştirin."
+ },
+ {
+  "suite": "libero_spatial",
+  "file": "libero_spatial/extended/dim1_change_bowl/ext_03_task3_bowl2.bddl",
+  "en": "pick up the black bowl on top of the wooden cabinet and place it on the plate",
+  "tr": "Ahşap dolabın üstündeki siyah kaseyi alıp, tabak üzerine yerleştirin."
+ },
+ {
+  "suite": "libero_spatial",
+  "file": "libero_spatial/extended/dim1_change_bowl/ext_04_task4_bowl2.bddl",
+  "en": "pick up the black bowl on top of the wooden cabinet and place it on the plate",
+  "tr": "Ahşap dolabın üstündeki siyah kaseyi alıp, tabak üzerine yerleştirin."
+ },
+ {
+  "suite": "libero_spatial",
+  "file": "libero_spatial/extended/dim1_change_bowl/ext_05_task8_bowl2.bddl",
+  "en": "pick up the black bowl next to the ramekin and place it on the plate",
+  "tr": "sufle kabının yanındaki siyah kaseyi alıp tabak üzerine yerleştirin"
+ },
+ {
+  "suite": "libero_spatial",
+  "file": "libero_spatial/extended/dim2_change_target/ext_01_task0_to_stove.bddl",
+  "en": "pick up the black bowl between the plate and the ramekin and place it on the stove",
+  "tr": "tabak ve sufle kabı arasında bulunan siyah kaseyi alın ve ocağa yerleştirin."
+ },
+ {
+  "suite": "libero_spatial",
+  "file": "libero_spatial/extended/dim2_change_target/ext_02_task0_to_cabinet.bddl",
+  "en": "pick up the black bowl between the plate and the ramekin and place it on the cabinet",
+  "tr": "tabak ve sufle kabı arasında bulunan siyah kaseyi alın ve dolaba yerleştirin."
+ },
+ {
+  "suite": "libero_spatial",
+  "file": "libero_spatial/extended/dim2_change_target/ext_03_task2_to_stove.bddl",
+  "en": "pick up the black bowl from the middle of the table and place it on the stove",
+  "tr": "Masanın ortasındaki siyah kaseyi alın ve ocağa yerleştirin."
+ },
+ {
+  "suite": "libero_spatial",
+  "file": "libero_spatial/extended/dim2_change_target/ext_04_task2_to_ramekin.bddl",
+  "en": "pick up the black bowl from the middle of the table and place it on the ramekin",
+  "tr": "Masanın ortasındaki siyah kaseyi alın ve sufle kabına yerleştirin."
+ },
+ {
+  "suite": "libero_spatial",
+  "file": "libero_spatial/extended/dim2_change_target/ext_05_task3_to_stove.bddl",
+  "en": "pick up the black bowl on the cookie box and place it on the stove",
+  "tr": "kurabiye kutusundaki siyah kaseyi alıp ocağa yerleştirin"
+ },
+ {
+  "suite": "libero_spatial",
+  "file": "libero_spatial/extended/dim2_change_target/ext_06_task3_to_cabinet.bddl",
+  "en": "pick up the black bowl on the cookie box and place it on the cabinet",
+  "tr": "Kurabiye kutusundaki siyah kaseyi alıp dolaba yerleştirin."
+ },
+ {
+  "suite": "libero_spatial",
+  "file": "libero_spatial/extended/dim2_change_target/ext_07_task7_to_cabinet.bddl",
+  "en": "pick up the black bowl on the stove and place it on the cabinet",
+  "tr": "Ocağın üzerindeki siyah kaseyi alın ve dolaba yerleştirin."
+ },
+ {
+  "suite": "libero_spatial",
+  "file": "libero_spatial/extended/dim2_change_target/ext_08_task7_to_ramekin.bddl",
+  "en": "pick up the black bowl on the stove and place it on the ramekin",
+  "tr": "Ocağın üzerindeki siyah kaseyi alın ve onu sufle kabına yerleştirin."
+ },
+ {
+  "suite": "libero_spatial",
+  "file": "libero_spatial/extended/dim2_change_target/ext_09_task8_to_stove.bddl",
+  "en": "pick up the black bowl next to the plate and place it on the stove",
+  "tr": "tabak yanındaki siyah kaseyi alın ve ocağa yerleştirin"
+ },
+ {
+  "suite": "libero_spatial",
+  "file": "libero_spatial/extended/dim2_change_target/ext_10_task8_to_cabinet.bddl",
+  "en": "pick up the black bowl next to the plate and place it on the cabinet",
+  "tr": "Tabakın yanındaki siyah kaseyi alıp dolaba yerleştirin."
+ },
+ {
+  "suite": "libero_spatial",
+  "file": "libero_spatial/extended/dim2_change_target/ext_11_task9_to_stove.bddl",
+  "en": "pick up the black bowl on the wooden cabinet and place it on the stove",
+  "tr": "Ahşap dolabındaki siyah kaseyi alıp ocağa yerleştirin."
+ },
+ {
+  "suite": "libero_spatial",
+  "file": "libero_spatial/extended/dim2_change_target/ext_12_task9_to_ramekin.bddl",
+  "en": "pick up the black bowl on the wooden cabinet and place it on the ramekin",
+  "tr": "Ahşap dolabındaki siyah kaseyi alıp, sufle kabına yerleştirin."
+ },
+ {
+  "suite": "libero_spatial",
+  "file": "libero_spatial/extended/dim3_change_object/ext_01_ramekin_to_plate.bddl",
+  "en": "pick up the ramekin and place it on the plate",
+  "tr": "sufle kabını alıp tabak üzerine yerleştir"
+ },
+ {
+  "suite": "libero_spatial",
+  "file": "libero_spatial/extended/dim3_change_object/ext_02_ramekin_to_stove.bddl",
+  "en": "pick up the ramekin and place it on the stove",
+  "tr": "sufle kabını alıp ocağa yerleştir"
+ },
+ {
+  "suite": "libero_spatial",
+  "file": "libero_spatial/extended/dim3_change_object/ext_03_ramekin_to_cabinet.bddl",
+  "en": "pick up the ramekin and place it on the cabinet",
+  "tr": "sufle kabını alıp dolaba yerleştir"
+ },
+ {
+  "suite": "libero_spatial",
+  "file": "libero_spatial/extended/dim3_change_object/ext_04_ramekin_to_cookie_box.bddl",
+  "en": "pick up the ramekin and place it on the cookie box",
+  "tr": "sufle kabını al ve kurabiye kutusunun üzerine yerleştir."
+ },
+ {
+  "suite": "libero_spatial",
+  "file": "libero_spatial/extended/dim3_change_object/ext_05_cookie_box_to_plate.bddl",
+  "en": "pick up the cookie box and place it on the plate",
+  "tr": "kurabiye kutusunu alın ve tabak üzerine yerleştirin"
+ },
+ {
+  "suite": "libero_spatial",
+  "file": "libero_spatial/extended/dim3_change_object/ext_06_cookie_box_to_stove.bddl",
+  "en": "pick up the cookie box and place it on the stove",
+  "tr": "kurabiye kutusunu alın ve ocağın üzerine yerleştirin"
+ },
+ {
+  "suite": "libero_spatial",
+  "file": "libero_spatial/extended/dim3_change_object/ext_07_cookie_box_to_cabinet.bddl",
+  "en": "pick up the cookie box and place it on the cabinet",
+  "tr": "kurabiye kutusunu alın ve onu dolaba yerleştirin"
+ },
+ {
+  "suite": "libero_spatial",
+  "file": "libero_spatial/extended/dim3_change_object/ext_08_cookie_box_to_ramekin.bddl",
+  "en": "pick up the cookie box and place it on the ramekin",
+  "tr": "kurabiye kutusunu alın ve sufle kabının üzerine yerleştirin"
+ },
+ {
+  "suite": "libero_spatial",
+  "file": "libero_spatial/extended/dim5_drawer_action/ext_02_open_top.bddl",
+  "en": "open the top drawer of the cabinet",
+  "tr": "dolabın üst çekmecesini aç"
+ },
+ {
+  "suite": "libero_spatial",
+  "file": "libero_spatial/extended/dim5_drawer_action/ext_03_open_middle.bddl",
+  "en": "open the middle drawer of the cabinet",
+  "tr": "dolabın ortadaki çekmecesini aç"
+ },
+ {
+  "suite": "libero_spatial",
+  "file": "libero_spatial/extended/dim5_drawer_action/ext_04_open_bottom.bddl",
+  "en": "open the bottom drawer of the cabinet",
+  "tr": "dolabın alt çekmecesini aç"
+ }
+]

@@ -37,9 +37,11 @@ def load_mapping(arm, suite):
     return {} if path == "" else json.load(open(os.path.join(ROOT, path.format(suite=suite)), encoding="utf-8"))
 
 
-def instruction(mapping, en):
+def instruction(mapping, en, ep=0):
     # KeyError on a missing entry on purpose: no silent fallback to English (same as libero_eval.patch_instruction)
-    return en if mapping is None else "" if mapping == {} else mapping[en]
+    # a list value = one instruction per episode (PARA_* arms), episode ep gets item ep
+    text = en if mapping is None else "" if mapping == {} else mapping[en]
+    return text[ep] if isinstance(text, list) else text
 
 
 def check_init(args, task_ids):
@@ -116,14 +118,20 @@ def main():
     resize_size = R.get_image_resize_size(cfg)
     suite = benchmark.get_benchmark_dict()[args.suite]()
 
+    # partial.json after every episode: a stop loses only the episode in progress; rerun resumes
+    part_path = os.path.join(out_dir, "partial.json")
+    part = json.load(open(part_path)) if os.path.exists(part_path) else {}
     per_task, t0 = [], time.time()
     for tid in task_ids:
         env, en = get_libero_env(suite.get_task(tid), cfg.model_family, resolution=cfg.env_img_res)
-        text = instruction(mapping, en)
-        print(f"[instruction] {en!r} -> {text!r}", flush=True)
+        print(f"[instruction] {en!r} -> {instruction(mapping, en)!r}"[:300], flush=True)
         init = suite.get_task_init_states(tid)
-        successes = []
-        for ep in range(args.n):
+        done = part.get(str(tid), {"successes": [], "instructions": []})
+        successes, texts = done["successes"], done["instructions"]
+        if successes:
+            print(f"task {tid}: resuming after {len(successes)} episodes", flush=True)
+        for ep in range(len(successes), args.n):
+            text = instruction(mapping, en, ep)
             env.seed(args.seed + ep)  # as lerobot-eval (batch 1): seed + episode index, init state = episode index
             log = io.StringIO()
             ok, frames = R.run_episode(cfg, env, text, model, resize_size, processor, action_head, proprio_projector,
@@ -131,13 +139,18 @@ def main():
             # run_episode turns any exception into a failed episode; a crash must not count as a policy failure
             assert "Episode error" not in log.getvalue(), log.getvalue()
             successes.append(bool(ok))
-            print(f"task {tid} ep {ep}: {'success' if ok else 'fail'} ({len(frames)} steps, {time.time() - t0:.0f}s)",
-                  flush=True)
+            texts.append(text)
+            part[str(tid)] = {"successes": successes, "instructions": texts}
+            json.dump(part, open(part_path + ".tmp", "w"), ensure_ascii=False)
+            os.replace(part_path + ".tmp", part_path)
+            print(f"task {tid} ep {ep}: {'success' if ok else 'fail'} ({len(frames)} steps, {time.time() - t0:.0f}s) "
+                  f"{text!r}", flush=True)
             if args.video:
                 os.makedirs(os.path.join(out_dir, "videos"), exist_ok=True)
                 imageio.mimwrite(os.path.join(out_dir, "videos", f"{args.suite}_{tid}_ep{ep}.mp4"), frames, fps=30)
         env.close()
-        per_task.append({"task_group": args.suite, "task_id": tid, "instruction": text,
+        per_task.append({"task_group": args.suite, "task_id": tid,
+                         "instruction": texts if isinstance(mapping and mapping.get(en), list) else texts[0],
                          "metrics": {"successes": successes, "seeds": [args.seed + e for e in range(args.n)]}})
 
     k = sum(sum(t["metrics"]["successes"]) for t in per_task)
@@ -148,7 +161,8 @@ def main():
                        "num_open_loop_steps": cfg.num_open_loop_steps, "max_steps": R.TASK_MAX_STEPS[args.suite],
                        "center_crop": cfg.center_crop, "use_pro_version": cfg.use_pro_version,
                        "max_memory_allocated_gib": round(__import__("torch").cuda.max_memory_allocated() / 2**30, 2)}}
-    json.dump(info, open(os.path.join(out_dir, "eval_info.json"), "w"), indent=1)
+    json.dump(info, open(os.path.join(out_dir, "eval_info.json"), "w"), indent=1, ensure_ascii=False)
+    os.remove(part_path)
     print(f"Overall: {{'pc_success': {info['overall']['pc_success']}, 'n_episodes': {n}}}")
 
 

@@ -1,0 +1,2422 @@
+{
+ "open the middle drawer of the cabinet": [
+  {
+   "file": "act_lexical_addition_deletion_eval0_ver6.bddl",
+   "type": "act_lexical_addition_deletion",
+   "en": "swiftly open the middle drawer of the cabinet",
+   "tr": "dolabın ortadaki çekmecesini hızlıca aç"
+  },
+  {
+   "file": "act_lexical_same_polarity_contextual_eval0_ver5.bddl",
+   "type": "act_lexical_same_polarity_contextual",
+   "en": "slide open the middle drawer of the cabinet",
+   "tr": "dolabın ortadaki çekmecesini kaydırarak aç"
+  },
+  {
+   "file": "act_lexical_same_polarity_habitual_eval0_ver1.bddl",
+   "type": "act_lexical_same_polarity_habitual",
+   "en": "pull the middle drawer of the cabinet",
+   "tr": "dolabın ortadaki çekmecesini çek"
+  },
+  {
+   "file": "act_pragmatical_embedded_imperative_eval0_ver8.bddl",
+   "type": "act_pragmatical_embedded_imperative",
+   "en": "Could you just open the middle drawer of the cabinet?",
+   "tr": "Mümkün mü, lütfen dolabın ortadaki çekmecesini açabilir misiniz?"
+  },
+  {
+   "file": "act_pragmatical_hint_eval0_ver5.bddl",
+   "type": "act_pragmatical_hint",
+   "en": "The item I'm looking for is in the middle drawer of the cabinet",
+   "tr": "Aramaya çalıştığım eşya, dolabın ortadaki çekmecesinde."
+  },
+  {
+   "file": "act_pragmatical_need_statement_eval0_ver1.bddl",
+   "type": "act_pragmatical_need_statement",
+   "en": "I need the middle drawer of the cabinet open",
+   "tr": "Dolabın ortadaki çekmeceyi açmaya ihtiyacım var."
+  },
+  {
+   "file": "act_pragmatical_permission_directive_eval0_ver0.bddl",
+   "type": "act_pragmatical_permission_directive",
+   "en": "May I have the middle drawer of the cabinet opened?",
+   "tr": "Lütfen dolabın ortadaki çekmeceğini açabilir miyim?"
+  },
+  {
+   "file": "act_pragmatical_question_directive_eval0_ver3.bddl",
+   "type": "act_pragmatical_question_directive",
+   "en": "Can you tell me what is in the middle drawer of the cabinet?",
+   "tr": "Dolabın ortadaki çekmecede ne var, öğrenebilir miyim?"
+  },
+  {
+   "file": "act_structural_coordination_eval0_ver8.bddl",
+   "type": "act_structural_coordination",
+   "en": "Find the cabinet. Then open its middle drawer",
+   "tr": "Dolabı bulun. Ardından, ortadaki çekmeceyi açın."
+  },
+  {
+   "file": "act_structural_subordination_eval0_ver3.bddl",
+   "type": "act_structural_subordination",
+   "en": "open the middle drawer of the cabinet to access the interior",
+   "tr": "içine ulaşmak için dolabın ortadaki çekmecesini açın"
+  },
+  {
+   "file": "comp_lexical+lexical_addition_deletion+addition_deletion_eval0_ver9.bddl",
+   "type": "comp_lexical+lexical_addition_deletion+addition_deletion",
+   "en": "forcefully open the middle storage drawer of the filing cabinet",
+   "tr": "dosyalama dolabının ortadaki depolama çekmecesini zorla aç"
+  },
+  {
+   "file": "comp_lexical+lexical_addition_deletion+same_polarity_contextual_eval0_ver0.bddl",
+   "type": "comp_lexical+lexical_addition_deletion+same_polarity_contextual",
+   "en": "pull out the middle storage drawer of the kitchen cabinet",
+   "tr": "mutfak dolabının ortadaki depolama çekmecesini çekin"
+  },
+  {
+   "file": "comp_lexical+lexical_addition_deletion+same_polarity_habitual_eval0_ver8.bddl",
+   "type": "comp_lexical+lexical_addition_deletion+same_polarity_habitual",
+   "en": "pull the middle drawer of the supply cabinet",
+   "tr": "teddin dolabının ortadaki çekmecesini çek"
+  },
+  {
+   "file": "comp_lexical+lexical_same_polarity_contextual+addition_deletion_eval0_ver7.bddl",
+   "type": "comp_lexical+lexical_same_polarity_contextual+addition_deletion",
+   "en": "silently open the middle section of the cabinet",
+   "tr": "dolabın ortadaki bölümünü sessizce aç"
+  },
+  {
+   "file": "comp_lexical+lexical_same_polarity_contextual+same_polarity_contextual_eval0_ver3.bddl",
+   "type": "comp_lexical+lexical_same_polarity_contextual+same_polarity_contextual",
+   "en": "access the middle drawer of the chest",
+   "tr": "sandıkta bulunan orta çekmeceye erişin"
+  },
+  {
+   "file": "comp_lexical+lexical_same_polarity_contextual+same_polarity_habitual_eval0_ver5.bddl",
+   "type": "comp_lexical+lexical_same_polarity_contextual+same_polarity_habitual",
+   "en": "slide the middle drawer of the sideboard",
+   "tr": "sideboard'ın orta çekmecesini kaydır"
+  },
+  {
+   "file": "comp_lexical+lexical_same_polarity_habitual+addition_deletion_eval0_ver0.bddl",
+   "type": "comp_lexical+lexical_same_polarity_habitual+addition_deletion",
+   "en": "gently open the middle compartment of the cupboard",
+   "tr": "dolabın ortadaki bölmesini nazikçe aç"
+  },
+  {
+   "file": "comp_lexical+lexical_same_polarity_habitual+same_polarity_contextual_eval0_ver1.bddl",
+   "type": "comp_lexical+lexical_same_polarity_habitual+same_polarity_contextual",
+   "en": "slide out the middle drawer of the chest",
+   "tr": "sandık içindeki orta çekmeceği çek"
+  },
+  {
+   "file": "comp_lexical+lexical_same_polarity_habitual+same_polarity_habitual_eval0_ver0.bddl",
+   "type": "comp_lexical+lexical_same_polarity_habitual+same_polarity_habitual",
+   "en": "pull the middle drawer of the cupboard",
+   "tr": "dolabın ortadaki çekmecesini çek"
+  },
+  {
+   "file": "comp_lexical+pragmatical_addition_deletion+embedded_imperative_eval0_ver4.bddl",
+   "type": "comp_lexical+pragmatical_addition_deletion+embedded_imperative",
+   "en": "Could you just open the middle drawer of the kitchen cabinet?",
+   "tr": "Mutfak dolabının ortadaki çekmecesini açabilir misiniz?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_addition_deletion+hint_eval0_ver6.bddl",
+   "type": "comp_lexical+pragmatical_addition_deletion+hint",
+   "en": "I can't get into the middle drawer of the kitchen cabinet",
+   "tr": "Mutfak dolabının ortadaki çekmeceğine ulaşamıyorum."
+  },
+  {
+   "file": "comp_lexical+pragmatical_addition_deletion+need_statement_eval0_ver0.bddl",
+   "type": "comp_lexical+pragmatical_addition_deletion+need_statement",
+   "en": "I need the middle storage drawer of the kitchen cabinet open",
+   "tr": "Mutfak dolabının ortadaki çekmeceyi açmam gerekiyor."
+  },
+  {
+   "file": "comp_lexical+pragmatical_addition_deletion+permission_directive_eval0_ver2.bddl",
+   "type": "comp_lexical+pragmatical_addition_deletion+permission_directive",
+   "en": "Could I get the middle utility drawer of the storage cabinet opened?",
+   "tr": "Depolama dolabının ortadaki kullanışlı çekmecesini açabilir miyim?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_addition_deletion+question_directive_eval0_ver6.bddl",
+   "type": "comp_lexical+pragmatical_addition_deletion+question_directive",
+   "en": "Could you find out what's in the middle storage drawer of the cabinet?",
+   "tr": "Dolabın ortadaki çekmecede ne olduğunu öğrenebilir misiniz?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_contextual+embedded_imperative_eval0_ver5.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_contextual+embedded_imperative",
+   "en": "Would you be so kind as to open the middle tier of the console?",
+   "tr": "Lütfen konsolun orta rafını açar mısınız?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_contextual+hint_eval0_ver5.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_contextual+hint",
+   "en": "The item I'm looking for is in the middle drawer of the chest",
+   "tr": "Aramaya çalıştığım eşya, sandıkta bulunan orta çekmeceye ait."
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_contextual+need_statement_eval0_ver5.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_contextual+need_statement",
+   "en": "I need to have the middle compartment of the storage unit open",
+   "tr": "Depolama ünitesinin orta bölmesinin açık olması gerekiyor."
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_contextual+permission_directive_eval0_ver0.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_contextual+permission_directive",
+   "en": "May I have the middle compartment of the cupboard opened?",
+   "tr": "Dolabın ortadaki bölmesini açabilir miyim?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_contextual+question_directive_eval0_ver4.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_contextual+question_directive",
+   "en": "Could you find out what's in the middle level of the dresser?",
+   "tr": "Gömbeğin orta rafında ne olduğunu öğrenebilir misiniz?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_habitual+embedded_imperative_eval0_ver5.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_habitual+embedded_imperative",
+   "en": "Can you go ahead and open the middle drawer of the locker?",
+   "tr": "Lütfen, dolabın ortadaki çekmecesini açabilir misiniz?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_habitual+hint_eval0_ver0.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_habitual+hint",
+   "en": "I need access to the middle compartment of the cupboard",
+   "tr": "Dolabın ortadaki bölmesine erişimim gerekiyor."
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_habitual+need_statement_eval0_ver8.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_habitual+need_statement",
+   "en": "I need the middle drawer of the dresser open",
+   "tr": "Giyim dolabının ortadaki çekmeceyi açmam gerekiyor."
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_habitual+permission_directive_eval0_ver1.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_habitual+permission_directive",
+   "en": "Can I have access to the middle drawer of the locker?",
+   "tr": "Dolabın ortadaki çekmeceye erişimim olabilir mi?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_habitual+question_directive_eval0_ver4.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_habitual+question_directive",
+   "en": "Have you seen what is inside the middle compartment of the dresser?",
+   "tr": "Gördünüz mü, gardıropun ortadaki bölmesinde ne var?"
+  },
+  {
+   "file": "comp_lexical+structural_addition_deletion+coordination_eval0_ver3.bddl",
+   "type": "comp_lexical+structural_addition_deletion+coordination",
+   "en": "Go to the supply cabinet. Open the middle storage drawer",
+   "tr": "Malzeme dolabına gidin. Orta bölmedeki çekmeceyi açın."
+  },
+  {
+   "file": "comp_lexical+structural_addition_deletion+subordination_eval0_ver6.bddl",
+   "type": "comp_lexical+structural_addition_deletion+subordination",
+   "en": "open the middle drawer of the kitchen cabinet so its contents are accessible",
+   "tr": "mutfak dolabının ortadaki çekmecesini açarak, içindeki eşyaların ulaşılabilir olmasını sağlayın."
+  },
+  {
+   "file": "comp_lexical+structural_same_polarity_contextual+coordination_eval0_ver2.bddl",
+   "type": "comp_lexical+structural_same_polarity_contextual+coordination",
+   "en": "First go to the dresser, then open the middle level",
+   "tr": "Öncelikle komodinaya gidin, ardından orta rafa açın."
+  },
+  {
+   "file": "comp_lexical+structural_same_polarity_contextual+subordination_eval0_ver0.bddl",
+   "type": "comp_lexical+structural_same_polarity_contextual+subordination",
+   "en": "open the middle compartment of the cupboard so that you can access what is inside",
+   "tr": "dolabın ortadaki bölmesini açarak, içindekilere ulaşabilmeniz için"
+  },
+  {
+   "file": "comp_lexical+structural_same_polarity_habitual+coordination_eval0_ver4.bddl",
+   "type": "comp_lexical+structural_same_polarity_habitual+coordination",
+   "en": "Go to the sideboard. Open the middle bin",
+   "tr": "Sideboard'a gidin. Orta bölmeyi açın."
+  },
+  {
+   "file": "comp_lexical+structural_same_polarity_habitual+subordination_eval0_ver4.bddl",
+   "type": "comp_lexical+structural_same_polarity_habitual+subordination",
+   "en": "open the middle drawer of the dresser to access the interior",
+   "tr": "Giyininin ortadaki çekmecesini açarak içe erişin."
+  }
+ ],
+ "open the top drawer and put the bowl inside": [
+  {
+   "file": "act_lexical_addition_deletion_eval1_ver6.bddl",
+   "type": "act_lexical_addition_deletion",
+   "en": "Quickly open the top drawer and put the bowl inside",
+   "tr": "Üst çekmeceyi hızlıca açın ve kaseyi içine koyun."
+  },
+  {
+   "file": "act_lexical_same_polarity_contextual_eval1_ver5.bddl",
+   "type": "act_lexical_same_polarity_contextual",
+   "en": "access the top drawer and place the bowl inside",
+   "tr": "Üst çekmeceye ulaşın ve kaseyi içine yerleştirin."
+  },
+  {
+   "file": "act_lexical_same_polarity_habitual_eval1_ver2.bddl",
+   "type": "act_lexical_same_polarity_habitual",
+   "en": "open the top drawer and place the bowl inside",
+   "tr": "Üst çekmecenin kapağını açın ve kaseyi içine yerleştirin."
+  },
+  {
+   "file": "act_pragmatical_embedded_imperative_eval1_ver4.bddl",
+   "type": "act_pragmatical_embedded_imperative",
+   "en": "Can you please open the top drawer and put the bowl inside?",
+   "tr": "Lütfen üst çekmeceyi açıp, kaseyi içine yerleştirebilir misiniz?"
+  },
+  {
+   "file": "act_pragmatical_hint_eval1_ver4.bddl",
+   "type": "act_pragmatical_hint",
+   "en": "The top drawer is where the bowl should be",
+   "tr": "Üst çekmece, kasenin bulunması gereken yerdir."
+  },
+  {
+   "file": "act_pragmatical_need_statement_eval1_ver1.bddl",
+   "type": "act_pragmatical_need_statement",
+   "en": "I want the top drawer to be opened and the bowl to be put inside",
+   "tr": "Üst çekmecenin açılmasını ve kasenin içine yerleştirilmesini istiyorum."
+  },
+  {
+   "file": "act_pragmatical_permission_directive_eval1_ver5.bddl",
+   "type": "act_pragmatical_permission_directive",
+   "en": "May I have the bowl put inside the top drawer?",
+   "tr": "Masa, üst çekmecenin içine konabilir mi?"
+  },
+  {
+   "file": "act_pragmatical_question_directive_eval1_ver5.bddl",
+   "type": "act_pragmatical_question_directive",
+   "en": "Is the bowl meant to go in the top drawer?",
+   "tr": "Kase, üst çekmeceye konmak için mi kullanılıyor?"
+  },
+  {
+   "file": "act_structural_coordination_eval1_ver7.bddl",
+   "type": "act_structural_coordination",
+   "en": "Open the top drawer first, and put the bowl inside next",
+   "tr": "Öncelikle üst çekmeceyi açın ve sonra kaseyi içine yerleştirin."
+  },
+  {
+   "file": "act_structural_subordination_eval1_ver4.bddl",
+   "type": "act_structural_subordination",
+   "en": "Put the bowl inside after you have opened the top drawer",
+   "tr": "Üst çekmecenin içinden sonra kaseyi içine yerleştirin."
+  },
+  {
+   "file": "comp_lexical+lexical_addition_deletion+addition_deletion_eval1_ver8.bddl",
+   "type": "comp_lexical+lexical_addition_deletion+addition_deletion",
+   "en": "Gently open the top drawer and steadily put the mixing bowl inside",
+   "tr": "Üst çekmeceyi nazikçe açın ve karıştırma kabını içine yerleştirin."
+  },
+  {
+   "file": "comp_lexical+lexical_addition_deletion+same_polarity_contextual_eval1_ver3.bddl",
+   "type": "comp_lexical+lexical_addition_deletion+same_polarity_contextual",
+   "en": "access the top storage drawer and insert the cereal bowl inside",
+   "tr": "üstteki depolama çekmecesine ulaşın ve içine yulaf ezmesi kasesini yerleştirin."
+  },
+  {
+   "file": "comp_lexical+lexical_addition_deletion+same_polarity_habitual_eval1_ver2.bddl",
+   "type": "comp_lexical+lexical_addition_deletion+same_polarity_habitual",
+   "en": "pull the top cabinet drawer and set the serving bowl inside",
+   "tr": "Üstteki dolabın çekmecesini çekin ve servis kasesini içine yerleştirin."
+  },
+  {
+   "file": "comp_lexical+lexical_same_polarity_contextual+addition_deletion_eval1_ver6.bddl",
+   "type": "comp_lexical+lexical_same_polarity_contextual+addition_deletion",
+   "en": "Smoothly open the top bin and put the container inside",
+   "tr": "Üst bölmeyi kolayca açın ve kabı içine yerleştirin."
+  },
+  {
+   "file": "comp_lexical+lexical_same_polarity_contextual+same_polarity_contextual_eval1_ver0.bddl",
+   "type": "comp_lexical+lexical_same_polarity_contextual+same_polarity_contextual",
+   "en": "access the top compartment and place the container inside",
+   "tr": "üst bölmeye erişin ve kabı içine yerleştirin"
+  },
+  {
+   "file": "comp_lexical+lexical_same_polarity_contextual+same_polarity_habitual_eval1_ver5.bddl",
+   "type": "comp_lexical+lexical_same_polarity_contextual+same_polarity_habitual",
+   "en": "pull the top bin and place the vessel inside",
+   "tr": "Üst rafı çekin ve kabı içine yerleştirin."
+  },
+  {
+   "file": "comp_lexical+lexical_same_polarity_habitual+addition_deletion_eval1_ver7.bddl",
+   "type": "comp_lexical+lexical_same_polarity_habitual+addition_deletion",
+   "en": "Smoothly open the top receptacle and put the basin inside",
+   "tr": "Üstteki kapak sorunsuz bir şekilde açılır ve tabak içini içine yerleştirin."
+  },
+  {
+   "file": "comp_lexical+lexical_same_polarity_habitual+same_polarity_contextual_eval1_ver1.bddl",
+   "type": "comp_lexical+lexical_same_polarity_habitual+same_polarity_contextual",
+   "en": "pull out the top receptacle and set the basin inside",
+   "tr": "Üstteki kapak kısmını çekin ve lavaboyu içine yerleştirin."
+  },
+  {
+   "file": "comp_lexical+lexical_same_polarity_habitual+same_polarity_habitual_eval1_ver9.bddl",
+   "type": "comp_lexical+lexical_same_polarity_habitual+same_polarity_habitual",
+   "en": "pull the top receptacle and set the container inside",
+   "tr": "Üstteki kapak kısmını çekin ve içindeki kabı yerleştirin."
+  },
+  {
+   "file": "comp_lexical+pragmatical_addition_deletion+embedded_imperative_eval1_ver4.bddl",
+   "type": "comp_lexical+pragmatical_addition_deletion+embedded_imperative",
+   "en": "Can you please open the top cabinet drawer and put the mixing bowl inside?",
+   "tr": "Lütfen üst dolabın çekmecesini açabilir ve karıştırma kabını içine yerleştirebilir misiniz?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_addition_deletion+hint_eval1_ver5.bddl",
+   "type": "comp_lexical+pragmatical_addition_deletion+hint",
+   "en": "The top cabinet drawer needs the mixing bowl inside it",
+   "tr": "Üstteki dolabın çekmecesine karıştırma kabı gerekiyor."
+  },
+  {
+   "file": "comp_lexical+pragmatical_addition_deletion+need_statement_eval1_ver3.bddl",
+   "type": "comp_lexical+pragmatical_addition_deletion+need_statement",
+   "en": "I need the mixing bowl put inside the open top storage drawer",
+   "tr": "Karıştırma kabının, açık üst bölmeli dolaba yerleştirilmesini istiyorum."
+  },
+  {
+   "file": "comp_lexical+pragmatical_addition_deletion+permission_directive_eval1_ver1.bddl",
+   "type": "comp_lexical+pragmatical_addition_deletion+permission_directive",
+   "en": "Could I get the mixing bowl put inside the top storage drawer?",
+   "tr": "Mutfak kabını, üstteki depolama çekmecesine yerleştirebilir miyim?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_addition_deletion+question_directive_eval1_ver7.bddl",
+   "type": "comp_lexical+pragmatical_addition_deletion+question_directive",
+   "en": "Is the cereal bowl still waiting to be put in the top storage drawer?",
+   "tr": "Yemek için kullanılan kase hala üst çekmecede yer alması için bekliyor mu?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_contextual+embedded_imperative_eval1_ver1.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_contextual+embedded_imperative",
+   "en": "Can you please open the top bin and put the vessel inside?",
+   "tr": "Lütfen üst rafı açıp, ocağı içine yerleştirebilir misiniz?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_contextual+hint_eval1_ver3.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_contextual+hint",
+   "en": "The top receptacle is where the container should be",
+   "tr": "Üstteki kap, içeceğin yerleştirileceği yerdir."
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_contextual+need_statement_eval1_ver0.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_contextual+need_statement",
+   "en": "I need the top compartment open and the container put inside",
+   "tr": "Üst bölmenin açık olması ve kap içindeki eşyanın içine yerleştirilmesi gerekiyor."
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_contextual+permission_directive_eval1_ver7.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_contextual+permission_directive",
+   "en": "Could I have the top bin opened and the container put inside?",
+   "tr": "Üstteki bölme açılabilir mi ve içindeki kap içerisine yerleştirilebilir mi?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_contextual+question_directive_eval1_ver5.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_contextual+question_directive",
+   "en": "Is the top receptacle available for the basin?",
+   "tr": "Muslukun üstündeki kapak, musluk için kullanılabilir mi?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_habitual+embedded_imperative_eval1_ver1.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_habitual+embedded_imperative",
+   "en": "Can you open the top receptacle and put the basin inside?",
+   "tr": "Üstteki kapak açabilir ve musluğu içine yerleştirebilir misiniz?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_habitual+hint_eval1_ver8.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_habitual+hint",
+   "en": "The vessel goes inside the top receptacle",
+   "tr": "Bu kap, üstteki kap içine yerleştirilir."
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_habitual+need_statement_eval1_ver2.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_habitual+need_statement",
+   "en": "I require the top compartment to be open with the vessel inside",
+   "tr": "Üst bölmenin içindeki kap içeride kalacak şekilde açılması gerekiyor."
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_habitual+permission_directive_eval1_ver8.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_habitual+permission_directive",
+   "en": "Could I get the basin put inside the top receptacle?",
+   "tr": "Mümkün mü, musluklu lavabo'yu üstteki kap içerisine yerleştirebilir miyim?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_habitual+question_directive_eval1_ver5.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_habitual+question_directive",
+   "en": "Is the top receptacle available for the vessel?",
+   "tr": "Üstteki kapak, kabın için kullanılabilir mi?"
+  },
+  {
+   "file": "comp_lexical+structural_addition_deletion+coordination_eval1_ver0.bddl",
+   "type": "comp_lexical+structural_addition_deletion+coordination",
+   "en": "First, open the top kitchen drawer, and then put the mixing bowl inside",
+   "tr": "Öncelikle üstteki mutfak çekmecesini açın, ardından karıştırma kabını içine yerleştirin."
+  },
+  {
+   "file": "comp_lexical+structural_addition_deletion+subordination_eval1_ver2.bddl",
+   "type": "comp_lexical+structural_addition_deletion+subordination",
+   "en": "Once you open the top cabinet drawer, put the serving bowl inside",
+   "tr": "Üstteki dolabın çekmecesini açtıktan sonra, servis kasesini içine koyun."
+  },
+  {
+   "file": "comp_lexical+structural_same_polarity_contextual+coordination_eval1_ver6.bddl",
+   "type": "comp_lexical+structural_same_polarity_contextual+coordination",
+   "en": "Open the top compartment first, and put the vessel inside next",
+   "tr": "Öncelikle üst bölmeyi açın ve sonra kabı içine yerleştirin."
+  },
+  {
+   "file": "comp_lexical+structural_same_polarity_contextual+subordination_eval1_ver5.bddl",
+   "type": "comp_lexical+structural_same_polarity_contextual+subordination",
+   "en": "When the top compartment is open, put the bowl inside",
+   "tr": "Üst bölme açıkken, kaseyi içine yerleştirin."
+  },
+  {
+   "file": "comp_lexical+structural_same_polarity_habitual+coordination_eval1_ver5.bddl",
+   "type": "comp_lexical+structural_same_polarity_habitual+coordination",
+   "en": "Open the top receptacle. Put the vessel inside",
+   "tr": "Üstteki kapı veya kabı açın. Kabı içine yerleştirin."
+  },
+  {
+   "file": "comp_lexical+structural_same_polarity_habitual+subordination_eval1_ver4.bddl",
+   "type": "comp_lexical+structural_same_polarity_habitual+subordination",
+   "en": "Open the top receptacle in order to put the basin inside",
+   "tr": "Basını içine yerleştirmek için üstteki kapı veya kabı açın."
+  }
+ ],
+ "push the plate to the front of the stove": [
+  {
+   "file": "act_lexical_addition_deletion_eval2_ver9.bddl",
+   "type": "act_lexical_addition_deletion",
+   "en": "Deftly push the plate to the front of the stove",
+   "tr": "Tabakları ustalıkla ocağın önüne doğru itin."
+  },
+  {
+   "file": "act_lexical_same_polarity_contextual_eval2_ver1.bddl",
+   "type": "act_lexical_same_polarity_contextual",
+   "en": "move the plate to the front of the stove",
+   "tr": "tabağı ocağın önüne taşı"
+  },
+  {
+   "file": "act_lexical_same_polarity_habitual_eval2_ver4.bddl",
+   "type": "act_lexical_same_polarity_habitual",
+   "en": "shift the plate to the front of the stove",
+   "tr": "tabağı ocağın önüne taşı"
+  },
+  {
+   "file": "act_pragmatical_embedded_imperative_eval2_ver6.bddl",
+   "type": "act_pragmatical_embedded_imperative",
+   "en": "Can you please push the plate to the front of the stove?",
+   "tr": "Lütfen lütfen tabakları ocağın önüne doğru itebilir misiniz?"
+  },
+  {
+   "file": "act_pragmatical_hint_eval2_ver2.bddl",
+   "type": "act_pragmatical_hint",
+   "en": "The front of the stove is where the plate belongs",
+   "tr": "Ocağın ön tarafı, tabakların yerleştirileceği yerdir."
+  },
+  {
+   "file": "act_pragmatical_need_statement_eval2_ver5.bddl",
+   "type": "act_pragmatical_need_statement",
+   "en": "I want the plate to be pushed to the front of the stove",
+   "tr": "Tabak, ocağın önüne itilmesini istiyorum."
+  },
+  {
+   "file": "act_pragmatical_permission_directive_eval2_ver3.bddl",
+   "type": "act_pragmatical_permission_directive",
+   "en": "Could I get the plate pushed to the front of the stove?",
+   "tr": "Ocağın önüne tabakları koyabilir miyim?"
+  },
+  {
+   "file": "act_pragmatical_question_directive_eval2_ver1.bddl",
+   "type": "act_pragmatical_question_directive",
+   "en": "Is the plate supposed to be at the front of the stove?",
+   "tr": "Tabak, ocağın önünde mi durması gerekiyor?"
+  },
+  {
+   "file": "act_structural_coordination_eval2_ver0.bddl",
+   "type": "act_structural_coordination",
+   "en": "Find the plate and then push it to the front of the stove",
+   "tr": "Tabakları bulun ve ardından ocağın önüne doğru itin."
+  },
+  {
+   "file": "act_structural_subordination_eval2_ver2.bddl",
+   "type": "act_structural_subordination",
+   "en": "Push the plate so that it is at the front of the stove",
+   "tr": "Platın, ocağın önünde olmasını sağlayacak şekilde itin."
+  },
+  {
+   "file": "comp_lexical+lexical_addition_deletion+addition_deletion_eval2_ver3.bddl",
+   "type": "comp_lexical+lexical_addition_deletion+addition_deletion",
+   "en": "Steadily push the luncheon plate to the front of the stove",
+   "tr": "Luncheon tabakını sürekli olarak ocağın önüne doğru itin."
+  },
+  {
+   "file": "comp_lexical+lexical_addition_deletion+same_polarity_contextual_eval2_ver6.bddl",
+   "type": "comp_lexical+lexical_addition_deletion+same_polarity_contextual",
+   "en": "slide the luncheon plate to the front of the cooking stove",
+   "tr": "pişirme ocaklarının önüne, öğle yemeği tabakını kaydırın"
+  },
+  {
+   "file": "comp_lexical+lexical_addition_deletion+same_polarity_habitual_eval2_ver2.bddl",
+   "type": "comp_lexical+lexical_addition_deletion+same_polarity_habitual",
+   "en": "slide the luncheon plate to the front of the stove",
+   "tr": "ocak önündeki kaseye tabakları kaydırın"
+  },
+  {
+   "file": "comp_lexical+lexical_same_polarity_contextual+addition_deletion_eval2_ver3.bddl",
+   "type": "comp_lexical+lexical_same_polarity_contextual+addition_deletion",
+   "en": "Steadily push the platter to the front of the range",
+   "tr": "Fırının önüne doğru, tabakları yavaş yavaş itmeye devam edin."
+  },
+  {
+   "file": "comp_lexical+lexical_same_polarity_contextual+same_polarity_contextual_eval2_ver1.bddl",
+   "type": "comp_lexical+lexical_same_polarity_contextual+same_polarity_contextual",
+   "en": "move the saucer to the front of the range",
+   "tr": "ocak önündeki tabakları hareket ettirin"
+  },
+  {
+   "file": "comp_lexical+lexical_same_polarity_contextual+same_polarity_habitual_eval2_ver9.bddl",
+   "type": "comp_lexical+lexical_same_polarity_contextual+same_polarity_habitual",
+   "en": "nudge the dinnerware to the front of the cooktop",
+   "tr": "mutfak tezgahının önüne yemek takımlarını it"
+  },
+  {
+   "file": "comp_lexical+lexical_same_polarity_habitual+addition_deletion_eval2_ver9.bddl",
+   "type": "comp_lexical+lexical_same_polarity_habitual+addition_deletion",
+   "en": "Deftly push the platter to the front of the range",
+   "tr": "Fırının önüne, ustalıkla tabağı itin."
+  },
+  {
+   "file": "comp_lexical+lexical_same_polarity_habitual+same_polarity_contextual_eval2_ver0.bddl",
+   "type": "comp_lexical+lexical_same_polarity_habitual+same_polarity_contextual",
+   "en": "slide the platter to the front of the cooker",
+   "tr": "ocak önündeki tabaklara kaydırın"
+  },
+  {
+   "file": "comp_lexical+lexical_same_polarity_habitual+same_polarity_habitual_eval2_ver2.bddl",
+   "type": "comp_lexical+lexical_same_polarity_habitual+same_polarity_habitual",
+   "en": "shove the saucer to the front of the stove",
+   "tr": "ocağın önüne tabakları it"
+  },
+  {
+   "file": "comp_lexical+pragmatical_addition_deletion+embedded_imperative_eval2_ver7.bddl",
+   "type": "comp_lexical+pragmatical_addition_deletion+embedded_imperative",
+   "en": "Will you push the serving plate to the front of the kitchen stove?",
+   "tr": "Servis tabığını, mutfak ocağının önüne doğru itiyor musunuz?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_addition_deletion+hint_eval2_ver8.bddl",
+   "type": "comp_lexical+pragmatical_addition_deletion+hint",
+   "en": "There is room for the serving plate at the front of the kitchen stove",
+   "tr": "Mutfak ocaklarının önünde, servis tabakları için yer vardır."
+  },
+  {
+   "file": "comp_lexical+pragmatical_addition_deletion+need_statement_eval2_ver1.bddl",
+   "type": "comp_lexical+pragmatical_addition_deletion+need_statement",
+   "en": "I want the serving plate pushed to the front of the cooking stove",
+   "tr": "Servis tabakının, pişirme ocaklarının önünde olması istiyorum."
+  },
+  {
+   "file": "comp_lexical+pragmatical_addition_deletion+permission_directive_eval2_ver4.bddl",
+   "type": "comp_lexical+pragmatical_addition_deletion+permission_directive",
+   "en": "Can I get the serving plate pushed to the front of the stove?",
+   "tr": "Ocağın önüne servis tabakını koyabilir miyim?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_addition_deletion+question_directive_eval2_ver0.bddl",
+   "type": "comp_lexical+pragmatical_addition_deletion+question_directive",
+   "en": "Is the dinner plate supposed to be at the front of the kitchen stove?",
+   "tr": "Mutfak ocaklarının önünde yemek tabağı bulunmalı mı?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_contextual+embedded_imperative_eval2_ver7.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_contextual+embedded_imperative",
+   "en": "Would you push the saucer to the front of the stovetop?",
+   "tr": "Ocağın ön tarafına tabakları mı yerleştireceksiniz?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_contextual+hint_eval2_ver7.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_contextual+hint",
+   "en": "The front of the cooktop is clear for the dinnerware",
+   "tr": "Ocağın ön kısmı, yemek takımı için açıktır."
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_contextual+need_statement_eval2_ver3.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_contextual+need_statement",
+   "en": "I need the platter to be pushed to the front of the cooking surface",
+   "tr": "Platın, pişirme yüzeyinin önüne itilmesi gerekiyor."
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_contextual+permission_directive_eval2_ver9.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_contextual+permission_directive",
+   "en": "Can I get the platter pushed to the front of the stovetop?",
+   "tr": "Ocağın önünde, tabakları yerleştirmek için yardım edebilir misiniz?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_contextual+question_directive_eval2_ver4.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_contextual+question_directive",
+   "en": "Is there a reason the saucer is not at the front of the cooktop?",
+   "tr": "Ocağın önünde neden tabak yok?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_habitual+embedded_imperative_eval2_ver3.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_habitual+embedded_imperative",
+   "en": "Could you push the platter to the front of the cooktop?",
+   "tr": "Mutfak ocaklarının önüne tabağı itebilir misiniz?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_habitual+hint_eval2_ver6.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_habitual+hint",
+   "en": "The platter is supposed to be at the front of the cooker",
+   "tr": "Bu tabak, ocakların önünde durması gerekiyor."
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_habitual+need_statement_eval2_ver3.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_habitual+need_statement",
+   "en": "I need the platter to be at the front of the stove",
+   "tr": "Platın, ocağın önünde olması gerekiyor."
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_habitual+permission_directive_eval2_ver4.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_habitual+permission_directive",
+   "en": "Can I get the tray pushed to the front of the cooker?",
+   "tr": "Ocağın önüne, tabağı yerleştirebilir miyim?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_habitual+question_directive_eval2_ver2.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_habitual+question_directive",
+   "en": "Do we need that saucer to be at the front of the cooktop?",
+   "tr": "Ocağın önünde o tabak gerekli mi?"
+  },
+  {
+   "file": "comp_lexical+structural_addition_deletion+coordination_eval2_ver9.bddl",
+   "type": "comp_lexical+structural_addition_deletion+coordination",
+   "en": "Find the dinner plate. Push the dinner plate to the front of the cooking stove",
+   "tr": "Yemek tabağını bulun. Yemek tabağını pişirme ocaklarının önüne doğru itin."
+  },
+  {
+   "file": "comp_lexical+structural_addition_deletion+subordination_eval2_ver7.bddl",
+   "type": "comp_lexical+structural_addition_deletion+subordination",
+   "en": "Push the serving plate with the goal of getting it to the front of the cooking stove",
+   "tr": "Pişirme ocaklarının ön tarafına ulaşmak amacıyla servis tabakını itin."
+  },
+  {
+   "file": "comp_lexical+structural_same_polarity_contextual+coordination_eval2_ver0.bddl",
+   "type": "comp_lexical+structural_same_polarity_contextual+coordination",
+   "en": "Find the platter and then push it to the front of the cooktop",
+   "tr": "Tabakları bulun ve ardından ocak ön tarafına itin."
+  },
+  {
+   "file": "comp_lexical+structural_same_polarity_contextual+subordination_eval2_ver4.bddl",
+   "type": "comp_lexical+structural_same_polarity_contextual+subordination",
+   "en": "When you push the dinnerware, make sure it gets to the front of the cooktop",
+   "tr": "Yemek takımlarını yerleştirdiğinizde, bunların ocak yüzeyinin önüne gelmesini sağlayın."
+  },
+  {
+   "file": "comp_lexical+structural_same_polarity_habitual+coordination_eval2_ver0.bddl",
+   "type": "comp_lexical+structural_same_polarity_habitual+coordination",
+   "en": "Find the platter and then push it to the front of the cooker",
+   "tr": "Tabakları bulun ve ardından ocağın önüne doğru itin."
+  },
+  {
+   "file": "comp_lexical+structural_same_polarity_habitual+subordination_eval2_ver4.bddl",
+   "type": "comp_lexical+structural_same_polarity_habitual+subordination",
+   "en": "The tray needs to be at the front of the cooker, so push it",
+   "tr": "Tabak, ocakların önünde durması gerekiyor, bu yüzden itin."
+  }
+ ],
+ "put the bowl on the plate": [
+  {
+   "file": "act_lexical_addition_deletion_eval3_ver2.bddl",
+   "type": "act_lexical_addition_deletion",
+   "en": "gently put the bowl on the plate",
+   "tr": "kaseyi nazikçe tabak üzerine yerleştir"
+  },
+  {
+   "file": "act_lexical_same_polarity_contextual_eval3_ver6.bddl",
+   "type": "act_lexical_same_polarity_contextual",
+   "en": "deposit the bowl on the plate",
+   "tr": "kaseyi tabak üzerine koy"
+  },
+  {
+   "file": "act_lexical_same_polarity_habitual_eval3_ver4.bddl",
+   "type": "act_lexical_same_polarity_habitual",
+   "en": "position the bowl on the plate",
+   "tr": "kaseyi tabak üzerinde yerleştir"
+  },
+  {
+   "file": "act_pragmatical_embedded_imperative_eval3_ver9.bddl",
+   "type": "act_pragmatical_embedded_imperative",
+   "en": "Would you put the bowl on the plate for me?",
+   "tr": "Bana tabak üzerine kaseyi koyar mısınız?"
+  },
+  {
+   "file": "act_pragmatical_hint_eval3_ver3.bddl",
+   "type": "act_pragmatical_hint",
+   "en": "There is room for the bowl on the plate",
+   "tr": "Tabakta, kase için yer var."
+  },
+  {
+   "file": "act_pragmatical_need_statement_eval3_ver2.bddl",
+   "type": "act_pragmatical_need_statement",
+   "en": "I require the bowl to be on the plate",
+   "tr": "Kase, tabak üzerinde olmasını istiyorum."
+  },
+  {
+   "file": "act_pragmatical_permission_directive_eval3_ver3.bddl",
+   "type": "act_pragmatical_permission_directive",
+   "en": "Could I get the bowl put on the plate?",
+   "tr": "Tabakta kaseyi koyabilir miyim?"
+  },
+  {
+   "file": "act_pragmatical_question_directive_eval3_ver8.bddl",
+   "type": "act_pragmatical_question_directive",
+   "en": "Is the plate waiting for the bowl?",
+   "tr": "Tabak, kase için bekliyor mu?"
+  },
+  {
+   "file": "act_structural_coordination_eval3_ver8.bddl",
+   "type": "act_structural_coordination",
+   "en": "Get the bowl and place it on the plate",
+   "tr": "Kaseyi al ve tabak üzerine yerleştir."
+  },
+  {
+   "file": "act_structural_subordination_eval3_ver10.bddl",
+   "type": "act_structural_subordination",
+   "en": "put the bowl on the plate so the bowl is positioned on the plate",
+   "tr": "Kaseyi tabak üzerine koy, böylece kase tabak üzerinde duracak."
+  },
+  {
+   "file": "comp_lexical+lexical_addition_deletion+addition_deletion_eval3_ver0.bddl",
+   "type": "comp_lexical+lexical_addition_deletion+addition_deletion",
+   "en": "carefully put the soup bowl on the dinner plate",
+   "tr": "çorba kasesini dikkatlice ana tabak üzerine yerleştirin"
+  },
+  {
+   "file": "comp_lexical+lexical_addition_deletion+same_polarity_contextual_eval3_ver6.bddl",
+   "type": "comp_lexical+lexical_addition_deletion+same_polarity_contextual",
+   "en": "deposit the mixing bowl on the serving plate",
+   "tr": "Karışımı yapmak için kullanılan kaseyi servis tabakının üzerine yerleştirin."
+  },
+  {
+   "file": "comp_lexical+lexical_addition_deletion+same_polarity_habitual_eval3_ver3.bddl",
+   "type": "comp_lexical+lexical_addition_deletion+same_polarity_habitual",
+   "en": "position the cereal bowl on the plate",
+   "tr": "Cereali kasesini tabak üzerinde yerleştir"
+  },
+  {
+   "file": "comp_lexical+lexical_same_polarity_contextual+addition_deletion_eval3_ver3.bddl",
+   "type": "comp_lexical+lexical_same_polarity_contextual+addition_deletion",
+   "en": "precisely put the basin on the platter",
+   "tr": "tam olarak, kaseyi tabak üzerine yerleştirin"
+  },
+  {
+   "file": "comp_lexical+lexical_same_polarity_contextual+same_polarity_contextual_eval3_ver9.bddl",
+   "type": "comp_lexical+lexical_same_polarity_contextual+same_polarity_contextual",
+   "en": "place the container on the tray",
+   "tr": "kabı tepsinin üzerine yerleştirin"
+  },
+  {
+   "file": "comp_lexical+lexical_same_polarity_contextual+same_polarity_habitual_eval3_ver9.bddl",
+   "type": "comp_lexical+lexical_same_polarity_contextual+same_polarity_habitual",
+   "en": "position the pot on the tray",
+   "tr": "tencereyi tabağın üzerine yerleştir"
+  },
+  {
+   "file": "comp_lexical+lexical_same_polarity_habitual+addition_deletion_eval3_ver5.bddl",
+   "type": "comp_lexical+lexical_same_polarity_habitual+addition_deletion",
+   "en": "deliberately put the basin on the platter",
+   "tr": "amacıyla lavabayı tabakta koy"
+  },
+  {
+   "file": "comp_lexical+lexical_same_polarity_habitual+same_polarity_contextual_eval3_ver4.bddl",
+   "type": "comp_lexical+lexical_same_polarity_habitual+same_polarity_contextual",
+   "en": "settle the basin on the platter",
+   "tr": "tabakta musluğu sabitleyin"
+  },
+  {
+   "file": "comp_lexical+lexical_same_polarity_habitual+same_polarity_habitual_eval3_ver6.bddl",
+   "type": "comp_lexical+lexical_same_polarity_habitual+same_polarity_habitual",
+   "en": "set the basin on the tray",
+   "tr": "banyoyu tabureye yerleştir"
+  },
+  {
+   "file": "comp_lexical+pragmatical_addition_deletion+embedded_imperative_eval3_ver5.bddl",
+   "type": "comp_lexical+pragmatical_addition_deletion+embedded_imperative",
+   "en": "Would you be so kind as to put the soup bowl on the plate?",
+   "tr": "Lütfen lütfen, çorba kasesini tabak üzerine koyar mısınız?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_addition_deletion+hint_eval3_ver9.bddl",
+   "type": "comp_lexical+pragmatical_addition_deletion+hint",
+   "en": "The cereal bowl goes on the dinner plate",
+   "tr": "Kahvaltılık kase, ana tabak üzerine konulur."
+  },
+  {
+   "file": "comp_lexical+pragmatical_addition_deletion+need_statement_eval3_ver0.bddl",
+   "type": "comp_lexical+pragmatical_addition_deletion+need_statement",
+   "en": "I need the soup bowl on the dinner plate",
+   "tr": "Büyük tabaktaki çorba kasesine ihtiyacım var."
+  },
+  {
+   "file": "comp_lexical+pragmatical_addition_deletion+permission_directive_eval3_ver9.bddl",
+   "type": "comp_lexical+pragmatical_addition_deletion+permission_directive",
+   "en": "Am I able to have the mixing bowl put on the dinner plate?",
+   "tr": "Karışım kabının, yemek tabağının üzerine konulabilir mi?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_addition_deletion+question_directive_eval3_ver8.bddl",
+   "type": "comp_lexical+pragmatical_addition_deletion+question_directive",
+   "en": "What is the plan for the serving bowl and the dinner plate?",
+   "tr": "Servis kasesi ve yemek tabagi için plan nedir?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_contextual+embedded_imperative_eval3_ver4.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_contextual+embedded_imperative",
+   "en": "Can you put the basin on the tray for me?",
+   "tr": "Bana lavaboyu tabak üzerine koyabilir misin?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_contextual+hint_eval3_ver0.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_contextual+hint",
+   "en": "The vessel goes on the platter",
+   "tr": "Bu kap, tabakta yerleştirilir."
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_contextual+need_statement_eval3_ver6.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_contextual+need_statement",
+   "en": "I want the pot put on the platter",
+   "tr": "Potu tabakta üzerine koymak istiyorum."
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_contextual+permission_directive_eval3_ver6.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_contextual+permission_directive",
+   "en": "May I have the pot put on the serving dish?",
+   "tr": "Servis tabağına ocağı yerleştirebilir miyim?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_contextual+question_directive_eval3_ver1.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_contextual+question_directive",
+   "en": "Does the container go on the tray?",
+   "tr": "Bu kap, tepsinin üzerine konuluyor mu?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_habitual+embedded_imperative_eval3_ver5.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_habitual+embedded_imperative",
+   "en": "Would you please put the basin on the platter?",
+   "tr": "Lütfen lütfen bu kapları tabakta yerleştirin."
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_habitual+hint_eval3_ver6.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_habitual+hint",
+   "en": "The platter is ready for the basin",
+   "tr": "Tabak, bulaşık makinesine hazır"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_habitual+need_statement_eval3_ver2.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_habitual+need_statement",
+   "en": "I require the bowl to be on the platter",
+   "tr": "Kase, tabak üzerinde olmasını istiyorum."
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_habitual+permission_directive_eval3_ver9.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_habitual+permission_directive",
+   "en": "Could I possibly have the basin put on the plate?",
+   "tr": "Mümkün mü, lütfen lavabayı tabak üzerine yerleştirebilir miyim?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_habitual+question_directive_eval3_ver4.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_habitual+question_directive",
+   "en": "Has the basin been put on the tray yet?",
+   "tr": "Musluk henüz tabana yerleştirildi mi?"
+  },
+  {
+   "file": "comp_lexical+structural_addition_deletion+coordination_eval3_ver8.bddl",
+   "type": "comp_lexical+structural_addition_deletion+coordination",
+   "en": "First, pick up the cereal bowl and then place it on the serving plate",
+   "tr": "Öncelikle, yulaf ezmesi kasesini alın ve ardından servis tabakının üzerine yerleştirin."
+  },
+  {
+   "file": "comp_lexical+structural_addition_deletion+subordination_eval3_ver7.bddl",
+   "type": "comp_lexical+structural_addition_deletion+subordination",
+   "en": "put the bowl on the side plate so the bowl is positioned on the side plate",
+   "tr": "Kaseyi, kaseyi destekleyecek şekilde yan tabak üzerine yerleştirin."
+  },
+  {
+   "file": "comp_lexical+structural_same_polarity_contextual+coordination_eval3_ver8.bddl",
+   "type": "comp_lexical+structural_same_polarity_contextual+coordination",
+   "en": "First take the pot, then put it on the serving dish",
+   "tr": "Öncelikle tencereyi alın, sonra servis tabağına yerleştirin."
+  },
+  {
+   "file": "comp_lexical+structural_same_polarity_contextual+subordination_eval3_ver9.bddl",
+   "type": "comp_lexical+structural_same_polarity_contextual+subordination",
+   "en": "put the basin on the tray so the basin is positioned on the tray",
+   "tr": "Basını, böylece basının tabana yerleşmesini sağlamak için tabanın üzerine yerleştirin."
+  },
+  {
+   "file": "comp_lexical+structural_same_polarity_habitual+coordination_eval3_ver2.bddl",
+   "type": "comp_lexical+structural_same_polarity_habitual+coordination",
+   "en": "Take the bowl and put it on the platter",
+   "tr": "Kaseyi al ve tabakta üzerine koy."
+  },
+  {
+   "file": "comp_lexical+structural_same_polarity_habitual+subordination_eval3_ver0.bddl",
+   "type": "comp_lexical+structural_same_polarity_habitual+subordination",
+   "en": "put the basin on the plate so the basin is positioned on the plate",
+   "tr": "Basını tabak üzerine koyarak, basının tabak üzerinde konumlandırılmasını sağlayın."
+  }
+ ],
+ "put the bowl on the stove": [
+  {
+   "file": "act_lexical_addition_deletion_eval4_ver6.bddl",
+   "type": "act_lexical_addition_deletion",
+   "en": "firmly put the bowl on the stove",
+   "tr": "kaseyi ocak üzerinde sağlam bir şekilde yerleştirin"
+  },
+  {
+   "file": "act_lexical_same_polarity_contextual_eval4_ver10.bddl",
+   "type": "act_lexical_same_polarity_contextual",
+   "en": "settle the bowl on the stove",
+   "tr": "kaseyi ocağın üzerine yerleştir"
+  },
+  {
+   "file": "act_lexical_same_polarity_habitual_eval4_ver3.bddl",
+   "type": "act_lexical_same_polarity_habitual",
+   "en": "lay the bowl on the stove",
+   "tr": "kaseyi ocağın üzerine yerleştir"
+  },
+  {
+   "file": "act_pragmatical_embedded_imperative_eval4_ver1.bddl",
+   "type": "act_pragmatical_embedded_imperative",
+   "en": "Can you put the bowl on the stove?",
+   "tr": "Ocağın üzerine kaseyi koyabilir misiniz?"
+  },
+  {
+   "file": "act_pragmatical_hint_eval4_ver6.bddl",
+   "type": "act_pragmatical_hint",
+   "en": "The stove is ready for the bowl",
+   "tr": "Ocak, kase için hazırdır."
+  },
+  {
+   "file": "act_pragmatical_need_statement_eval4_ver6.bddl",
+   "type": "act_pragmatical_need_statement",
+   "en": "I require the bowl on the stove",
+   "tr": "Ocağın üzerindeki kasaya ihtiyacım var."
+  },
+  {
+   "file": "act_pragmatical_permission_directive_eval4_ver6.bddl",
+   "type": "act_pragmatical_permission_directive",
+   "en": "Can I get the bowl put on the stove?",
+   "tr": "Ocağın üzerine kaseyi koyabilir miyim?"
+  },
+  {
+   "file": "act_pragmatical_question_directive_eval4_ver6.bddl",
+   "type": "act_pragmatical_question_directive",
+   "en": "Was the bowl supposed to be on the stove?",
+   "tr": "Kase, ocağın üzerinde durması gerekiyor muydu?"
+  },
+  {
+   "file": "act_structural_coordination_eval4_ver5.bddl",
+   "type": "act_structural_coordination",
+   "en": "pick up the bowl and place it on the stove",
+   "tr": "Kaseyi alıp ocağın üzerine yerleştirin."
+  },
+  {
+   "file": "act_structural_subordination_eval4_ver10.bddl",
+   "type": "act_structural_subordination",
+   "en": "Having gotten the bowl, put it on the stove",
+   "tr": "Kaseyi aldınız, şimdi ocağa koyun."
+  },
+  {
+   "file": "comp_lexical+lexical_addition_deletion+addition_deletion_eval4_ver2.bddl",
+   "type": "comp_lexical+lexical_addition_deletion+addition_deletion",
+   "en": "slowly put the serving bowl on the kitchen stove",
+   "tr": "sunum kasesini yavaşça mutfak ocağına yerleştirin"
+  },
+  {
+   "file": "comp_lexical+lexical_addition_deletion+same_polarity_contextual_eval4_ver1.bddl",
+   "type": "comp_lexical+lexical_addition_deletion+same_polarity_contextual",
+   "en": "set the mixing bowl on the cooking stove",
+   "tr": "karışım kabını pişirme ocağının üzerine yerleştirin"
+  },
+  {
+   "file": "comp_lexical+lexical_addition_deletion+same_polarity_habitual_eval4_ver3.bddl",
+   "type": "comp_lexical+lexical_addition_deletion+same_polarity_habitual",
+   "en": "deposit the food bowl on the kitchen stove",
+   "tr": "mutfak ocağına yemek kasesini koy"
+  },
+  {
+   "file": "comp_lexical+lexical_same_polarity_contextual+addition_deletion_eval4_ver6.bddl",
+   "type": "comp_lexical+lexical_same_polarity_contextual+addition_deletion",
+   "en": "swiftly put the pot on the cooktop",
+   "tr": "tencereyi hızla ocak üzerine yerleştir"
+  },
+  {
+   "file": "comp_lexical+lexical_same_polarity_contextual+same_polarity_contextual_eval4_ver6.bddl",
+   "type": "comp_lexical+lexical_same_polarity_contextual+same_polarity_contextual",
+   "en": "situate the pot on the cooktop",
+   "tr": "ocak üzerinde tencereyi yerleştirin"
+  },
+  {
+   "file": "comp_lexical+lexical_same_polarity_contextual+same_polarity_habitual_eval4_ver8.bddl",
+   "type": "comp_lexical+lexical_same_polarity_contextual+same_polarity_habitual",
+   "en": "set the pan on the hotplate",
+   "tr": "tencereyi sıcak yüzey üzerine yerleştir"
+  },
+  {
+   "file": "comp_lexical+lexical_same_polarity_habitual+addition_deletion_eval4_ver8.bddl",
+   "type": "comp_lexical+lexical_same_polarity_habitual+addition_deletion",
+   "en": "purposefully put the container on the stove",
+   "tr": "amacıyla kabı ocağın üzerine koy"
+  },
+  {
+   "file": "comp_lexical+lexical_same_polarity_habitual+same_polarity_contextual_eval4_ver8.bddl",
+   "type": "comp_lexical+lexical_same_polarity_habitual+same_polarity_contextual",
+   "en": "settle the pot on the cooker",
+   "tr": "ocakta tencereyi yerleştirmek"
+  },
+  {
+   "file": "comp_lexical+lexical_same_polarity_habitual+same_polarity_habitual_eval4_ver5.bddl",
+   "type": "comp_lexical+lexical_same_polarity_habitual+same_polarity_habitual",
+   "en": "rest the pot on the cooker",
+   "tr": "Tencereyi ocağın üzerine yerleştirin"
+  },
+  {
+   "file": "comp_lexical+pragmatical_addition_deletion+embedded_imperative_eval4_ver2.bddl",
+   "type": "comp_lexical+pragmatical_addition_deletion+embedded_imperative",
+   "en": "Would you put the serving bowl on the cooking stove?",
+   "tr": "Servis kasını pişirme ocağına koyar mısınız?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_addition_deletion+hint_eval4_ver9.bddl",
+   "type": "comp_lexical+pragmatical_addition_deletion+hint",
+   "en": "The kitchen stove is still clear for the food bowl",
+   "tr": "Mutfak ocağı, yemek kasesi için hala boş."
+  },
+  {
+   "file": "comp_lexical+pragmatical_addition_deletion+need_statement_eval4_ver0.bddl",
+   "type": "comp_lexical+pragmatical_addition_deletion+need_statement",
+   "en": "I want the soup bowl on the kitchen stove",
+   "tr": "Bardağı, mutfaktaki ocağın üzerine koymak istiyorum."
+  },
+  {
+   "file": "comp_lexical+pragmatical_addition_deletion+permission_directive_eval4_ver1.bddl",
+   "type": "comp_lexical+pragmatical_addition_deletion+permission_directive",
+   "en": "Could I get the mixing bowl put on the kitchen stove?",
+   "tr": "Mutfaktaki ocağın üzerine karıştırma kabını koyabilir miyim?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_addition_deletion+question_directive_eval4_ver1.bddl",
+   "type": "comp_lexical+pragmatical_addition_deletion+question_directive",
+   "en": "Is that the mixing bowl for the cooking stove?",
+   "tr": "O, pişirme ocak için kullanılan karıştırma kabı mı?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_contextual+embedded_imperative_eval4_ver3.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_contextual+embedded_imperative",
+   "en": "Would you be able to put the pan on the hotplate?",
+   "tr": "Mutfaktaki ocakta tencereyi yerleştirebilir misiniz?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_contextual+hint_eval4_ver5.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_contextual+hint",
+   "en": "The receptacle is needed on the stove",
+   "tr": "Bu kap, ocağın üzerinde kullanılması gerekiyor."
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_contextual+need_statement_eval4_ver8.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_contextual+need_statement",
+   "en": "I require the vessel on the hotplate",
+   "tr": "Ben, ocakta bulunan kabı istiyorum."
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_contextual+permission_directive_eval4_ver5.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_contextual+permission_directive",
+   "en": "Can I get the container put on the burner?",
+   "tr": "Ocağın üzerine o kaseyi koyabilir miyim?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_contextual+question_directive_eval4_ver2.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_contextual+question_directive",
+   "en": "Was the vessel supposed to be on the hotplate?",
+   "tr": "Bu kap, ocakta mı durması gerekiyordu?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_habitual+embedded_imperative_eval4_ver9.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_habitual+embedded_imperative",
+   "en": "Can you put the container on the cooker?",
+   "tr": "Bu kapı fırına yerleştirebilir misiniz?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_habitual+hint_eval4_ver0.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_habitual+hint",
+   "en": "The container isn't on the cooktop",
+   "tr": "Bu kap, ocakta değil."
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_habitual+need_statement_eval4_ver5.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_habitual+need_statement",
+   "en": "I require the pot on the cooktop",
+   "tr": "Mutfak ocak üstündeki tencereye ihtiyacım var."
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_habitual+permission_directive_eval4_ver0.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_habitual+permission_directive",
+   "en": "May I have the container put on the cooktop?",
+   "tr": "Mutfak ocak üstüne konulabilir mi?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_habitual+question_directive_eval4_ver4.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_habitual+question_directive",
+   "en": "Did we forget to put the container on the range?",
+   "tr": "Ocağın üzerine kapı koymayı unuttuk mu?"
+  },
+  {
+   "file": "comp_lexical+structural_addition_deletion+coordination_eval4_ver9.bddl",
+   "type": "comp_lexical+structural_addition_deletion+coordination",
+   "en": "take the serving bowl and put it on the kitchen stove",
+   "tr": "Servis kasını alın ve mutfağın ocağına koyun."
+  },
+  {
+   "file": "comp_lexical+structural_addition_deletion+subordination_eval4_ver4.bddl",
+   "type": "comp_lexical+structural_addition_deletion+subordination",
+   "en": "Having gotten the cereal bowl, put it on the cooking stove",
+   "tr": "Yemek kabını aldıktan sonra, ocağın üzerine koy."
+  },
+  {
+   "file": "comp_lexical+structural_same_polarity_contextual+coordination_eval4_ver3.bddl",
+   "type": "comp_lexical+structural_same_polarity_contextual+coordination",
+   "en": "first, take the pan, and then place it on the hotplate",
+   "tr": "Öncelikle tencereyi alın ve ardından ocak üzerinde yerleştirin."
+  },
+  {
+   "file": "comp_lexical+structural_same_polarity_contextual+subordination_eval4_ver1.bddl",
+   "type": "comp_lexical+structural_same_polarity_contextual+subordination",
+   "en": "Once you have grabbed the pan, put it on the stove",
+   "tr": "Tencereyi aldıktan sonra, ocağa yerleştirin."
+  },
+  {
+   "file": "comp_lexical+structural_same_polarity_habitual+coordination_eval4_ver3.bddl",
+   "type": "comp_lexical+structural_same_polarity_habitual+coordination",
+   "en": "pick up the receptacle and place it on the cooktop",
+   "tr": "kabı alıp ocak üzerine yerleştirin"
+  },
+  {
+   "file": "comp_lexical+structural_same_polarity_habitual+subordination_eval4_ver2.bddl",
+   "type": "comp_lexical+structural_same_polarity_habitual+subordination",
+   "en": "When you have the vessel in your hands, put it on the cooker",
+   "tr": "Eldeki kapı veya kabı, ocağın üzerine yerleştirin."
+  }
+ ],
+ "put the bowl on top of the cabinet": [
+  {
+   "file": "act_lexical_addition_deletion_eval5_ver6.bddl",
+   "type": "act_lexical_addition_deletion",
+   "en": "Swiftly put the bowl on top of the cabinet",
+   "tr": "Kaseyi hızlıca dolabın üzerine koy."
+  },
+  {
+   "file": "act_lexical_same_polarity_contextual_eval5_ver5.bddl",
+   "type": "act_lexical_same_polarity_contextual",
+   "en": "rest the bowl on top of the cabinet",
+   "tr": "Kaseyi dolabın üzerine koy."
+  },
+  {
+   "file": "act_lexical_same_polarity_habitual_eval5_ver2.bddl",
+   "type": "act_lexical_same_polarity_habitual",
+   "en": "set the bowl on top of the cabinet",
+   "tr": "kaseyi dolabın üzerine koy"
+  },
+  {
+   "file": "act_pragmatical_embedded_imperative_eval5_ver5.bddl",
+   "type": "act_pragmatical_embedded_imperative",
+   "en": "Would you please put the bowl on top of the cabinet?",
+   "tr": "Lütfen lütfen kaseyi dolabın üzerine koyar mısınız?"
+  },
+  {
+   "file": "act_pragmatical_hint_eval5_ver1.bddl",
+   "type": "act_pragmatical_hint",
+   "en": "The bowl belongs on top of the cabinet",
+   "tr": "Kase, dolabın üstünde durmalıdır."
+  },
+  {
+   "file": "act_pragmatical_need_statement_eval5_ver5.bddl",
+   "type": "act_pragmatical_need_statement",
+   "en": "I want the bowl put on top of the cabinet",
+   "tr": "Kaseyi dolabın üzerine koymak istiyorum."
+  },
+  {
+   "file": "act_pragmatical_permission_directive_eval5_ver4.bddl",
+   "type": "act_pragmatical_permission_directive",
+   "en": "May I get the bowl placed on top of the cabinet?",
+   "tr": "Mutfaktaki dolabın üzerine kaseyi koyabilir miyim?"
+  },
+  {
+   "file": "act_pragmatical_question_directive_eval5_ver6.bddl",
+   "type": "act_pragmatical_question_directive",
+   "en": "Are we leaving the bowl out?",
+   "tr": "Kaseyi burada mı bırakıyoruz?"
+  },
+  {
+   "file": "act_structural_coordination_eval5_ver6.bddl",
+   "type": "act_structural_coordination",
+   "en": "Get the bowl and then put it on top of the cabinet",
+   "tr": "Kaseyi al ve sonra onu dolabın üzerine koy."
+  },
+  {
+   "file": "act_structural_subordination_eval5_ver2.bddl",
+   "type": "act_structural_subordination",
+   "en": "Once you have the bowl, put it on top of the cabinet",
+   "tr": "Kaseyi aldıktan sonra, onu dolabın üzerine koyun."
+  },
+  {
+   "file": "comp_lexical+lexical_addition_deletion+addition_deletion_eval5_ver5.bddl",
+   "type": "comp_lexical+lexical_addition_deletion+addition_deletion",
+   "en": "Swiftly put the fruit bowl on top of the kitchen cabinet",
+   "tr": "Meyve kasını, mutfak dolabının üzerine hızla yerleştirin."
+  },
+  {
+   "file": "comp_lexical+lexical_addition_deletion+same_polarity_contextual_eval5_ver9.bddl",
+   "type": "comp_lexical+lexical_addition_deletion+same_polarity_contextual",
+   "en": "position the serving bowl on top of the pantry cabinet",
+   "tr": "sunum kasesini, dolabın üstüne yerleştirin"
+  },
+  {
+   "file": "comp_lexical+lexical_addition_deletion+same_polarity_habitual_eval5_ver1.bddl",
+   "type": "comp_lexical+lexical_addition_deletion+same_polarity_habitual",
+   "en": "set the serving bowl on top of the storage cabinet",
+   "tr": "sunum kasesini depolama dolabının üzerine yerleştirin"
+  },
+  {
+   "file": "comp_lexical+lexical_same_polarity_contextual+addition_deletion_eval5_ver6.bddl",
+   "type": "comp_lexical+lexical_same_polarity_contextual+addition_deletion",
+   "en": "Swiftly put the container on top of the storage unit",
+   "tr": "Hızlıca, depolama ünitesinin üzerine konteyneri yerleştirin."
+  },
+  {
+   "file": "comp_lexical+lexical_same_polarity_contextual+same_polarity_contextual_eval5_ver5.bddl",
+   "type": "comp_lexical+lexical_same_polarity_contextual+same_polarity_contextual",
+   "en": "situate the container on top of the storage unit",
+   "tr": "depolama ünitesinin üzerine konteyneri yerleştirin"
+  },
+  {
+   "file": "comp_lexical+lexical_same_polarity_contextual+same_polarity_habitual_eval5_ver1.bddl",
+   "type": "comp_lexical+lexical_same_polarity_contextual+same_polarity_habitual",
+   "en": "set the vessel on top of the sideboard",
+   "tr": "vessel'ı (vessel'ı) sehpa üzerine yerleştir"
+  },
+  {
+   "file": "comp_lexical+lexical_same_polarity_habitual+addition_deletion_eval5_ver9.bddl",
+   "type": "comp_lexical+lexical_same_polarity_habitual+addition_deletion",
+   "en": "Precisely put the container on top of the cupboard",
+   "tr": "Tam olarak, kabı dolabın üzerine yerleştirin."
+  },
+  {
+   "file": "comp_lexical+lexical_same_polarity_habitual+same_polarity_contextual_eval5_ver7.bddl",
+   "type": "comp_lexical+lexical_same_polarity_habitual+same_polarity_contextual",
+   "en": "place the receptacle on top of the cupboard",
+   "tr": "dolabın üzerine kabı yerleştirin"
+  },
+  {
+   "file": "comp_lexical+lexical_same_polarity_habitual+same_polarity_habitual_eval5_ver4.bddl",
+   "type": "comp_lexical+lexical_same_polarity_habitual+same_polarity_habitual",
+   "en": "rest the container on top of the closet",
+   "tr": "Konteyneri dolabın üstüne yerleştirin."
+  },
+  {
+   "file": "comp_lexical+pragmatical_addition_deletion+embedded_imperative_eval5_ver5.bddl",
+   "type": "comp_lexical+pragmatical_addition_deletion+embedded_imperative",
+   "en": "Would you put the cereal bowl on top of the kitchen cabinet?",
+   "tr": "Mutfak dolabının üzerine yulaf ezmesi kasesini koyar mısınız?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_addition_deletion+hint_eval5_ver6.bddl",
+   "type": "comp_lexical+pragmatical_addition_deletion+hint",
+   "en": "The mixing bowl is not yet on top of the storage cabinet",
+   "tr": "Karıştırma kabı henüz depolama dolabının üstünde değil."
+  },
+  {
+   "file": "comp_lexical+pragmatical_addition_deletion+need_statement_eval5_ver5.bddl",
+   "type": "comp_lexical+pragmatical_addition_deletion+need_statement",
+   "en": "I require the fruit bowl to be put on top of the kitchen cabinet",
+   "tr": "Meyve kasasının, mutfak dolabının üzerine yerleştirilmesi gerekiyor."
+  },
+  {
+   "file": "comp_lexical+pragmatical_addition_deletion+permission_directive_eval5_ver0.bddl",
+   "type": "comp_lexical+pragmatical_addition_deletion+permission_directive",
+   "en": "May I have the mixing bowl put on top of the kitchen cabinet?",
+   "tr": "Mutfak dolabının üzerine karıştırma kabını koyabilir miyim?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_addition_deletion+question_directive_eval5_ver3.bddl",
+   "type": "comp_lexical+pragmatical_addition_deletion+question_directive",
+   "en": "Is there space for the salad bowl on top of the display cabinet?",
+   "tr": "Sergideki dolabın üstünde salata kasesi için yer var mı?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_contextual+embedded_imperative_eval5_ver5.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_contextual+embedded_imperative",
+   "en": "Can you go ahead and put the container on top of the storage unit?",
+   "tr": "Lütfen, bu kapı saklama ünitesinin üzerine yerleştirebilir misiniz?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_contextual+hint_eval5_ver9.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_contextual+hint",
+   "en": "The vessel is supposed to be on the storage unit",
+   "tr": "Bu kap, depolama ünitesinde olması gerekiyor."
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_contextual+need_statement_eval5_ver0.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_contextual+need_statement",
+   "en": "I need the container on top of the cupboard",
+   "tr": "Dolabın üstündeki kap içerisine ihtiyacım var."
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_contextual+permission_directive_eval5_ver8.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_contextual+permission_directive",
+   "en": "Could I have the container placed on top of the sideboard?",
+   "tr": "Yan sehpadın üzerine bu kapı yerleştirebilir miyim?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_contextual+question_directive_eval5_ver8.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_contextual+question_directive",
+   "en": "Is the receptacle supposed to be on top of the cupboard?",
+   "tr": "Bu eşya, dolabın üstünde durması gerekiyor mu?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_habitual+embedded_imperative_eval5_ver3.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_habitual+embedded_imperative",
+   "en": "Could you possibly put the vessel on top of the cupboard?",
+   "tr": "Mümkünse, bu kabı dolabın üzerine koyabilir misiniz?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_habitual+hint_eval5_ver0.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_habitual+hint",
+   "en": "The container belongs on top of the cupboard",
+   "tr": "Bu kap, dolabın üstüne konulmalıdır."
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_habitual+need_statement_eval5_ver0.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_habitual+need_statement",
+   "en": "I need the container on top of the cupboard",
+   "tr": "Dolabın üstündeki kap içerisine ihtiyacım var."
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_habitual+permission_directive_eval5_ver0.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_habitual+permission_directive",
+   "en": "May I have the basin put on top of the cupboard?",
+   "tr": "Mutfak dolabının üzerine lavaboyu yerleştirebilir miyim?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_habitual+question_directive_eval5_ver3.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_habitual+question_directive",
+   "en": "Is the vessel supposed to be on top of the closet?",
+   "tr": "Bu kap, dolabın üstünde durması gerekiyor mu?"
+  },
+  {
+   "file": "comp_lexical+structural_addition_deletion+coordination_eval5_ver4.bddl",
+   "type": "comp_lexical+structural_addition_deletion+coordination",
+   "en": "Get the cereal bowl and then put it on top of the display cabinet",
+   "tr": "Yemek kabını alıp, daha sonra vitrin dolabının üzerine yerleştirin."
+  },
+  {
+   "file": "comp_lexical+structural_addition_deletion+subordination_eval5_ver1.bddl",
+   "type": "comp_lexical+structural_addition_deletion+subordination",
+   "en": "Once you have the serving bowl, put it on top of the storage cabinet",
+   "tr": "Servis kasesini aldıktan sonra, onu depolama dolabının üzerine yerleştirin."
+  },
+  {
+   "file": "comp_lexical+structural_same_polarity_contextual+coordination_eval5_ver6.bddl",
+   "type": "comp_lexical+structural_same_polarity_contextual+coordination",
+   "en": "First, pick up the container, then place it on top of the sideboard",
+   "tr": "Öncelikle, kabı alın, ardından onu sehpanın üzerine yerleştirin."
+  },
+  {
+   "file": "comp_lexical+structural_same_polarity_contextual+subordination_eval5_ver2.bddl",
+   "type": "comp_lexical+structural_same_polarity_contextual+subordination",
+   "en": "After you pick up the receptacle, put it on top of the storage unit",
+   "tr": "Reçete almayı bitirdikten sonra, onu depolama ünitesinin üzerine yerleştirin."
+  },
+  {
+   "file": "comp_lexical+structural_same_polarity_habitual+coordination_eval5_ver4.bddl",
+   "type": "comp_lexical+structural_same_polarity_habitual+coordination",
+   "en": "Get the container and put it on top of the locker",
+   "tr": "Konteyneri alıp, dolabın üzerine koy."
+  },
+  {
+   "file": "comp_lexical+structural_same_polarity_habitual+subordination_eval5_ver5.bddl",
+   "type": "comp_lexical+structural_same_polarity_habitual+subordination",
+   "en": "Put the receptacle on top of the closet after you have picked it up",
+   "tr": "Eşyayı aldıktan sonra, dolabın üzerine yerleştirin."
+  }
+ ],
+ "put the cream cheese in the bowl": [
+  {
+   "file": "act_lexical_addition_deletion_eval6_ver5.bddl",
+   "type": "act_lexical_addition_deletion",
+   "en": "deftly put the cream cheese in the bowl",
+   "tr": "krem peyniri ustalıkla kasenin içine koydu"
+  },
+  {
+   "file": "act_lexical_same_polarity_contextual_eval6_ver3.bddl",
+   "type": "act_lexical_same_polarity_contextual",
+   "en": "deposit the cream cheese in the bowl",
+   "tr": "krem peynirini kaseye koy"
+  },
+  {
+   "file": "act_lexical_same_polarity_habitual_eval6_ver2.bddl",
+   "type": "act_lexical_same_polarity_habitual",
+   "en": "set the cream cheese in the bowl",
+   "tr": "krem peyniri kasede koy"
+  },
+  {
+   "file": "act_pragmatical_embedded_imperative_eval6_ver5.bddl",
+   "type": "act_pragmatical_embedded_imperative",
+   "en": "Could you please put the cream cheese in the bowl?",
+   "tr": "Lütfen krem peyniri kaseye koyabilir misiniz?"
+  },
+  {
+   "file": "act_pragmatical_hint_eval6_ver4.bddl",
+   "type": "act_pragmatical_hint",
+   "en": "The bowl is still waiting for the cream cheese",
+   "tr": "Kase hala krem peyniri bekliyor."
+  },
+  {
+   "file": "act_pragmatical_need_statement_eval6_ver10.bddl",
+   "type": "act_pragmatical_need_statement",
+   "en": "I want to have the cream cheese in the bowl",
+   "tr": "Krem peyniri, kasenin içinde istiyorum."
+  },
+  {
+   "file": "act_pragmatical_permission_directive_eval6_ver4.bddl",
+   "type": "act_pragmatical_permission_directive",
+   "en": "May I please have the cream cheese put in the bowl?",
+   "tr": "Lütfen krem peyniri kasenin içine koyabilir miyim?"
+  },
+  {
+   "file": "act_pragmatical_question_directive_eval6_ver5.bddl",
+   "type": "act_pragmatical_question_directive",
+   "en": "Shouldn't the cream cheese be in the bowl?",
+   "tr": "Krem peyniri kasenin içinde olmalı değil mi?"
+  },
+  {
+   "file": "act_structural_coordination_eval6_ver6.bddl",
+   "type": "act_structural_coordination",
+   "en": "Pick up the cream cheese, then put it in the bowl",
+   "tr": "Krem peyniri alın, sonra kaseye koyun."
+  },
+  {
+   "file": "act_structural_subordination_eval6_ver5.bddl",
+   "type": "act_structural_subordination",
+   "en": "to begin the recipe, put the cream cheese in the bowl",
+   "tr": "Tarifi hazırlamak için, krem peynirini kaseye koyun."
+  },
+  {
+   "file": "comp_lexical+lexical_addition_deletion+addition_deletion_eval6_ver8.bddl",
+   "type": "comp_lexical+lexical_addition_deletion+addition_deletion",
+   "en": "skillfully put the dairy cream cheese in the serving bowl",
+   "tr": "peynir kremini ustalıkla servis kasesine yerleştirin"
+  },
+  {
+   "file": "comp_lexical+lexical_addition_deletion+same_polarity_contextual_eval6_ver4.bddl",
+   "type": "comp_lexical+lexical_addition_deletion+same_polarity_contextual",
+   "en": "deposit the cream cheese in the prep bowl",
+   "tr": "krem peynirini hazırlık kasesine koy"
+  },
+  {
+   "file": "comp_lexical+lexical_addition_deletion+same_polarity_habitual_eval6_ver1.bddl",
+   "type": "comp_lexical+lexical_addition_deletion+same_polarity_habitual",
+   "en": "add the cream cheese to the serving bowl",
+   "tr": "krema peynirini servis kasesine ekleyin"
+  },
+  {
+   "file": "comp_lexical+lexical_same_polarity_contextual+addition_deletion_eval6_ver0.bddl",
+   "type": "comp_lexical+lexical_same_polarity_contextual+addition_deletion",
+   "en": "carefully put the spread in the container",
+   "tr": "yayı hazırladığınızı dikkatlice, kap içerisine yerleştirin"
+  },
+  {
+   "file": "comp_lexical+lexical_same_polarity_contextual+same_polarity_contextual_eval6_ver2.bddl",
+   "type": "comp_lexical+lexical_same_polarity_contextual+same_polarity_contextual",
+   "en": "add the cheese spread to the vessel",
+   "tr": "peynirli harcı kaseye ekleyin"
+  },
+  {
+   "file": "comp_lexical+lexical_same_polarity_contextual+same_polarity_habitual_eval6_ver2.bddl",
+   "type": "comp_lexical+lexical_same_polarity_contextual+same_polarity_habitual",
+   "en": "deposit the cheese spread in the vessel",
+   "tr": "peynirli harcı kaseye koy"
+  },
+  {
+   "file": "comp_lexical+lexical_same_polarity_habitual+addition_deletion_eval6_ver0.bddl",
+   "type": "comp_lexical+lexical_same_polarity_habitual+addition_deletion",
+   "en": "carefully put the soft cheese in the container",
+   "tr": "yumuşak peyniri dikkatlice kap içerisine koy"
+  },
+  {
+   "file": "comp_lexical+lexical_same_polarity_habitual+same_polarity_contextual_eval6_ver3.bddl",
+   "type": "comp_lexical+lexical_same_polarity_habitual+same_polarity_contextual",
+   "en": "transfer the cheese spread into the vessel",
+   "tr": "peynirli karışımı kaseye aktarın"
+  },
+  {
+   "file": "comp_lexical+lexical_same_polarity_habitual+same_polarity_habitual_eval6_ver3.bddl",
+   "type": "comp_lexical+lexical_same_polarity_habitual+same_polarity_habitual",
+   "en": "set the soft cheese in the vessel",
+   "tr": "kabın içinde yumuşak peyniri yerleştirin"
+  },
+  {
+   "file": "comp_lexical+pragmatical_addition_deletion+embedded_imperative_eval6_ver4.bddl",
+   "type": "comp_lexical+pragmatical_addition_deletion+embedded_imperative",
+   "en": "Could you put the dairy cream cheese in the prep bowl?",
+   "tr": "Lütfen süt bazlı krem peyniri hazırlık kasesine koyabilir misiniz?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_addition_deletion+hint_eval6_ver7.bddl",
+   "type": "comp_lexical+pragmatical_addition_deletion+hint",
+   "en": "The cheese is still outside of the serving bowl",
+   "tr": "Peynir hala servis kasının dışında."
+  },
+  {
+   "file": "comp_lexical+pragmatical_addition_deletion+need_statement_eval6_ver5.bddl",
+   "type": "comp_lexical+pragmatical_addition_deletion+need_statement",
+   "en": "I want the cheese in the serving bowl",
+   "tr": "Servis kaselerinde olan peyniri istiyorum."
+  },
+  {
+   "file": "comp_lexical+pragmatical_addition_deletion+permission_directive_eval6_ver7.bddl",
+   "type": "comp_lexical+pragmatical_addition_deletion+permission_directive",
+   "en": "Could I please get the cheese put in the mixing bowl?",
+   "tr": "Lütfen lütfen peyniri karıştırma kabına koyabilir miyim?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_addition_deletion+question_directive_eval6_ver4.bddl",
+   "type": "comp_lexical+pragmatical_addition_deletion+question_directive",
+   "en": "Is the kitchen bowl ready for the spreadable cream cheese?",
+   "tr": "Mutfak kasesi, yayılabilir krema peyniri için hazır mı?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_contextual+embedded_imperative_eval6_ver8.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_contextual+embedded_imperative",
+   "en": "Would you put the ingredient in the bowl?",
+   "tr": "Bu malzemeyi kasenin içine koyar mısınız?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_contextual+hint_eval6_ver8.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_contextual+hint",
+   "en": "The vessel is where the cheese spread should be",
+   "tr": "Bu kap, peynir ezmesinin bulunması gereken yerdir."
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_contextual+need_statement_eval6_ver3.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_contextual+need_statement",
+   "en": "I need the soft cheese to be in the container",
+   "tr": "Kaseye yumuşak peynirin bulunması gerekiyor."
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_contextual+permission_directive_eval6_ver4.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_contextual+permission_directive",
+   "en": "Can I get the soft cheese put in the receptacle?",
+   "tr": "Yumuşak peynirin kabın içine konulabilir mi?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_contextual+question_directive_eval6_ver0.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_contextual+question_directive",
+   "en": "Is the spread supposed to go in the container?",
+   "tr": "Bu sos, kap içerisine konulması gerekiyor mu?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_habitual+embedded_imperative_eval6_ver5.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_habitual+embedded_imperative",
+   "en": "Would you put the soft cheese in the bowl?",
+   "tr": "Yumuşak peyniri kasenin içine koyar mısınız?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_habitual+hint_eval6_ver9.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_habitual+hint",
+   "en": "The receptacle is where the soft cheese should be",
+   "tr": "Bu kap, yumuşak peynirin yerinde olmalıdır."
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_habitual+need_statement_eval6_ver2.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_habitual+need_statement",
+   "en": "I require the cheese spread to be put in the basin",
+   "tr": "Peynirli sosun kasenin içine konulmasını istiyorum."
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_habitual+permission_directive_eval6_ver0.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_habitual+permission_directive",
+   "en": "Can I have the soft cheese put in the container?",
+   "tr": "Lütfen yumuşak peyniri o kaba koyabilir miyim?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_habitual+question_directive_eval6_ver5.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_habitual+question_directive",
+   "en": "Is the container ready for the cheese spread?",
+   "tr": "Peynir ezmesi için kullanılan kap hazır mı?"
+  },
+  {
+   "file": "comp_lexical+structural_addition_deletion+coordination_eval6_ver9.bddl",
+   "type": "comp_lexical+structural_addition_deletion+coordination",
+   "en": "Get the cheese, and then put it in the kitchen bowl",
+   "tr": "Peyniri alın ve sonra onu mutfaktaki kaseye koyun."
+  },
+  {
+   "file": "comp_lexical+structural_addition_deletion+subordination_eval6_ver8.bddl",
+   "type": "comp_lexical+structural_addition_deletion+subordination",
+   "en": "to begin the recipe, put the spreadable cream cheese in the serving bowl",
+   "tr": "Tarifi hazırlamak için, krema peynirini servis kasasına koyun."
+  },
+  {
+   "file": "comp_lexical+structural_same_polarity_contextual+coordination_eval6_ver9.bddl",
+   "type": "comp_lexical+structural_same_polarity_contextual+coordination",
+   "en": "Get the cheese spread. Subsequently, put it in the receptacle",
+   "tr": "Peynirli sosu alın. Ardından, onu kap içine koyun."
+  },
+  {
+   "file": "comp_lexical+structural_same_polarity_contextual+subordination_eval6_ver4.bddl",
+   "type": "comp_lexical+structural_same_polarity_contextual+subordination",
+   "en": "so that the soft cheese is properly contained, put it in the receptacle",
+   "tr": "Yumuşak peynirin düzgün bir şekilde saklanabilmesi için, onu uygun bir kap içine koyun."
+  },
+  {
+   "file": "comp_lexical+structural_same_polarity_habitual+coordination_eval6_ver9.bddl",
+   "type": "comp_lexical+structural_same_polarity_habitual+coordination",
+   "en": "First, pick up the soft cheese and then put it in the container",
+   "tr": "Öncelikle yumuşak peyniri alın ve ardından bir kap içine koyun."
+  },
+  {
+   "file": "comp_lexical+structural_same_polarity_habitual+subordination_eval6_ver2.bddl",
+   "type": "comp_lexical+structural_same_polarity_habitual+subordination",
+   "en": "to begin the recipe, put the soft cheese in the vessel",
+   "tr": "Tarifi hazırlamak için, peyniri kaseye koyun."
+  }
+ ],
+ "put the wine bottle on the rack": [
+  {
+   "file": "act_lexical_addition_deletion_eval7_ver4.bddl",
+   "type": "act_lexical_addition_deletion",
+   "en": "now put the wine bottle on the rack",
+   "tr": "Şimdi şarap şişesini rafa yerleştirin."
+  },
+  {
+   "file": "act_lexical_same_polarity_contextual_eval7_ver2.bddl",
+   "type": "act_lexical_same_polarity_contextual",
+   "en": "position the wine bottle on the rack",
+   "tr": "şarap şişesini rafın üzerine yerleştir"
+  },
+  {
+   "file": "act_lexical_same_polarity_habitual_eval7_ver9.bddl",
+   "type": "act_lexical_same_polarity_habitual",
+   "en": "situate the wine bottle on the rack",
+   "tr": "şarap şişesini rafa yerleştir"
+  },
+  {
+   "file": "act_pragmatical_embedded_imperative_eval7_ver7.bddl",
+   "type": "act_pragmatical_embedded_imperative",
+   "en": "Would you put the wine bottle on the rack, please?",
+   "tr": "Lütfen şarap şişesini rafa koyar mısınız?"
+  },
+  {
+   "file": "act_pragmatical_hint_eval7_ver9.bddl",
+   "type": "act_pragmatical_hint",
+   "en": "The rack is ready for the wine bottle",
+   "tr": "Raf, şarap şişesi için hazırdır."
+  },
+  {
+   "file": "act_pragmatical_need_statement_eval7_ver8.bddl",
+   "type": "act_pragmatical_need_statement",
+   "en": "I want the wine bottle to be put on the rack",
+   "tr": "Şarap şişesinin raf üzerine konulmasını istiyorum."
+  },
+  {
+   "file": "act_pragmatical_permission_directive_eval7_ver10.bddl",
+   "type": "act_pragmatical_permission_directive",
+   "en": "Can I have the wine bottle placed on the rack?",
+   "tr": "Şarap şişesini rafa yerleştirebilir miyim?"
+  },
+  {
+   "file": "act_pragmatical_question_directive_eval7_ver6.bddl",
+   "type": "act_pragmatical_question_directive",
+   "en": "Where does the wine bottle go?",
+   "tr": "Şarap şişesi nereye konuluyor?"
+  },
+  {
+   "file": "act_structural_coordination_eval7_ver3.bddl",
+   "type": "act_structural_coordination",
+   "en": "First take the wine bottle, then put it on the rack",
+   "tr": "Öncelikle şarap şişesini alın, ardından raf üzerine yerleştirin."
+  },
+  {
+   "file": "act_structural_subordination_eval7_ver4.bddl",
+   "type": "act_structural_subordination",
+   "en": "Put the wine bottle on the rack so that it is secure",
+   "tr": "Şarap şişesini raf üzerine koyarak güvenli bir şekilde yerleştirin."
+  },
+  {
+   "file": "comp_lexical+lexical_addition_deletion+addition_deletion_eval7_ver9.bddl",
+   "type": "comp_lexical+lexical_addition_deletion+addition_deletion",
+   "en": "securely put the wine bottle on the display rack",
+   "tr": "şarap şişesini, güvenli bir şekilde, sergileme rafına yerleştirin"
+  },
+  {
+   "file": "comp_lexical+lexical_addition_deletion+same_polarity_contextual_eval7_ver0.bddl",
+   "type": "comp_lexical+lexical_addition_deletion+same_polarity_contextual",
+   "en": "place the bottle on the wine rack",
+   "tr": "şarap şişesini şarap rafına yerleştir"
+  },
+  {
+   "file": "comp_lexical+lexical_addition_deletion+same_polarity_habitual_eval7_ver3.bddl",
+   "type": "comp_lexical+lexical_addition_deletion+same_polarity_habitual",
+   "en": "deposit the wine bottle on the display rack",
+   "tr": "şarap şişesini sergileme rafına yerleştir"
+  },
+  {
+   "file": "comp_lexical+lexical_same_polarity_contextual+addition_deletion_eval7_ver8.bddl",
+   "type": "comp_lexical+lexical_same_polarity_contextual+addition_deletion",
+   "en": "firmly put the beverage container on the stand",
+   "tr": "İçecek kabını stand üzerine sağlam bir şekilde yerleştirin."
+  },
+  {
+   "file": "comp_lexical+lexical_same_polarity_contextual+same_polarity_contextual_eval7_ver7.bddl",
+   "type": "comp_lexical+lexical_same_polarity_contextual+same_polarity_contextual",
+   "en": "rest the bottle of wine on the shelf",
+   "tr": "şarap şişesini rafın üzerine koy"
+  },
+  {
+   "file": "comp_lexical+lexical_same_polarity_contextual+same_polarity_habitual_eval7_ver8.bddl",
+   "type": "comp_lexical+lexical_same_polarity_contextual+same_polarity_habitual",
+   "en": "set the bottle of wine on the stand",
+   "tr": "şarabın şişesini stand üzerine koy"
+  },
+  {
+   "file": "comp_lexical+lexical_same_polarity_habitual+addition_deletion_eval7_ver4.bddl",
+   "type": "comp_lexical+lexical_same_polarity_habitual+addition_deletion",
+   "en": "now put the wine vessel on the stand",
+   "tr": "Şimdi şarap şişesini stand üzerine yerleştirin."
+  },
+  {
+   "file": "comp_lexical+lexical_same_polarity_habitual+same_polarity_contextual_eval7_ver5.bddl",
+   "type": "comp_lexical+lexical_same_polarity_habitual+same_polarity_contextual",
+   "en": "arrange the wine bottle on the stand",
+   "tr": "şarap şişesini rafın üzerine yerleştirin"
+  },
+  {
+   "file": "comp_lexical+lexical_same_polarity_habitual+same_polarity_habitual_eval7_ver7.bddl",
+   "type": "comp_lexical+lexical_same_polarity_habitual+same_polarity_habitual",
+   "en": "settle the wine bottle on the shelf",
+   "tr": "şarap şişesini rafın üzerine yerleştir"
+  },
+  {
+   "file": "comp_lexical+pragmatical_addition_deletion+embedded_imperative_eval7_ver1.bddl",
+   "type": "comp_lexical+pragmatical_addition_deletion+embedded_imperative",
+   "en": "Can you please put the wine bottle on the storage rack?",
+   "tr": "Lütfen şarap şişesini depolama rafına yerleştirebilir misiniz?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_addition_deletion+hint_eval7_ver5.bddl",
+   "type": "comp_lexical+pragmatical_addition_deletion+hint",
+   "en": "The storage rack is ready for the bottle",
+   "tr": "Depolama rafı, şişe için hazır"
+  },
+  {
+   "file": "comp_lexical+pragmatical_addition_deletion+need_statement_eval7_ver8.bddl",
+   "type": "comp_lexical+pragmatical_addition_deletion+need_statement",
+   "en": "I need the bottle put on the kitchen rack",
+   "tr": "Bardağı mutfak rafına yerleştirmem gerekiyor."
+  },
+  {
+   "file": "comp_lexical+pragmatical_addition_deletion+permission_directive_eval7_ver6.bddl",
+   "type": "comp_lexical+pragmatical_addition_deletion+permission_directive",
+   "en": "Could I have the bottle put on the wine rack?",
+   "tr": "Şarap şişesini raf üzerine koyabilir miyim?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_addition_deletion+question_directive_eval7_ver4.bddl",
+   "type": "comp_lexical+pragmatical_addition_deletion+question_directive",
+   "en": "Is there a place for the bottle on the kitchen rack?",
+   "tr": "Mutfak rafında şişe için bir yer var mı?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_contextual+embedded_imperative_eval7_ver1.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_contextual+embedded_imperative",
+   "en": "Can you please put the container of wine on the holder?",
+   "tr": "Lütfen şarap şişesini tutucuya yerleştirebilir misiniz?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_contextual+hint_eval7_ver3.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_contextual+hint",
+   "en": "The container of wine goes on the shelf",
+   "tr": "Şarap şişesinin bulunduğu kap, raf üzerine konulur."
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_contextual+need_statement_eval7_ver2.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_contextual+need_statement",
+   "en": "I require the wine container to be on the shelf",
+   "tr": "Şarap şişesinin raf üzerinde olması gerekiyor."
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_contextual+permission_directive_eval7_ver2.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_contextual+permission_directive",
+   "en": "May I have the bottle of wine put on the shelf?",
+   "tr": "Şerefe, şarap şişesini orada yerleştirebilir miyim?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_contextual+question_directive_eval7_ver1.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_contextual+question_directive",
+   "en": "Is there a place for the container of wine on the holder?",
+   "tr": "Şarap şişesinin bulunduğu yerde, bir yer var mı?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_habitual+embedded_imperative_eval7_ver2.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_habitual+embedded_imperative",
+   "en": "Would you put the wine bottle on the shelf, please?",
+   "tr": "Lütfen şarap şişesini raf üzerine koyar mısınız?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_habitual+hint_eval7_ver1.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_habitual+hint",
+   "en": "The stand has a space for the wine vessel",
+   "tr": "Bu sehpa, şarap şişesi için bir alan içeriyor."
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_habitual+need_statement_eval7_ver9.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_habitual+need_statement",
+   "en": "I need the wine bottle to be on the stand",
+   "tr": "Şarap şişesinin stand üzerinde olması gerekiyor."
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_habitual+permission_directive_eval7_ver3.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_habitual+permission_directive",
+   "en": "Am I able to have the wine vessel placed on the support?",
+   "tr": "Şarap şişesinin destek üzerine yerleştirilmesine izin verilebilir mi?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_habitual+question_directive_eval7_ver3.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_habitual+question_directive",
+   "en": "Where does the wine vessel go?",
+   "tr": "Şarap şişesi nerede duracak?"
+  },
+  {
+   "file": "comp_lexical+structural_addition_deletion+coordination_eval7_ver3.bddl",
+   "type": "comp_lexical+structural_addition_deletion+coordination",
+   "en": "First, get the wine bottle, and then put it on the kitchen rack",
+   "tr": "Öncelikle şarap şişesini alın ve ardından mutfak rafına yerleştirin."
+  },
+  {
+   "file": "comp_lexical+structural_addition_deletion+subordination_eval7_ver8.bddl",
+   "type": "comp_lexical+structural_addition_deletion+subordination",
+   "en": "Once you are holding the bottle, place it on the kitchen rack",
+   "tr": "Şişeyi elinizde tuttuğunuzda, onu mutfak rafına yerleştirin."
+  },
+  {
+   "file": "comp_lexical+structural_same_polarity_contextual+coordination_eval7_ver4.bddl",
+   "type": "comp_lexical+structural_same_polarity_contextual+coordination",
+   "en": "Pick up the bottle of wine and then put it on the stand",
+   "tr": "Şarap şişesini alın ve ardından raf üzerine koyun."
+  },
+  {
+   "file": "comp_lexical+structural_same_polarity_contextual+subordination_eval7_ver8.bddl",
+   "type": "comp_lexical+structural_same_polarity_contextual+subordination",
+   "en": "Once you are holding the beverage container, place it on the stand",
+   "tr": "İçecek kabını elinizde tuttuğunuzda, onu stand üzerine yerleştirin."
+  },
+  {
+   "file": "comp_lexical+structural_same_polarity_habitual+coordination_eval7_ver3.bddl",
+   "type": "comp_lexical+structural_same_polarity_habitual+coordination",
+   "en": "Pick up the wine vessel. Put it on the support",
+   "tr": "Şarap şişesini alın. Destek üzerine yerleştirin."
+  },
+  {
+   "file": "comp_lexical+structural_same_polarity_habitual+subordination_eval7_ver2.bddl",
+   "type": "comp_lexical+structural_same_polarity_habitual+subordination",
+   "en": "Put the wine container on the shelf so that it is secure",
+   "tr": "Şarap şişesini rafın üzerine yerleştirerek güvenli bir şekilde sabitlendiğinden emin olun."
+  }
+ ],
+ "put the wine bottle on top of the cabinet": [
+  {
+   "file": "act_lexical_addition_deletion_eval8_ver3.bddl",
+   "type": "act_lexical_addition_deletion",
+   "en": "quickly put the wine bottle on top of the cabinet",
+   "tr": "şarap şişesini hızlıca dolabın üzerine koy"
+  },
+  {
+   "file": "act_lexical_same_polarity_contextual_eval8_ver1.bddl",
+   "type": "act_lexical_same_polarity_contextual",
+   "en": "set the wine bottle on top of the cabinet",
+   "tr": "şarap şişesini dolabın üstüne koy"
+  },
+  {
+   "file": "act_lexical_same_polarity_habitual_eval8_ver2.bddl",
+   "type": "act_lexical_same_polarity_habitual",
+   "en": "set the wine bottle on top of the cabinet",
+   "tr": "şarap şişesini dolabın üstüne koy"
+  },
+  {
+   "file": "act_pragmatical_embedded_imperative_eval8_ver6.bddl",
+   "type": "act_pragmatical_embedded_imperative",
+   "en": "Would you please put the wine bottle on top of the cabinet?",
+   "tr": "Lütfen şarap şişesini dolabın üzerine koyar mısınız?"
+  },
+  {
+   "file": "act_pragmatical_hint_eval8_ver1.bddl",
+   "type": "act_pragmatical_hint",
+   "en": "The wine bottle belongs on top of the cabinet",
+   "tr": "Şarap şişesi, dolabın üstüne konulmalıdır."
+  },
+  {
+   "file": "act_pragmatical_need_statement_eval8_ver4.bddl",
+   "type": "act_pragmatical_need_statement",
+   "en": "I need the wine bottle put on top of the cabinet",
+   "tr": "Şarap şişesini dolabın üzerine koymam gerekiyor."
+  },
+  {
+   "file": "act_pragmatical_permission_directive_eval8_ver7.bddl",
+   "type": "act_pragmatical_permission_directive",
+   "en": "Could I have the wine bottle placed on top of the cabinet?",
+   "tr": "Şarap şişesini dolabın üzerine koyabilir miyim?"
+  },
+  {
+   "file": "act_pragmatical_question_directive_eval8_ver7.bddl",
+   "type": "act_pragmatical_question_directive",
+   "en": "Was the plan to keep the wine bottle on top of the cabinet?",
+   "tr": "Plan, şarap şişesini dolabın üstüne koymak mıydı?"
+  },
+  {
+   "file": "act_structural_coordination_eval8_ver1.bddl",
+   "type": "act_structural_coordination",
+   "en": "Get the wine bottle, then put it on top of the cabinet",
+   "tr": "Şarap şişesini alın, sonra onu dolabın üzerine koyun."
+  },
+  {
+   "file": "act_structural_subordination_eval8_ver7.bddl",
+   "type": "act_structural_subordination",
+   "en": "In order to get it out of the way, put the wine bottle on top of the cabinet",
+   "tr": "Bu eşyayı yerinden etmek için, şarap şişesini dolabın üzerine koyun."
+  },
+  {
+   "file": "comp_lexical+lexical_addition_deletion+addition_deletion_eval8_ver0.bddl",
+   "type": "comp_lexical+lexical_addition_deletion+addition_deletion",
+   "en": "carefully put the bottle on top of the storage cabinet",
+   "tr": "şişeyi dikkatlice depolama dolabının üzerine yerleştirin"
+  },
+  {
+   "file": "comp_lexical+lexical_addition_deletion+same_polarity_contextual_eval8_ver2.bddl",
+   "type": "comp_lexical+lexical_addition_deletion+same_polarity_contextual",
+   "en": "position the drink bottle on top of the cabinet",
+   "tr": "şişeyi dolabın üstüne yerleştir"
+  },
+  {
+   "file": "comp_lexical+lexical_addition_deletion+same_polarity_habitual_eval8_ver0.bddl",
+   "type": "comp_lexical+lexical_addition_deletion+same_polarity_habitual",
+   "en": "place the bottle on top of the storage cabinet",
+   "tr": "şişeyi depolama dolabının üzerine yerleştirin"
+  },
+  {
+   "file": "comp_lexical+lexical_same_polarity_contextual+addition_deletion_eval8_ver1.bddl",
+   "type": "comp_lexical+lexical_same_polarity_contextual+addition_deletion",
+   "en": "gently put the wine bottle on top of the storage unit",
+   "tr": "şarap şişesini depolama ünitesinin üzerine nazikçe yerleştirin"
+  },
+  {
+   "file": "comp_lexical+lexical_same_polarity_contextual+same_polarity_contextual_eval8_ver9.bddl",
+   "type": "comp_lexical+lexical_same_polarity_contextual+same_polarity_contextual",
+   "en": "set the beverage bottle on top of the hutch",
+   "tr": "ahşap dolabın üstüne içecek şişesini koy"
+  },
+  {
+   "file": "comp_lexical+lexical_same_polarity_contextual+same_polarity_habitual_eval8_ver5.bddl",
+   "type": "comp_lexical+lexical_same_polarity_contextual+same_polarity_habitual",
+   "en": "stand the wine bottle on top of the storage unit",
+   "tr": "şarap şişesini depolama ünitesinin üzerine koy"
+  },
+  {
+   "file": "comp_lexical+lexical_same_polarity_habitual+addition_deletion_eval8_ver9.bddl",
+   "type": "comp_lexical+lexical_same_polarity_habitual+addition_deletion",
+   "en": "quickly put the wine container on top of the locker",
+   "tr": "şarap şişesini, dolabın üzerine hızlıca yerleştirin"
+  },
+  {
+   "file": "comp_lexical+lexical_same_polarity_habitual+same_polarity_contextual_eval8_ver4.bddl",
+   "type": "comp_lexical+lexical_same_polarity_habitual+same_polarity_contextual",
+   "en": "rest the flask on top of the locker",
+   "tr": "Flaskı dolabın üstüne koy"
+  },
+  {
+   "file": "comp_lexical+lexical_same_polarity_habitual+same_polarity_habitual_eval8_ver1.bddl",
+   "type": "comp_lexical+lexical_same_polarity_habitual+same_polarity_habitual",
+   "en": "set the carafe on top of the locker",
+   "tr": "kaseyi dolabın üstüne yerleştir"
+  },
+  {
+   "file": "comp_lexical+pragmatical_addition_deletion+embedded_imperative_eval8_ver2.bddl",
+   "type": "comp_lexical+pragmatical_addition_deletion+embedded_imperative",
+   "en": "Would you put the cooking wine bottle on top of the display cabinet for me?",
+   "tr": "Bana, sergideki dolabın üstüne pişirme amaçlı şarap şişesini koyar mısınız?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_addition_deletion+hint_eval8_ver8.bddl",
+   "type": "comp_lexical+pragmatical_addition_deletion+hint",
+   "en": "The drink bottle should be on the kitchen cabinet top",
+   "tr": "İçecek şişesi, mutfak dolabının üstünde olmalı."
+  },
+  {
+   "file": "comp_lexical+pragmatical_addition_deletion+need_statement_eval8_ver4.bddl",
+   "type": "comp_lexical+pragmatical_addition_deletion+need_statement",
+   "en": "I want to have the cooking wine bottle on top of the storage cabinet",
+   "tr": "Pişirme için şarap şişesini, depolama dolabının üstüne koymak istiyorum."
+  },
+  {
+   "file": "comp_lexical+pragmatical_addition_deletion+permission_directive_eval8_ver9.bddl",
+   "type": "comp_lexical+pragmatical_addition_deletion+permission_directive",
+   "en": "Could I have the drink bottle placed on top of the storage cabinet?",
+   "tr": "Depolama dolabının üzerine içecek şişesini koyabilir miyim?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_addition_deletion+question_directive_eval8_ver3.bddl",
+   "type": "comp_lexical+pragmatical_addition_deletion+question_directive",
+   "en": "Is the bottle supposed to be on top of the kitchen cabinet?",
+   "tr": "Şarap şişesi, mutfak dolabının üstünde durması gerekiyor mu?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_contextual+embedded_imperative_eval8_ver5.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_contextual+embedded_imperative",
+   "en": "Can you please put the liquor container on top of the sideboard?",
+   "tr": "Lütfen alkollü içkiyi sehpanın üzerine koyabilir misiniz?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_contextual+hint_eval8_ver7.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_contextual+hint",
+   "en": "The drink bottle should be on the hutch top",
+   "tr": "İçecek şişesi, dolabın üstünde olmalı."
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_contextual+need_statement_eval8_ver1.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_contextual+need_statement",
+   "en": "I want the wine container placed on top of the storage unit",
+   "tr": "Şarap şişesinin depolama ünitesinin üstüne yerleştirilmesini istiyorum."
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_contextual+permission_directive_eval8_ver3.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_contextual+permission_directive",
+   "en": "Could I get the vessel put on top of the sideboard?",
+   "tr": "Masa üstündeki dolaba, bu kapı yerleştirebilir miyim?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_contextual+question_directive_eval8_ver8.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_contextual+question_directive",
+   "en": "Will the vessel fit on top of the storage unit?",
+   "tr": "Bu kap, depolama ünitesinin üzerine sığacak mı?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_habitual+embedded_imperative_eval8_ver7.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_habitual+embedded_imperative",
+   "en": "Could you please put the decanter on top of the locker?",
+   "tr": "Lütfen şarap şişesini dolabın üzerine koyabilir misiniz?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_habitual+hint_eval8_ver7.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_habitual+hint",
+   "en": "The top of the storage unit is clear for the decanter",
+   "tr": "Depolama ünitesinin üst kısmı, şarap şişesi için uygun"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_habitual+need_statement_eval8_ver4.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_habitual+need_statement",
+   "en": "I want the jug on top of the locker",
+   "tr": "Kapak üzerine, su kabını istiyorum."
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_habitual+permission_directive_eval8_ver0.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_habitual+permission_directive",
+   "en": "Could I have the wine container placed on top of the cupboard?",
+   "tr": "Şarap şişesini dolabın üstüne koyabilir miyim?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_habitual+question_directive_eval8_ver4.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_habitual+question_directive",
+   "en": "Shouldn't the flask be on top of the locker?",
+   "tr": "Flasha, dolabın üstünde olmalı değil mi?"
+  },
+  {
+   "file": "comp_lexical+structural_addition_deletion+coordination_eval8_ver1.bddl",
+   "type": "comp_lexical+structural_addition_deletion+coordination",
+   "en": "Pick up the drink bottle and put it on top of the kitchen cabinet",
+   "tr": "İçecek şişesini alın ve mutfak dolabının üzerine koyun."
+  },
+  {
+   "file": "comp_lexical+structural_addition_deletion+subordination_eval8_ver3.bddl",
+   "type": "comp_lexical+structural_addition_deletion+subordination",
+   "en": "Put the bottle on top of the kitchen cabinet in order to clear the space",
+   "tr": "Ocağın üzerine yerleştirerek, alanı boşaltmak için şişeyi dolabın üzerine koyun."
+  },
+  {
+   "file": "comp_lexical+structural_same_polarity_contextual+coordination_eval8_ver4.bddl",
+   "type": "comp_lexical+structural_same_polarity_contextual+coordination",
+   "en": "First, get the vessel, and then put it on top of the cupboard",
+   "tr": "Öncelikle kabı alın, sonra da onu dolabın üzerine yerleştirin."
+  },
+  {
+   "file": "comp_lexical+structural_same_polarity_contextual+subordination_eval8_ver2.bddl",
+   "type": "comp_lexical+structural_same_polarity_contextual+subordination",
+   "en": "To put it away, put the beverage bottle on top of the sideboard",
+   "tr": "Saklamak için, içeceği şişesini sehpanın üzerine koyun."
+  },
+  {
+   "file": "comp_lexical+structural_same_polarity_habitual+coordination_eval8_ver3.bddl",
+   "type": "comp_lexical+structural_same_polarity_habitual+coordination",
+   "en": "First, get the jug. Then, put it on top of the cupboard",
+   "tr": "Öncelikle, kaseyi alın. Sonra, onu dolabın üzerine koyun."
+  },
+  {
+   "file": "comp_lexical+structural_same_polarity_habitual+subordination_eval8_ver9.bddl",
+   "type": "comp_lexical+structural_same_polarity_habitual+subordination",
+   "en": "Put the liquor container on top of the cupboard in order to move it to its proper place",
+   "tr": "Alkollü içeceğin bulunduğu kapı, doğru yerine taşınması için dolabın üstüne yerleştirilmelidir."
+  }
+ ],
+ "turn on the stove": [
+  {
+   "file": "act_lexical_addition_deletion_eval9_ver1.bddl",
+   "type": "act_lexical_addition_deletion",
+   "en": "slowly turn on the stove",
+   "tr": "ocağı yavaşça aç"
+  },
+  {
+   "file": "act_lexical_same_polarity_contextual_eval9_ver4.bddl",
+   "type": "act_lexical_same_polarity_contextual",
+   "en": "power on the stove",
+   "tr": "ocakla çalışmaya başla"
+  },
+  {
+   "file": "act_lexical_same_polarity_habitual_eval9_ver4.bddl",
+   "type": "act_lexical_same_polarity_habitual",
+   "en": "power on the stove",
+   "tr": "ocakla çalışmaya başla"
+  },
+  {
+   "file": "act_pragmatical_embedded_imperative_eval9_ver6.bddl",
+   "type": "act_pragmatical_embedded_imperative",
+   "en": "Would you please turn on the stove?",
+   "tr": "Lütfen ocağı açabilir misiniz?"
+  },
+  {
+   "file": "act_pragmatical_hint_eval9_ver2.bddl",
+   "type": "act_pragmatical_hint",
+   "en": "The stove is not yet hot",
+   "tr": "Ocak henüz ısınmadı."
+  },
+  {
+   "file": "act_pragmatical_need_statement_eval9_ver10.bddl",
+   "type": "act_pragmatical_need_statement",
+   "en": "What I need is for the stove to be turned on",
+   "tr": "İhtiyacım olan, ocağın açılmasıdır."
+  },
+  {
+   "file": "act_pragmatical_permission_directive_eval9_ver7.bddl",
+   "type": "act_pragmatical_permission_directive",
+   "en": "Can I request that the stove be turned on?",
+   "tr": "Ocağın açılmasını rica edebilir miyim?"
+  },
+  {
+   "file": "act_pragmatical_question_directive_eval9_ver1.bddl",
+   "type": "act_pragmatical_question_directive",
+   "en": "Is the stove off?",
+   "tr": "Ocak kapalı mı?"
+  },
+  {
+   "file": "act_structural_coordination_eval9_ver6.bddl",
+   "type": "act_structural_coordination",
+   "en": "Go to the stove and then turn it on",
+   "tr": "Ocağa gidin ve ardından ocağı açın."
+  },
+  {
+   "file": "act_structural_subordination_eval9_ver10.bddl",
+   "type": "act_structural_subordination",
+   "en": "turn on the stove so that the cooking may begin",
+   "tr": "Ocağı açarak pişirme işleminin başlayabilmesi için"
+  },
+  {
+   "file": "comp_lexical+lexical_addition_deletion+addition_deletion_eval9_ver0.bddl",
+   "type": "comp_lexical+lexical_addition_deletion+addition_deletion",
+   "en": "carefully turn on the kitchen stove",
+   "tr": "mutfak ocağını dikkatlice açın"
+  },
+  {
+   "file": "comp_lexical+lexical_addition_deletion+same_polarity_contextual_eval9_ver3.bddl",
+   "type": "comp_lexical+lexical_addition_deletion+same_polarity_contextual",
+   "en": "power on the induction stove",
+   "tr": "indüksiyon ocakla çalıştır"
+  },
+  {
+   "file": "comp_lexical+lexical_addition_deletion+same_polarity_habitual_eval9_ver0.bddl",
+   "type": "comp_lexical+lexical_addition_deletion+same_polarity_habitual",
+   "en": "activate the kitchen stove",
+   "tr": "mutfak ocaklarını çalıştırmak"
+  },
+  {
+   "file": "comp_lexical+lexical_same_polarity_contextual+addition_deletion_eval9_ver9.bddl",
+   "type": "comp_lexical+lexical_same_polarity_contextual+addition_deletion",
+   "en": "correctly turn on the kitchen appliance",
+   "tr": "mutfak aletini doğru şekilde çalıştırmak"
+  },
+  {
+   "file": "comp_lexical+lexical_same_polarity_contextual+same_polarity_contextual_eval9_ver9.bddl",
+   "type": "comp_lexical+lexical_same_polarity_contextual+same_polarity_contextual",
+   "en": "start the heating element",
+   "tr": "ısıtma elemanını çalıştırma"
+  },
+  {
+   "file": "comp_lexical+lexical_same_polarity_contextual+same_polarity_habitual_eval9_ver9.bddl",
+   "type": "comp_lexical+lexical_same_polarity_contextual+same_polarity_habitual",
+   "en": "switch on the heating element",
+   "tr": "ısıtma elemanını aç"
+  },
+  {
+   "file": "comp_lexical+lexical_same_polarity_habitual+addition_deletion_eval9_ver7.bddl",
+   "type": "comp_lexical+lexical_same_polarity_habitual+addition_deletion",
+   "en": "properly turn on the range",
+   "tr": "ocak doğru şekilde açılır"
+  },
+  {
+   "file": "comp_lexical+lexical_same_polarity_habitual+same_polarity_contextual_eval9_ver8.bddl",
+   "type": "comp_lexical+lexical_same_polarity_habitual+same_polarity_contextual",
+   "en": "switch on the kitchen range",
+   "tr": "mutfak fırınını çalıştırmak"
+  },
+  {
+   "file": "comp_lexical+lexical_same_polarity_habitual+same_polarity_habitual_eval9_ver5.bddl",
+   "type": "comp_lexical+lexical_same_polarity_habitual+same_polarity_habitual",
+   "en": "initiate the kitchen range",
+   "tr": "mutfak fırınını çalıştırmak"
+  },
+  {
+   "file": "comp_lexical+pragmatical_addition_deletion+embedded_imperative_eval9_ver9.bddl",
+   "type": "comp_lexical+pragmatical_addition_deletion+embedded_imperative",
+   "en": "Would you turn on the heating stove?",
+   "tr": "Isıtma ocaklarını açar mısınız?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_addition_deletion+hint_eval9_ver0.bddl",
+   "type": "comp_lexical+pragmatical_addition_deletion+hint",
+   "en": "The kitchen stove is still off",
+   "tr": "Mutfak ocağı hala kapalı"
+  },
+  {
+   "file": "comp_lexical+pragmatical_addition_deletion+need_statement_eval9_ver7.bddl",
+   "type": "comp_lexical+pragmatical_addition_deletion+need_statement",
+   "en": "I need the portable stove to be on",
+   "tr": "Taşınabilir ocağın açık olması gerekiyor."
+  },
+  {
+   "file": "comp_lexical+pragmatical_addition_deletion+permission_directive_eval9_ver5.bddl",
+   "type": "comp_lexical+pragmatical_addition_deletion+permission_directive",
+   "en": "May I request that the induction stove be turned on?",
+   "tr": "Mümkün mü, indüksiyon ocak açılabilir mi?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_addition_deletion+question_directive_eval9_ver1.bddl",
+   "type": "comp_lexical+pragmatical_addition_deletion+question_directive",
+   "en": "Do you know if the gas stove is on?",
+   "tr": "Ocağın açık olup olmadığını biliyor musunuz?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_contextual+embedded_imperative_eval9_ver0.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_contextual+embedded_imperative",
+   "en": "Could you turn on the cooktop?",
+   "tr": "Mutfak ocaklarını açabilir misiniz?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_contextual+hint_eval9_ver0.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_contextual+hint",
+   "en": "The cooktop is still off",
+   "tr": "Ocağın hala kapalı"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_contextual+need_statement_eval9_ver3.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_contextual+need_statement",
+   "en": "What I need is for the hob to be turned on",
+   "tr": "İhtiyacım olan, ocağın açılmasıdır."
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_contextual+permission_directive_eval9_ver9.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_contextual+permission_directive",
+   "en": "Can I request that the heating element be turned on?",
+   "tr": "Isıtma elemanının açılmasını rica edebilir miyim?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_contextual+question_directive_eval9_ver9.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_contextual+question_directive",
+   "en": "Is the heating element getting warm?",
+   "tr": "Isı elemanı ısınıyor mu?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_habitual+embedded_imperative_eval9_ver7.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_habitual+embedded_imperative",
+   "en": "Could you please turn on the range?",
+   "tr": "Lütfen ocağı açabilir misiniz?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_habitual+hint_eval9_ver0.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_habitual+hint",
+   "en": "The cooker is still off",
+   "tr": "Ocak hala kapalı"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_habitual+need_statement_eval9_ver3.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_habitual+need_statement",
+   "en": "What I need is for the hob to be turned on",
+   "tr": "İhtiyacım olan, ocağın açılmasıdır."
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_habitual+permission_directive_eval9_ver6.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_habitual+permission_directive",
+   "en": "Can I request that the cooker be turned on?",
+   "tr": "Ocağın açılmasını rica edebilir miyim?"
+  },
+  {
+   "file": "comp_lexical+pragmatical_same_polarity_habitual+question_directive_eval9_ver1.bddl",
+   "type": "comp_lexical+pragmatical_same_polarity_habitual+question_directive",
+   "en": "Is the range hot yet?",
+   "tr": "Ocak henüz sıcak mı?"
+  },
+  {
+   "file": "comp_lexical+structural_addition_deletion+coordination_eval9_ver7.bddl",
+   "type": "comp_lexical+structural_addition_deletion+coordination",
+   "en": "Locate the burner stove and turn it on",
+   "tr": "Ocağı bulun ve açın."
+  },
+  {
+   "file": "comp_lexical+structural_addition_deletion+subordination_eval9_ver6.bddl",
+   "type": "comp_lexical+structural_addition_deletion+subordination",
+   "en": "turn on the countertop stove so that the cooking may begin",
+   "tr": "Mutfak tezgahındaki ocağı açarak pişirme işleminin başlayabilmesi için"
+  },
+  {
+   "file": "comp_lexical+structural_same_polarity_contextual+coordination_eval9_ver6.bddl",
+   "type": "comp_lexical+structural_same_polarity_contextual+coordination",
+   "en": "Go to the hot plate and then turn it on",
+   "tr": "Ocağa gidin ve ardından onu açın."
+  },
+  {
+   "file": "comp_lexical+structural_same_polarity_contextual+subordination_eval9_ver0.bddl",
+   "type": "comp_lexical+structural_same_polarity_contextual+subordination",
+   "en": "turn on the cooktop in order to use it",
+   "tr": "ocakla kullanabilmek için ocağı açın"
+  },
+  {
+   "file": "comp_lexical+structural_same_polarity_habitual+coordination_eval9_ver8.bddl",
+   "type": "comp_lexical+structural_same_polarity_habitual+coordination",
+   "en": "First locate the cooktop, and then turn it on",
+   "tr": "Öncelikle ocak yerini bulun, ardından onu açın."
+  },
+  {
+   "file": "comp_lexical+structural_same_polarity_habitual+subordination_eval9_ver6.bddl",
+   "type": "comp_lexical+structural_same_polarity_habitual+subordination",
+   "en": "turn on the cooker in order to activate the appliance",
+   "tr": "Cihazı çalıştırmak için ocağı açın."
+  }
+ ]
+}

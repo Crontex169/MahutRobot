@@ -1,0 +1,11 @@
+method,set,sub,type,command,gold,pred,score
+e5,orig,libero_10,,harf çorbasını da domates sosunu da sepete koy,put both the alphabet soup and the tomato sauce in the basket,put both the alphabet soup and the tomato sauce in the basket,0.8412
+e5,orig,libero_10,,krem peynir kutusunu da tereyağını da sepete koy,put both the cream cheese box and the butter in the basket,put both the cream cheese box and the butter in the basket,0.8502
+e5,orig,libero_10,,ocağı aç ve moka potu üstüne koy,turn on the stove and put the moka pot on it,turn on the stove and put the moka pot on it,0.8625
+e5,orig,libero_10,,siyah kaseyi dolabın alt çekmecesine koy ve çekmeceyi kapat,put the black bowl in the bottom drawer of the cabinet and close it,put the black bowl in the bottom drawer of the cabinet and close it,0.8778
+e5,orig,libero_10,,"beyaz kupayı soldaki tabağa, sarı beyaz kupayı da sağdaki tabağa koy",put the white mug on the left plate and put the yellow and white mug on the right plate,put the white mug on the left plate and put the yellow and white mug on the right plate,0.8854
+e5,orig,libero_10,,kitabı al ve düzenleyicinin arka bölmesine koy,pick up the book and place it in the back compartment of the caddy,pick up the book and place it in the back compartment of the caddy,0.8547
+e5,orig,libero_10,,beyaz kupayı tabağa koy ve çikolatalı pudingi tabağın sağına koy,put the white mug on the plate and put the chocolate pudding to the right of the plate,put the white mug on the plate and put the chocolate pudding to the right of the plate,0.8967
+e5,orig,libero_10,,harf çorbasını da krem peynir kutusunu da sepete koy,put both the alphabet soup and the cream cheese box in the basket,put both the alphabet soup and the cream cheese box in the basket,0.8553
+e5,orig,libero_10,,iki moka potu da ocağın üstüne koy,put both moka pots on the stove,put both moka pots on the stove,0.8755
+e5,orig,libero_10,,sarı beyaz kupayı mikrodalgaya koy ve kapağını kapat,put the yellow and white mug in the microwave and close it,put the yellow and white mug in the microwave and close it,0.8803

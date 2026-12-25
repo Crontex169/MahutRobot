@@ -237,6 +237,8 @@ Okuma: Qwen ve düz TranslateGemma kesin en zayıf; ilk üçü n = 80 ile ayrıl
 
 Okuma: sıra aynı (π0.5 > X-VLA > VLA-Adapter > SmolVLA). Doğrudan Türkçede ilişki yok: hepsi 0.
 
+Not (2026-12-07 denetimi): Para sütunu iki kaynaktan karışık. π0.5 ve X-VLA A1'den (2603.28301), VLA-Adapter ve SmolVLA A2'den (2608.02497). A1'de VLA-Adapter 46,3 (−51,9); A2'de π0.5 73,6. SmolVLA yalnız A2'de var. Sıra her iki kaynakla da aynı.
+
 ### B10. π0.5: Rephrase makalesi ↔ bizim sonuç
 **Ne:** A3'teki çöküş neden bizde görünmüyor. **Kaynak:** A3 + B2/B3.
 
@@ -271,3 +273,80 @@ Okuma: sınırın etkisi yok; n = 50'de K0 94.
 | Süre | kol başına ~1,5 dk (10 bölüm) | kol başına ~1 dk | iş başına 141–292 s |
 | Eylem parçası | 30 / 30 | 8 | 50 / 50 |
 | Maliyet | 0 $ | 0 $ | 1,28 $ (smoke + 8 kol × 2 suite) |
+
+### B13. Ek tablo: SmolVLA, LIBERO-Object ve LIBERO-Long (n = 10)
+**Ne:** B2'nin aynı kolları, ana tabloya girmeyen iki suite. **Kaynak:** `results/real/libero_summary.csv` (`smolvla_libero_libero_{object,10}_*`). Yalnız SmolVLA koşuldu.
+
+| Suite | K0 | K1 | K2 (Qwen) | nllb | tgemma | tgemma_gloss | google | K9 |
+|---|---|---|---|---|---|---|---|---|
+| Object | 100 (72–100) | 0 (0–28) | 30 (11–60) | 10 (2–40) | 0 (0–28) | 40 (17–69) | 10 (2–40) | 0 (0–28) |
+| Long | 30 (11–60) | 0 (0–28) | 0 (0–28) | 0 (0–28) | 0 (0–28) | 0 (0–28) | 0 (0–28) | 0 (0–28) |
+
+Okuma: Object'te K1 ve K9 0, çeviri kolları K0'ın çok altında: SmolVLA burada da cümleye bağlı. Long'da K0 bile %30, Türkçe kollar yorumlanamaz. Ana tablolara bu yüzden girmedi (`yapilacaklar.md` §0).
+
+### B14. Eşleyici, çevrimdışı (robotsuz, 2026-12-12 → 17)
+**Ne:** Türkçe (ve İngilizce) komutu suite'in kapalı eğitim cümlesi listesine eşleme doğruluğu ve reddetme. **Kaynak:** `results/real/matcher_offline/summary.csv` (ayrıntı `items/`, log'lar aynı klasörde), kod `scripts/real/matcher.py`. Yöntemler: `labse` = LaBSE, `e5` = multilingual-e5-large (M1, en yakın cümle, kosinüs eşiği altında ret); `qwen` = Qwen2.5-3B-Instruct listeden numara seçer (M2, 0 = hiçbiri). Eşikler: LaBSE 0,7255, e5 0,8319, Qwen 0,5.
+
+Kümeler: `orig` = `data/real/<suite>_tr.json` kendi listesine; `para_tr` = Türkçe LIBERO-Para (4.092 ifade, TranslateGemma + sözlük, `data/real/libero_goal_para_tr.json`, `scripts/real/para_tr.py`); `para_tr_ascii` = aynısı ı→i, ş→s; `para_en` = İngilizce LIBERO-Para; `outside` = diğer 3 suite'in 30 görevi Goal listesine (ret beklenir); `langgap_*` = LangGap'in aynı sahnedeki yeni görevleri (`data/real/langgap_ext_tr.json`, `scripts/real/langgap_tr.py`; ret beklenir).
+
+**Doğruluk, retsiz top-1 (%)**
+
+| Küme | n | LaBSE | e5 | Qwen |
+|---|---|---|---|---|
+| orig Goal | 10 | **100** | 80 | 30 |
+| orig Spatial | 10 | 70 | 40 | 20 |
+| orig Object | 10 | 90 | 100 | 30 |
+| orig Long | 10 | 100 | 100 | 60 |
+| orig, 40 görev tek liste | 40 | **90** | 77,5 | 17,5 |
+| para_en Goal | 4.092 | 87,9 | **91,8** | 45,6 |
+| **para_tr Goal** | 4.092 | **83,1** | 76,7 | 26,0 |
+| para_tr_ascii Goal | 4.092 | 59,7 | 46,0 | 22,4 |
+
+**Reddetme (eşikle)**
+
+| Küme | Beklenen | LaBSE ret | e5 ret | Qwen ret |
+|---|---|---|---|---|
+| outside (30) | ret | 93,3 | 93,3 | 40,0 |
+| langgap_tr Goal (9) | ret | **0** | 11,1 | 33,3 |
+| langgap_tr Spatial (28) | ret | 28,6 | 35,7 | 32,1 |
+| para_tr Goal (4.092, geçerli) | kabul | 71,8 | 55,8 | 16,9 |
+| para_tr Goal, kabul edilenlerde doğruluk | — | 94,0 | 86,5 | 31,2 |
+
+Okuma: en iyi eşleyici LaBSE (Türkçe Para %83, kendi Goal cümlelerimiz %100). Yerel 3B LLM belirgin kötü. ASCII'ye katlanmış yazım ~25 puan düşürüyor → ön işlemde normalizasyon gerek. Tek kosinüs eşiği yetmiyor: başka suite'in görevini reddediyor ama aynı sahnedeki yeni görevleri (LangGap) neredeyse hiç reddetmiyor, üstelik geçerli ifadelerin %72'sini reddediyor (LaBSE). Eşik kalibrasyonu açık iş (konformal / VISA, `fikir_gorev_eslestirici.md` §9). Spatial en zor küme (LaBSE orig %70), Ek M (2610.19438) ile aynı yön.
+
+### B15. Türkçe LIBERO-Para, kapalı çevrim (2026-12-17 → 18)
+**Ne:** LIBERO-Goal'ün 10 görevi × görev başına 40 yeniden ifade; bölüm i = ifade i = başlangıç durumu i (tohum 1000+i), hücre başına n = 400. Örneklem türlere dengeli, tohum 0 (`scripts/real/para_sample.py`, `data/real/para/libero_goal_para_sample.json`). **Kaynak:** `results/real/libero_para/` (X-VLA görev başına `t<i>/`, VLA-Adapter tek klasör), log'lar `results/real/libero_para/log/`; kollar `scripts/real/para_arms.py`, koşucu `scripts/real/para_runs.sh`. Parantez içi Wilson %95.
+
+Kollar: **PARA_EN** İngilizce ifade · **PARA_TR** Türkçesi, doğrudan · **PARA_TR2EN** Türkçe → İngilizce NLLB (B8'deki en iyi çevirmen) · **PARA_MATCH** LaBSE eşleyici, retsiz (en yakın eğitim cümlesi).
+
+| Kol | VLA-Adapter | X-VLA |
+|---|---|---|
+| K0 (özgün cümle, aynı başlangıçlar) | 95,8 (93–97) | 99,5 (98–100) |
+| PARA_EN | 51,5 (47–56) | 61,8 (57–66) |
+| PARA_TR | **2,3** (1–4) | **6,0** (4–9) |
+| PARA_TR2EN | 51,5 (47–56) | 57,5 (51–64), **yalnız görev 0–5, n = 240** (aynı görevlerde PARA_EN 62,1) |
+| **PARA_MATCH** | **81,3 (77–85)** | koşulmadı |
+
+**Görev bazında (%, görev başına n = 40)**
+
+| Görev | VA K0 | VA EN | VA TR | VA TR2EN | VA MATCH | eşleme doğr. | X K0 | X EN | X TR | X TR2EN |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 0 orta çekmeceyi aç | 95 | 57,5 | 0 | 30 | 92,5 | 98 | 100 | 77,5 | 0 | 50 |
+| 1 kase → ocak | 100 | 55 | 0 | 80 | 82,5 | 75 | 100 | 47,5 | 0 | 62,5 |
+| 2 şarap → dolap üstü | 87,5 | 47,5 | 0 | 67,5 | 62,5 | 100 | 100 | 70 | 2,5 | 70 |
+| 3 üst çekmece + kase | 85 | 27,5 | 0 | 17,5 | 67,5 | 78 | 100 | 60 | 0 | 47,5 |
+| 4 kase → dolap üstü | 100 | 75 | 0 | 65 | 82,5 | 82 | 97,5 | 85 | 2,5 | 82,5 |
+| 5 tabağı ocağın önüne it | 100 | 92,5 | 2,5 | 95 | 100 | 82 | 100 | 32,5 | 0 | 32,5 |
+| 6 krem peynir → kase | 92,5 | 45 | 0 | 52,5 | 82,5 | 90 | 100 | 60 | 0 | yarım |
+| 7 ocağı aç | 100 | 17,5 | 0 | 10 | 90 | 75 | 100 | 62,5 | 37,5 | — |
+| 8 kase → tabak | 100 | 47,5 | 20 | 72,5 | 77,5 | 70 | 100 | 70 | 2,5 | — |
+| 9 şarap → raf | 97,5 | 50 | 0 | 25 | 75 | 90 | 97,5 | 52,5 | 15 | — |
+
+(VA = VLA-Adapter, X = X-VLA; "eşleme doğr." = LaBSE'nin bu örneklemde doğru cümleyi seçme oranı, `data/real/para/libero_goal_para_match.json`. Görev sırası `data/real/libero_goal_tr.json` anahtar sırası = LIBERO görev kimliği.)
+
+Okuma:
+- Kurulum literatürle tutarlı: PARA_EN X-VLA 61,8 (A1: 62,1), VLA-Adapter 51,5 (A1: 46,3, A2: 46,8).
+- Türkçe ifade doğrudan verilince çöküyor (2–6). X-VLA'nın 6'sının çoğu görev 7 (37,5) ve 9'dan (15); nedeni incelenmedi, bu deneyde K9 yok.
+- Çeviri İngilizce yeniden ifade kadar iyi, daha iyi değil (VLA-Adapter 51,5 = 51,5): Türkçe sorununu çözüyor, ezber sorununu çözmüyor.
+- **Eşleyici en iyi kol:** VLA-Adapter 2,3 → 81,3, İngilizce ifadenin ~30 puan üstünde. Örneklemde eşleme doğruluğu %84 (336/400); **başarı ≈ eşleme doğruluğu × K0** tahmini tutuyor (0,84 × 95,8 = 80,4). Eşleyici çoğu görevde TR2EN'i geçiyor; görev 2'de (62,5 ↔ 67,5) eşleme %100 doğru olduğu halde altında kalıyor (fark n = 40'ta gürültü düzeyinde).
+- Eksik: X-VLA PARA_TR2EN görev 6 yarıda, 7–9 koşulmadı (`bash scripts/real/para_runs.sh xvla PARA_TR2EN` kaldığı yerden sürer); X-VLA PARA_MATCH; π0.5; retli eşleyici kolu.

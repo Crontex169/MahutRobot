@@ -1,6 +1,6 @@
 # Türkçe VLA çalışması: yapılacaklar
 
-Taslak plan. Literatür notları: `literatur.md`.
+Taslak plan. Literatür notları: `literatur.md`. **Güncel makale planı (2026-12-07): `makale_plani.md`**; bu dosyadaki sıra ve kollar onunla çelişirse o geçerli.
 
 **Soru:** Türkçe (yazılı ve sesli) talimatla çalışan bir VLA politikası en iyi nasıl elde edilir? Karşılaştırılan yollar: çok dilli sıfır atış, çeviri, Türkçe ince ayar, karışık eğitim, ses.
 
