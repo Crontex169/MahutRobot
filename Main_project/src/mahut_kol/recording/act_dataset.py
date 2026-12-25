@@ -26,6 +26,7 @@ import argparse
 import json
 import os
 import shutil
+from collections import Counter
 from pathlib import Path
 
 import numpy as np
@@ -33,6 +34,8 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 
 from mahut_kol.commands.onehot import ENV_STATE_KEY, ONEHOT_DIM, slots_to_onehot
+from mahut_kol.commands.schema import COLORS, SHAPES, SLOT_NAMES
+from mahut_kol.envs.multi_shape_task import RELATIONS
 from mahut_kol.recording.writer import SLOTS_KEY
 
 QUANTILES = {"q01": 0.01, "q10": 0.10, "q50": 0.50, "q90": 0.90, "q99": 0.99}
@@ -52,18 +55,18 @@ def _link_or_copy(src: Path, dst: Path, allow_link: bool) -> str:
     return "copy"
 
 
-def _env_stats(x: np.ndarray) -> dict:
-    s = {
-        "min": x.min(0).tolist(), "max": x.max(0).tolist(), "mean": x.mean(0).tolist(),
-        "std": x.std(0).tolist(), "count": [int(x.shape[0])],
+def _env_stats(values: np.ndarray) -> dict:
+    stats = {
+        "min": values.min(0).tolist(), "max": values.max(0).tolist(), "mean": values.mean(0).tolist(),
+        "std": values.std(0).tolist(), "count": [int(values.shape[0])],
     }
-    for k, q in QUANTILES.items():
-        s[k] = np.quantile(x, q, axis=0).tolist()
-    return s
+    for name, q in QUANTILES.items():
+        stats[name] = np.quantile(values, q, axis=0).tolist()
+    return stats
 
 
-def build(src: Path, dst: Path) -> dict:
-    src, dst = src.expanduser().resolve(), dst.expanduser()
+def _read_source_info(src: Path, dst: Path) -> dict:
+    """Kaynak ve hedefi denetler, kaynağın info.json içeriğini döner."""
     if not (src / "meta" / "info.json").exists():
         raise FileNotFoundError(f"{src} bir LeRobot veri kümesi değil (meta/info.json yok)")
     if dst.exists():
@@ -73,63 +76,78 @@ def build(src: Path, dst: Path) -> dict:
         raise ValueError(f"{SLOTS_KEY} özelliği yok")
     if ENV_STATE_KEY in info["features"]:
         raise ValueError(f"{ENV_STATE_KEY} kaynakta zaten var")
+    return info
 
-    dst.mkdir(parents=True)
-    linked = copied = 0
-    # 1) olduğu gibi taşınanlar: meta (tasks/episodes), videolar, sidecar'lar
-    for p in sorted(src.rglob("*")):
-        rel = p.relative_to(src)
-        if p.is_dir() or rel.parts[0] in ("data", "images") or rel == Path("meta/info.json") \
-                or rel == Path("meta/stats.json"):
+
+def _transfer_unchanged_files(src: Path, dst: Path) -> Counter:
+    """Yeniden yazılmayan dosyaları taşır; {"link": n, "copy": n} döner."""
+    rewritten = (Path("meta/info.json"), Path("meta/stats.json"))
+    counts: Counter = Counter()
+    for path in sorted(src.rglob("*")):
+        rel = path.relative_to(src)
+        if path.is_dir() or rel.parts[0] in ("data", "images") or rel in rewritten:
             continue
-        kind = _link_or_copy(p, dst / rel, allow_link=rel.parts[0] == "videos")
-        linked += kind == "link"
-        copied += kind == "copy"
+        counts[_link_or_copy(path, dst / rel, allow_link=rel.parts[0] == "videos")] += 1
+    return counts
 
-    # 2) data parquet: one-hot sütunu ekle
-    all_env = []
-    for p in sorted((src / "data").rglob("*.parquet")):
-        t = pq.read_table(p)
-        slots = np.asarray(t.column(SLOTS_KEY).to_pylist(), dtype=np.int64)
-        env = slots_to_onehot(slots)
-        all_env.append(env)
-        col = pa.FixedSizeListArray.from_arrays(pa.array(env.reshape(-1), type=pa.float32()), ONEHOT_DIM)
-        t = t.append_column(pa.field(ENV_STATE_KEY, col.type), col)
-        meta = dict(t.schema.metadata or {})
-        if b"huggingface" in meta:  # HF datasets özellik şeması
-            hf = json.loads(meta[b"huggingface"])
-            hf["info"]["features"][ENV_STATE_KEY] = {
-                "feature": {"dtype": "float32", "_type": "Value"}, "length": ONEHOT_DIM, "_type": "List"}
-            meta[b"huggingface"] = json.dumps(hf).encode()
-            t = t.replace_schema_metadata(meta)
-        out = dst / p.relative_to(src)
+
+def _with_env_state(table: pa.Table, onehot: np.ndarray) -> pa.Table:
+    """Tabloya one-hot sütununu ve HF datasets özellik şemasındaki karşılığını ekler."""
+    column = pa.FixedSizeListArray.from_arrays(pa.array(onehot.reshape(-1), type=pa.float32()), ONEHOT_DIM)
+    table = table.append_column(pa.field(ENV_STATE_KEY, column.type), column)
+    metadata = dict(table.schema.metadata or {})
+    if b"huggingface" not in metadata:
+        return table
+    hf_schema = json.loads(metadata[b"huggingface"])
+    hf_schema["info"]["features"][ENV_STATE_KEY] = {
+        "feature": {"dtype": "float32", "_type": "Value"}, "length": ONEHOT_DIM, "_type": "List"}
+    metadata[b"huggingface"] = json.dumps(hf_schema).encode()
+    return table.replace_schema_metadata(metadata)
+
+
+def _write_data_files(src: Path, dst: Path) -> np.ndarray:
+    """Veri parquet'lerini one-hot sütunuyla yazar; tüm karelerin one-hot dizisini döner."""
+    all_onehot = []
+    for path in sorted((src / "data").rglob("*.parquet")):
+        table = pq.read_table(path)
+        onehot = slots_to_onehot(np.asarray(table.column(SLOTS_KEY).to_pylist(), dtype=np.int64))
+        all_onehot.append(onehot)
+        out = dst / path.relative_to(src)
         out.parent.mkdir(parents=True, exist_ok=True)
-        pq.write_table(t, out)
+        pq.write_table(_with_env_state(table, onehot), out)
+    return np.concatenate(all_onehot)
 
-    # 3) info.json + stats.json
+
+def _onehot_names() -> list:
+    """slots_to_onehot blok sırasıyla aynı düzende sütun adları."""
+    slot_values = (COLORS, SHAPES, COLORS, SHAPES, RELATIONS)
+    return [f"{slot}_{value}" for slot, values in zip(SLOT_NAMES, slot_values) for value in values]
+
+
+def build(src: Path, dst: Path) -> dict:
+    src, dst = src.expanduser().resolve(), dst.expanduser()
+    info = _read_source_info(src, dst)
+    dst.mkdir(parents=True)
+    counts = _transfer_unchanged_files(src, dst)
+    onehot = _write_data_files(src, dst)
+
     (dst / "meta").mkdir(exist_ok=True)
-    names = ["manipulated_color_" + c for c in ("red", "green", "blue")] \
-        + ["manipulated_shape_" + c for c in ("cube", "cylinder", "triangular_prism")] \
-        + ["reference_color_" + c for c in ("red", "green", "blue")] \
-        + ["reference_shape_" + c for c in ("cube", "cylinder", "triangular_prism")] \
-        + ["relation_" + c for c in ("FRONT", "BACK", "LEFT", "RIGHT", "TOP")]
-    info["features"][ENV_STATE_KEY] = {"dtype": "float32", "shape": [ONEHOT_DIM], "names": names}
+    info["features"][ENV_STATE_KEY] = {"dtype": "float32", "shape": [ONEHOT_DIM], "names": _onehot_names()}
     (dst / "meta" / "info.json").write_text(json.dumps(info, indent=4))
     stats = json.loads((src / "meta" / "stats.json").read_text())
-    stats[ENV_STATE_KEY] = _env_stats(np.concatenate(all_env))
+    stats[ENV_STATE_KEY] = _env_stats(onehot)
     (dst / "meta" / "stats.json").write_text(json.dumps(stats, indent=4))
     (dst / "DERIVED_FROM.json").write_text(json.dumps(
-        {"source": str(src), "added": ENV_STATE_KEY, "from": SLOTS_KEY, "frames": int(sum(len(e) for e in all_env))},
-        indent=2))
-    return {"dst": str(dst), "frames": int(sum(len(e) for e in all_env)), "linked": linked, "copied": copied}
+        {"source": str(src), "added": ENV_STATE_KEY, "from": SLOTS_KEY, "frames": len(onehot)}, indent=2))
+    return {"dst": str(dst), "frames": len(onehot), "linked": counts["link"], "copied": counts["copy"]}
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--src", required=True)
     ap.add_argument("--dst", required=True)
-    a = ap.parse_args(argv)
-    print(build(Path(a.src), Path(a.dst)))
+    args = ap.parse_args(argv)
+    print(build(Path(args.src), Path(args.dst)))
 
 
 if __name__ == "__main__":
