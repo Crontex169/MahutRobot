@@ -21,10 +21,10 @@ import numpy as np
 import torch
 from PIL import Image, ImageDraw
 
-
-import mahut_kol.envs  # noqa: F401,E402
-import mahut_kol.robots  # noqa: F401,E402
 from mahut_kol.envs.multi_shape_task import (
+    CAMERA_HEIGHT,
+    CAMERA_WIDTH,
+    ENV_ID,
     RELATIONS,
     TABLETOP_HALF_HEIGHT,
     WORKSPACE_X_MAX,
@@ -49,7 +49,7 @@ def main():
     args = ap.parse_args()
 
     env = gym.make(
-        "MahutKol-MultiShapeRelational-v1",
+        ENV_ID,
         obs_mode="rgb+segmentation",
         control_mode="pd_joint_pos",
         render_backend="cpu",
@@ -61,8 +61,9 @@ def main():
     )
     u = env.unwrapped
     s = args.scale
-    front = Image.fromarray(obs["sensor_data"]["front"]["rgb"][0].numpy()).resize((224 * s, 224 * s), Image.LANCZOS)
-    wrist = Image.fromarray(obs["sensor_data"]["wrist"]["rgb"][0].numpy()).resize((224 * s, 224 * s), Image.LANCZOS)
+    panel = (CAMERA_WIDTH * s, CAMERA_HEIGHT * s)
+    front = Image.fromarray(obs["sensor_data"]["front"]["rgb"][0].numpy()).resize(panel, Image.LANCZOS)
+    wrist = Image.fromarray(obs["sensor_data"]["wrist"]["rgb"][0].numpy()).resize(panel, Image.LANCZOS)
     Kc = obs["sensor_param"]["front"]["intrinsic_cv"][0].numpy()
     Ec = obs["sensor_param"]["front"]["extrinsic_cv"][0].numpy()
     d = ImageDraw.Draw(front)
@@ -84,7 +85,7 @@ def main():
     # Çalışma alanı köşeleri (masa ve nesne üstü) ve TCP front görüntüsünde mi
     corners = [(x, y, z) for x in (WORKSPACE_X_MIN, WORKSPACE_X_MAX) for y in (WORKSPACE_Y_MIN, WORKSPACE_Y_MAX)
                for z in (0.0, 2 * TABLETOP_HALF_HEIGHT)]
-    inside = lambda uv: 0 <= uv[0] < 224 and 0 <= uv[1] < 224  # noqa: E731
+    inside = lambda uv: 0 <= uv[0] < CAMERA_WIDTH and 0 <= uv[1] < CAMERA_HEIGHT  # noqa: E731
     ws_in = all(inside(project(Kc, Ec, np.array(c))) for c in corners)
     tcp_in = inside(project(Kc, Ec, u.agent.tcp.pose.p[0].numpy()))
     for c in corners:
@@ -104,15 +105,15 @@ def main():
         frac = float((seg == u.get_manipulated_object().per_scene_id[0].item()).mean())
         grasp_seen = frac
         ok = ok and frac > 0.01
-    wrist_g = Image.fromarray(obs["sensor_data"]["wrist"]["rgb"][0].numpy()).resize((224 * s, 224 * s), Image.LANCZOS)
-    front_g = Image.fromarray(obs["sensor_data"]["front"]["rgb"][0].numpy()).resize((224 * s, 224 * s), Image.LANCZOS)
+    wrist_g = Image.fromarray(obs["sensor_data"]["wrist"]["rgb"][0].numpy()).resize(panel, Image.LANCZOS)
+    front_g = Image.fromarray(obs["sensor_data"]["front"]["rgb"][0].numpy()).resize(panel, Image.LANCZOS)
     ImageDraw.Draw(wrist_g).text((8, 8), "wrist - kavrama ani", fill=(255, 255, 255))
     ImageDraw.Draw(front_g).text((8, 8), "front - kavrama ani", fill=(255, 255, 255))
-    canvas = Image.new("RGB", (224 * s * 2, 224 * s * 2))
+    canvas = Image.new("RGB", (2 * panel[0], 2 * panel[1]))
     canvas.paste(front, (0, 0))
-    canvas.paste(wrist, (224 * s, 0))
-    canvas.paste(front_g, (0, 224 * s))
-    canvas.paste(wrist_g, (224 * s, 224 * s))
+    canvas.paste(wrist, (panel[0], 0))
+    canvas.paste(front_g, (0, panel[1]))
+    canvas.paste(wrist_g, panel)
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     canvas.save(args.out)
     human = env.render()[0].numpy()

@@ -17,10 +17,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import time
 from collections import Counter
 from pathlib import Path
-
 
 from mahut_kol.commands import BalancedCommandQueue, load_heldout, to_english_instruction
 from mahut_kol.envs.multi_shape_task import DEFAULT_MAX_EPISODE_STEPS, DEFAULT_NUM_DISTRACTORS
@@ -29,7 +29,7 @@ from mahut_kol.recording import DEFAULT_REPO_ID, DEFAULT_ROOT, FPS, VLADatasetWr
 from mahut_kol.recording.session import make_env, run_episode
 
 QUEUE_STATE_SCRIPTED = "command_queue_state_scripted.json"
-REPORT_NAME = "scripted_generation_report.json"
+REPORT_NAME = "scripted_generation_report.jsonl"
 
 
 def classify_failure(policy, res, probes) -> str:
@@ -130,7 +130,7 @@ def main(argv=None):
                 episode_meta(
                     cmd, instruction, seed, source="scripted", heldout=cmd.key in heldout_keys,
                     success=True, duration_s=res.steps / FPS, steps=res.steps, fps=FPS,
-                    grasp_tilt_deg=round(float(policy.tilt * 180 / 3.141592653589793), 1),
+                    grasp_tilt_deg=round(float(policy.tilt * 180 / math.pi), 1),
                 ),
             )
             queue.commit(cmd)
@@ -161,7 +161,7 @@ def main(argv=None):
         "finished_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
     }
     # Rapor: çalıştırma başına bir satır eklenir (eski raporlar silinmez)
-    with open(root / REPORT_NAME.replace(".json", ".jsonl"), "a", encoding="utf-8") as fh:
+    with open(root / REPORT_NAME, "a", encoding="utf-8") as fh:
         fh.write(json.dumps(report, ensure_ascii=False) + "\n")
     print("\n📊 Scripted üretim raporu")
     print(f"   deneme {attempts}, kaydedilen {saved}, başarı oranı %{100 * rate:.1f}")

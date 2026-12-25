@@ -25,7 +25,6 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-
 from mahut_kol.commands import (
     BalancedCommandQueue,
     QueueCommandSource,
@@ -44,10 +43,11 @@ from mahut_kol.recording import (
     build_frame,
     episode_meta,
 )
-TELEOP_MAX_STEPS = 1200
-
 from mahut_kol.recording.session import make_env, run_episode, wait_for_start
 from mahut_kol.recording.ui import PygameUI, TerminalUI, goal_overlay
+
+# İnsan teleopu scripted politikadan yavaş: 60 s (ortamın 600 adımı = 30 s dar kalıyor)
+TELEOP_MAX_STEPS = 1200
 
 
 def parse_args(argv=None):
@@ -61,7 +61,6 @@ def parse_args(argv=None):
     ap.add_argument("--queue-state", default=None, help=f"varsayılan: <root>/{QUEUE_STATE_NAME}")
     ap.add_argument("--num-episodes", type=int, default=10, help="bu oturumda kaydedilecek bölüm sayısı")
     ap.add_argument("--seed", type=int, default=0, help="komut kuyruğu ve sahne tohumu tabanı")
-    # İnsan teleopu scripted politikadan yavaş: varsayılan 60 s (ortamın 600 adımı = 30 s dar kalıyor)
     ap.add_argument("--max-steps", type=int, default=TELEOP_MAX_STEPS,
                     help=f"bölüm adım sınırı ({FPS} Hz; varsayılan {TELEOP_MAX_STEPS})")
     ap.add_argument("--num-distractors", type=int, default=DEFAULT_NUM_DISTRACTORS)

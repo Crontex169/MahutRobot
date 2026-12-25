@@ -28,6 +28,7 @@ import numpy as np
 from mahut_kol.envs.multi_shape_task import arm_heading, object_shape
 from mahut_kol.robots.kinematics import (
     GRASP_ROLL,
+    GRASP_TILTS_DEG,
     TABLE_CLEARANCE,
     MahutKinematics,
     finger_min_z,
@@ -48,7 +49,7 @@ PLACE_DZ = 0.004          # bırakma anında nesne alt yüzü hedefin bu kadar �
 PREGRASP_BACK = 0.055     # yaklaşma ekseni boyunca geri çekilme
 PREGRASP_UP = 0.02
 SPEED = 0.006             # m / kontrol adımı (20 Hz -> 12 cm/s)
-TILT_ORDER_DEG = (0, 10, 20, 30)
+TILT_ORDER_DEG = GRASP_TILTS_DEG
 PICK_RAISE_MAX = 0.010    # m
 MAX_JOINT_STEP = 0.8 * ARM_MAX_VEL / 20  # rad / kontrol adımı (20 Hz), servo hızının %80'i
 

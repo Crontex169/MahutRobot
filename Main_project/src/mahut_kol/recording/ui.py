@@ -12,12 +12,13 @@ from typing import Any, Dict, List, Optional, Set
 
 import numpy as np
 
-from mahut_kol.envs.multi_shape_task import SUCCESS_XY_TOLERANCE
-
+from mahut_kol.envs.multi_shape_task import CAMERA_HEIGHT, CAMERA_WIDTH, SUCCESS_XY_TOLERANCE
 
 # ---------------------------------------------------------------------------
 # Hedef bölge işareti (yalnızca operatör ekranı)
 # ---------------------------------------------------------------------------
+
+TEXT_AREA_HEIGHT = 90  # görüntülerin altındaki talimat/durum alanı (piksel)
 
 Overlay = Dict[str, List[np.ndarray]]  # kamera adı -> [poligon (N, 2) piksel, merkez (1, 2) piksel]
 
@@ -116,8 +117,8 @@ class PygameUI:
         self.pg = pygame
         pygame.init()
         self.scale = scale
-        self.W, self.H = 224 * scale * 2, 224 * scale + 90
-        self.screen = pygame.display.set_mode((self.W, self.H))
+        window_size = (CAMERA_WIDTH * scale * 2, CAMERA_HEIGHT * scale + TEXT_AREA_HEIGHT)
+        self.screen = pygame.display.set_mode(window_size)
         pygame.display.set_caption("MahutKol VLA kayıt")
         self.font = pygame.font.SysFont("dejavusans", 20)
         self.small = pygame.font.SysFont("dejavusans", 16)
@@ -146,7 +147,7 @@ class PygameUI:
     def update(self, obs, status: str, success: bool, overlay: Optional[Overlay] = None) -> Set[str]:
         pg = self.pg
         self.screen.fill((20, 20, 24))
-        side = 224 * self.scale
+        side = CAMERA_WIDTH * self.scale
         for i, cam in enumerate(("front", "wrist")):
             img = obs["sensor_data"][cam]["rgb"][0].cpu().numpy()
             surf = pg.surfarray.make_surface(np.transpose(img, (1, 0, 2)))
@@ -155,7 +156,7 @@ class PygameUI:
                 self._draw_goal(surf, overlay[cam], img.shape[1], img.shape[0], success)
             self.screen.blit(surf, (i * side, 0))
             self._draw_control_label(cam, i * side, side)
-        y0 = 224 * self.scale + 8
+        y0 = CAMERA_HEIGHT * self.scale + 8
         col = (80, 230, 120) if success else (235, 235, 235)
         self.screen.blit(self.font.render(self.instruction, True, col), (10, y0))
         self.screen.blit(self.small.render(status, True, (170, 170, 190)), (10, y0 + 32))

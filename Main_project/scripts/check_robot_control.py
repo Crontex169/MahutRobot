@@ -17,7 +17,8 @@ import numpy as np
 import torch
 
 import mahut_kol.envs  # noqa: F401
-from mahut_kol.envs.multi_shape_task import ROBOT_REST_QPOS, TABLETOP_HALF_HEIGHT, arm_heading
+from mahut_kol.envs.multi_shape_task import ENV_ID, ROBOT_REST_QPOS, TABLETOP_HALF_HEIGHT, arm_heading
+from mahut_kol.envs.scripted_policy import GRASP_DZ
 from mahut_kol.robots.kinematics import GRASP_TILTS_DEG, solve_grasp_ik
 from mahut_kol.robots.mahut_robot import GRIPPER_CLOSED, robot_state
 
@@ -54,7 +55,7 @@ def grasp(env, shape, seed, tilt_deg=GRASP_TILTS_DEG[0]):
     obj = u.manipulation_objects[f"red_{shape}"]
     x, y = 0.16, 0.0
     yaw = arm_heading(x, y)
-    G = np.array([x, y, TABLETOP_HALF_HEIGHT + 0.0045])
+    G = np.array([x, y, TABLETOP_HALF_HEIGHT + GRASP_DZ])
     q, ok = solve_grasp_ik(G, np.radians(tilt_deg))
     q_up, ok2 = solve_grasp_ik(G + [0, 0, 0.06], np.radians(tilt_deg), q_init=q)
     if not (ok and ok2):
@@ -80,7 +81,7 @@ def grasp(env, shape, seed, tilt_deg=GRASP_TILTS_DEG[0]):
 
 
 def main():
-    env = gym.make("MahutKol-MultiShapeRelational-v1", obs_mode="state_dict", control_mode="pd_joint_pos")
+    env = gym.make(ENV_ID, obs_mode="state_dict", control_mode="pd_joint_pos")
     ok = step_response(env)
     print(f"Kavrama (x=0.16, y=0, eğim {GRASP_TILTS_DEG[0]}°, 6 cm kaldırma):")
     for shape in ("cube", "cylinder", "triangular_prism"):

@@ -112,8 +112,8 @@ def unit_load(q, local=np.zeros(3)):
 
 def check_against_sapien():
     import gymnasium as gym
-    import mahut_kol.envs  # noqa: F401
-    env = gym.make("MahutKol-MultiShapeRelational-v1", obs_mode="state_dict", control_mode="pd_joint_pos")
+    from mahut_kol.envs.multi_shape_task import ENV_ID
+    env = gym.make(ENV_ID, obs_mode="state_dict", control_mode="pd_joint_pos")
     env.reset(seed=0)
     a = env.unwrapped.agent.robot._objs[0]
     rng = np.random.default_rng(1)
@@ -211,8 +211,7 @@ def dyn_run(cam, n_eps, gravity=True):
     import gymnasium as gym
     import torch
 
-    import mahut_kol.envs  # noqa: F401
-    from mahut_kol.envs.multi_shape_task import MultiShapeRelationalTask
+    from mahut_kol.envs.multi_shape_task import ENV_ID, MultiShapeRelationalTask
     from mahut_kol.envs.scripted_policy import MultiShapeScriptedPolicy
     from mani_skill.agents.registration import register_agent
     from mahut_kol.robots.mahut_robot import MahutRobot
@@ -233,7 +232,7 @@ def dyn_run(cam, n_eps, gravity=True):
 
     if uid not in MultiShapeRelationalTask.SUPPORTED_ROBOTS:
         MultiShapeRelationalTask.SUPPORTED_ROBOTS.append(uid)
-    env = gym.make("MahutKol-MultiShapeRelational-v1", obs_mode="state_dict", control_mode="pd_joint_pos",
+    env = gym.make(ENV_ID, obs_mode="state_dict", control_mode="pd_joint_pos",
                    robot_uids=uid)
     u = env.unwrapped
     K, D, F = MahutRobot.ARM_STIFFNESS, MahutRobot.ARM_DAMPING, MahutRobot.ARM_FORCE

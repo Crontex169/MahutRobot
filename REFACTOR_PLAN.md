@@ -253,8 +253,9 @@ Each step is one commit. After every step, run the related tests, then the full 
 - [x] **4.** Delete confirmed dead code (each name searched across the project): `max_total_chunks`, `if status: pass`,
   `best_start`, unused `dvol`, `size`, `steps`, `HEADER`, `UNDERLINE`, and the never-used `on_tick` / `tick_s`.
   `next_iteration_number` in `devir_lib.py` is used only by tests, so it stays (it is tested).
-- [ ] **5.** Replace repeated constants with the existing one: `SLOTS_KEY`, URDF path, `ENV_ID`, `GRASP_DZ`, image size
+- [x] **5.** Replace repeated constants with the existing one: `SLOTS_KEY`, URDF path, `ENV_ID`, `GRASP_DZ`, image size
   224, report file name, hand-written pi. `TILT_ORDER_DEG` keeps its name and points to `GRASP_TILTS_DEG`.
+  `ENV_ID` now lives in `envs/multi_shape_task.py`. Tests keep the literal id on purpose. Output of 11 scripts and 3 rendered images was identical before and after.
 
 ### Medium risk
 

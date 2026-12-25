@@ -21,9 +21,6 @@ import time
 os.environ["SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS"] = "1"
 
 
-ENV_ID = "MahutKol-MultiShapeRelational-v1"
-
-
 def main():
     parser = argparse.ArgumentParser(description="MahutKol PS4 / Gamepad / Klavye Teleoperasyonu")
     parser.add_argument("--seed", type=int, default=None, help="ilk sahnenin tohumu")
@@ -33,7 +30,7 @@ def main():
     import gymnasium as gym
     import torch
 
-    import mahut_kol.envs  # noqa: F401
+    from mahut_kol.envs.multi_shape_task import ENV_ID
     from mahut_kol.teleop.action_source import GamepadKeyboardActionSource
 
     env = gym.make(ENV_ID, obs_mode="state_dict", control_mode="pd_joint_pos", render_mode="human",

@@ -11,10 +11,8 @@ from typing import Any, Callable, Dict, List, Optional, Set
 
 import numpy as np
 
-from mahut_kol.envs.multi_shape_task import DEFAULT_MAX_EPISODE_STEPS
+from mahut_kol.envs.multi_shape_task import DEFAULT_MAX_EPISODE_STEPS, ENV_ID
 from mahut_kol.recording.ui import Overlay
-
-ENV_ID = "MahutKol-MultiShapeRelational-v1"
 
 
 def make_env(max_episode_steps: int = DEFAULT_MAX_EPISODE_STEPS, render_backend: Optional[str] = None, **kw):

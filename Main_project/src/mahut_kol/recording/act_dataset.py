@@ -32,10 +32,9 @@ import numpy as np
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-
 from mahut_kol.commands.onehot import ENV_STATE_KEY, ONEHOT_DIM, slots_to_onehot
+from mahut_kol.recording.writer import SLOTS_KEY
 
-SLOTS_KEY = "command.slots"
 QUANTILES = {"q01": 0.01, "q10": 0.10, "q50": 0.50, "q90": 0.90, "q99": 0.99}
 
 

@@ -26,17 +26,25 @@ import sys
 
 import numpy as np
 
-
+from mahut_kol.envs.multi_shape_task import (
+    DEFAULT_OBJECT_HEIGHT,
+    ENV_ID,
+    TABLETOP_HALF_HEIGHT,
+    WORKSPACE_X_MAX,
+    WORKSPACE_X_MIN,
+    WORKSPACE_Y_MAX,
+    WORKSPACE_Y_MIN,
+)
+from mahut_kol.envs.scripted_policy import GRASP_DZ, MultiShapeScriptedPolicy
 from mahut_kol.robots.kinematics import (
+    DEFAULT_IK_SEEDS,
     GRASP_DEPTH,
     GRASP_TILTS_DEG,
     get_kinematics,
     solve_grasp_ik,
 )
 
-from mahut_kol.envs.multi_shape_task import DEFAULT_OBJECT_HEIGHT, TABLETOP_HALF_HEIGHT  # noqa: E402
-
-GZ = TABLETOP_HALF_HEIGHT + 0.0045  # nesne merkezinin biraz üstü (scripted GRASP_DZ)
+GZ = TABLETOP_HALF_HEIGHT + GRASP_DZ  # nesne merkezinin biraz üstü
 HEIGHTS = (GZ, GZ + DEFAULT_OBJECT_HEIGHT + 0.003, GZ + 2 * DEFAULT_OBJECT_HEIGHT + 0.005)  # kavrama, TOP, taşıma
 
 
@@ -67,8 +75,6 @@ def fk_scan(n: int, tilts, step: float, xs, ys):
 
 def ik_grid(tilts, xs, ys):
     """Her hücre için üç yükseklikte IK; komşu hücrenin çözümüyle ısıtılmış başlangıç + az tohum."""
-    from mahut_kol.robots.kinematics import DEFAULT_IK_SEEDS
-
     seeds = DEFAULT_IK_SEEDS[::4]
     grids = {t: np.zeros((len(xs), len(ys)), bool) for t in tilts}
     for t in tilts:
@@ -95,10 +101,7 @@ def spawn_check(n: int) -> float:
 
     import gymnasium as gym
 
-    import mahut_kol.envs  # noqa: F401
-    from mahut_kol.envs.scripted_policy import MultiShapeScriptedPolicy
-
-    env = gym.make("MahutKol-MultiShapeRelational-v1", obs_mode="state_dict", control_mode="pd_joint_pos")
+    env = gym.make(ENV_ID, obs_mode="state_dict", control_mode="pd_joint_pos")
     errs = collections.Counter()
     for seed in range(n):
         env.reset(seed=seed)
@@ -133,9 +136,6 @@ def main():
     if args.spawn_check:
         sys.exit(0 if spawn_check(args.spawn_check) >= 0.98 else 1)
 
-    from mahut_kol.envs.multi_shape_task import (
-        WORKSPACE_X_MAX, WORKSPACE_X_MIN, WORKSPACE_Y_MAX, WORKSPACE_Y_MIN,
-    )
     rect = args.rect or (WORKSPACE_X_MIN, WORKSPACE_X_MAX, WORKSPACE_Y_MIN, WORKSPACE_Y_MAX)
     xs = np.round(np.arange(0.06, 0.40 + 1e-9, args.step), 4)
     ys = np.round(np.arange(-0.30, 0.30 + 1e-9, args.step), 4)

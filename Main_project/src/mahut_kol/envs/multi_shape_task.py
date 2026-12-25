@@ -53,6 +53,7 @@ from mahut_kol.envs.shape_objects import (
 # Sabitler
 # ---------------------------------------------------------------------------
 
+ENV_ID = "MahutKol-MultiShapeRelational-v1"
 RELATIONS = ("FRONT", "BACK", "LEFT", "RIGHT", "TOP")
 OBJECT_IDS = tuple(f"{c}_{s}" for c in OBJECT_COLORS for s in OBJECT_SHAPES)
 
@@ -242,7 +243,7 @@ def _spawn_yaw_symmetry(shape: str) -> Optional[float]:
 # ---------------------------------------------------------------------------
 
 
-@register_env("MahutKol-MultiShapeRelational-v1", max_episode_steps=DEFAULT_MAX_EPISODE_STEPS)
+@register_env(ENV_ID, max_episode_steps=DEFAULT_MAX_EPISODE_STEPS)
 @register_env("MultiShapeRelationalTask-v0", max_episode_steps=DEFAULT_MAX_EPISODE_STEPS)
 class MultiShapeRelationalTask(BaseEnv):
     """

@@ -29,9 +29,8 @@ from pathlib import Path
 
 import numpy as np
 
-
 from mahut_kol.commands import Command, load_heldout, to_slots
-from mahut_kol.envs.multi_shape_task import OBJECT_IDS, RELATIONS
+from mahut_kol.envs.multi_shape_task import CAMERA_HEIGHT, CAMERA_WIDTH, OBJECT_IDS, RELATIONS
 from mahut_kol.robots.mahut_robot import ACTION_DIM
 from mahut_kol.recording import DEFAULT_REPO_ID, DEFAULT_ROOT, IMAGE_KEYS, SIDECAR_NAME, SLOTS_KEY, check_schema, read_sidecar
 
@@ -191,7 +190,7 @@ def validate(root: Path, repo_id: str, video_check: str, video_samples: int, all
                         item = ds[idx]
                         for k in IMAGE_KEYS:
                             img = item[k]
-                            if tuple(img.shape) != (3, 224, 224) or not np.isfinite(img.numpy()).all():
+                            if tuple(img.shape) != (3, CAMERA_HEIGHT, CAMERA_WIDTH) or not np.isfinite(img.numpy()).all():
                                 rep.err(f"bölüm {ei} kare {idx}: {k} şekil {tuple(img.shape)}")
                             elif float(img.std()) < 1e-3:
                                 rep.warn(f"bölüm {ei} kare {idx}: {k} düz renk görüntü")

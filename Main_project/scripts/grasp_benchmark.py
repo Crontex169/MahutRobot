@@ -1,14 +1,15 @@
 """Fiziksel kavrama benchmark'ı: eğim × yarıçap × şekil; nesne masada, kıskaç kapanır, 6 cm kaldırılır.
 Hücre: T = 3 şeklin hepsi tutuldu, sayı = tutulan şekil sayısı, i = IK yok (parmak masaya giriyor ya da erişim yok).
 """
+from functools import lru_cache
+
 import gymnasium as gym
 import numpy as np
 import torch
 
 import mahut_kol.envs  # noqa: F401
-from mahut_kol.envs.multi_shape_task import TABLETOP_HALF_HEIGHT, arm_heading
-from functools import lru_cache
-
+from mahut_kol.envs.multi_shape_task import ENV_ID, TABLETOP_HALF_HEIGHT, arm_heading
+from mahut_kol.envs.scripted_policy import GRASP_DZ
 from mahut_kol.robots.kinematics import DEFAULT_IK_SEEDS, solve_grasp_ik
 from mahut_kol.robots.mahut_robot import GRIPPER_CLOSED
 
@@ -27,7 +28,7 @@ def setpose(obj, xyz, yaw):
 
 @lru_cache(None)
 def plan(x, y, tilt_deg, roll):
-    G = np.array([x, y, TABLETOP_HALF_HEIGHT + 0.0045])
+    G = np.array([x, y, TABLETOP_HALF_HEIGHT + GRASP_DZ])
     for dz in np.arange(0.0, 0.0101, 0.002):  # scripted gibi: parmak masaya değiyorsa kavrama noktasını yükselt
         q, ok = solve_grasp_ik(G + [0, 0, dz], np.radians(tilt_deg), roll=roll, seeds=SEEDS)
         if ok:
@@ -61,7 +62,7 @@ def trial(env, shape, x, y, tilt_deg, roll):
 
 
 def main():
-    env = gym.make("MahutKol-MultiShapeRelational-v1", obs_mode="state_dict", control_mode="pd_joint_pos")
+    env = gym.make(ENV_ID, obs_mode="state_dict", control_mode="pd_joint_pos")
     for roll_name, roll in (("roll 0° (parmaklar yatay)", 0.0), ("roll 90° (parmaklar eğim düzleminde)", np.pi / 2)):
         print(f"\n## {roll_name}   (satır: eğim, sütun: r cm; T=3/3, sayı=tutulan şekil, i=IK/masa)")
         print("        " + "".join(f"{r * 100:5.0f}" for r in RS))
