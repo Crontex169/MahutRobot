@@ -277,7 +277,8 @@ Each step is one commit. After every step, run the related tests, then the full 
 
 ### High risk
 
-- [ ] **13.** `command_parser.py`: split the three long functions; snapshot over the sentence list.
+- [x] **13.** `command_parser.py`: split the three long functions; snapshot over the sentence list.
+  17,000 random sentences (4,000 in the fixed list twice, 9,000 noisy ones) and every single-word match gave identical results. The 0.8 confidence value was removed because no valid command could reach it.
 - [ ] **14.** `phone_webxr.py`: split `PhoneTeleopMapper.step` into position, tilt/roll and joint-limit parts; snapshot.
 - [ ] **15.** `devir_lib.py` and `devir.py`: one chunked-read helper, split long commands. All tar safety checks stay.
 - [ ] **16.** `kinematics.py`: one axis-rotation helper, descriptive names; results must be numerically identical.

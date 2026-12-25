@@ -20,13 +20,7 @@ def turkish_lower(text: str) -> str:
     Türkçe büyük harfleri küçük harflere hatasız dönüştürür.
     Python varsayılan .lower() metodunun 'İ' ve 'I' harflerini bozmasını önler.
     """
-    mapping = {
-        "İ": "i",
-        "I": "ı",
-    }
-    for upper_char, lower_char in mapping.items():
-        text = text.replace(upper_char, lower_char)
-    return text.lower()
+    return text.replace("İ", "i").replace("I", "ı").lower()
 
 
 # ManiSkill / MahutKol nesne tanımları
@@ -38,8 +32,10 @@ COLOR_MAP = {
     "mavi": "blue",
 }
 
+MAX_COLOR_SHAPE_GAP = 35  # şekil, rengin bitiminden en fazla bu kadar karakter sonra aranır
+
 SHAPE_PATTERNS = [
-    # (Regex pattern, İngilizce karşılık, öncelik)
+    # (kalıp, İngilizce karşılık)
     (r"\b(üçgen\s+prizma[a-zıüöçşğ]*|ucgen\s+prizma[a-zıüöçşğ]*)\b", "triangular_prism"),
     (r"\b(prizma[a-zıüöçşğ]*)\b", "triangular_prism"),
     (r"\b(üçgen[a-zıüöçşğ]*|ucgen[a-zıüöçşğ]*)\b", "triangular_prism"),
@@ -123,6 +119,8 @@ _RELATION_SUFFIXES = (
 )
 _ACTION_SUFFIXES = ("", "in", "un", "iniz", "unuz", "ip", "up", "sana", "sene", "abilir", "ebilir")
 
+SHORT_STEM_LENGTH = 3  # bu uzunluğa kadar olan köklerde harf hatasına izin verilmez
+
 FUZZY_SUFFIXES: Dict[str, Tuple[str, ...]] = {
     "color": _NOUN_SUFFIXES,
     "shape": _NOUN_SUFFIXES,
@@ -136,26 +134,25 @@ SHAPE_TR = {"cube": "küp", "cylinder": "silindir", "triangular_prism": "üçgen
 RELATION_TR = {"FRONT": "önü", "BACK": "arkası", "LEFT": "solu", "RIGHT": "sağı", "TOP": "üstü"}
 
 _VOWELS = "aeıioöuü"
+# Büyük ünlü uyumu: kelimenin son ünlüsü -> ekteki dar ünlü
+_VOWEL_HARMONY = {"a": "ı", "ı": "ı", "e": "i", "i": "i", "o": "u", "u": "u", "ö": "ü", "ü": "ü"}
 
 
-def _last_vowel(word: str) -> str:
-    for ch in reversed(word):
-        if ch in _VOWELS:
-            return ch
-    return "e"
+def _suffix_vowel(phrase: str) -> str:
+    """Ünlü uyumuna göre eke gelecek dar ünlü (ı/i/u/ü)."""
+    last_vowel = next((ch for ch in reversed(phrase) if ch in _VOWELS), "e")
+    return _VOWEL_HARMONY[last_vowel]
 
 
 def _question_particle(phrase: str) -> str:
     """Ünlü uyumuna göre soru eki (mı/mi/mu/mü)."""
-    v = _last_vowel(phrase)
-    return {"a": "mı", "ı": "mı", "e": "mi", "i": "mi", "o": "mu", "u": "mu", "ö": "mü", "ü": "mü"}[v]
+    return "m" + _suffix_vowel(phrase)
 
 
 def _genitive(phrase: str) -> str:
     """Basit Türkçe ilgi hali eki (küp -> küpün, prizma -> prizmanın)."""
-    v = _last_vowel(phrase)
-    vowel = {"a": "ı", "ı": "ı", "e": "i", "i": "i", "o": "u", "u": "u", "ö": "ü", "ü": "ü"}[v]
-    return phrase + ("n" if phrase[-1] in _VOWELS else "") + vowel + "n"
+    buffer_letter = "n" if phrase[-1] in _VOWELS else ""
+    return phrase + buffer_letter + _suffix_vowel(phrase) + "n"
 
 
 def _object_tr(color: str, shape: str) -> str:
@@ -189,10 +186,18 @@ class CommandParser:
         if not text:
             return ""
         lowered = turkish_lower(text)
-        # Noktalama işaretlerini boşlukla değiştir
-        cleaned = re.sub(r"[^\w\s]", " ", lowered)
-        # Çoklu boşlukları teke indir
-        return re.sub(r"\s+", " ", cleaned).strip()
+        without_punctuation = re.sub(r"[^\w\s]", " ", lowered)
+        return re.sub(r"\s+", " ", without_punctuation).strip()
+
+    @staticmethod
+    def _nearest_shape(text: str) -> Optional[Tuple[int, str]]:
+        """Metindeki ilk (aynı yerde başlıyorsa en uzun) şekil kelimesi: (bitiş konumu, şekil)."""
+        matches = [(m.start(), m.end(), shape) for pattern, shape in SHAPE_PATTERNS
+                   for m in re.finditer(pattern, text)]
+        if not matches:
+            return None
+        _, end, shape = min(matches, key=lambda m: (m[0], -(m[1] - m[0])))
+        return end, shape
 
     def extract_objects(self, text: str) -> List[Dict[str, Any]]:
         """
@@ -208,82 +213,42 @@ class CommandParser:
         }
         """
         norm_text = self.normalize_text(text)
-        found_objects = []
-
-        # Renk ve şekil çiftlerini ara
-        # Regex: (renk) + isteğe bağlı 1-2 aracı kelime + (şekil)
-        color_regex = "|".join(re.escape(c) for c in COLOR_MAP.keys())
-
-        # Tüm renk pozisyonlarını bul
-        for color_match in re.finditer(rf"\b({color_regex})\b", norm_text):
-            tr_color = color_match.group(1)
-            en_color = COLOR_MAP[tr_color]
-            c_start = color_match.start()
-            c_end = color_match.end()
-
-            # Rengin ardından (maksimum 35 karakter içinde) gelen şekilleri bul
-            window_end = min(len(norm_text), c_end + 35)
-            window = norm_text[c_start:window_end]
-
-            # Pencere içinde renkten sonraki ilk şekli bul
-            matches = []
-            for pattern, en_shape in SHAPE_PATTERNS:
-                for m in re.finditer(pattern, window):
-                    # Şekil renkten sonra başlamalı
-                    if m.start() >= (c_end - c_start):
-                        matches.append((m.start(), m.end(), en_shape))
-
-            if matches:
-                # Başlangıç konumuna göre (en yakın olan), eşitse en uzun olana göre sırala
-                matches.sort(key=lambda x: (x[0], -(x[1] - x[0])))
-                _, best_end, best_shape = matches[0]
-
-                obj_start = c_start
-                obj_end = c_start + best_end
-                obj_id = f"{en_color}_{best_shape}"
-                matched_str = norm_text[obj_start:obj_end]
-
-                found_objects.append({
-                    "color": en_color,
-                    "shape": best_shape,
-                    "object_id": obj_id,
-                    "start": obj_start,
-                    "end": obj_end,
-                    "matched_text": matched_str,
-                })
-
-        # Tekrarlayan veya örtüşen eşleşmeleri temizle
-        unique_objects: List[Dict[str, Any]] = []
-        for obj in found_objects:
-            overlap = False
-            for u in unique_objects:
-                if not (obj["end"] <= u["start"] or obj["start"] >= u["end"]):
-                    overlap = True
-                    break
-            if not overlap:
-                unique_objects.append(obj)
-
-        unique_objects.sort(key=lambda x: x["start"])
-        return unique_objects
+        objects: List[Dict[str, Any]] = []
+        for color_match in re.finditer(rf"\b({'|'.join(COLOR_MAP)})\b", norm_text):
+            start, color_end = color_match.span()
+            nearest = self._nearest_shape(norm_text[color_end:color_end + MAX_COLOR_SHAPE_GAP])
+            if nearest is None:
+                continue
+            shape_end, shape = nearest
+            end = color_end + shape_end
+            if any(start < other["end"] and end > other["start"] for other in objects):
+                continue  # "kırmızı mavi küp": aynı şekil iki renge birden sayılmaz
+            color = COLOR_MAP[color_match.group(1)]
+            objects.append({
+                "color": color,
+                "shape": shape,
+                "object_id": f"{color}_{shape}",
+                "start": start,
+                "end": end,
+                "matched_text": norm_text[start:end],
+            })
+        return objects
 
     def extract_relation(self, text: str) -> Optional[Tuple[str, int, int]]:
-        """Metin içindeki uzamsal ilişkiyi (FRONT, BACK, LEFT, RIGHT, TOP) bulur."""
+        """Metin içindeki uzamsal ilişkiyi (FRONT, BACK, LEFT, RIGHT, TOP) bulur: (yön, başlangıç, bitiş)."""
         norm_text = self.normalize_text(text)
-        for pattern, rel in RELATION_PATTERNS:
-            m = re.search(pattern, norm_text)
-            if m:
-                return rel, m.start(), m.end()
+        for pattern, relation in RELATION_PATTERNS:
+            match = re.search(pattern, norm_text)
+            if match:
+                return relation, match.start(), match.end()
         return None
 
     def extract_actions(self, text: str) -> List[Tuple[str, int, int]]:
-        """Metindeki eylem fiillerini bulur."""
+        """Metindeki eylem fiilleri, geçiş sırasıyla: (eylem, başlangıç, bitiş)."""
         norm_text = self.normalize_text(text)
-        actions = []
-        for pattern, act in ACTION_PATTERNS:
-            for m in re.finditer(pattern, norm_text):
-                actions.append((act, m.start(), m.end()))
-        actions.sort(key=lambda x: x[1])
-        return actions
+        actions = [(action, m.start(), m.end()) for pattern, action in ACTION_PATTERNS
+                   for m in re.finditer(pattern, norm_text)]
+        return sorted(actions, key=lambda action: action[1])
 
     # ------------------------------------------------------------------
     # Bulanık eşleme yardımcıları
@@ -294,10 +259,8 @@ class CommandParser:
         """Token mevcut kesin kalıplardan biriyle tam olarak eşleşiyor mu?"""
         if token in COLOR_MAP:
             return True
-        for pattern, _ in SHAPE_PATTERNS + RELATION_PATTERNS + ACTION_PATTERNS:
-            if re.fullmatch(pattern, token):
-                return True
-        return False
+        return any(re.fullmatch(pattern, token)
+                   for pattern, _ in SHAPE_PATTERNS + RELATION_PATTERNS + ACTION_PATTERNS)
 
     @staticmethod
     def _stem_score(body: str, body_folded: str, stem: str, stem_folded: str) -> Optional[float]:
@@ -312,17 +275,45 @@ class CommandParser:
         """
         if not body_folded or body_folded[0] != stem_folded[0]:
             return None
-        if len(stem_folded) <= 3:
-            if len(body) != len(stem):
-                return None
-            for b, st in zip(body, stem):
-                if b != st and not (b.isascii() and fold_turkish(st) == b):
-                    return None
-            return 100.0
+        if len(stem_folded) <= SHORT_STEM_LENGTH:
+            same_letters = len(body) == len(stem) and all(
+                b == s or (b.isascii() and fold_turkish(s) == b) for b, s in zip(body, stem))
+            return 100.0 if same_letters else None
         max_edits = 1 if len(stem_folded) <= 5 else 2
         if Levenshtein.distance(body_folded, stem_folded) > max_edits:
             return None
         return float(fuzz.ratio(body_folded, stem_folded))
+
+    def _best_match_per_value(self, token: str) -> List[Dict[str, Any]]:
+        """Token'ın benzediği her sözlük değeri için en yüksek skorlu kök + ek eşleşmesi."""
+        token_folded = fold_turkish(token)
+        best: Dict[Tuple[str, str], Dict[str, Any]] = {}
+        for stem, category, value, surface in FUZZY_LEXICON:
+            stem_folded = fold_turkish(stem)
+            for suffix in FUZZY_SUFFIXES[category]:
+                if not token_folded.endswith(suffix):
+                    continue
+                body_length = len(token) - len(suffix)
+                if body_length == 0:
+                    continue
+                # Kısa yön kökleri eksiz kabul edilmez ("on" = 10, "sol" nota vb.);
+                # eksiz biçimleri zaten kesin regex yakalıyor.
+                if category == "relation" and not suffix and len(stem_folded) <= SHORT_STEM_LENGTH:
+                    continue
+                score = self._stem_score(token[:body_length], token_folded[:body_length], stem, stem_folded)
+                if score is None:
+                    continue
+                previous = best.get((category, value))
+                if previous is None or score > previous["score"]:
+                    best[(category, value)] = {
+                        "stem": stem,
+                        "category": category,
+                        "value": value,
+                        "surface": surface,
+                        "suffix": suffix,
+                        "score": score,
+                    }
+        return list(best.values())
 
     def match_token(self, token: str) -> Optional[Dict[str, Any]]:
         """
@@ -332,46 +323,12 @@ class CommandParser:
         Dönüş: {stem, category, value, surface, suffix, score, ambiguous, alternatives}
         veya eşik altında/eşleşme yoksa None.
         """
-        token_folded = fold_turkish(token)
-        best_per_value: Dict[Tuple[str, str], Dict[str, Any]] = {}
-
-        for stem, category, value, surface in FUZZY_LEXICON:
-            stem_folded = fold_turkish(stem)
-            for suffix in FUZZY_SUFFIXES[category]:
-                if suffix and not token_folded.endswith(suffix):
-                    continue
-                cut = len(token) - len(suffix)
-                body, body_folded = token[:cut], token_folded[:cut]
-                if not body:
-                    continue
-                # Kısa yön kökleri eksiz kabul edilmez ("on" = 10, "sol" nota vb.);
-                # eksiz biçimleri zaten kesin regex yakalıyor.
-                if category == "relation" and not suffix and len(stem_folded) <= 3:
-                    continue
-                score = self._stem_score(body, body_folded, stem, stem_folded)
-                if score is None:
-                    continue
-                key = (category, value)
-                prev = best_per_value.get(key)
-                if prev is None or score > prev["score"]:
-                    best_per_value[key] = {
-                        "stem": stem,
-                        "category": category,
-                        "value": value,
-                        "surface": surface,
-                        "suffix": suffix,
-                        "score": score,
-                    }
-
-        candidates = sorted(best_per_value.values(), key=lambda c: -c["score"])
-        if not candidates or candidates[0]["score"] < self.reject_threshold:
+        candidates = [c for c in self._best_match_per_value(token) if c["score"] >= self.reject_threshold]
+        if not candidates:
             return None
-        best = dict(candidates[0])
-        rivals = [
-            c for c in candidates[1:]
-            if c["score"] >= self.reject_threshold
-            and best["score"] - c["score"] <= self.ambiguity_margin
-        ]
+        candidates.sort(key=lambda c: -c["score"])
+        best, *others = candidates
+        rivals = [c for c in others if best["score"] - c["score"] <= self.ambiguity_margin]
         best["ambiguous"] = bool(rivals)
         best["alternatives"] = [{"matched": c["stem"], "score": round(c["score"], 1)} for c in rivals]
         return best
@@ -385,6 +342,7 @@ class CommandParser:
     ) -> str:
         """En düşük güvenli eşleşmeye göre kullanıcıya sorulacak soruyu üretir."""
         category = weakest["category"]
+        phrase = weakest["surface"]
         if category in ("color", "shape"):
             # Token'ın hangi nesneye ait olduğunu karakter konumundan bul
             offset = sum(len(t) + 1 for t in corrected_text.split()[:token_index])
@@ -392,80 +350,73 @@ class CommandParser:
                 if obj["start"] <= offset < obj["end"]:
                     phrase = _object_tr(obj["color"], obj["shape"])
                     break
-            else:
-                phrase = weakest["surface"]
         elif category == "relation" and result.get("details", {}).get("reference"):
-            ref = result["details"]["reference"]
-            phrase = f"{_genitive(_object_tr(ref['color'], ref['shape']))} {RELATION_TR[weakest['value']]}"
+            reference = result["details"]["reference"]
+            reference_tr = _object_tr(reference["color"], reference["shape"])
+            phrase = f"{_genitive(reference_tr)} {RELATION_TR[weakest['value']]}"
         elif category == "action":
             phrase = f"'{weakest['surface']}' eylemi"
-        else:
-            phrase = weakest["surface"]
         phrase = phrase[0].upper() + phrase[1:]
         return f"{phrase} {_question_particle(phrase)} demek istediniz?"
+
+    def _match_unknown_tokens(self, tokens: List[str]) -> Dict[int, Dict[str, Any]]:
+        """{token sırası: bulanık eşleşme}; kesin tanınan ya da hiçbir şeye benzemeyenler yer almaz."""
+        matches = {}
+        for i, token in enumerate(tokens):
+            if len(token) < 2 or self._token_is_known(token):
+                continue
+            match = self.match_token(token)
+            if match is not None:
+                matches[i] = match
+        return matches
+
+    @staticmethod
+    def _describe_match(token: str, match: Dict[str, Any]) -> Dict[str, Any]:
+        """details["fuzzy_matches"] kaydı."""
+        entry = {
+            "token": token,
+            "matched": match["stem"],
+            "category": match["category"],
+            "value": match["value"],
+            "score": round(match["score"], 1),
+        }
+        if match["ambiguous"]:
+            entry["ambiguous"] = True
+            entry["alternatives"] = match["alternatives"]
+        return entry
 
     def _fuzzy_parse(self, text: str, norm_text: str, exact_result: Dict[str, Any]) -> Dict[str, Any]:
         """Token bazlı bulanık düzeltme yapıp kesin çözümleyiciyi düzeltilmiş metinle tekrar çalıştırır."""
         tokens = norm_text.split()
-        corrected: List[str] = []
-        fuzzy_matches: List[Dict[str, Any]] = []
-        weakest: Optional[Tuple[Dict[str, Any], int]] = None
-
-        for idx, tok in enumerate(tokens):
-            if len(tok) < 2 or self._token_is_known(tok):
-                corrected.append(tok)
-                continue
-            m = self.match_token(tok)
-            if m is None:
-                corrected.append(tok)
-                continue
-            corrected.append(m["surface"])
-            entry = {
-                "token": tok,
-                "matched": m["stem"],
-                "category": m["category"],
-                "value": m["value"],
-                "score": round(m["score"], 1),
-            }
-            if m["ambiguous"]:
-                entry["ambiguous"] = True
-                entry["alternatives"] = m["alternatives"]
-            fuzzy_matches.append(entry)
-            # Onay gerektiren en zayıf eşleşmeyi takip et (belirsizler öncelikli)
-            rank = (0 if m["ambiguous"] else 1, m["score"])
-            if weakest is None or rank < (0 if weakest[0]["ambiguous"] else 1, weakest[0]["score"]):
-                weakest = (m, idx)
-
-        if not fuzzy_matches:
+        matches = self._match_unknown_tokens(tokens)
+        if not matches:
             return exact_result
 
-        corrected_text = " ".join(corrected)
+        corrected_text = " ".join(matches[i]["surface"] if i in matches else token for i, token in enumerate(tokens))
+        fuzzy_matches = [self._describe_match(tokens[i], match) for i, match in matches.items()]
         result = self._parse_exact(corrected_text)
         result["raw_text"] = text
         result["normalized_text"] = norm_text
-        details = result.get("details") or {}
-        details["corrected_text"] = corrected_text
-        details["fuzzy_matches"] = fuzzy_matches
-        result["details"] = details
-
+        result["details"].update(corrected_text=corrected_text, fuzzy_matches=fuzzy_matches)
         if not result["valid"]:
             # Düzeltmeye rağmen çözülemedi: kesin çözümleyicinin hata mesajını koru
             return result
 
-        min_score = min(fm["score"] for fm in fuzzy_matches)
-        any_ambiguous = any(fm.get("ambiguous") for fm in fuzzy_matches)
+        min_score = min(entry["score"] for entry in fuzzy_matches)
         result["confidence"] = round(result["confidence"] * min_score / 100.0, 3)
-
+        any_ambiguous = any(match["ambiguous"] for match in matches.values())
         if any_ambiguous or min_score < self.accept_threshold:
-            assert weakest is not None
-            prompt = self._build_confirmation_prompt(weakest[0], corrected_text, weakest[1], result)
-            weak = weakest[0]
-            reason = "belirsiz" if weak["ambiguous"] else f"düşük güvenli (%{weak['score']:.0f})"
+            # Onay, en zayıf eşleşme için sorulur (belirsizler öncelikli)
+            weakest_index = min(matches, key=lambda i: (not matches[i]["ambiguous"], matches[i]["score"]))
+            weakest = matches[weakest_index]
+            prompt = self._build_confirmation_prompt(weakest, corrected_text, weakest_index, result)
+            reason = "belirsiz" if weakest["ambiguous"] else f"düşük güvenli (%{weakest['score']:.0f})"
             result["valid"] = False
             result["needs_confirmation"] = True
             result["confirmation_prompt"] = prompt
             result["error"] = (
-                f"'{tokens[weakest[1]]}' kelimesi '{weak['stem']}' olarak {reason} eşleşti; onay gerekli. {prompt}"
+                f"'{tokens[weakest_index]}' kelimesi '{weakest['stem']}' olarak {reason} eşleşti; "
+                f"onay gerekli. {prompt}"
             )
         return result
 
@@ -503,10 +454,33 @@ class CommandParser:
             return fuzzy_result
         return result
 
+    @staticmethod
+    def _decide_action(action_names: List[str], has_target: bool) -> Optional[str]:
+        """`has_target`: referans nesne ve yön ikisi de söylendi; o zaman "al" da taşıma demektir."""
+        if "place" in action_names or ("pick" in action_names and has_target):
+            return "pick_and_place"
+        if "push" in action_names:
+            return "push"
+        if "pick" in action_names:
+            return "pick"
+        return None
+
+    @staticmethod
+    def _find_error(action: Optional[str], reference: Optional[str], relation: Optional[str]) -> Optional[str]:
+        """Komutta eksik olanı anlatan mesaj; eksik yoksa None."""
+        if action is None:
+            return "Metinde geçerli bir eylem fiili (al, koy, it, taşı, kaldır vb.) bulunamadı"
+        if action != "pick_and_place":
+            return None
+        if not reference:
+            return "Hedef referans nesne (örn. yeşil silindirin) belirtilmedi"
+        if not relation:
+            return f"Hedef referans nesne ({reference}) belirtildi ancak yön (sağına, soluna vb.) bulunamadı"
+        return None
+
     def _parse_exact(self, text: str) -> Dict[str, Any]:
         """Yalnızca kesin regex/COLOR_MAP eşleşmeleriyle çözümleme (bulanık eşleme yok)."""
         norm_text = self.normalize_text(text)
-
         result: Dict[str, Any] = {
             "raw_text": text,
             "normalized_text": norm_text,
@@ -522,79 +496,43 @@ class CommandParser:
             "needs_confirmation": False,
             "confirmation_prompt": None,
         }
-
         if not norm_text:
             result["error"] = "Boş girdi"
             return result
-
-        # 1. Nesneleri çıkar
         objects = self.extract_objects(norm_text)
-        # 2. Bağıl yönü çıkar
-        relation_info = self.extract_relation(norm_text)
-        relation = relation_info[0] if relation_info else None
-        # 3. Eylemleri çıkar
-        actions = self.extract_actions(norm_text)
-
         if not objects:
             result["error"] = "Metinde geçerli bir robot manipülasyon nesnesi bulunamadı"
             return result
 
-        manipulated_obj = objects[0]["object_id"]
-        reference_obj = objects[1]["object_id"] if len(objects) > 1 else None
+        # Cümlede ilk geçen nesne taşınır, ikincisi referanstır
+        object_details = [{key: obj[key] for key in ("color", "shape", "object_id")} for obj in objects]
+        manipulated = object_details[0]
+        reference = object_details[1] if len(objects) > 1 else None
+        reference_id = reference["object_id"] if reference else None
+        relation_match = self.extract_relation(norm_text)
+        relation = relation_match[0] if relation_match else None
+        target_slot = f"{reference_id}_{relation}" if reference_id and relation else None
+        action_names = [name for name, _, _ in self.extract_actions(norm_text)]
+        action = self._decide_action(action_names, has_target=target_slot is not None)
 
-        # Eylem ve amaç analizi
-        action_names = [a[0] for a in actions]
-
-        # 'al' ve 'koy/bırak' birlikte geçiyorsa veya hedef nesne + yön varsa bu pick_and_place dir
-        if "place" in action_names or ("pick" in action_names and reference_obj and relation):
-            action = "pick_and_place"
-        elif "push" in action_names:
-            action = "push"
-        elif "pick" in action_names:
-            action = "pick"
-        else:
-            action = None
-
-        if action is None:
-            result["error"] = "Metinde geçerli bir eylem fiili (al, koy, it, taşı, kaldır vb.) bulunamadı"
+        error = self._find_error(action, reference_id, relation)
+        if error:
+            result["error"] = error
             return result
-
-        # İlişki kontrolü
-        # Eğer pick_and_place ise hem referans nesne hem yön şarttır
-        if action == "pick_and_place":
-            if not reference_obj:
-                result["error"] = "Hedef referans nesne (örn. yeşil silindirin) belirtilmedi"
-                return result
-            if not relation:
-                result["error"] = f"Hedef referans nesne ({reference_obj}) belirtildi ancak yön (sağına, soluna vb.) bulunamadı"
-                return result
-
-        # Sonuçları paketle
-        target_slot = f"{reference_obj}_{relation}" if (reference_obj and relation) else None
-
         result.update({
             "action": action,
-            "manipulated_object": manipulated_obj,
-            "reference_object": reference_obj,
+            "manipulated_object": manipulated["object_id"],
+            "reference_object": reference_id,
             "relation": relation,
             "target_slot": target_slot,
             "valid": True,
-            "confidence": 1.0 if (manipulated_obj and (action != 'pick_and_place' or target_slot)) else 0.8,
+            "confidence": 1.0,
             "details": {
-                "manipulated": {
-                    "color": objects[0]["color"],
-                    "shape": objects[0]["shape"],
-                    "object_id": manipulated_obj,
-                },
-                "reference": {
-                    "color": objects[1]["color"],
-                    "shape": objects[1]["shape"],
-                    "object_id": reference_obj,
-                } if reference_obj else None,
+                "manipulated": manipulated,
+                "reference": reference,
                 "relation": relation,
-                "all_objects": [o["object_id"] for o in objects],
+                "all_objects": [obj["object_id"] for obj in objects],
                 "action_raw": action_names,
             },
         })
-
         return result
