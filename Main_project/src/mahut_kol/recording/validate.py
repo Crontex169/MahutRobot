@@ -34,6 +34,8 @@ from mahut_kol.envs.multi_shape_task import CAMERA_HEIGHT, CAMERA_WIDTH, OBJECT_
 from mahut_kol.robots.mahut_robot import ACTION_DIM
 from mahut_kol.recording import DEFAULT_REPO_ID, DEFAULT_ROOT, IMAGE_KEYS, SIDECAR_NAME, SLOTS_KEY, check_schema, read_sidecar
 
+FLAT_IMAGE_STD = 1e-3  # bundan az değişen görüntü (0-1 ölçeğinde) düz renk sayılır
+
 
 class Report:
     def __init__(self):
@@ -80,151 +82,219 @@ def format_table(counter, title, valid_cells):
     return "\n".join(lines)
 
 
+def _check_frames(info: dict, episodes, data, rep: Report) -> None:
+    """Meta, bölüm ve kare sayıları birbirini tutuyor mu; indeksler ardışık mı."""
+    n_eps = len(episodes)
+    if info.get("total_episodes") != n_eps:
+        rep.err(f"info.total_episodes={info.get('total_episodes')} != meta bölüm {n_eps}")
+    if info.get("total_frames") != len(data):
+        rep.err(f"info.total_frames={info.get('total_frames')} != parquet satır {len(data)}")
+    if list(episodes["episode_index"]) != list(range(n_eps)):
+        rep.err("bölüm indeksleri ardışık değil")
+    rows_per_episode = data.groupby("episode_index").size()
+    for _, episode in episodes.iterrows():
+        ei = int(episode["episode_index"])
+        n_rows = int(rows_per_episode.get(ei, 0))
+        if n_rows != int(episode["length"]):
+            rep.err(f"bölüm {ei}: meta uzunluk {episode['length']} != parquet {n_rows}")
+        frame_indices = data.loc[data["episode_index"] == ei, "frame_index"].to_numpy()
+        if not np.array_equal(np.sort(frame_indices), np.arange(n_rows)):
+            rep.err(f"bölüm {ei}: frame_index ardışık değil")
+    if not np.array_equal(np.sort(data["index"].to_numpy()), np.arange(len(data))):
+        rep.err("global index ardışık değil")
+
+
+def _check_finite(data, rep: Report) -> None:
+    for column in ("observation.state", "action"):
+        values = np.stack(data[column].to_numpy()).astype(np.float64)
+        bad = ~np.isfinite(values)
+        if bad.any():
+            bad_episodes = np.unique(data.loc[bad.any(axis=1), "episode_index"])
+            rep.err(f"{column}: {int(bad.sum())} NaN/Inf değer (bölümler {bad_episodes[:10].tolist()})")
+        if values.shape[1] != ACTION_DIM:
+            rep.err(f"{column} boyutu {values.shape[1]} != {ACTION_DIM}")
+
+
+def _slots_by_episode(data, rep: Report) -> dict:
+    """{bölüm: slotlar}; slotlar bölüm içinde sabit olmalı."""
+    if SLOTS_KEY not in data.columns:
+        return {}
+    slots_by_ep = {}
+    for ei, group in data.groupby("episode_index"):
+        slots = np.stack(group[SLOTS_KEY].to_numpy())
+        if not (slots == slots[0]).all():
+            rep.err(f"bölüm {ei}: command.slots bölüm içinde değişiyor")
+        slots_by_ep[int(ei)] = slots[0].tolist()
+    return slots_by_ep
+
+
+def _check_sidecar(rows, episodes, data, rep: Report) -> None:
+    """Her sidecar satırı kendi bölümünün komutu, talimatı, slotları ve uzunluğuyla aynı mı."""
+    n_eps = len(episodes)
+    if len(rows) != n_eps:
+        rep.err(f"sidecar satırı {len(rows)} != bölüm {n_eps}")
+    slots_by_ep = _slots_by_episode(data, rep)
+    tasks_by_ep = {int(e["episode_index"]): list(e["tasks"]) for _, e in episodes.iterrows()}
+    for i, row in enumerate(rows):
+        ei = row.get("episode_index")
+        if ei != i:
+            rep.err(f"sidecar satır {i}: episode_index={ei} (beklenen {i})")
+            continue
+        try:
+            command = row["command"]
+            cmd = Command(command["manipulated_object"], command["reference_object"], command["relation"])
+        except (KeyError, ValueError) as e:
+            rep.err(f"sidecar bölüm {ei}: geçersiz komut ({e})")
+            continue
+        if i < n_eps and row.get("num_frames") != int(episodes.loc[i, "length"]):
+            rep.err(f"sidecar bölüm {ei}: num_frames {row.get('num_frames')} != {int(episodes.loc[i, 'length'])}")
+        if tasks_by_ep.get(ei) != [row.get("instruction")]:
+            rep.err(f"sidecar bölüm {ei}: talimat '{row.get('instruction')}' != görev {tasks_by_ep.get(ei)}")
+        if to_slots(cmd).tolist() != row.get("slots"):
+            rep.err(f"sidecar bölüm {ei}: slotlar komutla uyuşmuyor")
+        if slots_by_ep.get(ei) is not None and slots_by_ep[ei] != row.get("slots"):
+            rep.err(f"bölüm {ei}: parquet command.slots {slots_by_ep[ei]} != sidecar {row.get('slots')}")
+        if row.get("source") not in ("teleop", "scripted"):
+            rep.warn(f"sidecar bölüm {ei}: bilinmeyen source '{row.get('source')}'")
+        if not row.get("success", False):
+            rep.warn(f"sidecar bölüm {ei}: success=False")
+
+
+def _check_video_frame(dataset, ei: int, idx: int, rep: Report) -> None:
+    try:
+        item = dataset[idx]
+        for key in IMAGE_KEYS:
+            img = item[key]
+            if tuple(img.shape) != (3, CAMERA_HEIGHT, CAMERA_WIDTH) or not np.isfinite(img.numpy()).all():
+                rep.err(f"bölüm {ei} kare {idx}: {key} şekil {tuple(img.shape)}")
+            elif float(img.std()) < FLAT_IMAGE_STD:
+                rep.warn(f"bölüm {ei} kare {idx}: {key} düz renk görüntü")
+    except Exception as e:  # noqa: BLE001
+        rep.err(f"bölüm {ei} kare {idx}: video okunamadı ({type(e).__name__}: {e})")
+
+
+def _check_videos(root: Path, repo_id: str, episodes, video_check: str, video_samples: int, rep: Report) -> None:
+    """Seçilen bölümlerin ilk, orta ve son karesini çözer."""
+    from lerobot.datasets.lerobot_dataset import LeRobotDataset
+
+    try:
+        dataset = LeRobotDataset(repo_id, root=root, video_backend="pyav")
+    except Exception as e:  # noqa: BLE001
+        rep.err(f"LeRobotDataset açılamadı: {e}")
+        return
+    n_eps = len(episodes)
+    episode_ids = list(range(n_eps))
+    if video_check == "sample" and n_eps > video_samples:
+        episode_ids = sorted(np.random.default_rng(0).choice(n_eps, video_samples, replace=False).tolist())
+    for ei in episode_ids:
+        first = int(episodes.loc[ei, "dataset_from_index"])
+        end = int(episodes.loc[ei, "dataset_to_index"])
+        for idx in sorted({first, (first + end) // 2, end - 1}):
+            _check_video_frame(dataset, ei, idx, rep)
+    rep.info["video_episodes_checked"] = len(episode_ids)
+
+
+def _collect_coverage(rows, rep: Report) -> None:
+    """(nesne × yön) kapsama tabloları: tümü ve kaynağa göre."""
+    valid_manipulated = {(obj, rel) for obj in OBJECT_IDS for rel in RELATIONS}
+    valid_reference = {(obj, rel) for obj, rel in valid_manipulated
+                       if not (rel == "TOP" and obj.endswith("triangular_prism"))}
+    coverage = {}
+    for source in ["all"] + sorted({r.get("source", "?") for r in rows}):
+        subset = rows if source == "all" else [r for r in rows if r.get("source") == source]
+        coverage[source] = (coverage_table(subset, "manipulated_object"),
+                            coverage_table(subset, "reference_object"), len(subset))
+    rep.info["coverage"] = coverage
+    rep.info["valid_cells"] = (valid_manipulated, valid_reference)
+    rep.info["sources"] = dict(Counter(r.get("source", "?") for r in rows))
+
+
+def _check_heldout(rows, allow_heldout: bool, rep: Report) -> None:
+    heldout_keys = {c.key for c in load_heldout()}
+    leaked = defaultdict(list)
+    for row in rows:
+        command = row["command"]
+        key = f"{command['manipulated_object']}|{command['reference_object']}|{command['relation']}"
+        if key in heldout_keys:
+            leaked[key].append(row["episode_index"])
+        if bool(row.get("heldout")) != (key in heldout_keys):
+            rep.err(f"bölüm {row['episode_index']}: heldout bayrağı {row.get('heldout')} ama listede {key in heldout_keys}")
+    rep.info["heldout_leak"] = dict(leaked)
+    if leaked:
+        msg = f"held-out komutları veri kümesinde: {len(leaked)} komut, {sum(map(len, leaked.values()))} bölüm"
+        (rep.warn if allow_heldout else rep.err)(msg)
+
+
 def validate(root: Path, repo_id: str, video_check: str, video_samples: int, allow_heldout: bool) -> Report:
+    """Modül açıklamasındaki kontrolleri çalıştırır; bulgular Report'ta toplanır."""
     rep = Report()
     info_path = root / "meta" / "info.json"
     if not info_path.exists():
         rep.err(f"meta/info.json yok: {root}")
         return rep
     info = json.loads(info_path.read_text(encoding="utf-8"))
+    for problem in check_schema(info.get("features", {}), info.get("fps", -1)):
+        rep.err(f"şema: {problem}")
 
-    # 1. Şema
-    for p in check_schema(info.get("features", {}), info.get("fps", -1)):
-        rep.err(f"şema: {p}")
-
-    # 2. Kare sayıları
-    eps = _read_parquets(str(root / "meta" / "episodes" / "*" / "*.parquet"))
+    episodes = _read_parquets(str(root / "meta" / "episodes" / "*" / "*.parquet"))
     data = _read_parquets(str(root / "data" / "*" / "*.parquet"))
-    if eps is None or data is None:
+    if episodes is None or data is None:
         rep.err("bölüm meta verisi ya da veri parquet'i yok")
         return rep
-    eps = eps.sort_values("episode_index").reset_index(drop=True)
-    n_eps = len(eps)
-    rep.info["episodes"] = n_eps
+    episodes = episodes.sort_values("episode_index").reset_index(drop=True)
+    rep.info["episodes"] = len(episodes)
     rep.info["frames"] = int(len(data))
-    if info.get("total_episodes") != n_eps:
-        rep.err(f"info.total_episodes={info.get('total_episodes')} != meta bölüm {n_eps}")
-    if info.get("total_frames") != len(data):
-        rep.err(f"info.total_frames={info.get('total_frames')} != parquet satır {len(data)}")
-    if list(eps["episode_index"]) != list(range(n_eps)):
-        rep.err("bölüm indeksleri ardışık değil")
-    per_ep = data.groupby("episode_index").size()
-    for _, e in eps.iterrows():
-        ei = int(e["episode_index"])
-        n = int(per_ep.get(ei, 0))
-        if n != int(e["length"]):
-            rep.err(f"bölüm {ei}: meta uzunluk {e['length']} != parquet {n}")
-        fi = data.loc[data["episode_index"] == ei, "frame_index"].to_numpy()
-        if not np.array_equal(np.sort(fi), np.arange(n)):
-            rep.err(f"bölüm {ei}: frame_index ardışık değil")
-    if not np.array_equal(np.sort(data["index"].to_numpy()), np.arange(len(data))):
-        rep.err("global index ardışık değil")
+    _check_frames(info, episodes, data, rep)
+    _check_finite(data, rep)
 
-    # 3. NaN/Inf
-    for col in ("observation.state", "action"):
-        arr = np.stack(data[col].to_numpy()).astype(np.float64)
-        bad = ~np.isfinite(arr)
-        if bad.any():
-            rows = np.unique(data.loc[bad.any(axis=1), "episode_index"])
-            rep.err(f"{col}: {int(bad.sum())} NaN/Inf değer (bölümler {rows[:10].tolist()})")
-        if arr.shape[1] != ACTION_DIM:
-            rep.err(f"{col} boyutu {arr.shape[1]} != {ACTION_DIM}")
-
-    # 5. Sidecar
     rows = read_sidecar(root / SIDECAR_NAME)
     rep.info["sidecar_rows"] = len(rows)
-    if len(rows) != n_eps:
-        rep.err(f"sidecar satırı {len(rows)} != bölüm {n_eps}")
+    _check_sidecar(rows, episodes, data, rep)
     tasks = _read_parquets(str(root / "meta" / "tasks.parquet"))
-    slots_by_ep = {}
-    if SLOTS_KEY in data.columns:
-        for ei, g in data.groupby("episode_index"):
-            s = np.stack(g[SLOTS_KEY].to_numpy())
-            if not (s == s[0]).all():
-                rep.err(f"bölüm {ei}: command.slots bölüm içinde değişiyor")
-            slots_by_ep[int(ei)] = s[0].tolist()
-    ep_tasks = {int(e["episode_index"]): list(e["tasks"]) for _, e in eps.iterrows()}
-    for i, r in enumerate(rows):
-        ei = r.get("episode_index")
-        if ei != i:
-            rep.err(f"sidecar satır {i}: episode_index={ei} (beklenen {i})")
-            continue
-        try:
-            cmd = Command(r["command"]["manipulated_object"], r["command"]["reference_object"], r["command"]["relation"])
-        except (KeyError, ValueError) as e:
-            rep.err(f"sidecar bölüm {ei}: geçersiz komut ({e})")
-            continue
-        if i < n_eps and r.get("num_frames") != int(eps.loc[i, "length"]):
-            rep.err(f"sidecar bölüm {ei}: num_frames {r.get('num_frames')} != {int(eps.loc[i, 'length'])}")
-        if ep_tasks.get(ei) != [r.get("instruction")]:
-            rep.err(f"sidecar bölüm {ei}: talimat '{r.get('instruction')}' != görev {ep_tasks.get(ei)}")
-        if to_slots(cmd).tolist() != r.get("slots"):
-            rep.err(f"sidecar bölüm {ei}: slotlar komutla uyuşmuyor")
-        if slots_by_ep.get(ei) is not None and slots_by_ep[ei] != r.get("slots"):
-            rep.err(f"bölüm {ei}: parquet command.slots {slots_by_ep[ei]} != sidecar {r.get('slots')}")
-        if r.get("source") not in ("teleop", "scripted"):
-            rep.warn(f"sidecar bölüm {ei}: bilinmeyen source '{r.get('source')}'")
-        if not r.get("success", False):
-            rep.warn(f"sidecar bölüm {ei}: success=False")
     if tasks is not None:
         rep.info["unique_instructions"] = int(len(tasks))
 
-    # 4. Video okunabilirliği
-    if video_check != "none" and n_eps:
-        from lerobot.datasets.lerobot_dataset import LeRobotDataset
-
-        try:
-            ds = LeRobotDataset(repo_id, root=root, video_backend="pyav")
-        except Exception as e:  # noqa: BLE001
-            rep.err(f"LeRobotDataset açılamadı: {e}")
-            ds = None
-        if ds is not None:
-            ep_ids = list(range(n_eps))
-            if video_check == "sample" and n_eps > video_samples:
-                ep_ids = sorted(np.random.default_rng(0).choice(n_eps, video_samples, replace=False).tolist())
-            checked = 0
-            for ei in ep_ids:
-                a, b = int(eps.loc[ei, "dataset_from_index"]), int(eps.loc[ei, "dataset_to_index"])
-                for idx in sorted({a, (a + b) // 2, b - 1}):
-                    try:
-                        item = ds[idx]
-                        for k in IMAGE_KEYS:
-                            img = item[k]
-                            if tuple(img.shape) != (3, CAMERA_HEIGHT, CAMERA_WIDTH) or not np.isfinite(img.numpy()).all():
-                                rep.err(f"bölüm {ei} kare {idx}: {k} şekil {tuple(img.shape)}")
-                            elif float(img.std()) < 1e-3:
-                                rep.warn(f"bölüm {ei} kare {idx}: {k} düz renk görüntü")
-                    except Exception as e:  # noqa: BLE001
-                        rep.err(f"bölüm {ei} kare {idx}: video okunamadı ({type(e).__name__}: {e})")
-                checked += 1
-            rep.info["video_episodes_checked"] = checked
-
-    # 6. Kapsama
-    valid_m = {(m, rel) for m in OBJECT_IDS for rel in RELATIONS}
-    valid_r = {(r, rel) for r in OBJECT_IDS for rel in RELATIONS if not (rel == "TOP" and r.endswith("triangular_prism"))}
-    cov = {}
-    for src in ["all"] + sorted({r.get("source", "?") for r in rows}):
-        sub = rows if src == "all" else [r for r in rows if r.get("source") == src]
-        cov[src] = (coverage_table(sub, "manipulated_object"), coverage_table(sub, "reference_object"), len(sub))
-    rep.info["coverage"] = cov
-    rep.info["valid_cells"] = (valid_m, valid_r)
-    rep.info["sources"] = dict(Counter(r.get("source", "?") for r in rows))
-
-    # 7. Held-out sızıntısı
-    held = {c.key for c in load_heldout()}
-    leaked = defaultdict(list)
-    for r in rows:
-        c = r["command"]
-        key = f"{c['manipulated_object']}|{c['reference_object']}|{c['relation']}"
-        if key in held:
-            leaked[key].append(r["episode_index"])
-        if bool(r.get("heldout")) != (key in held):
-            rep.err(f"bölüm {r['episode_index']}: heldout bayrağı {r.get('heldout')} ama listede {key in held}")
-    rep.info["heldout_leak"] = dict(leaked)
-    if leaked:
-        msg = f"held-out komutları veri kümesinde: {len(leaked)} komut, {sum(map(len, leaked.values()))} bölüm"
-        (rep.warn if allow_heldout else rep.err)(msg)
+    if video_check != "none" and len(episodes):
+        _check_videos(root, repo_id, episodes, video_check, video_samples, rep)
+    _collect_coverage(rows, rep)
+    _check_heldout(rows, allow_heldout, rep)
     return rep
+
+
+def _print_report(root: Path, rep: Report) -> None:
+    print(f"📁 {root}")
+    print(f"   bölüm {rep.info.get('episodes')}, kare {rep.info.get('frames')}, sidecar {rep.info.get('sidecar_rows')}, "
+          f"kaynak {rep.info.get('sources')}, farklı talimat {rep.info.get('unique_instructions')}, "
+          f"video kontrol edilen bölüm {rep.info.get('video_episodes_checked', 0)}")
+    if "coverage" in rep.info:
+        valid_manipulated, valid_reference = rep.info["valid_cells"]
+        for source, (manipulated, reference, n) in rep.info["coverage"].items():
+            print(f"\n=== Kapsama ({source}, {n} bölüm) ===")
+            print(format_table(manipulated, "(manipüle nesne × yön)", valid_manipulated))
+            print(format_table(reference, "(referans nesne × yön)", valid_reference))
+    print("\n=== Held-out sızıntısı ===")
+    print("   yok" if not rep.info.get("heldout_leak") else f"   {rep.info['heldout_leak']}")
+    for w in rep.warnings:
+        print(f"⚠️  {w}")
+    for e in rep.errors:
+        print(f"❌ {e}")
+    print("\n" + ("✅ Doğrulama başarılı" if not rep.errors else f"❌ {len(rep.errors)} hata"))
+
+
+def _report_to_json(root: Path, rep: Report) -> str:
+    def cells(counter):
+        return {f"{obj}|{rel}": count for (obj, rel), count in counter.items()}
+
+    out = {
+        "root": str(root), "errors": rep.errors, "warnings": rep.warnings,
+        **{k: v for k, v in rep.info.items() if k not in ("coverage", "valid_cells")},
+        "coverage": {
+            source: {"manipulated_x_relation": cells(manipulated),
+                     "reference_x_relation": cells(reference), "episodes": n}
+            for source, (manipulated, reference, n) in rep.info.get("coverage", {}).items()
+        },
+    }
+    return json.dumps(out, indent=2, ensure_ascii=False)
 
 
 def main(argv=None):
@@ -239,34 +309,9 @@ def main(argv=None):
     root = Path(args.root).expanduser()
 
     rep = validate(root, args.repo_id, args.video_check, args.video_samples, args.allow_heldout)
-    print(f"📁 {root}")
-    print(f"   bölüm {rep.info.get('episodes')}, kare {rep.info.get('frames')}, sidecar {rep.info.get('sidecar_rows')}, "
-          f"kaynak {rep.info.get('sources')}, farklı talimat {rep.info.get('unique_instructions')}, "
-          f"video kontrol edilen bölüm {rep.info.get('video_episodes_checked', 0)}")
-    if "coverage" in rep.info:
-        vm, vr = rep.info["valid_cells"]
-        for src, (cm, cr, n) in rep.info["coverage"].items():
-            print(f"\n=== Kapsama ({src}, {n} bölüm) ===")
-            print(format_table(cm, "(manipüle nesne × yön)", vm))
-            print(format_table(cr, "(referans nesne × yön)", vr))
-    print("\n=== Held-out sızıntısı ===")
-    print("   yok" if not rep.info.get("heldout_leak") else f"   {rep.info['heldout_leak']}")
-    for w in rep.warnings:
-        print(f"⚠️  {w}")
-    for e in rep.errors:
-        print(f"❌ {e}")
-    print("\n" + ("✅ Doğrulama başarılı" if not rep.errors else f"❌ {len(rep.errors)} hata"))
+    _print_report(root, rep)
     if args.json:
-        out = {
-            "root": str(root), "errors": rep.errors, "warnings": rep.warnings,
-            **{k: v for k, v in rep.info.items() if k not in ("coverage", "valid_cells")},
-            "coverage": {
-                src: {"manipulated_x_relation": {f"{o}|{r}": v for (o, r), v in cm.items()},
-                      "reference_x_relation": {f"{o}|{r}": v for (o, r), v in cr.items()}, "episodes": n}
-                for src, (cm, cr, n) in rep.info.get("coverage", {}).items()
-            },
-        }
-        Path(args.json).write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
+        Path(args.json).write_text(_report_to_json(root, rep), encoding="utf-8")
     return 0 if not rep.errors else 1
 
 

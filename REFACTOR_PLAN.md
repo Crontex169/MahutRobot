@@ -263,7 +263,8 @@ Each step is one commit. After every step, run the related tests, then the full 
   Window pixels, key events and speech-to-text results (fake model) were identical before and after.
 - [x] **7.** `teleop_ps4.py`: name button numbers and the trigger threshold, one statement per line.
   All 8192 key combinations and 3000 random gamepad states gave identical actions before and after.
-- [ ] **8.** `validate.py`: one function per check, same messages in the same order.
+- [x] **8.** `validate.py`: one function per check, same messages in the same order.
+  Printed and JSON reports were identical on two real datasets and five damaged copies, including the crash in bug 7 (left as it is).
 - [ ] **9.** `record_scripted.py` and `record_teleop.py`: split `main` into setup, one episode, and report.
 - [ ] **10.** `act_dataset.py` and `evaluation.py`: split `build` and `main`; flatten `language_variants`.
 - [ ] **11.** `mahut_cloud.py` and `train_entry.py`: readable argument definitions and local names.
