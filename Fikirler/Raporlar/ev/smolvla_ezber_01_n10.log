@@ -1,0 +1,38 @@
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading  HuggingFaceTB/SmolVLM2-500M-Video-Instruct weights ...
+Reducing the number of VLM layers to 16 ...
+Loading weights from local directory
+[politika] tür=smolvla cihaz=cuda env_state=False girdiler=['observation.images.camera1', 'observation.images.camera2', 'observation.images.camera3', 'observation.images.empty_camera_0', 'observation.state']
+[replay ep0 seed=70000000] ❌ grasp_failed {'approached': True, 'grasped': True, 'lifted': False, 'carried': False, 'min_tcp_dist': 0.0382, 'released': False, 'wrong_object_moved': False} pick the red triangular prism and place it in front of the red cube
+[replay ep1 seed=70000001] ✅ success {'approached': True, 'grasped': True, 'lifted': True, 'carried': True, 'min_tcp_dist': 0.0369, 'released': True, 'wrong_object_moved': False} pick the red cube and place it on top of the red cylinder
+[replay ep2 seed=70000002] ❌ placement_miss {'approached': True, 'grasped': True, 'lifted': True, 'carried': True, 'min_tcp_dist': 0.0381, 'released': False, 'wrong_object_moved': False} pick the blue cube and place it to the left of the blue cylinder
+[replay ep3 seed=70000003] ❌ placement_miss {'approached': True, 'grasped': True, 'lifted': True, 'carried': True, 'min_tcp_dist': 0.0276, 'released': False, 'wrong_object_moved': True} pick the green cylinder and place it behind the blue cylinder
+[replay ep4 seed=70000004] ❌ grasp_failed {'approached': False, 'grasped': False, 'lifted': False, 'carried': False, 'min_tcp_dist': 0.122, 'released': False, 'wrong_object_moved': True} pick the green cube and place it to the left of the blue triangular prism
+[replay ep5 seed=70000005] ❌ grasp_failed {'approached': False, 'grasped': False, 'lifted': False, 'carried': False, 'min_tcp_dist': 0.0732, 'released': False, 'wrong_object_moved': False} pick the red cube and place it to the left of the blue cube
+[replay ep6 seed=70000006] ✅ success {'approached': True, 'grasped': True, 'lifted': True, 'carried': True, 'min_tcp_dist': 0.0372, 'released': True, 'wrong_object_moved': False} pick the green triangular prism and place it behind the green cube
+[replay ep7 seed=70000007] ✅ success {'approached': True, 'grasped': True, 'lifted': True, 'carried': True, 'min_tcp_dist': 0.0341, 'released': True, 'wrong_object_moved': False} pick the red cylinder and place it to the right of the green cylinder
+[replay ep8 seed=70000009] ❌ placement_miss {'approached': True, 'grasped': True, 'lifted': True, 'carried': True, 'min_tcp_dist': 0.0325, 'released': False, 'wrong_object_moved': False} pick the green cylinder and place it to the left of the green triangular prism
+[replay ep9 seed=70000010] ❌ grasp_failed {'approached': True, 'grasped': False, 'lifted': False, 'carried': False, 'min_tcp_dist': 0.0402, 'released': False, 'wrong_object_moved': False} pick the red triangular prism and place it to the left of the red cylinder
+
+===== ÖZET =====
+policy: 002000
+train_success: 0/0 (%0, GA95 %0-%100)
+train_by_manipulated_object: {}
+train_by_reference_object: {}
+train_by_relation: {}
+train_by_shape: {}
+heldout_success: 0/0 (%0, GA95 %0-%100)
+heldout_by_relation: {}
+language_scenes: 0
+language_success: 0/0 (%0, GA95 %0-%100)
+language_correct_object_moved: 0/0 (%0, GA95 %0-%100)
+language_placed_for_other_command: 0/0 (%0, GA95 %0-%100)
+exec: {'n_action_steps': 10, 'temporal_ensemble_coeff': None}
+replay_success: 3/10 (%30, GA95 %11-%60)
+replay_scene_source: ['seed+komut']
+replay_phases: {'approached': '8/10 (%80, GA95 %49-%94)', 'grasped': '7/10 (%70, GA95 %40-%89)', 'lifted': '6/10 (%60, GA95 %31-%83)', 'carried': '6/10 (%60, GA95 %31-%83)', 'released': '3/10 (%30, GA95 %11-%60)', 'wrong_object_moved': '2/10 (%20, GA95 %6-%51)', 'failure_reasons': {'grasp_failed': 4, 'success': 3, 'placement_miss': 3}}
+train_phases: None
+heldout_phases: None
+elapsed_s: 93.8
+policy_stats: {'act_calls': 4652, 'nonfinite_actions': 0, 'action_min': [-0.7509999871253967, 0.164000004529953, -0.5839999914169312, -2.259000062942505, 0.0, -0.0010000000474974513, -0.0], 'action_max': [0.8479999899864197, 2.0250000953674316, 1.4800000190734863, -0.5730000138282776, 0.0, 0.05000000074505806, 0.04699999839067459], 'exec': {'n_action_steps': 10, 'temporal_ensemble_coeff': None}, 'act_latency_ms_mean': 16.09, 'act_latency_ms_p95': 137.84, 'act_latency_ms_max': 376.81, 'gpu_peak_mem_mib': 925.3, 'gpu_peak_reserved_mib': 958.0}
+📄 Rapor: /home/deniz/Ortak/MahutKol/Fikirler/Raporlar/ev/smolvla_ezber_01_n10.json
