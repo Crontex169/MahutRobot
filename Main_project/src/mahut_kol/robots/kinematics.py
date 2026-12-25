@@ -51,10 +51,11 @@ def _rpy_to_mat(rpy: Sequence[float]) -> np.ndarray:
     return rz @ ry @ rx
 
 
-def _axis_angle(axis: np.ndarray, angle: float) -> np.ndarray:
-    a = axis / np.linalg.norm(axis)
-    k = np.array([[0, -a[2], a[1]], [a[2], 0, -a[0]], [-a[1], a[0], 0]])
-    return np.eye(3) + np.sin(angle) * k + (1 - np.cos(angle)) * (k @ k)
+def _axis_angle(axis: np.ndarray, angle) -> np.ndarray:
+    """Eksen-açı dönüşü (Rodrigues). angle: skaler -> (3, 3); (N, 1, 1) -> (N, 3, 3)."""
+    x, y, z = axis / np.linalg.norm(axis)
+    cross = np.array([[0, -z, y], [z, 0, -x], [-y, x, 0]])
+    return np.eye(3) + np.sin(angle) * cross + (1 - np.cos(angle)) * (cross @ cross)
 
 
 @dataclass
@@ -70,43 +71,49 @@ class _Joint:
     upper: float
 
 
+def _floats(text: str) -> List[float]:
+    return [float(v) for v in text.split()]
+
+
+def _origin(element: ET.Element) -> Tuple[np.ndarray, np.ndarray]:
+    """<origin> öğesinin (dönüş matrisi, öteleme) karşılığı; öğe yoksa birim dönüşüm."""
+    origin = element.find("origin")
+    if origin is None:
+        return _rpy_to_mat([0.0, 0.0, 0.0]), np.zeros(3)
+    return _rpy_to_mat(_floats(origin.get("rpy", "0 0 0"))), np.array(_floats(origin.get("xyz", "0 0 0")))
+
+
 def _parse_urdf(path: str) -> List[_Joint]:
-    root = ET.parse(path).getroot()
     joints = []
-    for j in root.findall("joint"):
-        o = j.find("origin")
-        xyz = [float(v) for v in (o.get("xyz", "0 0 0").split() if o is not None else [0, 0, 0])]
-        rpy = [float(v) for v in (o.get("rpy", "0 0 0").split() if o is not None else [0, 0, 0])]
-        ax = j.find("axis")
-        axis = np.array([float(v) for v in ax.get("xyz").split()]) if ax is not None else np.array([1.0, 0, 0])
-        lim = j.find("limit")
-        lo = float(lim.get("lower", 0)) if lim is not None else 0.0
-        hi = float(lim.get("upper", 0)) if lim is not None else 0.0
+    for element in ET.parse(path).getroot().findall("joint"):
+        rotation, translation = _origin(element)
+        axis = element.find("axis")
+        limit = element.find("limit")
         joints.append(
             _Joint(
-                name=j.get("name"),
-                type=j.get("type"),
-                parent=j.find("parent").get("link"),
-                child=j.find("child").get("link"),
-                origin_R=_rpy_to_mat(rpy),
-                origin_p=np.array(xyz),
-                axis=axis,
-                lower=lo,
-                upper=hi,
+                name=element.get("name"),
+                type=element.get("type"),
+                parent=element.find("parent").get("link"),
+                child=element.find("child").get("link"),
+                origin_R=rotation,
+                origin_p=translation,
+                axis=np.array(_floats(axis.get("xyz")) if axis is not None else [1.0, 0.0, 0.0]),
+                lower=float(limit.get("lower", 0)) if limit is not None else 0.0,
+                upper=float(limit.get("upper", 0)) if limit is not None else 0.0,
             )
         )
     return joints
 
 
 def _chain(joints: List[_Joint], tip: str) -> List[_Joint]:
-    by_child = {j.child: j for j in joints}
-    out = []
+    """Tabandan `tip` bağlantısına giden eklemler, sırayla."""
+    joint_above = {joint.child: joint for joint in joints}
+    chain = []
     link = tip
-    while link in by_child:
-        j = by_child[link]
-        out.append(j)
-        link = j.parent
-    return out[::-1]
+    while link in joint_above:
+        chain.append(joint_above[link])
+        link = joint_above[link].parent
+    return chain[::-1]
 
 
 class MahutKinematics:
@@ -114,18 +121,19 @@ class MahutKinematics:
 
     def __init__(self, urdf_path: Optional[str] = None, base_pos: Sequence[float] = ROBOT_BASE_POS):
         self.chain = _chain(_parse_urdf(urdf_path or _DEFAULT_URDF), TCP_LINK)
-        names = [j.name for j in self.chain if j.type != "fixed"]
+        moving = [joint for joint in self.chain if joint.type != "fixed"]
+        names = [joint.name for joint in moving]
         if tuple(names) != ARM_JOINTS:
             raise ValueError(f"Beklenmeyen kinematik zincir: {names}")
         self.base_pos = np.asarray(base_pos, dtype=np.float64)
-        self.q_min = np.array([j.lower for j in self.chain if j.type != "fixed"])
-        self.q_max = np.array([j.upper for j in self.chain if j.type != "fixed"])
-        j4 = [j for j in self.chain if j.name == "joint4"][0]
+        self.q_min = np.array([joint.lower for joint in moving])
+        self.q_max = np.array([joint.upper for joint in moving])
+        roll_joint = moving[-1]
         tcp_joint = self.chain[-1]
         if tcp_joint.type != "fixed" or not np.allclose(tcp_joint.origin_R, np.eye(3)):
             raise ValueError("TCP sabit eklemi dönüşsüz olmalı")
         # TCP çerçevesi link4 ile aynı yönelimde; joint4 ekseni link4 çerçevesinde sabit
-        self.roll_axis_local = j4.axis / np.linalg.norm(j4.axis)
+        self.roll_axis_local = roll_joint.axis / np.linalg.norm(roll_joint.axis)
 
     # ------------------------------------------------------------------
     def fk_all(self, q: Sequence[float]) -> Tuple[np.ndarray, np.ndarray, List[np.ndarray], List[np.ndarray]]:
@@ -133,16 +141,14 @@ class MahutKinematics:
         R = np.eye(3)
         p = self.base_pos.copy()
         axes, origins = [], []
-        i = 0
-        for j in self.chain:
-            p = p + R @ j.origin_p
-            R = R @ j.origin_R
-            if j.type != "fixed":
-                a = R @ (j.axis / np.linalg.norm(j.axis))
-                axes.append(a)
+        angles = iter(q)
+        for joint in self.chain:
+            p = p + R @ joint.origin_p
+            R = R @ joint.origin_R
+            if joint.type != "fixed":
+                axes.append(R @ (joint.axis / np.linalg.norm(joint.axis)))
                 origins.append(p.copy())
-                R = R @ _axis_angle(j.axis, float(q[i]))
-                i += 1
+                R = R @ _axis_angle(joint.axis, float(next(angles)))
         return p, R, axes, origins
 
     def fk_batch(self, Q: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
@@ -151,16 +157,12 @@ class MahutKinematics:
         n = Q.shape[0]
         R = np.broadcast_to(np.eye(3), (n, 3, 3)).copy()
         p = np.broadcast_to(self.base_pos, (n, 3)).copy()
-        i = 0
-        for j in self.chain:
-            p = p + R @ j.origin_p
-            R = R @ j.origin_R
-            if j.type != "fixed":
-                a = j.axis / np.linalg.norm(j.axis)
-                k = np.array([[0, -a[2], a[1]], [a[2], 0, -a[0]], [-a[1], a[0], 0]])
-                th = Q[:, i][:, None, None]
-                R = R @ (np.eye(3) + np.sin(th) * k + (1 - np.cos(th)) * (k @ k))
-                i += 1
+        angles = iter(Q.T)
+        for joint in self.chain:
+            p = p + R @ joint.origin_p
+            R = R @ joint.origin_R
+            if joint.type != "fixed":
+                R = R @ _axis_angle(joint.axis, next(angles)[:, None, None])
         return p, R @ self.roll_axis_local
 
     def fk(self, q: Sequence[float]) -> Tuple[np.ndarray, np.ndarray]:
@@ -175,7 +177,7 @@ class MahutKinematics:
     def jacobian(self, q: Sequence[float]) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
         """(konum Jacobian 3x5, açısal Jacobian 3x5, TCP p, TCP R)."""
         p, R, axes, origins = self.fk_all(q)
-        Jp = np.stack([np.cross(a, p - o) for a, o in zip(axes, origins)], axis=1)
+        Jp = np.stack([np.cross(axis, p - origin) for axis, origin in zip(axes, origins)], axis=1)
         Jw = np.stack(axes, axis=1)
         return Jp, Jw, p, R
 
@@ -202,34 +204,34 @@ class MahutKinematics:
         roll: joint4 hedefi (radyan). joint4 TCP konumunu ve yaklaşma yönünü değiştirmez,
             bu yüzden çözümden sonra doğrudan atanır.
         """
-        tgt = np.asarray(target_pos, dtype=np.float64)
+        target = np.asarray(target_pos, dtype=np.float64)
         q = np.array(q_init if q_init is not None else DEFAULT_IK_SEEDS[0], dtype=np.float64)[:5]
         q = np.clip(q, self.q_min, self.q_max)
-        az_target = None if tilt is None else -np.cos(tilt)
+        approach_z_target = None if tilt is None else -np.cos(tilt)
         for _ in range(n_iters):
             Jp, Jw, p, R = self.jacobian(q)
-            a = self.approach_of(R)
-            rows, errs = [Jp], [tgt - p]
-            if az_target is not None:
-                # d(a)/dq_i = w_i x a  ->  z bileşeni
-                daz = np.cross(Jw.T, a)[:, 2]
-                rows.append(w_rot * daz[None, :])
-                errs.append(np.array([w_rot * (az_target - a[2])]))
+            rows, errors = [Jp], [target - p]
+            if approach_z_target is not None:
+                approach = self.approach_of(R)
+                # d(yaklaşma)/dq_i = w_i x yaklaşma  ->  z bileşeni
+                approach_z_gradient = np.cross(Jw.T, approach)[:, 2]
+                rows.append(w_rot * approach_z_gradient[None, :])
+                errors.append(np.array([w_rot * (approach_z_target - approach[2])]))
             J = np.vstack(rows)[:, :4]  # joint4 konum/yaklaşmayı etkilemez
-            e = np.concatenate(errs)
-            if np.linalg.norm(e) < 1e-5:
+            error = np.concatenate(errors)
+            if np.linalg.norm(error) < 1e-5:
                 break
-            dq4 = J.T @ np.linalg.solve(J @ J.T + damping**2 * np.eye(J.shape[0]), e)
-            q[:4] = np.clip(q[:4] + step * dq4, self.q_min[:4], self.q_max[:4])
+            dq = J.T @ np.linalg.solve(J @ J.T + damping**2 * np.eye(J.shape[0]), error)
+            q[:4] = np.clip(q[:4] + step * dq, self.q_min[:4], self.q_max[:4])
         if roll is not None:
             q[4] = float(np.clip(roll, self.q_min[4], self.q_max[4]))
         p, R = self.fk(q)
-        a = self.approach_of(R)
-        err = float(np.linalg.norm(tgt - p))
-        ok = err < pos_tol
-        if az_target is not None:
-            ok = ok and abs(np.arccos(np.clip(-a[2], -1, 1)) - tilt) < np.radians(rot_tol_deg)
-        return q, ok, err
+        pos_error = float(np.linalg.norm(target - p))
+        ok = pos_error < pos_tol
+        if tilt is not None:
+            reached_tilt = np.arccos(np.clip(-self.approach_of(R)[2], -1, 1))
+            ok = ok and abs(reached_tilt - tilt) < np.radians(rot_tol_deg)
+        return q, ok, pos_error
 
     def ik_multi_start(
         self,
@@ -239,22 +241,22 @@ class MahutKinematics:
         **kw,
     ) -> Tuple[np.ndarray, bool, float]:
         """Önce q_init'ten, olmazsa sabit tohumlardan (yaw hedefe çevrilmiş) dener."""
-        tgt = np.asarray(target_pos, dtype=np.float64)
-        yaw = float(np.arctan2(tgt[1] - self.base_pos[1], tgt[0] - self.base_pos[0]))
-        cands = []
+        target = np.asarray(target_pos, dtype=np.float64)
+        yaw = float(np.arctan2(target[1] - self.base_pos[1], target[0] - self.base_pos[0]))
+        starts = []
         if q_init is not None:
-            cands.append(np.asarray(q_init, dtype=np.float64)[:5])
-        for s in seeds or DEFAULT_IK_SEEDS:
-            s = np.array(s, dtype=np.float64)
-            s[0] = np.clip(yaw, self.q_min[0], self.q_max[0])
-            cands.append(s)
-        best = (cands[0], False, np.inf)
-        for c in cands:
-            q, ok, err = self.ik(tgt, q_init=c, **kw)
+            starts.append(np.asarray(q_init, dtype=np.float64)[:5])
+        for seed in seeds or DEFAULT_IK_SEEDS:
+            start = np.array(seed, dtype=np.float64)
+            start[0] = np.clip(yaw, self.q_min[0], self.q_max[0])
+            starts.append(start)
+        best = (starts[0], False, np.inf)
+        for start in starts:
+            q, ok, pos_error = self.ik(target, q_init=start, **kw)
             if ok:
-                return q, ok, err
-            if err < best[2]:
-                best = (q, ok, err)
+                return q, ok, pos_error
+            if pos_error < best[2]:
+                best = (q, ok, pos_error)
         return best
 
     def tilt_of(self, q: Sequence[float]) -> float:
@@ -273,15 +275,15 @@ DEFAULT_IK_SEEDS = ((0.0, 0.2, -0.4, -0.5, 0.0),) + tuple(
     for j3 in (-1.2, -0.4, 0.4, 1.2)
 )
 
-_DEFAULT: Optional[MahutKinematics] = None
+_SHARED_KINEMATICS: Optional[MahutKinematics] = None
 
 
 def get_kinematics() -> MahutKinematics:
     """Paylaşılan (önbellekli) kinematik nesnesi."""
-    global _DEFAULT
-    if _DEFAULT is None:
-        _DEFAULT = MahutKinematics()
-    return _DEFAULT
+    global _SHARED_KINEMATICS
+    if _SHARED_KINEMATICS is None:
+        _SHARED_KINEMATICS = MahutKinematics()
+    return _SHARED_KINEMATICS
 
 
 # ---------------------------------------------------------------------------
@@ -307,7 +309,24 @@ def wrap_roll(phi: float) -> float:
 _FINGER_HULLS: Optional[List[Tuple[np.ndarray, np.ndarray]]] = None
 
 
-def _finger_hulls(urdf_path: str = _DEFAULT_URDF) -> List[Tuple[np.ndarray, np.ndarray]]:
+def _collision_vertices(collision: ET.Element, urdf_dir: str) -> np.ndarray:
+    """<collision> geometrisinin (kutu ya da mesh) dışbükey zarf köşeleri, bağlantı çerçevesinde."""
+    box = collision.find("geometry/box")
+    if box is not None:
+        half_sizes = np.array(_floats(box.get("size"))) / 2
+        vertices = np.array(list(itertools.product(*[(-half, half) for half in half_sizes])))
+    else:
+        import trimesh
+
+        mesh = collision.find("geometry/mesh")
+        mesh_path = os.path.normpath(os.path.join(urdf_dir, mesh.get("filename")))
+        scale = np.array(_floats(mesh.get("scale", "1 1 1")))
+        vertices = trimesh.load(mesh_path, force="mesh").convex_hull.vertices * scale
+    rotation, translation = _origin(collision)
+    return vertices @ rotation.T + translation
+
+
+def _finger_hulls() -> List[Tuple[np.ndarray, np.ndarray]]:
     """
     Parmak çarpışma mesh'lerinin dışbükey zarf köşeleri link4 (= TCP yönelimi) çerçevesinde,
     parmak eklemi 0 iken; ve parmağın kayma ekseni. SAPIEN de çarpışmada dışbükey zarf kullanır.
@@ -315,42 +334,27 @@ def _finger_hulls(urdf_path: str = _DEFAULT_URDF) -> List[Tuple[np.ndarray, np.n
     global _FINGER_HULLS
     if _FINGER_HULLS is not None:
         return _FINGER_HULLS
-    import trimesh
-
-    root = ET.parse(urdf_path).getroot()
-    joints = {j.name: j for j in _parse_urdf(urdf_path)}
-    out = []
-    for jname in ("finger_left", "finger_right"):
-        j = joints[jname]
-        link = root.find(f"link[@name='{j.child}']")
-        for col in link.findall("collision"):
-            mesh = col.find("geometry/mesh")
-            box = col.find("geometry/box")
-            o = col.find("origin")
-            xyz = np.array([float(v) for v in o.get("xyz", "0 0 0").split()])
-            rpy = [float(v) for v in o.get("rpy", "0 0 0").split()]
-            if box is not None:
-                half = np.array([float(v) for v in box.get("size").split()]) / 2
-                v = np.array(list(itertools.product(*[(-h, h) for h in half])))
-            else:
-                scale = np.array([float(v) for v in mesh.get("scale", "1 1 1").split()])
-                path = os.path.normpath(os.path.join(os.path.dirname(urdf_path), mesh.get("filename")))
-                v = trimesh.load(path, force="mesh").convex_hull.vertices * scale
-            v_link = v @ _rpy_to_mat(rpy).T + xyz
-            v_l4 = v_link @ j.origin_R.T + j.origin_p
-            out.append((v_l4, j.origin_R @ (j.axis / np.linalg.norm(j.axis))))
-    _FINGER_HULLS = out
-    return out
+    root = ET.parse(_DEFAULT_URDF).getroot()
+    joints = {joint.name: joint for joint in _parse_urdf(_DEFAULT_URDF)}
+    hulls = []
+    for name in ("finger_left", "finger_right"):
+        joint = joints[name]
+        slide_axis = joint.origin_R @ (joint.axis / np.linalg.norm(joint.axis))
+        for collision in root.find(f"link[@name='{joint.child}']").findall("collision"):
+            vertices = _collision_vertices(collision, os.path.dirname(_DEFAULT_URDF))
+            hulls.append((vertices @ joint.origin_R.T + joint.origin_p, slide_axis))
+    _FINGER_HULLS = hulls
+    return hulls
 
 
 def finger_points_world(K: MahutKinematics, q: Sequence[float], finger_q: float = 0.0) -> np.ndarray:
     """Parmak zarf köşeleri (dünya çerçevesi). link4 ile TCP aynı yönelimde, TCP ofseti çıkarılır."""
     p_tcp, R = K.fk(q)
-    tcp_off = K.chain[-1].origin_p  # link4 -> TCP öteleme (link4 çerçevesinde)
-    pts = []
-    for v_l4, axis in _finger_hulls():
-        pts.append((v_l4 + finger_q * axis - tcp_off) @ R.T + p_tcp)
-    return np.vstack(pts)
+    tcp_offset = K.chain[-1].origin_p  # link4 -> TCP öteleme (link4 çerçevesinde)
+    return np.vstack([
+        (vertices + finger_q * slide_axis - tcp_offset) @ R.T + p_tcp
+        for vertices, slide_axis in _finger_hulls()
+    ])
 
 
 def finger_min_z(K: MahutKinematics, q: Sequence[float], finger_q: float = 0.0) -> float:
@@ -368,20 +372,19 @@ def solve_grasp_ik(
     seeds: Optional[Sequence[Sequence[float]]] = None,
 ) -> Tuple[np.ndarray, bool]:
     """
-    Kavrama noktası G (nesne merkezi) için eklem açıları: TCP = G - depth * yaklaşma.
+    Kavrama noktası (nesne merkezi) için eklem açıları: TCP = nokta - depth * yaklaşma.
     Yaklaşmanın yatay yönü kol düzlemine bağlı olduğundan sabit nokta yinelemesiyle çözülür.
     Başarı: IK yakınsadı ve parmaklar masaya girmiyor.
     """
     K = K or get_kinematics()
     roll = GRASP_ROLL if roll is None else roll
-    G = np.asarray(grasp_point, dtype=np.float64)
-    tcp = G.copy()
+    grasp_point = np.asarray(grasp_point, dtype=np.float64)
+    tcp = grasp_point.copy()
     q = None if q_init is None else np.asarray(q_init, dtype=np.float64)
-    ok = False
     for _ in range(5):
-        q, ok, _ = K.ik_multi_start(tcp, tilt=tilt, roll=roll, q_init=q, seeds=seeds)
+        q, _, _ = K.ik_multi_start(tcp, tilt=tilt, roll=roll, q_init=q, seeds=seeds)
         _, R = K.fk(q)
-        new_tcp = G - depth * K.approach_of(R)
+        new_tcp = grasp_point - depth * K.approach_of(R)
         if np.linalg.norm(new_tcp - tcp) < 1e-4:
             break
         tcp = new_tcp

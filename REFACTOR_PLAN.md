@@ -283,7 +283,8 @@ Each step is one commit. After every step, run the related tests, then the full 
   2,880 recorded steps (both control frames, normal and wide limits, including failed and rejected steps) were identical bit for bit.
 - [x] **15.** `devir_lib.py` and `devir.py`: one chunked-read helper, split long commands. All tar safety checks stay.
   Checked by running the whole handover (kur, basla, paketle, devam, temizle, durum, forks, damaged tars) on a fake Modal volume: output, uploads and tar contents were identical. The only difference is that `durum` asks Modal for the profile once instead of twice. No real Modal job was run.
-- [ ] **16.** `kinematics.py`: one axis-rotation helper, descriptive names; results must be numerically identical.
+- [x] **16.** `kinematics.py`: one axis-rotation helper, descriptive names; results must be numerically identical.
+  Joint poses, Jacobians, IK results and finger heights are identical bit for bit; the script outputs that use them match too. The URDF argument of `_finger_hulls` was removed: nobody passed it, and it was ignored after the first call anyway.
 - [ ] **17.** `scripted_policy.py` and `multi_shape_task.py`: name step counts and distances, split `_build` and
   `_initialize_episode` without changing the order of random calls; snapshot must be identical.
 - [ ] **18.** `mjcf_to_urdf.py`: split `main`, only if the regenerated URDF and meshes, written to a temporary folder,
