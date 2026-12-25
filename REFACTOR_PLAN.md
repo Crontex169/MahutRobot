@@ -261,7 +261,8 @@ Each step is one commit. After every step, run the related tests, then the full 
 
 - [x] **6.** `stt_engine.py`, `session.py`, `ui.py`: merge repeated result and `ui.update` branches, clearer names.
   Window pixels, key events and speech-to-text results (fake model) were identical before and after.
-- [ ] **7.** `teleop_ps4.py`: name button numbers and the trigger threshold, one statement per line.
+- [x] **7.** `teleop_ps4.py`: name button numbers and the trigger threshold, one statement per line.
+  All 8192 key combinations and 3000 random gamepad states gave identical actions before and after.
 - [ ] **8.** `validate.py`: one function per check, same messages in the same order.
 - [ ] **9.** `record_scripted.py` and `record_teleop.py`: split `main` into setup, one episode, and report.
 - [ ] **10.** `act_dataset.py` and `evaluation.py`: split `build` and `main`; flatten `language_variants`.
