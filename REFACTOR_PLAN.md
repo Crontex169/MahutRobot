@@ -239,9 +239,10 @@ Each step is one commit. After every step, run the related tests, then the full 
 
 - [x] **0.** Create branch `refactor/okunabilirlik` from `feat/yeni-kol`, run the full suite, record the baseline here.
   Baseline at `b0fad93`: 224 passed, 0 failed (five parallel groups, 88 s).
-- [ ] **1.** Add characterization tests for code the current tests do not pin down: scripted plan and environment
+- [x] **1.** Add characterization tests for code the current tests do not pin down: scripted plan and environment
   layouts for fixed seeds, kinematics outputs, parser output for a list of sentences, phone mapper trajectory,
   validator report including broken data, gamepad/keyboard readings. They compare small saved values, no new dependency.
+  Added `tests/test_behavior_snapshots.py` (6 sections) plus a bitwise comparison of 4000 sentences, 2880 phone steps, 16 plans and 120 layouts kept outside the repository.
 
 ### Low risk
 
