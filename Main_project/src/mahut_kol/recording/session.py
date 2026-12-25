@@ -99,7 +99,6 @@ def run_episode(
     events_fn: Optional[Callable[[], Set[str]]] = None,
     on_success: Optional[Callable[[int], None]] = None,
     realtime_hz: Optional[float] = None,
-    stop_on_success: bool = True,
     step_cb: Optional[Callable[[int, Dict[str, Any]], None]] = None,
     overlay_fn: Optional[Callable[[], Overlay]] = None,
 ) -> EpisodeResult:
@@ -141,8 +140,7 @@ def run_episode(
             res.success_step = step + 1
             if on_success:
                 on_success(step + 1)
-            if stop_on_success:
-                break
+            break
         if bool(truncated.item() if hasattr(truncated, "item") else truncated):
             break
         if dt:

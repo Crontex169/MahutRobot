@@ -76,25 +76,9 @@ class VoiceCommander:
         """Verilen ham Türkçe metni doğrudan JSON komutuna dönüştürür."""
         return self.parser.parse(text)
 
-    def process_audio_array(self, audio: np.ndarray) -> Tuple[str, Dict[str, Any]]:
-        """NumPy ses dizisini transkribe eder ve robot komutuna ayrıştırır."""
+    def process_audio(self, audio: Union[np.ndarray, str]) -> Tuple[str, Dict[str, Any]]:
+        """Ses dizisini ya da ses dosyasını (yol) transkribe eder ve robot komutuna ayrıştırır."""
         stt_result = self.stt.transcribe(audio)
-        transcript = stt_result.get("text", "").strip()
-        command = self.parser.parse(transcript)
-        command["stt_metadata"] = {
-            "duration": stt_result.get("duration", 0.0),
-            "device": stt_result.get("device", ""),
-            "compute_type": stt_result.get("compute_type", ""),
-        }
-        if "error" in stt_result:
-            command["error"] = f"STT Hatası: {stt_result['error']}"
-            command["valid"] = False
-            command["stt_metadata"]["error"] = stt_result["error"]
-        return transcript, command
-
-    def process_audio_file(self, file_path: str) -> Tuple[str, Dict[str, Any]]:
-        """Ses dosyasını (WAV vb.) okur, transkribe eder ve ayrıştırır."""
-        stt_result = self.stt.transcribe(file_path)
         transcript = stt_result.get("text", "").strip()
         command = self.parser.parse(transcript)
         command["stt_metadata"] = {
@@ -119,18 +103,15 @@ class VoiceCommander:
         Modlar:
         - 'push_to_talk': Kullanıcı Enter'a bastığında kayıt başlar, tekrar bastığında durur.
         - 'vad': Enerji tabanlı ses aktivitesi tespiti ile otomatik başlar ve durur.
-        - 'fixed': Sabit süre (duration_seconds) kayıt yapar.
         """
         if mode == "push_to_talk":
             audio = self.recorder.record_push_to_talk(**recorder_kwargs)
         elif mode == "vad":
             audio = self.recorder.record_vad(**recorder_kwargs)
-        elif mode == "fixed":
-            audio = self.recorder.record_fixed_duration(**recorder_kwargs)
         else:
-            raise ValueError(f"Bilinmeyen kayıt modu: '{mode}'. 'push_to_talk', 'vad' veya 'fixed' olmalı.")
+            raise ValueError(f"Bilinmeyen kayıt modu: '{mode}'. 'push_to_talk' veya 'vad' olmalı.")
 
-        return self.process_audio_array(audio)
+        return self.process_audio(audio)
 
     def run_interactive_loop(
         self,

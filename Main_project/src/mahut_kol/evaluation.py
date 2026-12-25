@@ -38,6 +38,8 @@ import torch
 from mahut_kol.commands import BalancedCommandQueue, Command, load_heldout, to_english_instruction, to_slots
 from mahut_kol.commands.onehot import ENV_STATE_KEY, slots_to_onehot
 from mahut_kol.envs.multi_shape_task import (
+    SUCCESS_XY_TOLERANCE,
+    SUCCESS_Z_TOLERANCE,
     DEFAULT_MAX_EPISODE_STEPS,
     DEFAULT_NUM_DISTRACTORS,
     RELATIONS,
@@ -299,7 +301,7 @@ def main(argv=None):
                 ref_end = np.array(r["end"][other.reference_object])
                 tgt = compute_relational_target_position(ref_end, other.relation, delta=env.unwrapped.relational_delta)
                 obj_end = np.array(r["end"][other.manipulated_object])
-                if np.linalg.norm(obj_end[:2] - tgt[:2]) < 0.025 and abs(obj_end[2] - tgt[2]) < 0.012:
+                if np.linalg.norm(obj_end[:2] - tgt[:2]) < SUCCESS_XY_TOLERANCE and abs(obj_end[2] - tgt[2]) < SUCCESS_Z_TOLERANCE:
                     wrong = True
             r["placed_for_other_command"] = wrong
             scene["runs"].append(r)

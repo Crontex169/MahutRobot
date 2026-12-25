@@ -30,7 +30,7 @@ assets/
 - **Collision Mesh:** **ASLA** doğrudan yüksek poligonlu ham CAD mesh'ini collision olarak tanımlamayın! PhysX çöker veya simülasyon aşırı yavaşlar.
 - **CoACD ile Konveks Ayrıştırma (Tavsiye):**
   ```bash
-  # CoACD CLI ile collision mesh üretme
+  # CoACD CLI ile collision mesh üretme (proje bağımlılığı değil: pip install coacd)
   coacd -i meshes/visual/link1.obj -o meshes/collision/link1_collision.obj -t 0.05
   ```
 

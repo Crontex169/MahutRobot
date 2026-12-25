@@ -14,17 +14,13 @@ __pycache__/
 /half presentation/
 /Fikirler/Arastirma/
 /Fikirler/Promptlar/
-/Fikirler/ARASTIRMA_PROMPT.md
 /Fikirler/IYILESTIRME_PLANI.md
 /Fikirler/scripted_demo_check.png
 *.mp4
 *.log
 *.out
 *.done
-/Main_project/PROJECT.md
 /Main_project/YAPILANLAR.md
-/Main_project/src/mahut_kol/robots/controllers.py
-/Main_project/configs/robot/
 /Paper/docs/other/kaynaklar/
 /Paper/docs/other/yapilacaklar.md
 /Paper/docs/other/SUNUM_NOTLARI.md

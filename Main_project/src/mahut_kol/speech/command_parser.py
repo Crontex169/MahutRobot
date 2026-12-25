@@ -9,7 +9,6 @@ JSON komutlarına (slot extraction) dönüştürür.
 from __future__ import annotations
 
 import re
-import string
 from typing import Any, Dict, List, Optional, Tuple
 
 from rapidfuzz import fuzz

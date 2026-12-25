@@ -22,12 +22,7 @@ import os
 import sys
 
 
-from mahut_kol.speech import (
-    AudioRecorder,
-    CommandParser,
-    STTEngine,
-    VoiceCommander,
-)
+from mahut_kol.speech import CommandParser, VoiceCommander
 
 # Renkli terminal çıktıları
 class Colors:
@@ -162,7 +157,7 @@ def main():
             print(f"{Colors.RED}Hata: Ses dosyası bulunamadı: {args.audio_file}{Colors.END}")
             sys.exit(1)
         print(f"\n🎵 Ses dosyası işleniyor: {args.audio_file}")
-        transcript, cmd = commander.process_audio_file(args.audio_file)
+        transcript, cmd = commander.process_audio(args.audio_file)
         print_command_summary(transcript, cmd)
         return
 

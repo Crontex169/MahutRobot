@@ -11,7 +11,7 @@ MahutKol: özel 5-DOF robot kol + çift parmak paralel tutucu. Depo dört ana ha
 - **`Paper/`**: Türkçe dil talimatlarıyla LIBERO üzerinde sonuçlar. Her klasör `real/` (yayınlanacak ana hat) ve `other/` (ön test, sağlama, notlar) olarak ikiye ayrılır; koddaki her şey İngilizce, yalnızca veri ve notlar Türkçe. Yeni kod/veri de bu ayrıma uymalı. **`Paper/` ile ilgili bir sorun, deney veya literatür işine başlamadan önce `Paper/docs/README.md`yi oku** (hangi soru hangi dosyada, çözülmüş sorunlar, makale notları ve yerel tam metinler); yeni bir sonuç veya çözüm bulunca oraya ya da gösterdiği dosyaya ekle.
 - **`Side_project/`**: yalnızca MuJoCo teleoperasyon (SO-100); ana pakete bağlı değil.
 
-Kökte ortak olanlar: `Fikirler/` (PM notları/promptlar), `graphify-out/`. Dokümantasyon ve yorumlar çoğunlukla Türkçe; yeni içerikte aynı dili koru. Ana hattın kılavuzları: `Main_project/PROJE_REHBERI.md`, `Main_project/docs/`, ilerleme günlüğü `Main_project/YAPILANLAR.md`, görev spesifikasyonu `Main_project/PROJECT.md`.
+Kökte ortak olanlar: `Fikirler/` (PM notları/promptlar), `graphify-out/`. Dokümantasyon ve yorumlar çoğunlukla Türkçe; yeni içerikte aynı dili koru. Ana hattın kılavuzları: `Main_project/PROJE_REHBERI.md`, `Main_project/docs/`, ilerleme günlüğü `Main_project/YAPILANLAR.md`.
 
 ## Komutlar (Main_project)
 
@@ -71,7 +71,7 @@ Paket `Main_project/src/mahut_kol/` (setuptools, `where = src`). Akış: `robots
 - **`teleop/`**: tek teleop yeri. `teleop_ps4.py` (`MahutPS4Controller`, gamepad/klavye okuyucu), `action_source.py` cihazdan bağımsız `ActionSource` (6 boyutlu `pd_joint_pos`), `phone_webxr.py` telefon → eklem eşlemesi + `PhoneActionSource`, `phone_server.py` WebSocket sunucusu + protokol, `web/index.html` sayfa (Side_project'ten uyarlanmış kopya). Canlı sürüş/test betikleri `scripts/teleop_maniskill_ps4.py`, `scripts/test_ps4.py`. HDF5 kaydı yok; kayıt yalnızca LeRobot (`mahut-record`).
 - **`cloud/`**: Modal eğitim hattı (`modal_app.py` imaj+Volume+uzak fonksiyon, `train_entry.py` koşu/devam mantığı, `mahut_cloud.py` CLI, `modal_yardim.py` iki CLI'nin ortak Modal yardımcıları). Colab alternatifi `colab_train.ipynb` (aynı `train_entry.py`, veri/çıktı Drive `MyDrive/MahutKol/`). Koşu ayarları `configs/training/*.yaml`. ACT dil almaz: `commands/onehot.py` 5 slotu 17 boyutlu `observation.environment_state`'e çevirir (eğitim türev veri kümesiyle, `mahut-eval` aynı fonksiyonla).
 - **`cloud/devir.py` + `devir_lib.py`**: eğitimin kişiler arası devri (güvenli tar + manifest/sha256, restore, çatallanma, kredi koruması). `Data_Model/` (Drive ile aynı düzen) git'e girmez, yalnızca `Data_Model/README.md` izlenir. `MAHUT_VOLUME_SUFFIX` yalnızca teste özeldir.
-- **`configs/`**: `robot/`, `task/`, `training/` YAML'ları (`training/*.yaml` içinde `maliyet` kredi modeli).
+- **`configs/training/`**: koşu YAML'ları (`act.yaml`, `smolvla.yaml`; içlerinde `maliyet` kredi modeli).
 - **`src/mahut_kol/assets/`**: yeni kolun üretilmiş STL mesh'leri ve URDF'i, nesne meshleri (pakete dahil). **`Side_project/`**: SO-100 MuJoCo/WebXR/webcam teleop denemeleri, ana pakete bağlı değil.
 
 ## Notlar

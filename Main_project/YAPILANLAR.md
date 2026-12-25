@@ -225,7 +225,7 @@ Bu dosya, projenin başlangıcından bu yana gerçekleştirilen tüm araştırma
 ---
 
 ## 15. 🗣️ VLA Eğitim Verisi Toplama Hattı (Çok Şekilli İlişkisel Yerleştirme)
-Kaynak görev tanımı: [docs/VLA_VERI_TOPLAMA_PROMPT.md](../Fikirler/Promptlar/tamamlanan/VLA_VERI_TOPLAMA_PROMPT.md). Ayrıntılar: [docs/VLA_GOREV_TANIMLARI.md](docs/VLA_GOREV_TANIMLARI.md), [PROJE_REHBERI.md](PROJE_REHBERI.md) §8.
+Ayrıntılar: [docs/VLA_GOREV_TANIMLARI.md](docs/VLA_GOREV_TANIMLARI.md), [PROJE_REHBERI.md](PROJE_REHBERI.md) §8.
 
 * **Aşama 1 – Ortam ([multi_shape_task.py](src/mahut_kol/envs/multi_shape_task.py), [kinematics.py](src/mahut_kol/robots/kinematics.py)):**
   * URDF'ten saf numpy FK/IK yazıldı; SAPIEN TCP pozuyla farkı < 1e-5 m. Kol düzlemi joint0 ekseninden (−0.0037, −0.0323) yanal −1.14 cm kaçık; yaklaşma yönü joint4 ekseni (link4 x'inden 10° eğik).
@@ -247,7 +247,7 @@ Kaynak görev tanımı: [docs/VLA_VERI_TOPLAMA_PROMPT.md](../Fikirler/Promptlar/
 * **Notlar:** `numpy 2.2.6` lerobot venv'inde sorun çıkarmadı. Yerelde torchcodec FFmpeg kütüphanelerini bulamıyor; video okumada `pyav` kullanılıyor. `scripts/train_smolvla.sh` hâlâ eski PickCube veri kümesine bağlı (eğitim bu görevin kapsamı dışında).
 
 ## 16. ☁️ Modal Eğitim Hattı ve Uçtan Uca Kısa Deneme (2026-11-09)
-Kaynak görev: [docs/VLA_MODAL_EGITIM_PROMPT.md](../Fikirler/Promptlar/tamamlanan/VLA_MODAL_EGITIM_PROMPT.md). Kullanım: [PROJE_REHBERI.md](PROJE_REHBERI.md) §9. Amaç iyi model değil, **verinin Modal'da eğitilebildiğinin ve çıkan checkpoint'in yerelde kapalı çevrim çalıştığının kanıtı**.
+Kullanım: [PROJE_REHBERI.md](PROJE_REHBERI.md) §9. Amaç iyi model değil, **verinin Modal'da eğitilebildiğinin ve çıkan checkpoint'in yerelde kapalı çevrim çalıştığının kanıtı**.
 
 * **Deneme veri kümesi:** `~/vla_data/mahut_smoke_v1` (repo `local/mahut_smoke_v1`), 250 scripted bölüm, 39 895 kare, 269 denemede %92,9 başarı, ~8–9,7 sn/bölüm (yaklaşık 36 dk). `validate_dataset.py` geçti: tüm kapsama hücreleri dolu (manipüle nesne × yön en az 4), held-out sızıntısı yok, 20 bölümün videosu okundu. Hatalar: IK erişilemez 14, yerleştirme ıskası 4, kavrama 1.
 * **Teleop / scripted uzunluk farkı:** scripted 154–181 adım (ort. 159,6 = 8,0 sn, neredeyse sabit); teleop (`mahut_multishape`, şu an 3 bölüm) 294–424 adım (ort. 376 = 18,8 sn). Teleop ~2,4× uzun ve değişken (duraklama, düzeltme). Davranış değiştirilmedi.
@@ -294,7 +294,7 @@ Dört checkpoint (ACT/SmolVLA × duman/ezber) `eval_policy.py` ile 5 eğitim kom
 `pytest tests/` → 184 test geçti; eklenenler: test_onehot, test_cloud_train_entry, test_mahut_cloud, test_make_act_dataset eklendi. Eski, `rm -rf "$OUT"` içeren `scripts/train_smolvla.sh` kaldırıldı; `scripts/collect_demos.py` duruyor. Gerçek teleop verisi (`~/vla_data/mahut_multishape`) yalnızca okundu (ACT türev denemesi ve bir yerel SmolVLA hata ayıklama koşusu için), değiştirilmedi ve Modal'a yüklenmedi.
 
 ## 17. 🔁 Eğitim Devir Sistemi: `Data_Model` + `cloud/devir.py` (2026-11-09)
-Kaynak görev: [docs/VLA_DATA_MODEL_PROMPT.md](../Fikirler/Promptlar/tamamlanan/VLA_DATA_MODEL_PROMPT.md). Kullanım: [PROJE_REHBERI.md](PROJE_REHBERI.md) §10, arkadaş kılavuzu [docs/EGITIM_DEVIR_KILAVUZU.md](docs/EGITIM_DEVIR_KILAVUZU.md). Dal: `feat/data-model-devir` (`feat/modal-egitim-hatti` üstünde).
+Kullanım: [PROJE_REHBERI.md](PROJE_REHBERI.md) §10, arkadaş kılavuzu [docs/EGITIM_DEVIR_KILAVUZU.md](docs/EGITIM_DEVIR_KILAVUZU.md). Dal: `feat/data-model-devir` (`feat/modal-egitim-hatti` üstünde).
 
 * **Kod:** [cloud/devir_lib.py](cloud/devir_lib.py) (saf mantık: manifest, güvenli tar, çatallanma, git, kredi; yalnızca stdlib), [cloud/devir.py](cloud/devir.py) (`durum, sabit-olustur, kur, basla, devam, paketle, temizle`), [modal_app.py](cloud/modal_app.py) (`volume_sha`, tur kaydı `round_<launch_id>.json`, test için `MAHUT_VOLUME_SUFFIX`), `train_entry` (attempts'e `launch_id`), [Data_Model/README.md](Data_Model/README.md), `.gitignore` (`Data_Model/*`, README hariç; model tar'ı `git status`'te görünmediği doğrulandı).
 * **Restore:** koşu adı = hat adı, veri adları sabit pakette sabit → `train_config.json` mutlak yolları (`/runs/runs/<hat>/train`, `/tmp/ds/<veri>`) **yeniden yazılmadan** çalıştı. `checkpoints/last` bağı olmadan lerobot sürdürdü; adım sayacı `training_step.json`'dan (120'den) devam etti, optimizer/zamanlayıcı durumu lerobot'un `load_training_state` çağrısıyla `training_state/`'ten yüklenir (özetleri tar'la aynı). Aynı adım Volume'da varsa özet aynıysa atlanır (denendi), farklıysa hata (birim testi), geri yükleme sonrası özet yeniden doğrulanır.
@@ -316,7 +316,7 @@ Kaynak görev: [docs/VLA_DATA_MODEL_PROMPT.md](../Fikirler/Promptlar/tamamlanan/
 * **Doğrulanamayanlar:** gerçek ikinci hesap (yalnızca ayrı Volume adlarıyla taklit), Windows/macOS, Drive'a gerçek yükleme-indirme, SmolVLA ile `devir` hattı (yalnızca ACT çalıştırıldı; SmolVLA yapılandırması ve maliyet modeli birim düzeyinde), kredi bitince Modal davranışı (dokümanda yok), kartsız hesap: Modal faturalama belgesi "kullanmak için ödeme yöntemi gerekir" diyor (kullanıcı karar versin).
 
 ## 18. 🦾 Yeni Kol Entegrasyonu (2026-11-18)
-Kaynak görev: `Fikirler/Promptlar/05_YENI_KOL_ENTEGRASYONU.md`. Dal: `feat/yeni-kol` (main'den; `feat/eval-teshis` birleştirilmedi, `feat/heldout-merdiveni` yok). Eski kol tamamen bırakıldı (git geçmişinde).
+Dal: `feat/yeni-kol` (main'den; `feat/eval-teshis` birleştirilmedi, `feat/heldout-merdiveni` yok). Eski kol tamamen bırakıldı (git geçmişinde).
 
 * **Model:** `Yeni_model/arm_mujoco.xml` (Fusion MJCF, git'te yok) → `scripts/mjcf_to_urdf.py` → `assets/urdf/mahut_kol.urdf` + 10 tekil STL (`assets/meshes/`, 5,2 MB). Kol +x'e döndürüldü, `joint0` ekseni orijinde, taban masa üstünde (z = 0). 5 kol eklemi (FT5330M, ±90°), tek servolu kıskaç → iki prismatik parmak. Eski MJCF/STL'ler, `pick/push/minimal` görevleri ve eski deneme betikleri silindi (kullanıcı onayı).
 * **Eylem/state 6 boyut** (kullanıcı onayı): 5 kol (rad) + kıskaç servo açısı (rad, 0 açık / π kapalı). Robot qpos 7 (parmaklar m); `robot_state()` dönüştürür, kıskaç değeri parmak konumundan geri hesaplanır (temas anında servo da durur). `GripperServoController` açıyı iki parmak hedefine çevirir.
@@ -337,7 +337,7 @@ Kaynak görev: `Fikirler/Promptlar/05_YENI_KOL_ENTEGRASYONU.md`. Dal: `feat/yeni
 * Kök: `Main_project/` (bu hat), `Real-Sim/`, `Paper/` (eski `Paper_belki`), `Side_project/`; ortak `Fikirler/`. Komutlar artık `Main_project/` içinden çalışır.
 * `Teleoperasyonlar/` kaldırıldı: `teleop_ps4.py`, `teleop_agent.py` → `src/mahut_kol/teleop/`; `teleop_maniskill_ps4.py`, `test_ps4.py` → `scripts/`. Yönlendirici kabuklar ve `mahut_kol.utils` silindi.
 * HDF5 kaydedici (`record_demos.py`, testi, `h5py` bağımlılığı) ve `setup.py` silindi.
-* Dokümanlar: eski kol görselleri, genel ManiSkill/LeRobot/VR kılavuzları, `MAHUTKOL_PIPELINE.md`, `GAMEPAD_TELEOP_GUIDE.md`, `docs/README.md` silindi; içerikleri `PROJE_REHBERI.md` §4–5'e alındı. Bitmiş promptlar (`VLA_*_PROMPT.md`, `ORIGINAL_REQUEST.md`, superpowers planları) `Fikirler/Promptlar/tamamlanan/`'a taşındı.
+* Dokümanlar: eski kol görselleri, genel ManiSkill/LeRobot/VR kılavuzları, `MAHUTKOL_PIPELINE.md`, `GAMEPAD_TELEOP_GUIDE.md`, `docs/README.md` silindi; içerikleri `PROJE_REHBERI.md` §4–5'e alındı. Bitmiş promptlar (`VLA_*_PROMPT.md`, `ORIGINAL_REQUEST.md`, superpowers planları) `Fikirler/Promptlar/tamamlanan/`'a taşındı (2026-12-25'te silindi).
 * `cloud/devir_lib.py`: git temizlik kontrolü yalnızca `Main_project/` alt ağacına bakar.
 
 ## 2026-11-21: Kod sadeleştirme (fazla kod, bölme/birleştirme)

@@ -22,7 +22,6 @@ from __future__ import annotations
 import argparse
 import io
 import json
-import os
 import shutil
 import subprocess
 import sys
@@ -36,7 +35,9 @@ REPO = HERE.parent
 sys.path.insert(0, str(HERE))
 
 import devir_lib as L  # noqa: E402
-from modal_yardim import download_dir, modal_exe, open_volume, vol_list, vol_read  # noqa: E402
+from modal_yardim import (  # noqa: E402
+    download_dir, modal_exe, open_volume, run_training, train_checkpoints, vol_list, vol_read,
+)
 import train_entry  # noqa: E402
 
 DM = REPO / "Data_Model"
@@ -222,13 +223,9 @@ def cmd_kur(a):
 # ----------------------------------------------------------------------------------------------
 
 
-def launch_train(cfg: dict, hat: str, launch_id: str, resume: bool, timeout_min: int) -> int:
-    env = dict(os.environ, MAHUT_GPU=str(cfg["gpu"]), MAHUT_TIMEOUT_MIN=str(timeout_min),
-               MAHUT_MAX_RETRIES=str(cfg.get("max_retries", 2)))
-    cmd = [modal_exe(), "run", "--detach", f"{HERE / 'modal_app.py'}::train_cli",
-           "--config-json", json.dumps(cfg), "--run", hat, "--launch-id", launch_id] + (["--resume"] if resume else [])
-    print(f"▶ {hat}: politika={cfg['policy']} hedef adım={cfg['steps']} gpu={cfg['gpu']} timeout={timeout_min} dk")
-    return subprocess.run(cmd, env=env).returncode
+def launch_train(cfg: dict, hat: str, launch_id: str, resume: bool) -> int:
+    print(f"▶ {hat}: politika={cfg['policy']} hedef adım={cfg['steps']} gpu={cfg['gpu']} timeout={cfg['timeout_min']} dk")
+    return run_training(cfg, hat, launch_id, resume)
 
 
 def cmd_basla(a):
@@ -254,7 +251,7 @@ def cmd_basla(a):
     write_state(hat, {"launch_id": launch_id, "kisi": kisi, "parent": None, "parent_iterasyon": None, "baslangic_adim": 0,
                       "hedef_adim": a.adim, "cfg": cfg, "sabit_surumu": sman["surum"],
                       "sabit_manifest_ozeti": L.manifest_digest(sman), "baslangic": time.strftime("%FT%T")})
-    rc = launch_train(cfg, hat, launch_id, False, timeout)
+    rc = launch_train(cfg, hat, launch_id, False)
     if rc != 0:
         die(f"Eğitim başarısız (kod {rc}). Ayrıntı yukarıda; kalıcı hatalar yeniden denenmez.")
     print(f"✅ Eğitim bitti. Şimdi: python cloud/devir.py paketle --hat {hat} --kisi {kisi}")
@@ -331,7 +328,7 @@ def cmd_devam(a):
     write_state(hat, {"launch_id": launch_id, "kisi": kisi, "parent": parent["ad"], "parent_iterasyon": man["iterasyon"],
                       "baslangic_adim": cur, "hedef_adim": target, "cfg": cfg, "sabit_surumu": sman["surum"],
                       "sabit_manifest_ozeti": L.manifest_digest(sman), "baslangic": time.strftime("%FT%T")})
-    rc = launch_train(cfg, hat, launch_id, True, timeout)
+    rc = launch_train(cfg, hat, launch_id, True)
     if rc != 0:
         die(f"Eğitim başarısız (kod {rc}).")
     print(f"✅ Eğitim bitti (adım {cur} → {target}). Şimdi: python cloud/devir.py paketle --hat {hat} --kisi {kisi}")
@@ -344,14 +341,7 @@ def cmd_devam(a):
 
 def volume_checkpoints(rvol, hat: str) -> list[tuple[int, str]]:
     """[(adım, uzak_yol)] büyükten küçüğe, tüm deneme klasörlerinden."""
-    out = []
-    for att in vol_list(rvol, f"/runs/{hat}"):
-        if Path(att).name.startswith("train") and "." not in Path(att).name:
-            for ck in vol_list(rvol, f"{att}/checkpoints"):
-                n = Path(ck).name
-                if n.isdigit():
-                    out.append((int(n), ck))
-    return sorted(out, reverse=True)
+    return train_checkpoints(lambda p: vol_list(rvol, p), hat)
 
 
 def cmd_paketle(a):

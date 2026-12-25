@@ -71,7 +71,6 @@ Tüm yollar `Main_project/` altındadır; komutlar bu klasörden çalıştırıl
 Main_project/
 ├── cloud/                    # Modal eğitim hattı (mahut_cloud.py) + eğitim devri (devir.py)
 ├── configs/
-│   ├── robot/mahut_kol.yaml  # Robot özeti (kod okumaz; tek kaynak mahut_robot.py)
 │   └── training/             # smolvla.yaml, act.yaml (koşu ayarları + maliyet modeli)
 ├── Data_Model/               # Eğitim devri tar'ları (git'e girmez, yalnızca README)
 ├── docs/

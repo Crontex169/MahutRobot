@@ -1,10 +1,13 @@
-"""mahut_cloud.py ve devir.py'nin ortak Modal yardımcıları (CLI yolu, Volume okuma/indirme).
+"""mahut_cloud.py ve devir.py'nin ortak Modal yardımcıları (CLI yolu, eğitim başlatma, checkpoint arama, Volume okuma/indirme).
 
 `modal` yalnızca Volume açılırken içe aktarılır; böylece CLI'lar Modal kurulmadan da yardım metni gösterir.
 """
 
 from __future__ import annotations
 
+import json
+import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -33,6 +36,26 @@ def vol_read(vol, path: str) -> bytes | None:
         return b"".join(vol.read_file(path))
     except Exception:  # noqa: BLE001
         return None
+
+
+def train_checkpoints(ls, run: str) -> list[tuple[int, str]]:
+    """[(adım, uzak_yol)] büyükten küçüğe, koşunun tüm deneme klasörlerinden. `ls(yol)` uzak klasörü listeler."""
+    out = []
+    for att in ls(f"/runs/{run}"):
+        name = Path(att).name
+        if name.startswith("train") and "." not in name:
+            out += [(int(Path(ck).name), ck) for ck in ls(f"{att}/checkpoints") if Path(ck).name.isdigit()]
+    return sorted(out, reverse=True)
+
+
+def run_training(cfg: dict, run: str, launch_id: str, resume: bool, detach: bool = True) -> int:
+    """`modal run modal_app.py::train_cli`; GPU, süre ve deneme sınırı ortam değişkeniyle geçer. Çıkış kodunu döner."""
+    env = dict(os.environ, MAHUT_GPU=str(cfg["gpu"]), MAHUT_TIMEOUT_MIN=str(cfg["timeout_min"]),
+               MAHUT_MAX_RETRIES=str(cfg.get("max_retries", 2)))
+    cmd = [modal_exe(), "run", *(["--detach"] if detach else []),
+           f"{Path(__file__).resolve().parent / 'modal_app.py'}::train_cli",
+           "--config-json", json.dumps(cfg), "--run", run, "--launch-id", launch_id, *(["--resume"] if resume else [])]
+    return subprocess.run(cmd, env=env).returncode
 
 
 def download_dir(vol, remote: str, local: Path) -> int:

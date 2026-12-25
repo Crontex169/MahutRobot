@@ -8,9 +8,9 @@ Yöntem:
    düşeyle açısı) bandına göre işaretlenir.
 2. İnce doğrulama (IK): her (x, y) hücresi ve her eğim için üç yüksekliğin üçü de
    IK ile çözülebiliyor mu?
-     - kavrama: G_z = 0.022 (35 mm nesnenin merkezinin biraz üstü)
-     - TOP bırakma: G_z + 0.038 (referansın üstüne yerleştirme)
-     - taşıma: G_z + 0.065 (diğer nesnelerin üstünden geçiş)
+     - kavrama: G_z = 0.017 (25 mm nesnenin merkezinin biraz üstü)
+     - TOP bırakma: G_z + 0.028 (referansın üstüne yerleştirme)
+     - taşıma: G_z + 0.055 (diğer nesnelerin üstünden geçiş)
    Ayrıca IK çözümünde parmakların masaya girmediği (en alçak parmak noktası > 0) kontrol edilir.
 3. Aday dikdörtgenin her hücresinin en az bir eğimle erişilebilir olduğu doğrulanır.
 

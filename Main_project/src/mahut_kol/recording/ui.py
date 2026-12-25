@@ -81,9 +81,6 @@ def goal_overlay(env, cameras=("front", "wrist")) -> Overlay:
 class TerminalUI:
     """Ekransız arayüz: talimatı yazdırır, onayı input() ile alır."""
 
-    def __init__(self, auto_confirm: Optional[str] = None):
-        self.auto_confirm = auto_confirm  # "save" | "discard" | None
-
     def show_instruction(self, text: str, extra: str = "") -> None:
         print(f"\n🗣️  TALİMAT: {text}  {extra}", flush=True)
 
@@ -91,8 +88,6 @@ class TerminalUI:
         return set()
 
     def confirm(self, prompt: str) -> str:
-        if self.auto_confirm:
-            return self.auto_confirm
         try:
             ans = input(f"{prompt} [Enter=kaydet / r=at ve yeniden dene / q=çık]: ").strip().lower()
         except EOFError:

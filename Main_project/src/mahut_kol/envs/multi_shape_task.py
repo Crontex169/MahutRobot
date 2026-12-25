@@ -256,8 +256,8 @@ class MultiShapeRelationalTask(BaseEnv):
     Komut verilmezse 336 geçerli kombinasyondan biri (bölüm RNG'si ile) seçilir.
     """
 
-    SUPPORTED_ROBOTS = ["mahut_kol", "robot_arm"]
-    SUPPORTED_REWARD_MODES = ["sparse", "none", "dense"]
+    SUPPORTED_ROBOTS = ["mahut_kol"]
+    SUPPORTED_REWARD_MODES = ["sparse", "none"]
 
     workspace_x_bounds: Tuple[float, float] = (WORKSPACE_X_MIN, WORKSPACE_X_MAX)
     workspace_y_bounds: Tuple[float, float] = (WORKSPACE_Y_MIN, WORKSPACE_Y_MAX)
@@ -310,10 +310,7 @@ class MultiShapeRelationalTask(BaseEnv):
     def _load_scene(self, options: dict):
         self.table_scene = TableSceneBuilder(self)
         self.table_scene.build()
-        self.manipulation_objects: Dict[str, Actor] = build_manipulation_objects(
-            self.scene,
-            initial_parking_z=DEFAULT_PARKING_Z,
-        )
+        self.manipulation_objects: Dict[str, Actor] = build_manipulation_objects(self.scene)
 
     # ------------------------------------------------------------------
     # Yerleşim örnekleme
@@ -376,17 +373,6 @@ class MultiShapeRelationalTask(BaseEnv):
             if ok:
                 return ref, tgt, np.array(others).reshape(num_others, 2)
         raise RuntimeError("Çakışmasız yerleşim bulunamadı; çalışma alanı/nesne sayısını kontrol edin.")
-
-    def _sample_collision_free_positions(self, b: int, num_objects: int, max_attempts: int = 200) -> torch.Tensor:
-        """Geriye dönük uyumluluk: num_objects adet çakışmasız (x, y, table_z) konum (b, n, 3)."""
-        out = torch.zeros((b, num_objects, 3), device=self.device, dtype=torch.float32)
-        out[:, :, 2] = self.table_z
-        for env_i in range(b):
-            rng = self._batched_episode_rng[env_i] if self._batched_episode_rng is not None else np.random
-            ref, _, others = self.sample_layout(rng, "TOP", max(num_objects - 1, 0))
-            pts = np.vstack([ref[None], others])[:num_objects]
-            out[env_i, :, :2] = torch.as_tensor(pts, dtype=torch.float32)
-        return out
 
     def _fixed_layout(self, fixed: Dict[str, Sequence[float]], active_keys: List[str]) -> np.ndarray:
         """

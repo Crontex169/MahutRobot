@@ -176,14 +176,6 @@ class MahutRobot(BaseAgent):
         self.finger2_link = self.robot.links_map["finger_right_link"]
         self.tcp = self.robot.links_map[self.ee_link_name]
 
-    @property
-    def tcp_pos(self):
-        return self.tcp.pose.p
-
-    @property
-    def tcp_pose(self):
-        return self.tcp.pose
-
     def is_grasping(self, object: Actor, min_force: float = 0.5) -> torch.Tensor:
         l_forces = self.scene.get_pairwise_contact_forces(self.finger1_link, object)
         r_forces = self.scene.get_pairwise_contact_forces(self.finger2_link, object)

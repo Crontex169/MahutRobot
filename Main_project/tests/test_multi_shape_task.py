@@ -14,7 +14,6 @@ Verifies:
 
 import math
 import unittest
-from typing import Dict, List
 
 import gymnasium as gym
 import numpy as np
@@ -23,9 +22,6 @@ import torch
 
 import mahut_kol.envs
 from mahut_kol.envs.multi_shape_task import (
-    DEFAULT_OBJECT_HEIGHT,
-    DEFAULT_RELATIONAL_DELTA,
-    RELATIONS,
     TABLETOP_HALF_HEIGHT,
     MultiShapeRelationalTask,
     compute_all_relational_target_positions,

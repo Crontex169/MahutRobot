@@ -35,7 +35,6 @@ def make_K(up=0.0, fore=0.0, base=0.0, wrist=0.0, lim=90.0):
     return K
 
 
-KINDS = ("alma", "ön-kavrama", "TOP", "taşıma", "geri")
 PICK_RAISE = np.arange(0.0, 0.0101, 0.002)  # scripted PICK_RAISE_MAX gibi
 
 

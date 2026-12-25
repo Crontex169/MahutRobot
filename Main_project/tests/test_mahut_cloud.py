@@ -1,7 +1,6 @@
 """cloud/mahut_cloud.py koruma mantığı (Modal hesabı gerektirmez: listdir/subprocess taklit edilir)."""
 
 import importlib.util
-import sys
 from pathlib import Path
 
 import pytest
@@ -89,3 +88,14 @@ def test_download_refuses_existing_destination(monkeypatch, tmp_path):
     with pytest.raises(SystemExit) as e:
         mc.main(["download", "--run", "koşu", "--dest", str(tmp_path)])
     assert "zaten var" in str(e.value)
+
+
+def test_train_checkpoints_newest_first_and_ignores_other_entries():
+    tree = {
+        "/runs/k": ["/runs/k/train", "/runs/k/train_r2", "/runs/k/train.log", "/runs/k/launch.json"],
+        "/runs/k/train/checkpoints": ["/runs/k/train/checkpoints/000100", "/runs/k/train/checkpoints/last"],
+        "/runs/k/train_r2/checkpoints": ["/runs/k/train_r2/checkpoints/000300"],
+    }
+    assert mc.train_checkpoints(lambda p: tree.get(p, []), "k") == [
+        (300, "/runs/k/train_r2/checkpoints/000300"), (100, "/runs/k/train/checkpoints/000100")]
+    assert mc.train_checkpoints(lambda p: [], "yok") == []
