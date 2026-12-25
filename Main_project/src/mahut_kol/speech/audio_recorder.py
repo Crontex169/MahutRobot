@@ -40,7 +40,7 @@ _ensure_portaudio_loaded()
 
 try:
     import sounddevice as sd
-except Exception as e:
+except Exception:
     sd = None  # type: ignore
 
 import numpy as np
@@ -99,8 +99,6 @@ class AudioRecorder:
         recorded_chunks: List[np.ndarray] = []
 
         def audio_callback(indata, frames, time_info, status):
-            if status:
-                pass
             recorded_chunks.append(indata.copy())
 
         stream = sd.InputStream(
@@ -172,7 +170,6 @@ class AudioRecorder:
         print(f"\n🎧 {prompt_msg}")
         chunks_per_second = self.sample_rate / self.chunk_size
         silence_chunks_limit = int(silence_duration * chunks_per_second)
-        max_total_chunks = int(max_duration * chunks_per_second)
 
         state = self.create_vad_state(
             energy_threshold=energy_threshold,

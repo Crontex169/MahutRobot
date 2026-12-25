@@ -236,7 +236,7 @@ class CommandParser:
             if matches:
                 # Başlangıç konumuna göre (en yakın olan), eşitse en uzun olana göre sırala
                 matches.sort(key=lambda x: (x[0], -(x[1] - x[0])))
-                best_start, best_end, best_shape = matches[0]
+                _, best_end, best_shape = matches[0]
 
                 obj_start = c_start
                 obj_end = c_start + best_end

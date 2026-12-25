@@ -198,13 +198,11 @@ def verify_tar(tar_path: Path, kind: str) -> dict:
         for name, want in sorted(files.items()):
             h = hashlib.sha256()
             fh = tf.extractfile(name)
-            size = 0
             while True:
                 b = fh.read(1 << 20)
                 if not b:
                     break
                 h.update(b)
-                size += len(b)
             if h.hexdigest() != want:
                 raise DevirHata(f"özet (sha256) tutmuyor: {name} (yarım ya da bozuk indirme). Dosyayı yeniden indirin.")
     return manifest

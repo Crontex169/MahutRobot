@@ -117,7 +117,7 @@ def run_episode(
         qpos = u.agent.robot.get_qpos()[0].cpu().numpy()
         action = np.asarray(act_fn(qpos), dtype=np.float32)
         res.frames.append(frame_fn(obs, action))
-        obs, _, terminated, truncated, info = env.step(torch.as_tensor(action))
+        obs, _, _, truncated, info = env.step(torch.as_tensor(action))
         res.steps = step + 1
         if step_cb is not None:
             step_cb(step + 1, info)

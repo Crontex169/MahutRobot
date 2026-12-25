@@ -7,7 +7,8 @@ Kolun mekanik/dinamik kapasitesi ve bilek kamerası (XIAO ESP32S3 Sense) yükü.
    TCP'de taşınabilecek en büyük kütle (sürekli / stall tork sınırına göre).
 2) Dinamik (--dyn): kol yerçekimi AÇIK (MahutRobot'taki gibi, balance_passive_force=False):
    servolar kolun ağırlığını da taşır. ManiSkill'in kendi varsayılanı kapalıdır; karşılaştırma
-   için o durum da koşulur. Kamera kütlesi link4'e eklenir. Scripted bölümlerde her fizik adımında sürücü torku (PD yasası, kuvvet sınırlı), izleme hatası, hız.
+   için o durum da koşulur. Kamera kütlesi link4'e eklenir. Scripted bölümlerde her fizik
+   adımında sürücü torku (PD yasası, kuvvet sınırlı), izleme hatası, hız.
 
 Kullanım:
     python scripts/arm_capacity.py               # statik

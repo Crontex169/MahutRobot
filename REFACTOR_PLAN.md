@@ -250,8 +250,9 @@ Each step is one commit. After every step, run the related tests, then the full 
 - [x] **3.** Correct misleading comments and docstrings: `onehot.py`, `phone_webxr.py` config, `validate.py` section
   numbers, `arm_capacity.py` gravity text. Remove comments that only repeat the code.
   The section numbers in `validate.py` follow its help text, so they are handled in step 8. Printed text was not changed (see bug 19).
-- [ ] **4.** Delete confirmed dead code (each name searched across the project): `max_total_chunks`, `if status: pass`,
+- [x] **4.** Delete confirmed dead code (each name searched across the project): `max_total_chunks`, `if status: pass`,
   `best_start`, unused `dvol`, `size`, `steps`, `HEADER`, `UNDERLINE`, and the never-used `on_tick` / `tick_s`.
+  `next_iteration_number` in `devir_lib.py` is used only by tests, so it stays (it is tested).
 - [ ] **5.** Replace repeated constants with the existing one: `SLOTS_KEY`, URDF path, `ENV_ID`, `GRASP_DZ`, image size
   224, report file name, hand-written pi. `TILT_ORDER_DEG` keeps its name and points to `GRASP_TILTS_DEG`.
 

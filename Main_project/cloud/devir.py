@@ -354,7 +354,7 @@ def cmd_paketle(a):
         L.check_git(REPO, None)
     except L.DevirHata as e:
         die(str(e))
-    dvol, rvol = volumes()
+    _, rvol = volumes()
     rd = vol_read(rvol, f"/runs/{hat}/round_{st['launch_id']}.json")
     if rd is None:
         die("Bu turun bitiş kaydı (round_*.json) Volume'da yok: eğitim bitmemiş ya da başarısız olmuş. Paketlenmedi.")

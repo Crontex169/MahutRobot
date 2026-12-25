@@ -158,15 +158,14 @@ def prepare_run(out_root: Path, run_name: str, launch_id: str, resume: bool) -> 
     return run_dir / "train", None
 
 
-def run_training(argv: list[str], run_dir: Path, on_tick=None, tick_s: float = 30.0) -> dict:
-    """lerobot-train alt süreci; çıktıyı train.log'a ekler, adım/sn ölçer, düzenli on_tick() çağırır."""
+def run_training(argv: list[str], run_dir: Path) -> dict:
+    """lerobot-train alt süreci; çıktıyı train.log'a ekler, adım/sn ölçer."""
     cmd = [sys.executable, "-m", "lerobot.scripts.lerobot_train", *argv]
     t0 = time.time()
-    steps, upd, dat, last_step, first_step, losses = 0, 0.0, 0.0, 0, None, []
+    upd, dat, last_step, first_step, losses = 0.0, 0.0, 0, None, []
     log = open(run_dir / "train.log", "a")
     log.write(f"\n===== deneme {time.strftime('%F %T')} =====\n{' '.join(cmd)}\n")
     proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
-    last_tick = time.time()
     for line in proc.stdout:
         print(line, end="", flush=True)
         log.write(line)
@@ -180,13 +179,8 @@ def run_training(argv: list[str], run_dir: Path, on_tick=None, tick_s: float = 3
                 upd, dat = float(m["updt"]), float(m["data"])
             except ValueError:
                 pass
-        if on_tick and time.time() - last_tick > tick_s:
-            on_tick()
-            last_tick = time.time()
     rc = proc.wait()
     log.close()
-    if on_tick:
-        on_tick()
     wall = time.time() - t0
     return {
         "returncode": rc, "wall_s": round(wall, 1), "first_logged_step": first_step, "last_logged_step": last_step,
