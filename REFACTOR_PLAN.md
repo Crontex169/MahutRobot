@@ -1,6 +1,6 @@
 # Refactor plan
 
-Phase 1 (discovery) written 2026-12-25 on branch `feat/yeni-kol` at `b0fad93`. No code has been changed.
+Phase 1 (discovery) written 2026-12-25 on branch `feat/yeni-kol` at `b0fad93`. Line numbers in sections 7 and 8 are those after Phase 2.
 Phase 2 approved on 2026-12-25: all 20 steps in `Main_project`; `Paper/`, `Real-Sim/` and `half presentation/` stay untouched.
 
 Goal: a developer seeing the project for the first time can read it comfortably. Behavior must not change.
@@ -294,7 +294,8 @@ Each step is one commit. After every step, run the related tests, then the full 
 
 ### Finish
 
-- [ ] **19.** Update file references in `CLAUDE.md` / `PROJE_REHBERI.md` if any changed, run everything once more, report.
+- [x] **19.** Update file references in `CLAUDE.md` / `PROJE_REHBERI.md` if any changed, run everything once more, report.
+  No file moved and no documented name was removed, so `CLAUDE.md` and `PROJE_REHBERI.md` needed no change. The final run covered all 233 tests and every old-against-new comparison above.
 
 ### Left alone by default
 
@@ -315,16 +316,16 @@ Not fixed here. "Reproduced" means shown by running it in isolation; "read" mean
 | 3 | `cloud/devir.py` `cmd_durum` | One unreadable tar is reported as a warning, then the command still stops before showing the budget | Reproduced |
 | 4 | `Paper/scripts/real/matcher.py` `summary` | The text promises at least 95% refusal on the calibration set; the threshold gives 93.3% (28 of 30) for e5 and LaBSE | Confirmed in `summary.csv` |
 | 5 | `Paper/scripts/other/backbone_pretest.py` `normalize` | A capital `İ` splits the word (`İki` becomes `i ki`), so a right Turkish answer can count as wrong | Reproduced; effect on saved results not checked |
-| 6 | `robots/kinematics.py` `_finger_hulls` | The cache ignores the URDF path given; no current caller passes one | Reproduced |
-| 7 | `recording/validate.py` | A sidecar row without a valid `command` is reported, but the later coverage and held-out checks read it again and would crash | Read |
-| 8 | `teleop/teleop_ps4.py:162` | Key A sends the opposite sign to pushing the stick left, D the opposite of right | Read; intended direction unknown |
+| 6 | `robots/kinematics.py` `_finger_hulls` | The cache ignored the URDF path given. The unused argument was removed in step 16, so this one is gone | Reproduced |
+| 7 | `recording/validate.py` | A sidecar row without a valid `command` is reported, but the later coverage and held-out checks read it again and crash (`KeyError: 'command'`) | Reproduced |
+| 8 | `teleop/teleop_ps4.py:160` | Key A sends the opposite sign to pushing the stick left, D the opposite of right | Read; intended direction unknown |
 | 9 | `Real-Sim/.../mahut_kol.py:193` | The gripper is limited to pi, while the simulation closes at 2.094 rad, so a command could go past closed | Read; depends on the real gripper |
-| 10 | `scripts/open_loop_check.py:60` | The last valid window of each episode is skipped | Read |
-| 11 | `teleop/phone_webxr.py:295` | After a partial step, position and tilt are re-synchronized but roll is not | Read; may be intended |
-| 12 | `recording/record_teleop.py:127` | The comment says scene seeds never repeat between sessions; the formula can repeat them | Read; needs many retries |
+| 10 | `scripts/open_loop_check.py:80` | The last valid window of each episode is skipped | Read |
+| 11 | `teleop/phone_webxr.py:243` | After a partial step, position and tilt are re-synchronized but roll is not | Read; may be intended |
+| 12 | `recording/record_teleop.py:156` | The comment says scene seeds never repeat between sessions; the formula can repeat them | Read; needs many retries |
 | 13 | `cloud/train_entry.py` | Without `--launch-id`, `launch.json` gets a generated id but `attempts.jsonl` records none | Read |
 | 14 | `cloud/modal_app.py` `_gpu_key` | GPU names such as `A10G` do not match the price table; only the cost estimate is affected | Read |
-| 15 | `scripts/mjcf_to_urdf.py:145` | Deletes every `*.stl` in the output's `meshes` folder, also with a custom `--out` | Read |
+| 15 | `scripts/mjcf_to_urdf.py:262` | Deletes every `*.stl` in the output's `meshes` folder, also with a custom `--out` | Read |
 | 16 | `scripts/arm_capacity.py` | Temporary URDF files are left behind | Read |
 | 17 | `recording/act_dataset.py` | A failure midway leaves a partial output folder, which then blocks a retry | Read |
 | 18 | `Paper/scripts/real/modal_libero.py` | The `SC_*` arms are accepted, but their files are not copied into the image | Read |
@@ -333,6 +334,6 @@ Not fixed here. "Reproduced" means shown by running it in isolation; "read" mean
 ## 8. Questions
 
 1. **Scope:** is it right to leave `half presentation/`, `Real-Sim/`, `Paper/` and `modal_app.py` alone, as in section 6?
-2. **Workspace comment** (`multi_shape_task.py:92`): it says the area was computed for 40–55° grasps, but grasps are now
+2. **Workspace comment** (`multi_shape_task.py:95`): it says the area was computed for 40–55° grasps, but grasps are now
    0–30°. Was the area recomputed for the new arm? Until answered, the comment stays.
 3. **Keyboard A/D** (bug 8) and **gripper limit** (bug 9): which behavior is intended? Neither will be changed here.
