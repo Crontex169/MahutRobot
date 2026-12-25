@@ -15,6 +15,7 @@ dosyası ve manifest'te olmayan üye reddedilir. Çıkarma elle ve hedef klasör
 from __future__ import annotations
 
 import hashlib
+import io
 import json
 import math
 import os
@@ -40,6 +41,10 @@ SABIT_DIRS = ("ham", "act")
 CODE_PATHS = ("cloud", "configs/training", "src/mahut_kol/commands")
 CREDIT_USD = 30.0
 CREDIT_MARGIN_USD = 5.0
+PACKAGING_RESERVE_USD = 0.10  # `paketle` (indirme) ve imaj/hash çağrıları için ayrılan pay
+COST_KEYS = ("usd_per_1000_steps", "sabit_usd", "steps_per_s", "startup_min")
+TIMEOUT_MARGIN = 1.3  # tahmini eğitim süresine eklenen %30 pay
+READ_CHUNK = 1 << 20
 
 
 class DevirHata(Exception):
@@ -58,8 +63,8 @@ class CatallanmaHatasi(DevirHata):
 def volume_names(env=None) -> tuple[str, str]:
     """(veri Volume'u, çıktı Volume'u). MAHUT_VOLUME_SUFFIX yalnızca teste özeldir."""
     env = os.environ if env is None else env
-    suf = env.get("MAHUT_VOLUME_SUFFIX", "")
-    return f"mahut-datasets{suf}", f"mahut-runs{suf}"
+    suffix = env.get("MAHUT_VOLUME_SUFFIX", "")
+    return f"mahut-datasets{suffix}", f"mahut-runs{suffix}"
 
 
 def check_kisi(kisi: str) -> str:
@@ -83,11 +88,11 @@ def iter_name(iterasyon: int, adim: int, kisi: str) -> str:
 
 
 def parse_iter_name(name: str) -> dict:
-    m = ITER_RE.match(name)
-    if not m:
+    match = ITER_RE.match(name)
+    if not match:
         raise DevirHata(f"'{name}' beklenen ad desenine uymuyor (iter_NNNN_step_NNNNNN_kisi.tar). "
                         "Drive'ın eklediği ' (1)' gibi ekleri silin.")
-    return {"iterasyon": int(m[1]), "adim": int(m[2]), "kisi": m[3]}
+    return {"iterasyon": int(match[1]), "adim": int(match[2]), "kisi": match[3]}
 
 
 def sabit_name(surum: int) -> str:
@@ -107,18 +112,25 @@ def dataset_names(veri_basename: str, surum: int, has_act: bool) -> dict:
 # ----------------------------------------------------------------------------------------------
 
 
-def sha256_file(path: Path, chunk: int = 1 << 20) -> str:
-    h = hashlib.sha256()
+def _read_chunks(fh):
+    """Dosyayı belleğe tümden almadan parça parça okur."""
+    return iter(lambda: fh.read(READ_CHUNK), b"")
+
+
+def _sha256_stream(fh) -> str:
+    digest = hashlib.sha256()
+    for chunk in _read_chunks(fh):
+        digest.update(chunk)
+    return digest.hexdigest()
+
+
+def sha256_file(path: Path) -> str:
     with open(path, "rb") as fh:
-        while True:
-            b = fh.read(chunk)
-            if not b:
-                return h.hexdigest()
-            h.update(b)
+        return _sha256_stream(fh)
 
 
-def sha256_bytes(b: bytes) -> str:
-    return hashlib.sha256(b).hexdigest()
+def sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
 
 
 def manifest_digest(manifest: dict) -> str:
@@ -136,11 +148,11 @@ def _check_member_name(name: str, kind: str) -> PurePosixPath:
     if ext in FORBIDDEN_EXT:
         raise DevirHata(f"tar üyesi yasaklı dosya türü (pickle/çalıştırılabilir olabilir): '{name}'")
     if kind == "iter":
-        allowed_ext, tops, dirs = ITER_ALLOWED_EXT, ITER_TOP_FILES, ITER_DIRS
-        ok = (len(p.parts) == 1 and name in tops) or (len(p.parts) == 2 and p.parts[0] in dirs)
+        allowed_ext = ITER_ALLOWED_EXT
+        ok = (len(p.parts) == 1 and name in ITER_TOP_FILES) or (len(p.parts) == 2 and p.parts[0] in ITER_DIRS)
     elif kind == "sabit":
-        allowed_ext, dirs = SABIT_ALLOWED_EXT, SABIT_DIRS
-        ok = name == "manifest.json" or (len(p.parts) >= 2 and p.parts[0] in dirs)
+        allowed_ext = SABIT_ALLOWED_EXT
+        ok = name == "manifest.json" or (len(p.parts) >= 2 and p.parts[0] in SABIT_DIRS)
     else:
         raise ValueError(kind)
     if not ok:
@@ -155,13 +167,13 @@ def inspect_tar(tar_path: Path, kind: str) -> dict:
     members = {}
     try:
         with tarfile.open(tar_path, "r:") as tf:  # ':' = sıkıştırmasız
-            for m in tf:
-                if not m.isreg():
-                    raise DevirHata(f"tar üyesi düz dosya değil (sembolik/sert bağ, klasör veya aygıt): '{m.name}'")
-                _check_member_name(m.name, kind)
-                if m.name in members:
-                    raise DevirHata(f"tar içinde yinelenen üye: '{m.name}'")
-                members[m.name] = m.size
+            for member in tf:
+                if not member.isreg():
+                    raise DevirHata(f"tar üyesi düz dosya değil (sembolik/sert bağ, klasör veya aygıt): '{member.name}'")
+                _check_member_name(member.name, kind)
+                if member.name in members:
+                    raise DevirHata(f"tar içinde yinelenen üye: '{member.name}'")
+                members[member.name] = member.size
     except (tarfile.TarError, EOFError, OSError) as e:
         raise DevirHata(f"tar okunamıyor (yarım/bozuk indirme olabilir): {tar_path.name}: {e}") from e
     if "manifest.json" not in members:
@@ -174,13 +186,13 @@ def read_manifest(tar_path: Path, kind: str) -> dict:
     with tarfile.open(tar_path, "r:") as tf:
         data = tf.extractfile("manifest.json").read()
     try:
-        m = json.loads(data)
+        manifest = json.loads(data)
     except ValueError as e:
         raise DevirHata(f"manifest.json okunamadı: {e}") from e
-    if m.get("format_surumu") != FORMAT_SURUMU or m.get("tur") != kind:
-        raise DevirHata(f"manifest biçimi/türü uyumsuz (format={m.get('format_surumu')}, tur={m.get('tur')}); "
-                        "aynı git commit'inden çalıştığınızdan emin olun.")
-    return m
+    if manifest.get("format_surumu") != FORMAT_SURUMU or manifest.get("tur") != kind:
+        raise DevirHata(f"manifest biçimi/türü uyumsuz (format={manifest.get('format_surumu')}, "
+                        f"tur={manifest.get('tur')}); aynı git commit'inden çalıştığınızdan emin olun.")
+    return manifest
 
 
 def verify_tar(tar_path: Path, kind: str) -> dict:
@@ -195,15 +207,8 @@ def verify_tar(tar_path: Path, kind: str) -> dict:
         eksik, fazla = sorted(listed - actual), sorted(actual - listed)
         raise DevirHata(f"tar içeriği manifest ile uyuşmuyor (eksik: {eksik[:3]}, manifest'te olmayan: {fazla[:3]})")
     with tarfile.open(tar_path, "r:") as tf:
-        for name, want in sorted(files.items()):
-            h = hashlib.sha256()
-            fh = tf.extractfile(name)
-            while True:
-                b = fh.read(1 << 20)
-                if not b:
-                    break
-                h.update(b)
-            if h.hexdigest() != want:
+        for name, expected in sorted(files.items()):
+            if _sha256_stream(tf.extractfile(name)) != expected:
                 raise DevirHata(f"özet (sha256) tutmuyor: {name} (yarım ya da bozuk indirme). Dosyayı yeniden indirin.")
     return manifest
 
@@ -212,24 +217,20 @@ def extract_tar(tar_path: Path, dest: Path, kind: str, skip=("manifest.json",)) 
     """Doğrulanmış tar'ı `dest` içine çıkarır (elle; hedef dışına yazamaz). Çıkarılan göreli yolları döner."""
     inspect_tar(tar_path, kind)
     dest = Path(dest).resolve()
-    out = []
+    extracted = []
     with tarfile.open(tar_path, "r:") as tf:
-        for m in tf:
-            if m.name in skip:
+        for member in tf:
+            if member.name in skip:
                 continue
-            target = (dest / m.name).resolve()
+            target = (dest / member.name).resolve()
             if dest not in target.parents:
-                raise DevirHata(f"tar üyesi hedef dışına çıkıyor: '{m.name}'")
+                raise DevirHata(f"tar üyesi hedef dışına çıkıyor: '{member.name}'")
             target.parent.mkdir(parents=True, exist_ok=True)
             with open(target, "xb") as out_fh:  # 'x': var olan dosyanın üzerine yazma
-                src = tf.extractfile(m)
-                while True:
-                    b = src.read(1 << 20)
-                    if not b:
-                        break
-                    out_fh.write(b)
-            out.append(m.name)
-    return out
+                for chunk in _read_chunks(tf.extractfile(member)):
+                    out_fh.write(chunk)
+            extracted.append(member.name)
+    return extracted
 
 
 def _write_tar(out_path: Path, files: dict[str, Path], manifest: dict, kind: str) -> None:
@@ -241,22 +242,20 @@ def _write_tar(out_path: Path, files: dict[str, Path], manifest: dict, kind: str
     tmp = out_path.with_name(out_path.name + ".part")
     if tmp.exists():
         raise DevirHata(f"{tmp} yarım bir yazımdan kalmış; kontrol edip elle taşıyın.")
-    mj = json.dumps(manifest, indent=1, sort_keys=True, ensure_ascii=False).encode()
+    manifest_json = json.dumps(manifest, indent=1, sort_keys=True, ensure_ascii=False).encode()
     try:
         with tarfile.open(tmp, "w:", format=tarfile.PAX_FORMAT) as tf:
             info = tarfile.TarInfo("manifest.json")
-            info.size, info.mtime, info.mode = len(mj), int(time.time()), 0o644
-            import io
-
-            tf.addfile(info, io.BytesIO(mj))
-            for arc, p in sorted(files.items()):
+            info.size, info.mtime, info.mode = len(manifest_json), int(time.time()), 0o644
+            tf.addfile(info, io.BytesIO(manifest_json))
+            for name, path in sorted(files.items()):
                 tf.inodes = {}  # aynı inode'u paylaşan (sert bağlı) dosyalar sert bağ OLARAK değil, düz dosya yazılsın
-                ti = tf.gettarinfo(str(p), arcname=arc)
-                ti.uid = ti.gid = 0
-                ti.uname = ti.gname = ""
-                ti.mode = 0o644
-                with open(p, "rb") as fh:
-                    tf.addfile(ti, fh)
+                info = tf.gettarinfo(str(path), arcname=name)
+                info.uid = info.gid = 0
+                info.uname = info.gname = ""
+                info.mode = 0o644
+                with open(path, "rb") as fh:
+                    tf.addfile(info, fh)
         verify_tar(tmp, kind)  # yazılanı doğrula; geçerliyse son adla görünür (yarım/bozuk dosya tar adıyla durmaz)
         os.replace(tmp, out_path)
     except BaseException:
@@ -272,58 +271,56 @@ def build_iter_tar(out_path: Path, ckpt_dir: Path, extra_files: dict[str, Path],
         for p in sorted((Path(ckpt_dir) / sub).iterdir()):
             if p.is_file():
                 files[f"{sub}/{p.name}"] = p
-    for arc, p in extra_files.items():
-        if arc not in ITER_TOP_FILES - {"manifest.json"}:
-            raise DevirHata(f"beklenmeyen ek dosya: {arc}")
-        files[arc] = Path(p)
+    for name, p in extra_files.items():
+        if name not in ITER_TOP_FILES - {"manifest.json"}:
+            raise DevirHata(f"beklenmeyen ek dosya: {name}")
+        files[name] = Path(p)
     manifest = {
         "format_surumu": FORMAT_SURUMU, "tur": "iter", **fields,
         "olusturma": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
-        "dosyalar": {arc: sha256_file(p) for arc, p in sorted(files.items())},
+        "dosyalar": {name: sha256_file(p) for name, p in sorted(files.items())},
     }
     _write_tar(Path(out_path), files, manifest, "iter")
     return manifest
 
 
+def _collect_dataset_files(root: Path, prefix: str) -> dict[str, Path]:
+    """Devredilen veri kümesi dosyaları: {tar_içi_ad: yerel_yol} (images/ ve kuyruk durumu girmez)."""
+    files = {}
+    for folder in ("meta", "data", "videos"):
+        for path in sorted((root / folder).rglob("*")):
+            if path.is_file():
+                files[f"{prefix}/{path.relative_to(root).as_posix()}"] = path
+    for name in ("mahut_episodes.jsonl", "DERIVED_FROM.json"):
+        if (root / name).is_file():
+            files[f"{prefix}/{name}"] = root / name
+    return files
+
+
 def build_sabit_tar(out_path: Path, surum: int, ham: Path, act: Path | None, ad_ham: str, ad_act: str | None) -> dict:
     """Eğitim veri kümesi (+ ACT türevi) -> sabit tar. ACT videoları ham ile özdeşse yalnızca BİR kopya tutulur."""
-    keep = ("meta", "data", "videos")
-    top = ("mahut_episodes.jsonl", "DERIVED_FROM.json")
-
-    def collect(root: Path, prefix: str):
-        d = {}
-        for sub in keep:
-            for p in sorted((root / sub).rglob("*")) if (root / sub).exists() else []:
-                if p.is_file():
-                    d[f"{prefix}/{p.relative_to(root).as_posix()}"] = p
-        for t in top:
-            if (root / t).is_file():
-                d[f"{prefix}/{t}"] = root / t
-        return d
-
-    files = collect(Path(ham), "ham")
-    if not any(k.startswith("ham/meta/info.json") for k in files):
+    files = _collect_dataset_files(Path(ham), "ham")
+    if "ham/meta/info.json" not in files:
         raise DevirHata(f"{ham} LeRobot veri kümesi değil (meta/info.json yok)")
-    sha = {k: sha256_file(p) for k, p in files.items()}
-    dedup = {}
+    digests = {name: sha256_file(path) for name, path in files.items()}
+    shared_videos = {}  # {act adı: ham adı}; tar'a girmez, kur sırasında ham'dan alınır
     if act is not None:
-        act_files = collect(Path(act), "act")
-        for k, p in act_files.items():
-            h = sha256_file(p)
-            twin = "ham/" + k[len("act/"):]
-            if k.startswith("act/videos/") and sha.get(twin) == h:
-                dedup[k] = twin           # tar'a girmez, kur sırasında ham'dan alınır
+        for name, path in _collect_dataset_files(Path(act), "act").items():
+            digest = sha256_file(path)
+            ham_name = "ham/" + name.removeprefix("act/")
+            if name.startswith("act/videos/") and digests.get(ham_name) == digest:
+                shared_videos[name] = ham_name
                 continue
-            files[k] = p
-            sha[k] = h
+            files[name] = path
+            digests[name] = digest
     info = json.loads((Path(ham) / "meta" / "info.json").read_text())
     manifest = {
         "format_surumu": FORMAT_SURUMU, "tur": "sabit", "surum": int(surum),
         "veri_kumeleri": {"ham": ad_ham, **({"act": ad_act} if ad_act else {})},
-        "act_video_ham_ile_ortak": dedup,
+        "act_video_ham_ile_ortak": shared_videos,
         "bolum_sayisi": int(info.get("total_episodes", 0)), "kare_sayisi": int(info.get("total_frames", 0)),
         "olusturma": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
-        "dosyalar": {k: sha[k] for k in sorted(files)},
+        "dosyalar": {name: digests[name] for name in sorted(files)},
     }
     _write_tar(Path(out_path), files, manifest, "sabit")
     return manifest
@@ -336,46 +333,50 @@ def build_sabit_tar(out_path: Path, surum: int, ham: Path, act: Path | None, ad_
 
 def scan_iterations(hat_dir: Path) -> list[dict]:
     """Yerel hat klasöründeki iter_*.tar: [{yol, ad, iterasyon, adim, kisi, parent_iterasyon, manifest}] (iterasyona göre)."""
-    out = []
-    hat_dir = Path(hat_dir)
-    for p in sorted(hat_dir.glob("iter_*.tar")) if hat_dir.exists() else []:
-        meta = parse_iter_name(p.name)
-        m = read_manifest(p, "iter")
-        if (m.get("iterasyon"), m.get("adim"), m.get("kisi")) != (meta["iterasyon"], meta["adim"], meta["kisi"]):
-            raise DevirHata(f"{p.name}: dosya adı manifest ile uyuşmuyor (iterasyon/adım/kişi). Yeniden adlandırılmış olabilir.")
-        out.append({"yol": p, "ad": p.name, **meta, "parent_iterasyon": m.get("parent_iterasyon"), "manifest": m})
-    return sorted(out, key=lambda r: (r["iterasyon"], r["ad"]))
+    iterations = []
+    for path in sorted(Path(hat_dir).glob("iter_*.tar")):
+        from_name = parse_iter_name(path.name)
+        manifest = read_manifest(path, "iter")
+        if any(manifest.get(key) != value for key, value in from_name.items()):
+            raise DevirHata(f"{path.name}: dosya adı manifest ile uyuşmuyor (iterasyon/adım/kişi). "
+                            "Yeniden adlandırılmış olabilir.")
+        iterations.append({"yol": path, "ad": path.name, **from_name,
+                           "parent_iterasyon": manifest.get("parent_iterasyon"), "manifest": manifest})
+    return sorted(iterations, key=lambda it: (it["iterasyon"], it["ad"]))
+
+
+def _group_repeated(iterations: list[dict], key: str) -> dict[int, str]:
+    """`key` değeri (None hariç) birden fazla dosyada geçiyorsa: {değer: "dosya1, dosya2"}, değere göre sıralı."""
+    names: dict[int, list[str]] = {}
+    for it in iterations:
+        if it[key] is not None:
+            names.setdefault(it[key], []).append(it["ad"])
+    return {value: ", ".join(group) for value, group in sorted(names.items()) if len(group) > 1}
 
 
 def pick_parent(hat_dir: Path, sec: str | None = None) -> dict | None:
     """Devam edilecek iterasyon. Çatallanma varsa `sec` olmadan CatallanmaHatasi."""
-    its = scan_iterations(hat_dir)
+    iterations = scan_iterations(hat_dir)
     if sec is not None:
-        for r in its:
-            if r["ad"] == Path(sec).name:
-                return r
+        for it in iterations:
+            if it["ad"] == Path(sec).name:
+                return it
         raise DevirHata(f"--sec '{sec}' bu hatta bulunamadı ({Path(hat_dir)}).")
-    if not its:
+    if not iterations:
         return None
-    problems = []
-    nums = [r["iterasyon"] for r in its]
-    for n in sorted(set(nums)):
-        if nums.count(n) > 1:
-            problems.append(f"aynı iterasyon numarası {n}: " + ", ".join(r["ad"] for r in its if r["iterasyon"] == n))
-    parents = [r["parent_iterasyon"] for r in its if r["parent_iterasyon"] is not None]
-    for pn in sorted(set(parents)):
-        if parents.count(pn) > 1:
-            problems.append(f"aynı ebeveyni (iterasyon {pn}) olan dosyalar: "
-                            + ", ".join(r["ad"] for r in its if r["parent_iterasyon"] == pn))
+    problems = [f"aynı iterasyon numarası {number}: {names}"
+                for number, names in _group_repeated(iterations, "iterasyon").items()]
+    problems += [f"aynı ebeveyni (iterasyon {parent}) olan dosyalar: {names}"
+                 for parent, names in _group_repeated(iterations, "parent_iterasyon").items()]
     if problems:
         raise CatallanmaHatasi("ÇATALLANMA var: " + "; ".join(problems) + ". Hangisinden devam edeceğinizi `--sec <dosya>` ile seçin "
                                "(diğerleri etkilenmez, silinmez).")
-    return its[-1]
+    return iterations[-1]
 
 
 def next_iteration_number(hat_dir: Path) -> int:
-    its = scan_iterations(hat_dir)
-    return (max(r["iterasyon"] for r in its) + 1) if its else 1
+    iterations = scan_iterations(hat_dir)
+    return iterations[-1]["iterasyon"] + 1 if iterations else 1
 
 
 # ----------------------------------------------------------------------------------------------
@@ -408,13 +409,15 @@ def check_git(repo: Path, manifest_commit: str | None, paths=CODE_PATHS) -> None
     if dirty:
         raise DevirHata("git çalışma ağacı temiz değil (Data_Model/ hariç):\n  " + "\n  ".join(dirty[:8])
                         + "\nDeğişiklikleri geri alın ya da commit'leyin; herkes aynı kodla çalışmalı.")
-    if manifest_commit:
-        if _git(repo, "cat-file", "-e", f"{manifest_commit}^{{commit}}").returncode != 0:
-            raise DevirHata(f"manifest'teki commit ({manifest_commit[:10]}) bu depoda yok. `git fetch` yapın / doğru dalı alın.")
-        for p in paths:
-            if _git(repo, "diff", "--quiet", manifest_commit, "HEAD", "--", p).returncode != 0:
-                raise DevirHata(f"'{p}' manifest'teki commit ({manifest_commit[:10]}) ile aynı değil. "
-                                f"`git checkout {manifest_commit[:10]}` ile aynı koda geçin.")
+    if not manifest_commit:
+        return
+    short = manifest_commit[:10]
+    if _git(repo, "cat-file", "-e", f"{manifest_commit}^{{commit}}").returncode != 0:
+        raise DevirHata(f"manifest'teki commit ({short}) bu depoda yok. `git fetch` yapın / doğru dalı alın.")
+    for path in paths:
+        if _git(repo, "diff", "--quiet", manifest_commit, "HEAD", "--", path).returncode != 0:
+            raise DevirHata(f"'{path}' manifest'teki commit ({short}) ile aynı değil. "
+                            f"`git checkout {short}` ile aynı koda geçin.")
 
 
 # ----------------------------------------------------------------------------------------------
@@ -424,11 +427,8 @@ def check_git(repo: Path, manifest_commit: str | None, paths=CODE_PATHS) -> None
 
 def compare_versions(manifest_versions: dict, current: dict) -> list[str]:
     """Farklı paket sürümleri (boş = aynı)."""
-    diffs = []
-    for k, v in sorted(manifest_versions.items()):
-        if current.get(k) != v:
-            diffs.append(f"{k}: manifest={v} şimdiki={current.get(k)}")
-    return diffs
+    return [f"{package}: manifest={version} şimdiki={current.get(package)}"
+            for package, version in sorted(manifest_versions.items()) if current.get(package) != version]
 
 
 def check_hat_and_sabit(manifest: dict, hat: str, sabit_manifest_digest: str | None, sabit_surum: int | None) -> None:
@@ -443,8 +443,8 @@ def check_hat_and_sabit(manifest: dict, hat: str, sabit_manifest_digest: str | N
 
 def credit_used(summary: dict) -> float:
     """`modal billing summary --json` çıktısından kredi ile karşılanan + faturalanan tutar (USD)."""
-    adj = summary.get("adjustments", {})
-    return abs(float(adj.get("credits", 0) or 0)) + float(summary.get("billed_cost", 0) or 0)
+    credit = summary.get("adjustments", {}).get("credits", 0)
+    return abs(float(credit or 0)) + float(summary.get("billed_cost", 0) or 0)
 
 
 def available_budget(spent_usd: float, limit: float = CREDIT_USD, margin: float = CREDIT_MARGIN_USD) -> float:
@@ -452,29 +452,23 @@ def available_budget(spent_usd: float, limit: float = CREDIT_USD, margin: float 
 
 
 def cost_model(cfg: dict) -> dict:
-    c = (cfg.get("maliyet") or {})
-    for k in ("usd_per_1000_steps", "sabit_usd", "steps_per_s", "startup_min"):
-        if k not in c:
-            raise DevirHata(f"configs/training/*.yaml içinde maliyet.{k} yok")
-    return {k: float(c[k]) for k in ("usd_per_1000_steps", "sabit_usd", "steps_per_s", "startup_min")}
-
-
-
-def paketle_reserve_usd() -> float:
-    """`paketle` (indirme) ve imaj/hash çağrıları için ayrılan pay."""
-    return 0.10
+    costs = cfg.get("maliyet") or {}
+    for key in COST_KEYS:
+        if key not in costs:
+            raise DevirHata(f"configs/training/*.yaml içinde maliyet.{key} yok")
+    return {key: float(costs[key]) for key in COST_KEYS}
 
 
 def max_steps(cfg: dict, available_usd: float) -> int:
-    c = cost_model(cfg)
-    usable = available_usd - c["sabit_usd"] - paketle_reserve_usd()
-    return max(0, int(math.floor(usable / c["usd_per_1000_steps"] * 1000 + 1e-6)))
+    costs = cost_model(cfg)
+    usable = available_usd - costs["sabit_usd"] - PACKAGING_RESERVE_USD
+    return max(0, int(math.floor(usable / costs["usd_per_1000_steps"] * 1000 + 1e-6)))
 
 
 def timeout_minutes(cfg: dict, steps: int) -> int:
-    """Tek deneme zaman aşımı: açılış + adım/hız, %30 pay; 1 dk'dan az olmaz."""
-    c = cost_model(cfg)
-    return max(1, int(math.ceil(c["startup_min"] + steps / c["steps_per_s"] / 60.0 * 1.3)))
+    """Tek deneme zaman aşımı: açılış + adım/hız, paylı; 1 dk'dan az olmaz."""
+    costs = cost_model(cfg)
+    return max(1, int(math.ceil(costs["startup_min"] + steps / costs["steps_per_s"] / 60.0 * TIMEOUT_MARGIN)))
 
 
 def check_steps_allowed(cfg: dict, steps: int, spent_usd: float, max_timeout_min: int,
@@ -482,14 +476,15 @@ def check_steps_allowed(cfg: dict, steps: int, spent_usd: float, max_timeout_min
     """--adim denetimi; izin verilirse timeout (dk) döner."""
     if steps < 1:
         raise DevirHata("--adim en az 1 olmalı")
-    avail = available_budget(spent_usd, limit, margin)
-    mx = max_steps(cfg, avail)
-    if steps > mx:
+    allowed_steps = max_steps(cfg, available_budget(spent_usd, limit, margin))
+    if steps > allowed_steps:
         raise DevirHata(f"--adim {steps} kredi sınırını aşıyor: bu ay harcanan {spent_usd:.2f} USD, ayrılan güvenlik payı "
-                        f"{margin:.0f} USD (aylık {limit:.0f} USD). İzin verilen azami adım: {mx}.")
-    t = timeout_minutes(cfg, steps)
-    if t > max_timeout_min:
-        raise DevirHata(f"--adim {steps} için gereken zaman aşımı {t} dk > --max-timeout-min={max_timeout_min}. "
-                        f"Adımı azaltın (≈{int((max_timeout_min - cost_model(cfg)['startup_min']) * 60 * cost_model(cfg)['steps_per_s'] / 1.3)}) "
+                        f"{margin:.0f} USD (aylık {limit:.0f} USD). İzin verilen azami adım: {allowed_steps}.")
+    timeout = timeout_minutes(cfg, steps)
+    if timeout > max_timeout_min:
+        costs = cost_model(cfg)
+        fitting_steps = int((max_timeout_min - costs["startup_min"]) * 60 * costs["steps_per_s"] / TIMEOUT_MARGIN)
+        raise DevirHata(f"--adim {steps} için gereken zaman aşımı {timeout} dk > --max-timeout-min={max_timeout_min}. "
+                        f"Adımı azaltın (≈{fitting_steps}) "
                         "ya da sınırı bilerek yükseltin.")
-    return t
+    return timeout

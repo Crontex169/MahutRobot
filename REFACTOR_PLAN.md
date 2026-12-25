@@ -281,7 +281,8 @@ Each step is one commit. After every step, run the related tests, then the full 
   13,000 random sentences and every single-word match gave identical results. The 0.8 confidence value was removed because no valid command could reach it.
 - [x] **14.** `phone_webxr.py`: split `PhoneTeleopMapper.step` into position, tilt/roll and joint-limit parts; snapshot.
   2,880 recorded steps (both control frames, normal and wide limits, including failed and rejected steps) were identical bit for bit.
-- [ ] **15.** `devir_lib.py` and `devir.py`: one chunked-read helper, split long commands. All tar safety checks stay.
+- [x] **15.** `devir_lib.py` and `devir.py`: one chunked-read helper, split long commands. All tar safety checks stay.
+  Checked by running the whole handover (kur, basla, paketle, devam, temizle, durum, forks, damaged tars) on a fake Modal volume: output, uploads and tar contents were identical. The only difference is that `durum` asks Modal for the profile once instead of twice. No real Modal job was run.
 - [ ] **16.** `kinematics.py`: one axis-rotation helper, descriptive names; results must be numerically identical.
 - [ ] **17.** `scripted_policy.py` and `multi_shape_task.py`: name step counts and distances, split `_build` and
   `_initialize_episode` without changing the order of random calls; snapshot must be identical.
