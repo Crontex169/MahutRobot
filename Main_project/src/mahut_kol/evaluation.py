@@ -48,7 +48,7 @@ from mahut_kol.envs.multi_shape_task import (
 )
 from mahut_kol.recording import IMAGE_KEYS
 from mahut_kol.recording.session import make_env
-from mahut_kol.robots.mahut_robot import robot_state
+from mahut_kol.robots.mahut_robot import ACTION_DIM, robot_state
 
 
 def latest_checkpoint() -> str:
@@ -91,8 +91,8 @@ class LeRobotPolicy:
         self.uses_env_state = ENV_STATE_KEY in cfg.input_features
         self.onehot = None
         self.act_lat: list[float] = []
-        self.act_min = np.full(7, np.inf)
-        self.act_max = np.full(7, -np.inf)
+        self.act_min = np.full(ACTION_DIM, np.inf)
+        self.act_max = np.full(ACTION_DIM, -np.inf)
         self.n_nan = 0
         print(f"[politika] tür={cfg.type} cihaz={cfg.device} env_state={self.uses_env_state} "
               f"girdiler={sorted(cfg.input_features)}", flush=True)
