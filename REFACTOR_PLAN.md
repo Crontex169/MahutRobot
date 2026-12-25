@@ -247,8 +247,9 @@ Each step is one commit. After every step, run the related tests, then the full 
 ### Low risk
 
 - [x] **2.** Tests: remove unused imports and variables, move `unittest.main()` to the end, drop outdated headings.
-- [ ] **3.** Correct misleading comments and docstrings: `onehot.py`, `phone_webxr.py` config, `validate.py` section
+- [x] **3.** Correct misleading comments and docstrings: `onehot.py`, `phone_webxr.py` config, `validate.py` section
   numbers, `arm_capacity.py` gravity text. Remove comments that only repeat the code.
+  The section numbers in `validate.py` follow its help text, so they are handled in step 8. Printed text was not changed (see bug 19).
 - [ ] **4.** Delete confirmed dead code (each name searched across the project): `max_total_chunks`, `if status: pass`,
   `best_start`, unused `dvol`, `size`, `steps`, `HEADER`, `UNDERLINE`, and the never-used `on_tick` / `tick_s`.
 - [ ] **5.** Replace repeated constants with the existing one: `SLOTS_KEY`, URDF path, `ENV_ID`, `GRASP_DZ`, image size
@@ -312,6 +313,7 @@ Not fixed here. "Reproduced" means shown by running it in isolation; "read" mean
 | 16 | `scripts/arm_capacity.py` | Temporary URDF files are left behind | Read |
 | 17 | `recording/act_dataset.py` | A failure midway leaves a partial output folder, which then blocks a retry | Read |
 | 18 | `Paper/scripts/real/modal_libero.py` | The `SC_*` arms are accepted, but their files are not copied into the image | Read |
+| 19 | `scripts/arm_capacity.py` `dyn_report` | Printed labels call gravity-off the "sim varsayılanı", but `MahutRobot` simulates with gravity on | Read |
 
 ## 8. Questions
 

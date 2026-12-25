@@ -70,9 +70,7 @@ class AudioRecorder:
         """
         NumPy float32 veya int16 ses dizisini 16-bit PCM WAV dosyası olarak kaydeder.
         """
-        # [-1.0, 1.0] float32 veriyi 16-bit PCM int16'ya dönüştür
         if audio_data.dtype in (np.float32, np.float64):
-            # Kırpma (clipping) ve int16 ölçekleme
             clipped = np.clip(audio_data, -1.0, 1.0)
             int_data = (clipped * 32767.0).astype(np.int16)
         else:
@@ -114,8 +112,7 @@ class AudioRecorder:
         )
 
         with stream:
-            # Arka planda kullanıcı ikinci kez Enter'a basana kadar bekle
-            input()
+            input()  # ses, ikinci Enter'a kadar arka planda birikir
 
         print("⏹️  Kayıt durduruldu.")
         if not recorded_chunks:

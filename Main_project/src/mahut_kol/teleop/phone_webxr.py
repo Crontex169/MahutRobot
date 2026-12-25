@@ -71,9 +71,9 @@ CONFIG: Dict[str, Any] = {
     # Δdünya[i] = işaret[i] * Δtelefon[eksen[i]]  ("world" çerçevesi; bkz. modül açıklaması)
     "axis_map": {"x": 2, "y": 0, "z": 1},
     "axis_signs": {"x": 1.0, "y": 1.0, "z": 1.0},
-    # delta_euler indeksleri: 0 = X etrafında (pitch), 1 = Y etrafında, 2 = Z etrafında
     # Debriyajdan beri kamera yönü bu kadar döndüyse pencerede "bırakıp yeniden bas" uyarısı
     "frame_drift_warn_deg": 30.0,
+    # (delta_euler indeksi, işaret); indeks: 0 = X etrafında (pitch), 1 = Y etrafında, 2 = Z etrafında
     "tilt_from": (0, 1.0),
     "roll_from": (2, -1.0),
     "ema_alpha_pos": 0.35,
@@ -86,10 +86,10 @@ CONFIG: Dict[str, Any] = {
     "workspace_limits": {"x": (0.08, 0.30), "y": (-0.22, 0.22), "z": (0.02, 0.30)},
     "tilt_limits_deg": (0.0, 85.0),  # yeni kol (2026-12) masada dikey kavrayabiliyor
     "ik_iterations": 30,
-    "packet_timeout_s": 0.5,
+    "packet_timeout_s": 0.5,         # bu süre paket gelmezse debriyaj bırakılmış sayılır
     # Tek pakette (≈30 Hz) bundan büyük konum sıçraması ARCore takip kaybı/yeniden konumlanma
     # sayılır ve yok edilir (gerçek denemede bir anda 4-7 m sıçradı). 0.08 m/paket ≈ 2.4 m/s.
-    "max_packet_jump_m": 0.08,       # bu süre paket gelmezse debriyaj bırakılmış sayılır
+    "max_packet_jump_m": 0.08,
 }
 
 
@@ -132,11 +132,6 @@ def phone_to_wrist_delta(delta_pos: Sequence[float], basis: np.ndarray, scale: f
     """Telefon (WebXR: +X sağ, +Y yukarı, +Z kullanıcıya doğru) -> dünya, bilek kamerası tabanında."""
     d = np.asarray(delta_pos, dtype=np.float64)
     return scale * (basis @ np.array([d[0], -d[2], d[1]]))
-
-
-# ---------------------------------------------------------------------------
-# Thread-safe paylaşılan durum
-# ---------------------------------------------------------------------------
 
 
 # ---------------------------------------------------------------------------
@@ -264,7 +259,6 @@ class PhoneTeleopMapper:
             reached = self.K.fk(q)[0]
             self.anchor_pos += reached - new_pos
             new_pos = reached
-        # Eklem adım sınırı; parmaklar masaya girecekse adımı küçült (en fazla 3 kez yarıla)
         # Eklem adım sınırı: tüm adımı ORANTILI küçült. Eklem eklem kırpmak hareketin yönünü
         # bozuyordu (ör. masadan yukarı kalkarken bilek önce aşağı dönüp parmağı masaya sokuyordu).
         dq = q - self.q_cmd
@@ -274,6 +268,7 @@ class PhoneTeleopMapper:
         # Kol zaten masaya değecek kadar alçaktaysa (ör. kavrama sırasında) her adımı reddetmek
         # kolu kilitliyordu (gerçek telefon denemesinde yukarı bile çıkamadı). Kural: parmaklar
         # masanın altına inemez; zaten alttaysa daha da aşağı inemez, yukarı her zaman serbest.
+        # Adım masaya girecekse en fazla 3 kez yarılanır.
         floor = min(0.0, finger_min_z(self.K, self.q_cmd))
         for frac in (1.0, 0.5, 0.25, 0.125):
             q_new = self.q_cmd + frac * dq
