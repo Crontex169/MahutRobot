@@ -1,7 +1,6 @@
 import unittest
-import numpy as np
 
-# Add src to path
+import numpy as np
 
 from mahut_kol.teleop.teleop_ps4 import MahutPS4Controller
 

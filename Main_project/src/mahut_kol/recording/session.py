@@ -11,10 +11,8 @@ from typing import Any, Callable, Dict, List, Optional, Set
 
 import numpy as np
 
-from mahut_kol.envs.multi_shape_task import DEFAULT_MAX_EPISODE_STEPS
+from mahut_kol.envs.multi_shape_task import DEFAULT_MAX_EPISODE_STEPS, ENV_ID
 from mahut_kol.recording.ui import Overlay
-
-ENV_ID = "MahutKol-MultiShapeRelational-v1"
 
 
 def make_env(max_episode_steps: int = DEFAULT_MAX_EPISODE_STEPS, render_backend: Optional[str] = None, **kw):
@@ -51,6 +49,32 @@ class EpisodeResult:
 # ---------------------------------------------------------------------------
 
 
+def _update_ui(ui, obs, status: str, success: bool, overlay: Optional[Overlay]) -> Set[str]:
+    """Pencereyi yeniler, basılan tuş olaylarını döner. `overlay` yalnızca varsa geçirilir:
+    bu parametreyi tanımayan arayüzler de kullanılabilsin."""
+    if overlay:
+        return ui.update(obs, status, success, overlay=overlay)
+    return ui.update(obs, status, success)
+
+
+def _requested_abort(events: Set[str]) -> Optional[str]:
+    if "quit" in events:
+        return "quit"
+    if "discard" in events or "reset" in events:
+        return "reset"
+    return None
+
+
+def _scalar_info(info: Dict[str, Any]) -> Dict[str, Any]:
+    """Ortam bilgisindeki tek elemanlı tensörleri Python değerine çevirir; diğerleri None olur."""
+
+    def scalar(value):
+        is_single_tensor = hasattr(value, "item") and hasattr(value, "numel") and value.numel() == 1
+        return value.item() if is_single_tensor else None
+
+    return {k: scalar(v) for k, v in info.items()}
+
+
 def wait_for_start(
     obs,
     actions,
@@ -65,7 +89,7 @@ def wait_for_start(
     """
     ready = getattr(actions, "ready", lambda: True)  # eski/duck-typed kaynaklar: hemen başla
     start_hint = getattr(actions, "start_hint", lambda: "")
-    t0 = time.time()
+    wait_started = time.time()
     last_hint = None
     while True:
         if ready():
@@ -74,16 +98,14 @@ def wait_for_start(
         if hint != last_hint and ui is None:
             print(f"⏳ {hint}", flush=True)
         last_hint = hint
-        ev: Set[str] = set()
+        events: Set[str] = set()
         if ui is not None:
-            ev |= ui.update(obs, f"⏳ {hint}", False, overlay=overlay) if overlay else \
-                ui.update(obs, f"⏳ {hint}", False)
-        ev |= actions.poll_events()
-        if "quit" in ev:
-            return "quit"
-        if "discard" in ev or "reset" in ev:
-            return "reset"
-        if timeout_s is not None and time.time() - t0 > timeout_s:
+            events |= _update_ui(ui, obs, f"⏳ {hint}", False, overlay)
+        events |= actions.poll_events()
+        abort = _requested_abort(events)
+        if abort:
+            return abort
+        if timeout_s is not None and time.time() - wait_started > timeout_s:
             return "timeout"
         time.sleep(poll_s)
 
@@ -109,31 +131,27 @@ def run_episode(
     import torch
 
     res = EpisodeResult()
-    t0 = time.time()
-    u = env.unwrapped
-    dt = 1.0 / realtime_hz if realtime_hz else 0.0
+    episode_started = time.time()
+    robot = env.unwrapped.agent.robot
+    step_period = 1.0 / realtime_hz if realtime_hz else 0.0
     for step in range(max_steps):
-        t_step = time.time()
-        qpos = u.agent.robot.get_qpos()[0].cpu().numpy()
+        step_started = time.time()
+        qpos = robot.get_qpos()[0].cpu().numpy()
         action = np.asarray(act_fn(qpos), dtype=np.float32)
         res.frames.append(frame_fn(obs, action))
-        obs, _, terminated, truncated, info = env.step(torch.as_tensor(action))
+        obs, _, _, truncated, info = env.step(torch.as_tensor(action))
         res.steps = step + 1
         if step_cb is not None:
             step_cb(step + 1, info)
         success = bool(info["success"].item())
-        ev: Set[str] = set()
+        events: Set[str] = set()
         if ui is not None:
-            ov = overlay_fn() if overlay_fn else None
-            ev |= ui.update(obs, status_fn() if status_fn else "", success, overlay=ov) if ov else \
-                ui.update(obs, status_fn() if status_fn else "", success)
+            overlay = overlay_fn() if overlay_fn else None
+            events |= _update_ui(ui, obs, status_fn() if status_fn else "", success, overlay)
         if events_fn is not None:
-            ev |= events_fn()
-        if "quit" in ev:
-            res.aborted = "quit"
-            break
-        if "discard" in ev or "reset" in ev:
-            res.aborted = "reset"
+            events |= events_fn()
+        res.aborted = _requested_abort(events)
+        if res.aborted:
             break
         if success:
             res.success = True
@@ -143,11 +161,10 @@ def run_episode(
             break
         if bool(truncated.item() if hasattr(truncated, "item") else truncated):
             break
-        if dt:
-            sleep = dt - (time.time() - t_step)
-            if sleep > 0:
-                time.sleep(sleep)
-    res.duration_s = time.time() - t0
-    res.info = {k: (v.item() if hasattr(v, "item") and getattr(v, "numel", lambda: 2)() == 1 else None)
-                for k, v in info.items()} if res.steps else {}
+        if step_period:
+            remaining = step_period - (time.time() - step_started)
+            if remaining > 0:
+                time.sleep(remaining)
+    res.duration_s = time.time() - episode_started
+    res.info = _scalar_info(info) if res.steps else {}
     return res

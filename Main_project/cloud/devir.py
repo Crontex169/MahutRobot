@@ -36,7 +36,13 @@ sys.path.insert(0, str(HERE))
 
 import devir_lib as L  # noqa: E402
 from modal_yardim import (  # noqa: E402
-    download_dir, modal_exe, open_volume, run_training, train_checkpoints, vol_list, vol_read,
+    download_dir,
+    modal_exe,
+    open_volume,
+    run_training,
+    train_checkpoints,
+    vol_list,
+    vol_read,
 )
 import train_entry  # noqa: E402
 
@@ -69,18 +75,19 @@ def require_profile():
 
 def spent_now() -> float:
     """Bu ayki gerçek harcama (USD): `modal billing summary --json` -> kredi + faturalanan."""
-    r = subprocess.run([modal_exe(), "billing", "summary", "--json"], capture_output=True, text=True)
-    if r.returncode != 0:
+    result = subprocess.run([modal_exe(), "billing", "summary", "--json"], capture_output=True, text=True)
+    if result.returncode != 0:
         die("Bu ayki harcama okunamadı (modal billing summary). Güvenli tarafta kalmak için durduruldu.")
     try:
-        return L.credit_used(json.loads(r.stdout))
+        return L.credit_used(json.loads(result.stdout))
     except ValueError:
         die("modal billing summary çıktısı çözümlenemedi.")
 
 
 def volumes():
-    d, r = L.volume_names()
-    return open_volume(d), open_volume(r)
+    """(veri Volume'u, koşu Volume'u)"""
+    data_name, runs_name = L.volume_names()
+    return open_volume(data_name), open_volume(runs_name)
 
 
 def remote_call(fn: str, *args):
@@ -97,20 +104,21 @@ def remote_call(fn: str, *args):
 
 
 def sabit_files() -> dict[int, Path]:
-    out = {}
-    for p in sorted(SABIT_DIR.glob("sabit_v*.tar")) if SABIT_DIR.exists() else []:
-        m = L.SABIT_RE.match(p.name)
-        if m:
-            out[int(m[1])] = p
-    return out
+    """{sürüm: yol}"""
+    files = {}
+    for path in sorted(SABIT_DIR.glob("sabit_v*.tar")):
+        match = L.SABIT_RE.match(path.name)
+        if match:
+            files[int(match[1])] = path
+    return files
 
 
 def pick_sabit(arg: str | None, surum: int | None = None) -> Path:
     if arg:
-        p = Path(arg).expanduser()
-        if not p.exists():
-            die(f"{p} yok")
-        return p
+        path = Path(arg).expanduser()
+        if not path.exists():
+            die(f"{path} yok")
+        return path
     files = sabit_files()
     if surum is not None:
         if surum not in files:
@@ -126,13 +134,13 @@ def state_path(hat: str) -> Path:
 
 
 def read_state(hat: str) -> dict | None:
-    p = state_path(hat)
-    return json.loads(p.read_text()) if p.exists() else None
+    path = state_path(hat)
+    return json.loads(path.read_text()) if path.exists() else None
 
 
-def write_state(hat: str, st: dict):
+def write_state(hat: str, state: dict):
     STATE_DIR.mkdir(parents=True, exist_ok=True)
-    state_path(hat).write_text(json.dumps(st, indent=1))
+    state_path(hat).write_text(json.dumps(state, indent=1))
 
 
 def dataset_for(cfg: dict, sabit_manifest: dict) -> str:
@@ -148,8 +156,8 @@ def sabit_marker_path(name: str) -> str:
     return f"/{name}/SABIT.json"
 
 
-def check_sabit_installed(dvol, sabit_manifest: dict, name: str):
-    raw = vol_read(dvol, sabit_marker_path(name))
+def check_sabit_installed(data_volume, sabit_manifest: dict, name: str):
+    raw = vol_read(data_volume, sabit_marker_path(name))
     if raw is None:
         die(f"Veri kümesi '{name}' Volume'unuzda yok. Önce `python cloud/devir.py kur` çalıştırın.")
     marker = json.loads(raw)
@@ -162,58 +170,63 @@ def check_sabit_installed(dvol, sabit_manifest: dict, name: str):
 # ----------------------------------------------------------------------------------------------
 
 
-def cmd_sabit_olustur(a):
-    veri = Path(a.veri).expanduser()
-    act = Path(a.act_veri).expanduser() if a.act_veri else None
-    base = veri.name
-    names = L.dataset_names(base, a.surum, act is not None)
-    out = SABIT_DIR / L.sabit_name(a.surum)
+def cmd_sabit_olustur(args):
+    veri = Path(args.veri).expanduser()
+    act = Path(args.act_veri).expanduser() if args.act_veri else None
+    names = L.dataset_names(veri.name, args.surum, act is not None)
+    out = SABIT_DIR / L.sabit_name(args.surum)
     if out.exists():
         die(f"{out} zaten var; sabit değişmez. Veri değiştiyse yeni --surum verin.")
-    m = L.build_sabit_tar(out, a.surum, veri, act, names["ham"], names.get("act"))
-    print(f"✅ {out} ({out.stat().st_size / 1e6:.0f} MB)  bölüm={m['bolum_sayisi']} kare={m['kare_sayisi']} "
-          f"veri kümeleri={m['veri_kumeleri']} ortak ACT videosu={len(m['act_video_ham_ile_ortak'])}")
+    manifest = L.build_sabit_tar(out, args.surum, veri, act, names["ham"], names.get("act"))
+    print(f"✅ {out} ({out.stat().st_size / 1e6:.0f} MB)  bölüm={manifest['bolum_sayisi']} kare={manifest['kare_sayisi']} "
+          f"veri kümeleri={manifest['veri_kumeleri']} ortak ACT videosu={len(manifest['act_video_ham_ile_ortak'])}")
 
 
-def cmd_kur(a):
-    require_profile()
-    tar = pick_sabit(a.sabit)
-    try:
-        man = L.verify_tar(tar, "sabit")
-    except L.DevirHata as e:
-        die(str(e))
-    dvol, _ = volumes()
-    digest = L.manifest_digest(man)
-    todo = {}
-    for kind, name in man["veri_kumeleri"].items():
-        raw = vol_read(dvol, sabit_marker_path(name))
-        if raw is not None:
-            if json.loads(raw).get("manifest_ozeti") == digest:
-                print(f"= {name}: Volume'unuzda zaten kurulu (özet aynı), atlandı")
-                continue
+def is_installed(data_volume, name: str, digest: str) -> bool:
+    """Veri kümesi bu sabit paketten kurulmuş mu? Aynı adla başka bir şey varsa durdurur (üzerine yazılmaz)."""
+    raw = vol_read(data_volume, sabit_marker_path(name))
+    if raw is not None:
+        if json.loads(raw).get("manifest_ozeti") != digest:
             die(f"'{name}' Volume'unuzda FARKLI bir sürümle kurulu; üzerine yazılmaz.")
-        if vol_list(dvol, f"/{name}"):
-            die(f"'{name}' Volume'unuzda işaretsiz (SABIT.json yok) duruyor; üzerine yazılmaz.")
-        todo[kind] = name
-    if not todo:
+        return True
+    if vol_list(data_volume, f"/{name}"):
+        die(f"'{name}' Volume'unuzda işaretsiz (SABIT.json yok) duruyor; üzerine yazılmaz.")
+    return False
+
+
+def upload_dataset(data_volume, extracted: Path, kind: str, name: str, manifest: dict, digest: str) -> None:
+    files = {p.relative_to(extracted / kind).as_posix(): p
+             for p in sorted((extracted / kind).rglob("*")) if p.is_file()}
+    if kind == "act":  # ham ile ortak videolar tar'da tek kopya
+        for act_name, ham_name in manifest["act_video_ham_ile_ortak"].items():
+            files[act_name.removeprefix("act/")] = extracted / ham_name
+    with data_volume.batch_upload(force=False) as batch:
+        for rel, path in sorted(files.items()):
+            batch.put_file(str(path), f"/{name}/{rel}")
+        marker = json.dumps({"surum": manifest["surum"], "manifest_ozeti": digest}).encode()
+        batch.put_file(io.BytesIO(marker), sabit_marker_path(name))
+    print(f"✅ {name}: {len(files)} dosya yüklendi")
+
+
+def cmd_kur(args):
+    require_profile()
+    tar = pick_sabit(args.sabit)
+    manifest = L.verify_tar(tar, "sabit")
+    data_volume, _ = volumes()
+    digest = L.manifest_digest(manifest)
+    missing = {}
+    for kind, name in manifest["veri_kumeleri"].items():
+        if is_installed(data_volume, name, digest):
+            print(f"= {name}: Volume'unuzda zaten kurulu (özet aynı), atlandı")
+        else:
+            missing[kind] = name
+    if not missing:
         return
     tmp = Path(tempfile.mkdtemp(prefix=".kur_", dir=DM if DM.exists() else None))
     try:
         L.extract_tar(tar, tmp, "sabit")
-        for kind, name in todo.items():
-            files = {}
-            for p in sorted((tmp / kind).rglob("*")):
-                if p.is_file():
-                    files[p.relative_to(tmp / kind).as_posix()] = p
-            if kind == "act":  # ham ile ortak videolar tar'da tek kopya
-                for k_act, k_ham in man["act_video_ham_ile_ortak"].items():
-                    files[k_act[len("act/"):]] = tmp / k_ham
-            with dvol.batch_upload(force=False) as b:
-                for rel, p in sorted(files.items()):
-                    b.put_file(str(p), f"/{name}/{rel}")
-                b.put_file(io.BytesIO(json.dumps({"surum": man["surum"], "manifest_ozeti": digest}).encode()),
-                           sabit_marker_path(name))
-            print(f"✅ {name}: {len(files)} dosya yüklendi")
+        for kind, name in missing.items():
+            upload_dataset(data_volume, tmp, kind, name, manifest, digest)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)  # kendi oluşturduğumuz geçici klasör
 
@@ -228,110 +241,105 @@ def launch_train(cfg: dict, hat: str, launch_id: str, resume: bool) -> int:
     return run_training(cfg, hat, launch_id, resume)
 
 
-def cmd_basla(a):
-    kisi, hat = L.check_kisi(a.kisi), L.check_hat(a.hat)
+def run_round(cfg: dict, hat: str, kisi: str, sabit_manifest: dict, start_step: int = 0, parent: dict | None = None) -> int:
+    """Turun yerel durumunu yazar ve eğitimi başlatır; `parent` (devam edilen iterasyon) varsa sürdürür. Çıkış kodu döner."""
+    launch_id = uuid.uuid4().hex
+    write_state(hat, {
+        "launch_id": launch_id, "kisi": kisi,
+        "parent": parent["ad"] if parent else None, "parent_iterasyon": parent["iterasyon"] if parent else None,
+        "baslangic_adim": start_step, "hedef_adim": cfg["steps"], "cfg": cfg,
+        "sabit_surumu": sabit_manifest["surum"], "sabit_manifest_ozeti": L.manifest_digest(sabit_manifest),
+        "baslangic": time.strftime("%FT%T"),
+    })
+    return launch_train(cfg, hat, launch_id, parent is not None)
+
+
+def cmd_basla(args):
+    kisi, hat = L.check_kisi(args.kisi), L.check_hat(args.hat)
     require_profile()
     import yaml
 
-    cfg = yaml.safe_load(Path(a.config).read_text())
-    if (ITER_DIR / hat).exists() and L.scan_iterations(ITER_DIR / hat):
+    cfg = yaml.safe_load(Path(args.config).read_text())
+    if L.scan_iterations(ITER_DIR / hat):
         die(f"'{hat}' hattında yerel iterasyon dosyası var; ilk tur zaten yapılmış. `devam` kullanın.")
     L.check_git(REPO, None)
-    sab = pick_sabit(a.sabit)
-    sman = L.verify_tar(sab, "sabit")
-    dvol, rvol = volumes()
-    cfg["dataset"] = dataset_for(cfg, sman)
-    check_sabit_installed(dvol, sman, cfg["dataset"])
-    if vol_list(rvol, f"/runs/{hat}"):
+    sabit_manifest = L.verify_tar(pick_sabit(args.sabit), "sabit")
+    data_volume, runs_volume = volumes()
+    cfg["dataset"] = dataset_for(cfg, sabit_manifest)
+    check_sabit_installed(data_volume, sabit_manifest, cfg["dataset"])
+    if vol_list(runs_volume, f"/runs/{hat}"):
         die(f"Volume'unuzda '{hat}' koşusu zaten var (üzerine yazılmaz). Önceki turdan devam için `devam`, aksi halde başka --hat.")
-    spent = spent_now()
-    timeout = L.check_steps_allowed(cfg, a.adim, spent, a.max_timeout_min)
-    cfg.update(steps=a.adim, timeout_min=timeout)
-    launch_id = uuid.uuid4().hex
-    write_state(hat, {"launch_id": launch_id, "kisi": kisi, "parent": None, "parent_iterasyon": None, "baslangic_adim": 0,
-                      "hedef_adim": a.adim, "cfg": cfg, "sabit_surumu": sman["surum"],
-                      "sabit_manifest_ozeti": L.manifest_digest(sman), "baslangic": time.strftime("%FT%T")})
-    rc = launch_train(cfg, hat, launch_id, False)
-    if rc != 0:
-        die(f"Eğitim başarısız (kod {rc}). Ayrıntı yukarıda; kalıcı hatalar yeniden denenmez.")
+    timeout = L.check_steps_allowed(cfg, args.adim, spent_now(), args.max_timeout_min)
+    cfg.update(steps=args.adim, timeout_min=timeout)
+    returncode = run_round(cfg, hat, kisi, sabit_manifest)
+    if returncode != 0:
+        die(f"Eğitim başarısız (kod {returncode}). Ayrıntı yukarıda; kalıcı hatalar yeniden denenmez.")
     print(f"✅ Eğitim bitti. Şimdi: python cloud/devir.py paketle --hat {hat} --kisi {kisi}")
 
 
-def restore_checkpoint(hat: str, tar: Path, manifest: dict, rvol) -> None:
+def restore_checkpoint(hat: str, tar: Path, manifest: dict, runs_volume) -> None:
     """Tar'daki checkpoint'i /runs/<hat>/train/checkpoints/<adım>/ altına geri yükler (aynı yol -> train_config.json
     içindeki mutlak yollar geçerli kalır). Aynı adım varsa özet aynıysa atlanır, farklıysa hata verilir."""
     step = manifest["adim"]
-    want = {k: v for k, v in manifest["dosyalar"].items() if k.split("/")[0] in L.ITER_DIRS}
-    cur = remote_call("volume_sha", hat, step)
-    if cur["bulundu"]:
-        if cur["dosyalar"] == want:
+    expected = {name: digest for name, digest in manifest["dosyalar"].items() if name.split("/")[0] in L.ITER_DIRS}
+    existing = remote_call("volume_sha", hat, step)
+    if existing["bulundu"]:
+        if existing["dosyalar"] == expected:
             print(f"= adım {step}: Volume'unuzda zaten var (özet aynı), geri yükleme atlandı")
             return
         die(f"Volume'unuzda '{hat}' adım {step} FARKLI içerikle zaten var; üzerine yazılmaz.")
     tmp = Path(tempfile.mkdtemp(prefix=".restore_", dir=DM))
     try:
         L.extract_tar(tar, tmp, "iter")
-        base = f"/runs/{hat}/train/checkpoints/{step:06d}"
-        with rvol.batch_upload(force=False) as b:
-            for rel in sorted(want):
-                b.put_file(str(tmp / rel), f"{base}/{rel}")
-            if not vol_list(rvol, f"/runs/{hat}/launch.json"):
-                b.put_file(io.BytesIO(json.dumps({"launch_id": "restore"}).encode()), f"/runs/{hat}/launch.json")
-            for extra in ("train.log", "attempts.jsonl"):
-                if (tmp / extra).exists():
-                    b.put_file(str(tmp / extra), f"/runs/{hat}/restored/{step:06d}_{extra}")
+        with runs_volume.batch_upload(force=False) as batch:
+            for name in sorted(expected):
+                batch.put_file(str(tmp / name), f"/runs/{hat}/train/checkpoints/{step:06d}/{name}")
+            launch_path = f"/runs/{hat}/launch.json"
+            if not vol_list(runs_volume, launch_path):
+                batch.put_file(io.BytesIO(json.dumps({"launch_id": "restore"}).encode()), launch_path)
+            for name in ("train.log", "attempts.jsonl"):
+                if (tmp / name).exists():
+                    batch.put_file(str(tmp / name), f"/runs/{hat}/restored/{step:06d}_{name}")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
-    back = remote_call("volume_sha", hat, step)
-    if back["dosyalar"] != want:
+    if remote_call("volume_sha", hat, step)["dosyalar"] != expected:
         die("Geri yükleme sonrası özet doğrulaması BAŞARISIZ (Volume'daki dosyalar tar ile aynı değil). Eğitim başlatılmadı.")
-    print(f"✅ adım {step} checkpoint'i Volume'a geri yüklendi ve özetleri doğrulandı ({len(want)} dosya)")
+    print(f"✅ adım {step} checkpoint'i Volume'a geri yüklendi ve özetleri doğrulandı ({len(expected)} dosya)")
 
 
-def cmd_devam(a):
-    kisi, hat = L.check_kisi(a.kisi), L.check_hat(a.hat)
+def check_same_image(manifest: dict) -> None:
+    """Eğitim aynı paket sürümleriyle sürsün: Modal imajı manifest'teki sürümlerle karşılaştırılır."""
+    differences = L.compare_versions(manifest.get("paket_surumleri", {}), remote_call("env_info"))
+    if differences:
+        die("Modal imajındaki paket sürümleri manifest ile aynı değil:\n  " + "\n  ".join(differences)
+            + "\nAynı git commit'inde olduğunuzdan emin olun; sürümler değiştiyse sabit sürümü/commit güncellenmeli.")
+
+
+def cmd_devam(args):
+    kisi, hat = L.check_kisi(args.kisi), L.check_hat(args.hat)
     require_profile()
     hat_dir = ITER_DIR / hat
-    try:
-        parent = L.pick_parent(hat_dir, a.sec)
-    except L.DevirHata as e:
-        die(str(e))
+    parent = L.pick_parent(hat_dir, args.sec)
     if parent is None:
         die(f"{hat_dir} içinde iter_*.tar yok. Drive'dan son iterasyonu indirip bu klasöre koyun (ilk tur için `basla`).")
-    try:
-        man = L.verify_tar(parent["yol"], "iter")          # sha256 + üye güvenliği
-        L.check_git(REPO, man.get("git_commit"))
-    except L.DevirHata as e:
-        die(str(e))
-    sab = pick_sabit(a.sabit, man.get("sabit_surumu"))
-    sman = L.verify_tar(sab, "sabit")
-    try:
-        L.check_hat_and_sabit(man, hat, L.manifest_digest(sman), sman["surum"])
-    except L.DevirHata as e:
-        die(str(e))
-    cfg = dict(man["config"])
-    dvol, rvol = volumes()
-    check_sabit_installed(dvol, sman, cfg["dataset"])
-    diffs = L.compare_versions(man.get("paket_surumleri", {}), remote_call("env_info"))
-    if diffs:
-        die("Modal imajındaki paket sürümleri manifest ile aynı değil:\n  " + "\n  " .join(diffs)
-            + "\nAynı git commit'inde olduğunuzdan emin olun; sürümler değiştiyse sabit sürümü/commit güncellenmeli.")
-    cur = man["adim"]
-    target = cur + a.adim
-    spent = spent_now()
-    timeout = L.check_steps_allowed(cfg, a.adim, spent, a.max_timeout_min)
-    if target <= cur:
-        die("hedef adım mevcut adımdan büyük olmalı")
-    restore_checkpoint(hat, parent["yol"], man, rvol)
-    cfg.update(steps=target, timeout_min=timeout)
-    launch_id = uuid.uuid4().hex
-    write_state(hat, {"launch_id": launch_id, "kisi": kisi, "parent": parent["ad"], "parent_iterasyon": man["iterasyon"],
-                      "baslangic_adim": cur, "hedef_adim": target, "cfg": cfg, "sabit_surumu": sman["surum"],
-                      "sabit_manifest_ozeti": L.manifest_digest(sman), "baslangic": time.strftime("%FT%T")})
-    rc = launch_train(cfg, hat, launch_id, True)
-    if rc != 0:
-        die(f"Eğitim başarısız (kod {rc}).")
-    print(f"✅ Eğitim bitti (adım {cur} → {target}). Şimdi: python cloud/devir.py paketle --hat {hat} --kisi {kisi}")
+    manifest = L.verify_tar(parent["yol"], "iter")  # sha256 + üye güvenliği
+    L.check_git(REPO, manifest.get("git_commit"))
+    sabit_manifest = L.verify_tar(pick_sabit(args.sabit, manifest.get("sabit_surumu")), "sabit")
+    L.check_hat_and_sabit(manifest, hat, L.manifest_digest(sabit_manifest), sabit_manifest["surum"])
+
+    cfg = dict(manifest["config"])
+    data_volume, runs_volume = volumes()
+    check_sabit_installed(data_volume, sabit_manifest, cfg["dataset"])
+    check_same_image(manifest)
+    start_step = manifest["adim"]
+    target_step = start_step + args.adim
+    timeout = L.check_steps_allowed(cfg, args.adim, spent_now(), args.max_timeout_min)
+    restore_checkpoint(hat, parent["yol"], manifest, runs_volume)
+    cfg.update(steps=target_step, timeout_min=timeout)
+    returncode = run_round(cfg, hat, kisi, sabit_manifest, start_step, parent)
+    if returncode != 0:
+        die(f"Eğitim başarısız (kod {returncode}).")
+    print(f"✅ Eğitim bitti (adım {start_step} → {target_step}). Şimdi: python cloud/devir.py paketle --hat {hat} --kisi {kisi}")
 
 
 # ----------------------------------------------------------------------------------------------
@@ -339,156 +347,184 @@ def cmd_devam(a):
 # ----------------------------------------------------------------------------------------------
 
 
-def volume_checkpoints(rvol, hat: str) -> list[tuple[int, str]]:
+def volume_checkpoints(runs_volume, hat: str) -> list[tuple[int, str]]:
     """[(adım, uzak_yol)] büyükten küçüğe, tüm deneme klasörlerinden."""
-    return train_checkpoints(lambda p: vol_list(rvol, p), hat)
+    return train_checkpoints(lambda path: vol_list(runs_volume, path), hat)
 
 
-def cmd_paketle(a):
-    kisi, hat = L.check_kisi(a.kisi), L.check_hat(a.hat)
+def download_latest_complete(runs_volume, checkpoints, dest: Path) -> tuple[int, Path]:
+    """En yeni TAM checkpoint'i indirir: (adım, yerel klasör). Yarım kalanlar atlanır."""
+    for step, remote in checkpoints:
+        local = dest / f"{step:06d}"
+        for folder in L.ITER_DIRS:
+            download_dir(runs_volume, f"{remote}/{folder}", local / folder)
+        if train_entry.checkpoint_is_complete(local):
+            return step, local
+        print(f"⚠️ adım {step} checkpoint'i eksik/yarım, bir öncekine düşülüyor")
+    die("Tam (doğrulanmış) checkpoint bulunamadı.")
+
+
+def cmd_paketle(args):
+    kisi, hat = L.check_kisi(args.kisi), L.check_hat(args.hat)
     require_profile()
-    st = read_state(hat)
-    if not st:
+    state = read_state(hat)
+    if not state:
         die(f"'{hat}' için yerel durum yok; bu bilgisayarda `basla`/`devam` çalıştırılmamış.")
-    try:
-        L.check_git(REPO, None)
-    except L.DevirHata as e:
-        die(str(e))
-    dvol, rvol = volumes()
-    rd = vol_read(rvol, f"/runs/{hat}/round_{st['launch_id']}.json")
-    if rd is None:
+    L.check_git(REPO, None)
+    _, runs_volume = volumes()
+    raw_round = vol_read(runs_volume, f"/runs/{hat}/round_{state['launch_id']}.json")
+    if raw_round is None:
         die("Bu turun bitiş kaydı (round_*.json) Volume'da yok: eğitim bitmemiş ya da başarısız olmuş. Paketlenmedi.")
-    rnd = json.loads(rd)
-    cks = volume_checkpoints(rvol, hat)
-    if not cks:
+    round_info = json.loads(raw_round)
+    checkpoints = volume_checkpoints(runs_volume, hat)
+    if not checkpoints:
         die("Volume'da checkpoint yok")
+    iteration = (state["parent_iterasyon"] or 0) + 1
     tmp = Path(tempfile.mkdtemp(prefix=".paket_", dir=DM))
     try:
-        chosen = None
-        for step, remote in cks:
-            local = tmp / f"{step:06d}"
-            download_dir(rvol, f"{remote}/pretrained_model", local / "pretrained_model")
-            download_dir(rvol, f"{remote}/training_state", local / "training_state")
-            if train_entry.checkpoint_is_complete(local):
-                chosen = (step, remote, local)
-                break
-            print(f"⚠️ adım {step} checkpoint'i eksik/yarım, bir öncekine düşülüyor")
-        if chosen is None:
-            die("Tam (doğrulanmış) checkpoint bulunamadı.")
-        step, remote, local = chosen
-        if step <= st["baslangic_adim"]:
-            die(f"En yeni tam checkpoint (adım {step}) turun başlangıcından ({st['baslangic_adim']}) ileri değil.")
-        extra = {}
-        for f in ("train.log", "attempts.jsonl"):
-            data = vol_read(rvol, f"/runs/{hat}/{f}")
+        step, checkpoint_dir = download_latest_complete(runs_volume, checkpoints, tmp)
+        if step <= state["baslangic_adim"]:
+            die(f"En yeni tam checkpoint (adım {step}) turun başlangıcından ({state['baslangic_adim']}) ileri değil.")
+        logs = {}
+        for name in ("train.log", "attempts.jsonl"):
+            data = vol_read(runs_volume, f"/runs/{hat}/{name}")
             if data is not None:
-                (tmp / f).write_bytes(data)
-                extra[f] = tmp / f
-        it = (st["parent_iterasyon"] or 0) + 1
-        out = ITER_DIR / hat / L.iter_name(it, step, kisi)
-        fields = {
-            "hat": hat, "iterasyon": it, "adim": step, "kisi": kisi, "parent": st["parent"],
-            "parent_iterasyon": st["parent_iterasyon"], "politika": st["cfg"]["policy"], "git_commit": L.git_head(REPO),
-            "config": st["cfg"], "sabit_surumu": st["sabit_surumu"], "sabit_manifest_ozeti": st["sabit_manifest_ozeti"],
-            "paket_surumleri": rnd["paket_surumleri"], "gpu": rnd["gpu"], "tur_suresi_s": rnd["tur_suresi_s"],
-        }
-        try:
-            L.build_iter_tar(out, local, extra, fields)
-        except L.DevirHata as e:
-            die(str(e))
+                (tmp / name).write_bytes(data)
+                logs[name] = tmp / name
+        out = ITER_DIR / hat / L.iter_name(iteration, step, kisi)
+        L.build_iter_tar(out, checkpoint_dir, logs, {
+            "hat": hat, "iterasyon": iteration, "adim": step, "kisi": kisi, "parent": state["parent"],
+            "parent_iterasyon": state["parent_iterasyon"], "politika": state["cfg"]["policy"],
+            "git_commit": L.git_head(REPO), "config": state["cfg"], "sabit_surumu": state["sabit_surumu"],
+            "sabit_manifest_ozeti": state["sabit_manifest_ozeti"], "paket_surumleri": round_info["paket_surumleri"],
+            "gpu": round_info["gpu"], "tur_suresi_s": round_info["tur_suresi_s"],
+        })
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
-    print(f"✅ {out} ({out.stat().st_size / 1e6:.0f} MB) — iterasyon {it}, adım {step}, ebeveyn: {st['parent']}")
+    print(f"✅ {out} ({out.stat().st_size / 1e6:.0f} MB) — iterasyon {iteration}, adım {step}, ebeveyn: {state['parent']}")
     print(f"   Bu dosyayı tarayıcıdan Drive'daki Data_Model/iterasyonlar/{hat}/ klasörüne yükleyin.")
 
 
-def cmd_temizle(a):
-    hat = L.check_hat(a.hat)
+def cmd_temizle(args):
+    hat = L.check_hat(args.hat)
     require_profile()
-    _, rvol = volumes()
-    cks = volume_checkpoints(rvol, hat)
-    if len(cks) < 2:
+    _, runs_volume = volumes()
+    checkpoints = volume_checkpoints(runs_volume, hat)
+    if len(checkpoints) < 2:
         print("Silinecek eski checkpoint yok (en son checkpoint'e dokunulmaz).")
         return
-    packaged = {r["adim"] for r in L.scan_iterations(ITER_DIR / hat)}
-    for r in L.scan_iterations(ITER_DIR / hat):
-        L.verify_tar(r["yol"], "iter")  # yalnızca doğrulanmış paketler "paketlenmiş" sayılır
-    latest = cks[0][0]
-    old = [(s, p) for s, p in cks[1:] if s in packaged and s != latest]
-    skipped = [s for s, _ in cks[1:] if s not in packaged]
-    print(f"En son (korunur): adım {latest}. Silinebilir (paketlenmiş+doğrulanmış): {[s for s, _ in old]}. "
-          f"Paketlenmediği için korunan: {skipped}")
-    if not a.onayla:
+    iterations = L.scan_iterations(ITER_DIR / hat)
+    for it in iterations:
+        L.verify_tar(it["yol"], "iter")  # yalnızca doğrulanmış paketler "paketlenmiş" sayılır
+    packaged_steps = {it["adim"] for it in iterations}
+    (latest_step, _), *older = checkpoints
+    # Aynı adım başka bir deneme klasöründe de olabilir; en son adım hiçbir kopyasıyla silinmez
+    removable = [(step, path) for step, path in older if step in packaged_steps and step != latest_step]
+    unpackaged = [step for step, _ in older if step not in packaged_steps]
+    print(f"En son (korunur): adım {latest_step}. Silinebilir (paketlenmiş+doğrulanmış): {[step for step, _ in removable]}. "
+          f"Paketlenmediği için korunan: {unpackaged}")
+    if not args.onayla:
         print("Kuru çalıştırma. Gerçekten silmek için --onayla ekleyin (yalnızca KENDİ Volume'unuz; yerel tar ve Drive etkilenmez).")
         return
-    for s, p in old:
-        rvol.remove_file(p, recursive=True)
-        print(f"🗑  silindi: {p}")
+    for _, path in removable:
+        runs_volume.remove_file(path, recursive=True)
+        print(f"🗑  silindi: {path}")
 
 
-def cmd_durum(a):
-    hat = L.check_hat(a.hat)
-    print(f"Modal profili: {'var' if profile_ok() else 'YOK (kendi bilgisayarınızda `modal setup`)'}")
-    sab = sabit_files()
-    print(f"sabit (yerel): {[p.name for p in sab.values()] or 'YOK'}")
-    its = []
+def print_account_status(iterations: list[dict]) -> None:
+    """Kişinin kendi Modal hesabı: harcama, alınabilecek adım, veri kümesi kurulu mu."""
+    import yaml
+
+    spent = spent_now()
+    print(f"bu ay harcanan (kredi): {spent:.2f} USD / {L.CREDIT_USD:.0f} USD, güvenlik payı {L.CREDIT_MARGIN_USD:.0f} USD")
+    for policy in ("act", "smolvla"):
+        cfg = yaml.safe_load((REPO / "configs" / "training" / f"{policy}.yaml").read_text())
+        print(f"  azami --adim ({policy}): {L.max_steps(cfg, L.available_budget(spent))}")
+    sabit = sabit_files()
+    if sabit and iterations:
+        sabit_manifest = L.read_manifest(sabit[max(sabit)], "sabit")
+        data_volume, _ = volumes()
+        name = dataset_for(iterations[-1]["manifest"]["config"], sabit_manifest)
+        installed = vol_read(data_volume, sabit_marker_path(name))
+        print(f"sabit Volume'unuzda: {'kurulu' if installed else 'KURULU DEĞİL (`kur`)'}")
+
+
+def cmd_durum(args):
+    hat = L.check_hat(args.hat)
+    has_profile = profile_ok()
+    print(f"Modal profili: {'var' if has_profile else 'YOK (kendi bilgisayarınızda `modal setup`)'}")
+    print(f"sabit (yerel): {[path.name for path in sabit_files().values()] or 'YOK'}")
+    iterations = []
     try:
-        its = L.scan_iterations(ITER_DIR / hat)
+        iterations = L.scan_iterations(ITER_DIR / hat)
     except L.DevirHata as e:
         print(f"⚠️ {e}")
-    if its:
-        last = its[-1]
-        print(f"yerel son iterasyon: {last['ad']} (adım {last['adim']})")
+    if iterations:
+        print(f"yerel son iterasyon: {iterations[-1]['ad']} (adım {iterations[-1]['adim']})")
     else:
         print("yerel iterasyon: YOK (ilk tur için `basla`)")
-    fork = None
     try:
         L.pick_parent(ITER_DIR / hat)
     except L.CatallanmaHatasi as e:
-        fork = str(e)
-    if fork:
-        print(f"⚠️ {fork}")
-    nxt = (its[-1]["iterasyon"] + 1) if its else 1
-    print(f"sıradaki iterasyon no: {nxt}")
-    if profile_ok():
-        spent = spent_now()
-        print(f"bu ay harcanan (kredi): {spent:.2f} USD / {L.CREDIT_USD:.0f} USD, güvenlik payı {L.CREDIT_MARGIN_USD:.0f} USD")
-        import yaml
+        print(f"⚠️ {e}")
+    print(f"sıradaki iterasyon no: {iterations[-1]['iterasyon'] + 1 if iterations else 1}")
+    if has_profile:
+        print_account_status(iterations)
 
-        for pol in ("act", "smolvla"):
-            cfg = yaml.safe_load((REPO / "configs" / "training" / f"{pol}.yaml").read_text())
-            print(f"  azami --adim ({pol}): {L.max_steps(cfg, L.available_budget(spent))}")
-        if sab and its:
-            sman = L.read_manifest(sab[max(sab)], "sabit")
-            dvol, _ = volumes()
-            name = dataset_for(its[-1]["manifest"]["config"], sman)
-            print(f"sabit Volume'unuzda: {'kurulu' if vol_read(dvol, sabit_marker_path(name)) else 'KURULU DEĞİL (`kur`)'}")
+
+def build_parser() -> argparse.ArgumentParser:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    commands = ap.add_subparsers(dest="cmd", required=True)
+
+    durum = commands.add_parser("durum")
+    durum.add_argument("--hat", required=True)
+    durum.set_defaults(fn=cmd_durum)
+
+    sabit_olustur = commands.add_parser("sabit-olustur")
+    sabit_olustur.add_argument("--surum", type=int, required=True)
+    sabit_olustur.add_argument("--veri", required=True)
+    sabit_olustur.add_argument("--act-veri")
+    sabit_olustur.set_defaults(fn=cmd_sabit_olustur)
+
+    kur = commands.add_parser("kur")
+    kur.add_argument("--sabit")
+    kur.set_defaults(fn=cmd_kur)
+
+    basla = commands.add_parser("basla")
+    basla.add_argument("--hat", required=True)
+    basla.add_argument("--config", required=True)
+    basla.add_argument("--kisi", required=True)
+    basla.add_argument("--adim", type=int, required=True)
+    basla.add_argument("--sabit")
+    basla.add_argument("--max-timeout-min", type=int, default=DEFAULT_MAX_TIMEOUT_MIN)
+    basla.set_defaults(fn=cmd_basla)
+
+    devam = commands.add_parser("devam")
+    devam.add_argument("--hat", required=True)
+    devam.add_argument("--kisi", required=True)
+    devam.add_argument("--adim", type=int, required=True)
+    devam.add_argument("--sec", help="çatallanmada devam edilecek iter_*.tar dosyası")
+    devam.add_argument("--sabit")
+    devam.add_argument("--max-timeout-min", type=int, default=DEFAULT_MAX_TIMEOUT_MIN)
+    devam.set_defaults(fn=cmd_devam)
+
+    paketle = commands.add_parser("paketle")
+    paketle.add_argument("--hat", required=True)
+    paketle.add_argument("--kisi", required=True)
+    paketle.set_defaults(fn=cmd_paketle)
+
+    temizle = commands.add_parser("temizle")
+    temizle.add_argument("--hat", required=True)
+    temizle.add_argument("--onayla", action="store_true")
+    temizle.set_defaults(fn=cmd_temizle)
+    return ap
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    sub = ap.add_subparsers(dest="cmd", required=True)
-    s = sub.add_parser("durum"); s.add_argument("--hat", required=True); s.set_defaults(fn=cmd_durum)
-    s = sub.add_parser("sabit-olustur")
-    s.add_argument("--surum", type=int, required=True); s.add_argument("--veri", required=True)
-    s.add_argument("--act-veri"); s.set_defaults(fn=cmd_sabit_olustur)
-    s = sub.add_parser("kur"); s.add_argument("--sabit"); s.set_defaults(fn=cmd_kur)
-    s = sub.add_parser("basla")
-    s.add_argument("--hat", required=True); s.add_argument("--config", required=True); s.add_argument("--kisi", required=True)
-    s.add_argument("--adim", type=int, required=True); s.add_argument("--sabit")
-    s.add_argument("--max-timeout-min", type=int, default=DEFAULT_MAX_TIMEOUT_MIN); s.set_defaults(fn=cmd_basla)
-    s = sub.add_parser("devam")
-    s.add_argument("--hat", required=True); s.add_argument("--kisi", required=True); s.add_argument("--adim", type=int, required=True)
-    s.add_argument("--sec", help="çatallanmada devam edilecek iter_*.tar dosyası"); s.add_argument("--sabit")
-    s.add_argument("--max-timeout-min", type=int, default=DEFAULT_MAX_TIMEOUT_MIN); s.set_defaults(fn=cmd_devam)
-    s = sub.add_parser("paketle"); s.add_argument("--hat", required=True); s.add_argument("--kisi", required=True)
-    s.set_defaults(fn=cmd_paketle)
-    s = sub.add_parser("temizle"); s.add_argument("--hat", required=True); s.add_argument("--onayla", action="store_true")
-    s.set_defaults(fn=cmd_temizle)
-    a = ap.parse_args(argv)
+    args = build_parser().parse_args(argv)
     try:
-        a.fn(a)
-    except L.DevirHata as e:
+        args.fn(args)
+    except L.DevirHata as e:  # alt komutların tüm beklenen hataları burada kullanıcıya yazdırılır
         die(str(e))
 
 

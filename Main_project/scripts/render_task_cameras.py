@@ -21,11 +21,10 @@ import numpy as np
 import torch
 from PIL import Image, ImageDraw
 
-
-import mahut_kol.envs  # noqa: F401,E402
-import mahut_kol.robots  # noqa: F401,E402
 from mahut_kol.envs.multi_shape_task import (
-    RELATIONS,
+    CAMERA_HEIGHT,
+    CAMERA_WIDTH,
+    ENV_ID,
     TABLETOP_HALF_HEIGHT,
     WORKSPACE_X_MAX,
     WORKSPACE_X_MIN,
@@ -35,10 +34,53 @@ from mahut_kol.envs.multi_shape_task import (
 from mahut_kol.envs.scripted_policy import MultiShapeScriptedPolicy
 
 
-def project(K, E, p):
-    pc = E[:3, :3] @ p + E[:3, 3]
-    uv = K @ pc
+MIN_GRASPED_OBJECT_AREA = 0.01  # kavrama anında nesne bilek görüntüsünün en az bu oranını kaplamalı
+WHITE, YELLOW, CYAN = (255, 255, 255), (255, 255, 0), (0, 255, 255)
+
+
+def project(K, E, point):
+    """Dünya noktası -> piksel (u, v)."""
+    in_camera = E[:3, :3] @ point + E[:3, 3]
+    uv = K @ in_camera
     return uv[:2] / uv[2]
+
+
+def is_in_image(uv) -> bool:
+    return 0 <= uv[0] < CAMERA_WIDTH and 0 <= uv[1] < CAMERA_HEIGHT
+
+
+def camera_image(obs, camera, scale):
+    size = (CAMERA_WIDTH * scale, CAMERA_HEIGHT * scale)
+    return Image.fromarray(obs["sensor_data"][camera]["rgb"][0].numpy()).resize(size, Image.LANCZOS)
+
+
+def add_label(image, text) -> None:
+    ImageDraw.Draw(image).text((8, 8), text, fill=WHITE)
+
+
+def draw_directions(draw, to_pixel, reference, targets, scale) -> None:
+    x, y = to_pixel(reference) * scale
+    draw.ellipse([x - 5, y - 5, x + 5, y + 5], outline=WHITE, width=2)
+    draw.text((x + 6, y - 6), "REF", fill=WHITE)
+    for relation, target in targets.items():
+        x, y = to_pixel(target) * scale
+        draw.ellipse([x - 4, y - 4, x + 4, y + 4], fill=YELLOW)
+        draw.text((x + 6, y + 2), relation, fill=YELLOW)
+
+
+def play_until_grasped(env, obs):
+    """Scripted politikayı "close" fazının sonuna kadar oynatır.
+    Döner: (son gözlem, nesnenin bilek görüntüsündeki oranı | None, plan hatası | None)."""
+    task = env.unwrapped
+    policy = MultiShapeScriptedPolicy(task)
+    policy.reset(task.agent.robot.get_qpos()[0].numpy())
+    if policy.plan_error is not None:
+        return obs, None, policy.plan_error
+    for _ in range(policy.phase_end("close")):
+        obs, *_ = env.step(torch.as_tensor(policy.act(task.agent.robot.get_qpos()[0].numpy())))
+    segmentation = obs["sensor_data"]["wrist"]["segmentation"][0, ..., 0].numpy()
+    object_area = float((segmentation == task.get_manipulated_object().per_scene_id[0].item()).mean())
+    return obs, object_area, None
 
 
 def main():
@@ -49,7 +91,7 @@ def main():
     args = ap.parse_args()
 
     env = gym.make(
-        "MahutKol-MultiShapeRelational-v1",
+        ENV_ID,
         obs_mode="rgb+segmentation",
         control_mode="pd_joint_pos",
         render_backend="cpu",
@@ -59,70 +101,55 @@ def main():
         seed=args.seed,
         options=dict(manipulated_object="blue_cube", reference_object="red_cylinder", relation="RIGHT"),
     )
-    u = env.unwrapped
-    s = args.scale
-    front = Image.fromarray(obs["sensor_data"]["front"]["rgb"][0].numpy()).resize((224 * s, 224 * s), Image.LANCZOS)
-    wrist = Image.fromarray(obs["sensor_data"]["wrist"]["rgb"][0].numpy()).resize((224 * s, 224 * s), Image.LANCZOS)
-    Kc = obs["sensor_param"]["front"]["intrinsic_cv"][0].numpy()
-    Ec = obs["sensor_param"]["front"]["extrinsic_cv"][0].numpy()
-    d = ImageDraw.Draw(front)
-    ref = u.get_reference_object().pose.p[0].numpy()
-    r0 = project(Kc, Ec, ref) * s
-    d.ellipse([r0[0] - 5, r0[1] - 5, r0[0] + 5, r0[1] + 5], outline=(255, 255, 255), width=2)
-    d.text((r0[0] + 6, r0[1] - 6), "REF", fill=(255, 255, 255))
-    targets = u.get_all_relational_target_positions()
-    for rel in RELATIONS:
-        uv = project(Kc, Ec, targets[rel][0].numpy()) * s
-        d.ellipse([uv[0] - 4, uv[1] - 4, uv[0] + 4, uv[1] + 4], fill=(255, 255, 0))
-        d.text((uv[0] + 6, uv[1] + 2), rel, fill=(255, 255, 0))
-    # Doğrulama: RIGHT hedefi referansın sağında mı?
-    ur = project(Kc, Ec, targets["RIGHT"][0].numpy())[0]
-    ul = project(Kc, Ec, targets["LEFT"][0].numpy())[0]
-    vf = project(Kc, Ec, targets["FRONT"][0].numpy())[1]
-    vb = project(Kc, Ec, targets["BACK"][0].numpy())[1]
-    ok = ur > ul and vf < vb
-    # Çalışma alanı köşeleri (masa ve nesne üstü) ve TCP front görüntüsünde mi
-    corners = [(x, y, z) for x in (WORKSPACE_X_MIN, WORKSPACE_X_MAX) for y in (WORKSPACE_Y_MIN, WORKSPACE_Y_MAX)
-               for z in (0.0, 2 * TABLETOP_HALF_HEIGHT)]
-    inside = lambda uv: 0 <= uv[0] < 224 and 0 <= uv[1] < 224  # noqa: E731
-    ws_in = all(inside(project(Kc, Ec, np.array(c))) for c in corners)
-    tcp_in = inside(project(Kc, Ec, u.agent.tcp.pose.p[0].numpy()))
-    for c in corners:
-        uv = project(Kc, Ec, np.array(c)) * s
-        d.rectangle([uv[0] - 3, uv[1] - 3, uv[0] + 3, uv[1] + 3], outline=(0, 255, 255))
-    ok = ok and ws_in and tcp_in
-    d.text((8, 8), "front (sabit kamera)", fill=(255, 255, 255))
-    ImageDraw.Draw(wrist).text((8, 8), "wrist (bilek kamerasi)", fill=(255, 255, 255))
-    # Kavrama anı: scripted politika "close" fazının sonuna kadar
-    pol = MultiShapeScriptedPolicy(u)
-    pol.reset(u.agent.robot.get_qpos()[0].numpy())
-    grasp_seen = None
-    if pol.plan_error is None:
-        for _ in range(pol.phase_end("close")):
-            obs, *_ = env.step(torch.as_tensor(pol.act(u.agent.robot.get_qpos()[0].numpy())))
-        seg = obs["sensor_data"]["wrist"]["segmentation"][0, ..., 0].numpy()
-        frac = float((seg == u.get_manipulated_object().per_scene_id[0].item()).mean())
-        grasp_seen = frac
-        ok = ok and frac > 0.01
-    wrist_g = Image.fromarray(obs["sensor_data"]["wrist"]["rgb"][0].numpy()).resize((224 * s, 224 * s), Image.LANCZOS)
-    front_g = Image.fromarray(obs["sensor_data"]["front"]["rgb"][0].numpy()).resize((224 * s, 224 * s), Image.LANCZOS)
-    ImageDraw.Draw(wrist_g).text((8, 8), "wrist - kavrama ani", fill=(255, 255, 255))
-    ImageDraw.Draw(front_g).text((8, 8), "front - kavrama ani", fill=(255, 255, 255))
-    canvas = Image.new("RGB", (224 * s * 2, 224 * s * 2))
+    task = env.unwrapped
+    intrinsic = obs["sensor_param"]["front"]["intrinsic_cv"][0].numpy()
+    extrinsic = obs["sensor_param"]["front"]["extrinsic_cv"][0].numpy()
+
+    def to_pixel(point):
+        return project(intrinsic, extrinsic, point)
+
+    targets = {rel: pos[0].numpy() for rel, pos in task.get_all_relational_target_positions().items()}
+    # Çalışma alanı köşeleri: masa yüzeyi ve nesne üstü
+    corners = [np.array((x, y, z)) for x in (WORKSPACE_X_MIN, WORKSPACE_X_MAX)
+               for y in (WORKSPACE_Y_MIN, WORKSPACE_Y_MAX) for z in (0.0, 2 * TABLETOP_HALF_HEIGHT)]
+    right_ok = to_pixel(targets["RIGHT"])[0] > to_pixel(targets["LEFT"])[0]
+    front_ok = to_pixel(targets["FRONT"])[1] < to_pixel(targets["BACK"])[1]
+    workspace_visible = all(is_in_image(to_pixel(corner)) for corner in corners)
+    tcp_visible = is_in_image(to_pixel(task.agent.tcp.pose.p[0].numpy()))
+
+    front, wrist = camera_image(obs, "front", args.scale), camera_image(obs, "wrist", args.scale)
+    draw = ImageDraw.Draw(front)
+    draw_directions(draw, to_pixel, task.get_reference_object().pose.p[0].numpy(), targets, args.scale)
+    for corner in corners:
+        x, y = to_pixel(corner) * args.scale
+        draw.rectangle([x - 3, y - 3, x + 3, y + 3], outline=CYAN)
+    add_label(front, "front (sabit kamera)")
+    add_label(wrist, "wrist (bilek kamerasi)")
+
+    obs, object_area, plan_error = play_until_grasped(env, obs)
+    front_grasp, wrist_grasp = camera_image(obs, "front", args.scale), camera_image(obs, "wrist", args.scale)
+    add_label(front_grasp, "front - kavrama ani")
+    add_label(wrist_grasp, "wrist - kavrama ani")
+
+    width, height = front.size
+    canvas = Image.new("RGB", (2 * width, 2 * height))
     canvas.paste(front, (0, 0))
-    canvas.paste(wrist, (224 * s, 0))
-    canvas.paste(front_g, (0, 224 * s))
-    canvas.paste(wrist_g, (224 * s, 224 * s))
+    canvas.paste(wrist, (width, 0))
+    canvas.paste(front_grasp, (0, height))
+    canvas.paste(wrist_grasp, (width, height))
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     canvas.save(args.out)
-    human = env.render()[0].numpy()
     base, ext = os.path.splitext(args.out)
-    Image.fromarray(human).save(base + "_genel" + ext)
+    Image.fromarray(env.render()[0].numpy()).save(base + "_genel" + ext)
+
+    # Plan kurulamadıysa kavrama görüntüsü denetlenemez, sonucu etkilemez
+    grasp_ok = object_area is None or object_area > MIN_GRASPED_OBJECT_AREA
+    ok = right_ok and front_ok and workspace_visible and tcp_visible and grasp_ok
     print(f"Kaydedildi: {args.out}, {base}_genel{ext}")
-    print(f"RIGHT görüntüde LEFT'in sağında: {ur > ul}; FRONT görüntüde BACK'in üstünde (robota doğru): {vf < vb}")
-    print(f"Çalışma alanı köşeleri front görüntüsünde: {ws_in}; TCP front görüntüsünde: {tcp_in}")
+    print(f"RIGHT görüntüde LEFT'in sağında: {right_ok}; FRONT görüntüde BACK'in üstünde (robota doğru): {front_ok}")
+    print(f"Çalışma alanı köşeleri front görüntüsünde: {workspace_visible}; TCP front görüntüsünde: {tcp_visible}")
     print(f"Kavrama anında manipüle nesne bilek görüntüsünün oranı: "
-          f"{'plan yok: ' + str(pol.plan_error) if grasp_seen is None else f'{grasp_seen:.1%}'}")
+          f"{'plan yok: ' + str(plan_error) if object_area is None else f'{object_area:.1%}'}")
     print("SONUÇ:", "GEÇTİ" if ok else "KALDI")
     env.close()
     sys.exit(0 if ok else 1)

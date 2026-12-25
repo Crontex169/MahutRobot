@@ -25,6 +25,7 @@ Bu betik yalnızca değerlendirme altyapısıdır; model değerlendirmesi burada
 from __future__ import annotations
 
 import argparse
+import itertools
 import json
 import os
 import time
@@ -33,7 +34,6 @@ from pathlib import Path
 
 import numpy as np
 import torch
-
 
 from mahut_kol.commands import BalancedCommandQueue, Command, load_heldout, to_english_instruction, to_slots
 from mahut_kol.commands.onehot import ENV_STATE_KEY, slots_to_onehot
@@ -50,13 +50,18 @@ from mahut_kol.recording import IMAGE_KEYS
 from mahut_kol.recording.session import make_env
 from mahut_kol.robots.mahut_robot import ACTION_DIM, robot_state
 
+# Bölüm grupları aynı sahneleri paylaşmasın diye --seed üstüne eklenir
+HELDOUT_SEED_OFFSET = 100_000
+LANGUAGE_SEED_OFFSET = 200_000
+MOVED_THRESHOLD_M = 0.02  # nesne bundan fazla kaydıysa robot onu hareket ettirmiş sayılır
+
 
 def latest_checkpoint() -> str:
     """`--checkpoint latest`: ~/vla_runs/*/checkpoints/last/pretrained_model içinde en yeni olan."""
-    cands = list(Path("~/vla_runs").expanduser().glob("*/checkpoints/last/pretrained_model"))
-    if not cands:
+    candidates = list(Path("~/vla_runs").expanduser().glob("*/checkpoints/last/pretrained_model"))
+    if not candidates:
         raise FileNotFoundError("~/vla_runs altında checkpoint yok (python cloud/mahut_cloud.py download ...)")
-    return str(max(cands, key=lambda p: p.resolve().stat().st_mtime))
+    return str(max(candidates, key=lambda p: p.resolve().stat().st_mtime))
 
 
 # ---------------------------------------------------------------------------
@@ -116,18 +121,18 @@ class LeRobotPolicy:
             batch[ENV_STATE_KEY] = self.onehot.clone()
         if str(self.device).startswith("cuda"):
             torch.cuda.synchronize()
-        t0 = time.time()
+        started = time.time()
         with torch.inference_mode():
             action = self.post(self.policy.select_action(self.pre(batch)))
         if str(self.device).startswith("cuda"):
             torch.cuda.synchronize()
-        self.act_lat.append(time.time() - t0)
-        a = action.detach().float().cpu()
-        if not torch.isfinite(a).all():
+        self.act_lat.append(time.time() - started)
+        action = action.detach().float().cpu()
+        if not torch.isfinite(action).all():
             self.n_nan += 1
-        self.act_min = np.minimum(self.act_min, a[0].numpy())
-        self.act_max = np.maximum(self.act_max, a[0].numpy())
-        return a
+        self.act_min = np.minimum(self.act_min, action[0].numpy())
+        self.act_max = np.maximum(self.act_max, action[0].numpy())
+        return action
 
     def stats(self) -> dict:
         lat = np.array(self.act_lat) if self.act_lat else np.zeros(1)
@@ -150,9 +155,9 @@ class ScriptedOraclePolicy:
     def reset(self, env, instruction, cmd=None):
         from mahut_kol.envs.scripted_policy import MultiShapeScriptedPolicy
 
-        u = env.unwrapped
-        self.p = MultiShapeScriptedPolicy(u)
-        self.p.reset(u.agent.robot.get_qpos()[0].cpu().numpy())
+        task = env.unwrapped
+        self.p = MultiShapeScriptedPolicy(task)
+        self.p.reset(task.agent.robot.get_qpos()[0].cpu().numpy())
 
     def act(self, obs, env):
         q = env.unwrapped.agent.robot.get_qpos()[0].cpu().numpy()
@@ -164,34 +169,46 @@ class ScriptedOraclePolicy:
 # ---------------------------------------------------------------------------
 
 
-def run(env, policy, cmd: Command, seed: int, max_steps: int, paraphrase: bool, num_distractors: int,
-        object_poses=None):
-    opts = cmd.to_reset_options(num_distractors)
+def _object_positions(task, object_ids) -> dict:
+    return {k: task.manipulation_objects[k].pose.p[0].cpu().numpy().copy() for k in object_ids}
+
+
+def run(env, policy, cmd: Command, seed: int, args, object_poses=None) -> dict:
+    """Tek bölüm. `object_poses` verilirse sahne birebir o nesne ve pozlarla kurulur."""
+    options = cmd.to_reset_options(args.num_distractors)
     if object_poses is not None:
-        opts["object_poses"] = object_poses
-        opts["distractor_objects"] = [k for k in object_poses if k not in (cmd.manipulated_object, cmd.reference_object)]
-    obs, _ = env.reset(seed=seed, options=opts)
-    u = env.unwrapped
-    start = {k: u.manipulation_objects[k].pose.p[0].cpu().numpy().copy()
-             for k in [u.manipulated_object_id, u.reference_object_id] + u.distractor_object_ids}
-    instruction = to_english_instruction(cmd, seed=seed if paraphrase else None)
+        options["object_poses"] = object_poses
+        options["distractor_objects"] = [
+            k for k in object_poses if k not in (cmd.manipulated_object, cmd.reference_object)
+        ]
+    obs, _ = env.reset(seed=seed, options=options)
+    task = env.unwrapped
+    object_ids = [task.manipulated_object_id, task.reference_object_id] + task.distractor_object_ids
+    start = _object_positions(task, object_ids)
+    instruction = to_english_instruction(cmd, seed=seed if args.paraphrase else None)
     policy.reset(env, instruction, cmd)
     success, steps = False, 0
-    for steps in range(1, max_steps + 1):
+    for steps in range(1, args.max_steps + 1):
         obs, _, _, truncated, info = env.step(policy.act(obs, env))
         if info["success"].item():
             success = True
             break
         if bool(truncated.item() if hasattr(truncated, "item") else truncated):
             break
-    end = {k: u.manipulation_objects[k].pose.p[0].cpu().numpy().copy() for k in start}
+    end = _object_positions(task, start)
     moved = {k: float(np.linalg.norm(end[k][:2] - start[k][:2])) for k in start}
     return {"command": cmd.key, "instruction": instruction, "seed": seed, "success": success,
             "steps": steps, "moved": moved, "end": {k: v.tolist() for k, v in end.items()}}
 
 
-def rate(xs):
-    return f"{sum(xs)}/{len(xs)} (%{100 * sum(xs) / max(len(xs), 1):.0f})"
+def run_commands(env, policy, commands, first_seed: int, label: str, args) -> list:
+    results = []
+    for i, cmd in enumerate(commands):
+        result = run(env, policy, cmd, first_seed + i, args)
+        results.append(result)
+        print(f"[{label} {i + 1}/{len(commands)}] {'✅' if result['success'] else '❌'} {result['instruction']}",
+              flush=True)
+    return results
 
 
 # ---------------------------------------------------------------------------
@@ -199,34 +216,112 @@ def rate(xs):
 # ---------------------------------------------------------------------------
 
 
+def _target_is_usable(task, poses: dict, reference: str, relation: str) -> bool:
+    """Komutun hedefi çalışma alanında mı ve (TOP dışında) başka bir nesneye çok yakın değil mi?"""
+    reference_xy = np.array(poses[reference][:2])
+    target = compute_relational_target_position(np.r_[reference_xy, 0.0], relation, delta=task.relational_delta)[:2]
+    x_min, x_max = task.workspace_x_bounds
+    y_min, y_max = task.workspace_y_bounds
+    if not (x_min <= target[0] <= x_max and y_min <= target[1] <= y_max):
+        return False
+    if relation == "TOP":
+        return True
+    return not any(np.linalg.norm(np.array(poses[other][:2]) - target) < task.min_pairwise_distance
+                   for other in poses if other != reference)
+
+
 def language_variants(env, base: Command, poses: dict, k: int, rng) -> list:
     """Aynı 4 nesneyle, hedefi geçerli ve boş olan farklı komutlar (manipüle nesnesi farklı olanlar öncelikli)."""
-    ids = list(poses)
-    u = env.unwrapped
-    cands = []
-    for m in ids:
-        for r in ids:
-            for rel in RELATIONS:
-                if (m, r, rel) == (base.manipulated_object, base.reference_object, base.relation):
-                    continue
-                if not is_valid_command(m, r, rel):
-                    continue
-                ref = np.array(poses[r][:2])
-                tgt = compute_relational_target_position(np.r_[ref, 0.0], rel, delta=u.relational_delta)[:2]
-                x0, x1 = u.workspace_x_bounds
-                y0, y1 = u.workspace_y_bounds
-                if not (x0 <= tgt[0] <= x1 and y0 <= tgt[1] <= y1):
-                    continue
-                if rel != "TOP" and any(np.linalg.norm(np.array(poses[o][:2]) - tgt) < u.min_pairwise_distance
-                                        for o in ids if o != r):
-                    continue
-                cands.append(Command(m, r, rel))
-    rng.shuffle(cands)
-    cands.sort(key=lambda c: c.manipulated_object == base.manipulated_object)  # farklı nesne önce
-    return cands[:k]
+    base_ids = (base.manipulated_object, base.reference_object, base.relation)
+    candidates = [
+        Command(*ids) for ids in itertools.product(poses, poses, RELATIONS)
+        if ids != base_ids and is_valid_command(*ids) and _target_is_usable(env.unwrapped, poses, ids[1], ids[2])
+    ]
+    rng.shuffle(candidates)
+    candidates.sort(key=lambda c: c.manipulated_object == base.manipulated_object)  # farklı nesne önce
+    return candidates[:k]
 
 
-def main(argv=None):
+def _object_is_at_target_of(cmd: Command, end: dict, delta: float) -> bool:
+    """Bölüm sonundaki konumlar `cmd` komutunun hedefini sağlıyor mu?"""
+    target = compute_relational_target_position(np.array(end[cmd.reference_object]), cmd.relation, delta=delta)
+    position = np.array(end[cmd.manipulated_object])
+    return bool(np.linalg.norm(position[:2] - target[:2]) < SUCCESS_XY_TOLERANCE
+                and abs(position[2] - target[2]) < SUCCESS_Z_TOLERANCE)
+
+
+def run_language_scenes(env, policy, args) -> list:
+    """Aynı sahneyi farklı komutlarla çalıştırır; her koşuya dil izleme ölçütlerini ekler."""
+    rng = np.random.default_rng(args.seed)
+    scenes = []
+    # Alternatif komutu olmayan sahneler atlandığı için gerekenden fazla aday üretilir
+    base_commands = BalancedCommandQueue(seed=args.seed + 7).take(max(args.language_scenes * 3, 1))
+    for i, base in enumerate(base_commands):
+        if len(scenes) >= args.language_scenes:
+            break
+        seed = args.seed + LANGUAGE_SEED_OFFSET + i
+        env.reset(seed=seed, options=base.to_reset_options(args.num_distractors))
+        poses = env.unwrapped.get_active_object_poses()
+        variants = language_variants(env, base, poses, args.variants, rng)
+        if not variants:
+            continue
+        commands = [base] + variants
+        runs = []
+        for cmd in commands:
+            result = run(env, policy, cmd, seed, args, object_poses=poses)
+            most_moved = max(result["moved"], key=result["moved"].get)
+            result["moved_correct_object"] = (
+                most_moved == cmd.manipulated_object and result["moved"][most_moved] > MOVED_THRESHOLD_M
+            )
+            # Başka bir komutun hedefine koymak, politikanın dili yok saydığının işaretidir
+            result["placed_for_other_command"] = not result["success"] and any(
+                _object_is_at_target_of(other, result["end"], env.unwrapped.relational_delta)
+                for other in commands if other.key != cmd.key
+            )
+            runs.append(result)
+            print(f"[dil sahne {len(scenes) + 1}] {'✅' if result['success'] else '❌'} "
+                  f"doğru nesne={'evet' if result['moved_correct_object'] else 'hayır'} {result['instruction']}",
+                  flush=True)
+        scenes.append({"seed": seed, "poses": poses, "runs": runs})
+    return scenes
+
+
+# ---------------------------------------------------------------------------
+# Rapor
+# ---------------------------------------------------------------------------
+
+
+def rate(outcomes) -> str:
+    return f"{sum(outcomes)}/{len(outcomes)} (%{100 * sum(outcomes) / max(len(outcomes), 1):.0f})"
+
+
+def _success_by(results, group_of) -> dict:
+    groups = defaultdict(list)
+    for result in results:
+        groups[group_of(Command.from_key(result["command"]))].append(result["success"])
+    return {group: rate(outcomes) for group, outcomes in sorted(groups.items())}
+
+
+def summarize(results: dict, policy_name: str) -> dict:
+    train, heldout = results["train"], results["heldout"]
+    language_runs = [run_result for scene in results["language"] for run_result in scene["runs"]]
+    return {
+        "policy": policy_name,
+        "train_success": rate([r["success"] for r in train]),
+        "train_by_manipulated_object": _success_by(train, lambda c: c.manipulated_object),
+        "train_by_reference_object": _success_by(train, lambda c: c.reference_object),
+        "train_by_relation": _success_by(train, lambda c: c.relation),
+        "train_by_shape": _success_by(train, lambda c: c.manipulated_object.split("_", 1)[1]),
+        "heldout_success": rate([r["success"] for r in heldout]),
+        "heldout_by_relation": _success_by(heldout, lambda c: c.relation),
+        "language_scenes": len(results["language"]),
+        "language_success": rate([r["success"] for r in language_runs]),
+        "language_correct_object_moved": rate([r["moved_correct_object"] for r in language_runs]),
+        "language_placed_for_other_command": rate([r["placed_for_other_command"] for r in language_runs]),
+    }
+
+
+def parse_args(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--checkpoint", default=None, help="pretrained_model klasörü ya da 'latest'")
     ap.add_argument("--policy", choices=["lerobot", "scripted"], default="lerobot")
@@ -243,104 +338,46 @@ def main(argv=None):
     ap.add_argument("--seed", type=int, default=12345, help="değerlendirme tohumu (kayıt tohumlarından farklı)")
     ap.add_argument("--out", default=None, help="JSON rapor yolu (varsayılan: eval_results/<adım>_<zaman>.json)")
     args = ap.parse_args(argv)
+    if args.policy == "lerobot" and not args.checkpoint:
+        ap.error("--checkpoint gerekli (ya da duman testi için --policy scripted)")
+    return args
 
-    if args.policy == "lerobot":
-        if not args.checkpoint:
-            ap.error("--checkpoint gerekli (ya da duman testi için --policy scripted)")
-        ckpt = os.path.realpath(os.path.expanduser(latest_checkpoint() if args.checkpoint == "latest" else args.checkpoint))
-        rename = dict(r.split("=", 1) for r in args.rename)
-        policy = LeRobotPolicy(ckpt, args.device, rename)
-        tag = os.path.basename(os.path.dirname(ckpt))
-    else:
-        policy = ScriptedOraclePolicy()
-        tag = "scripted_oracle"
 
+def load_policy(args):
+    """(politika, rapor adı)"""
+    if args.policy == "scripted":
+        return ScriptedOraclePolicy(), "scripted_oracle"
+    checkpoint = latest_checkpoint() if args.checkpoint == "latest" else args.checkpoint
+    checkpoint = os.path.realpath(os.path.expanduser(checkpoint))
+    rename = dict(r.split("=", 1) for r in args.rename)
+    return LeRobotPolicy(checkpoint, args.device, rename), os.path.basename(os.path.dirname(checkpoint))
+
+
+def main(argv=None):
+    args = parse_args(argv)
+    policy, policy_name = load_policy(args)
     env = make_env(args.max_steps)
-    rng = np.random.default_rng(args.seed)
-    results = {"train": [], "heldout": [], "language": []}
-    t0 = time.time()
+    started = time.time()
 
-    # 1. Eğitim komutları (dengeli örneklem, held-out hariç)
-    q = BalancedCommandQueue(seed=args.seed)
-    for i, cmd in enumerate(q.take(args.episodes)):
-        r = run(env, policy, cmd, args.seed + i, args.max_steps, args.paraphrase, args.num_distractors)
-        results["train"].append(r)
-        print(f"[eğitim {i + 1}/{args.episodes}] {'✅' if r['success'] else '❌'} {r['instruction']}", flush=True)
-
-    # 2. Held-out
-    held = load_heldout()
-    for i in range(args.heldout_episodes):
-        cmd = held[i % len(held)]
-        r = run(env, policy, cmd, args.seed + 100_000 + i, args.max_steps, args.paraphrase, args.num_distractors)
-        results["heldout"].append(r)
-        print(f"[held-out {i + 1}/{args.heldout_episodes}] {'✅' if r['success'] else '❌'} {r['instruction']}", flush=True)
-
-    # 3. Dil duyarlılığı: aynı sahne, farklı komutlar
-    pool = BalancedCommandQueue(seed=args.seed + 7).take(max(args.language_scenes * 3, 1))
-    scenes_done = 0
-    for j, base in enumerate(pool):
-        if scenes_done >= args.language_scenes:
-            break
-        seed = args.seed + 200_000 + j
-        env.reset(seed=seed, options=base.to_reset_options(args.num_distractors))
-        poses = env.unwrapped.get_active_object_poses()
-        variants = language_variants(env, base, poses, args.variants, rng)
-        if not variants:
-            continue
-        scene = {"seed": seed, "poses": poses, "runs": []}
-        for cmd in [base] + variants:
-            r = run(env, policy, cmd, seed, args.max_steps, args.paraphrase, args.num_distractors, object_poses=poses)
-            # Hangi nesne en çok hareket etti? Doğru nesne mi?
-            mover = max(r["moved"], key=r["moved"].get)
-            r["moved_correct_object"] = mover == cmd.manipulated_object and r["moved"][mover] > 0.02
-            # Diğer komutlardan birinin hedefine mi koydu? (dili yok sayma işareti)
-            wrong = False
-            for other in [base] + variants:
-                if other.key == cmd.key or r["success"]:
-                    continue
-                ref_end = np.array(r["end"][other.reference_object])
-                tgt = compute_relational_target_position(ref_end, other.relation, delta=env.unwrapped.relational_delta)
-                obj_end = np.array(r["end"][other.manipulated_object])
-                if np.linalg.norm(obj_end[:2] - tgt[:2]) < SUCCESS_XY_TOLERANCE and abs(obj_end[2] - tgt[2]) < SUCCESS_Z_TOLERANCE:
-                    wrong = True
-            r["placed_for_other_command"] = wrong
-            scene["runs"].append(r)
-            print(f"[dil sahne {scenes_done + 1}] {'✅' if r['success'] else '❌'} "
-                  f"doğru nesne={'evet' if r['moved_correct_object'] else 'hayır'} {r['instruction']}", flush=True)
-        results["language"].append(scene)
-        scenes_done += 1
+    train_commands = BalancedCommandQueue(seed=args.seed).take(args.episodes)
+    all_heldout = load_heldout()
+    heldout_commands = [all_heldout[i % len(all_heldout)] for i in range(args.heldout_episodes)]
+    results = {
+        "train": run_commands(env, policy, train_commands, args.seed, "eğitim", args),
+        "heldout": run_commands(env, policy, heldout_commands, args.seed + HELDOUT_SEED_OFFSET, "held-out", args),
+        "language": run_language_scenes(env, policy, args),
+    }
     env.close()
 
-    # ---------------- Rapor ----------------
-    def by(rows, f):
-        d = defaultdict(list)
-        for r in rows:
-            d[f(Command.from_key(r["command"]))].append(r["success"])
-        return {k: rate(v) for k, v in sorted(d.items())}
-
-    tr, ho = results["train"], results["heldout"]
-    lang_runs = [r for s in results["language"] for r in s["runs"]]
-    summary = {
-        "policy": tag,
-        "train_success": rate([r["success"] for r in tr]),
-        "train_by_manipulated_object": by(tr, lambda c: c.manipulated_object),
-        "train_by_reference_object": by(tr, lambda c: c.reference_object),
-        "train_by_relation": by(tr, lambda c: c.relation),
-        "train_by_shape": by(tr, lambda c: c.manipulated_object.split("_", 1)[1]),
-        "heldout_success": rate([r["success"] for r in ho]),
-        "heldout_by_relation": by(ho, lambda c: c.relation),
-        "language_scenes": len(results["language"]),
-        "language_success": rate([r["success"] for r in lang_runs]),
-        "language_correct_object_moved": rate([r["moved_correct_object"] for r in lang_runs]),
-        "language_placed_for_other_command": rate([r["placed_for_other_command"] for r in lang_runs]),
-        "elapsed_s": round(time.time() - t0, 1),
-    }
+    summary = summarize(results, policy_name)
+    summary["elapsed_s"] = round(time.time() - started, 1)
     if hasattr(policy, "stats"):
         summary["policy_stats"] = policy.stats()
     print("\n===== ÖZET =====")
     for k, v in summary.items():
         print(f"{k}: {v}")
-    out = Path(args.out) if args.out else Path("eval_results") / f"{tag}_{time.strftime('%Y%m%d_%H%M%S')}.json"
+    default_out = Path("eval_results") / f"{policy_name}_{time.strftime('%Y%m%d_%H%M%S')}.json"
+    out = Path(args.out) if args.out else default_out
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps({"summary": summary, "results": results}, indent=1, ensure_ascii=False, default=float),
                    encoding="utf-8")

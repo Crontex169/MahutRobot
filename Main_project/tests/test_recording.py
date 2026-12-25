@@ -109,19 +109,11 @@ class TestWriter(unittest.TestCase):
             self.assertNotIn("rmtree(", p.read_text(encoding="utf-8"), p)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class TestGoalOverlay(unittest.TestCase):
     """Hedef bölge işareti yalnızca ekrana çizilir; kaydedilen gözlem değişmez."""
 
     def test_overlay_projects_and_leaves_obs_clean(self):
-        import os
-
         os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
-        import numpy as np
-
         from mahut_kol.recording.session import make_env
         from mahut_kol.recording.ui import PygameUI, goal_overlay, goal_region_world
 
@@ -145,3 +137,7 @@ class TestGoalOverlay(unittest.TestCase):
         for c in before:
             self.assertTrue(bool((obs["sensor_data"][c]["rgb"] == before[c]).all()))
         env.close()
+
+
+if __name__ == "__main__":
+    unittest.main()

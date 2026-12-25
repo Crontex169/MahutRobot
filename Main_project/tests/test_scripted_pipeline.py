@@ -20,9 +20,6 @@ from mahut_kol.recording import SIDECAR_NAME, read_sidecar
 from mahut_kol.recording.session import make_env
 
 
-
-
-
 class ScriptedPolicyActionSource:
     """Kayıt betiğine telefon yerine takılan sahte cihaz: scripted politikayı oynatır."""
 
@@ -60,7 +57,7 @@ class TestScriptedPolicy(unittest.TestCase):
     def tearDownClass(cls):
         cls.env.close()
 
-    def _run(self, cmd, seed):
+    def _succeeds(self, cmd, seed):
         self.env.reset(seed=seed, options=cmd.to_reset_options(2))
         u = self.env.unwrapped
         pol = MultiShapeScriptedPolicy(u)
@@ -72,15 +69,17 @@ class TestScriptedPolicy(unittest.TestCase):
                 return True
         return False
 
-    def test_each_shape_and_top(self):
-        cases = [
-            (Command("red_cube", "green_cylinder", "RIGHT"), 1),
-            (Command("blue_cylinder", "red_cube", "FRONT"), 2),
-            (Command("green_triangular_prism", "blue_cube", "LEFT"), 3),
-            (Command("red_cylinder", "blue_cube", "TOP"), 4),
-        ]
-        for cmd, seed in cases:
-            self.assertTrue(self._run(cmd, seed), cmd.key)
+    def test_cube(self):
+        self.assertTrue(self._succeeds(Command("red_cube", "green_cylinder", "RIGHT"), 1))
+
+    def test_cylinder(self):
+        self.assertTrue(self._succeeds(Command("blue_cylinder", "red_cube", "FRONT"), 2))
+
+    def test_prism(self):
+        self.assertTrue(self._succeeds(Command("green_triangular_prism", "blue_cube", "LEFT"), 3))
+
+    def test_top(self):
+        self.assertTrue(self._succeeds(Command("red_cylinder", "blue_cube", "TOP"), 4))
 
     def test_fixed_scene_object_poses(self):
         env = self.env

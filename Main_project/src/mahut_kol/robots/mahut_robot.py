@@ -13,7 +13,6 @@ MahutRobot: yeni MahutKol (5-DOF + tek servolu paralel kıskaç) için ManiSkill
   Robot qpos (7): [joint0..4, finger_left, finger_right (m)]. Dönüşüm: robot_state().
 """
 
-import os
 from dataclasses import dataclass
 from typing import Dict, List
 
@@ -31,9 +30,7 @@ from mani_skill.agents.registration import register_agent
 from mani_skill.utils.structs.actor import Actor
 from gymnasium import spaces
 
-_DEFAULT_URDF_PATH = os.path.abspath(
-    os.path.join(os.path.dirname(os.path.abspath(__file__)), "../assets/urdf/mahut_kol.urdf")
-)
+from mahut_kol.robots.kinematics import _DEFAULT_URDF, ARM_JOINTS, TCP_LINK
 
 ARM_DOF = 5
 GRIPPER_OPEN = 0.0                        # rad
@@ -48,7 +45,7 @@ ARM_LIMIT = 1.5708                        # FT5330M ±90°
 ARM_STALL_TORQUE = 3.43                   # Nm (35 kg·cm @ 7.4 V)
 ARM_MAX_VEL = 5.45                        # rad/s (0.192 s/60° @ 7.4 V)
 ACTION_DIM = ARM_DOF + 1
-STATE_NAMES = ["joint0", "joint1", "joint2", "joint3", "joint4", "gripper"]
+STATE_NAMES = [*ARM_JOINTS, "gripper"]
 
 
 def _interp(x, xp, fp):
@@ -114,7 +111,7 @@ class ServoArmControllerConfig(PDJointPosControllerConfig):
 @register_agent()
 class MahutRobot(BaseAgent):
     uid = "mahut_kol"
-    urdf_path = _DEFAULT_URDF_PATH
+    urdf_path = _DEFAULT_URDF
     disable_self_collisions: bool = True
 
     urdf_config = dict(
@@ -129,9 +126,9 @@ class MahutRobot(BaseAgent):
         zero=Keyframe(qpos=np.zeros(7, dtype=np.float32), pose=sapien.Pose(p=[0, 0, 0])),
     )
 
-    arm_joint_names: List[str] = ["joint0", "joint1", "joint2", "joint3", "joint4"]
+    arm_joint_names: List[str] = list(ARM_JOINTS)
     gripper_joint_names: List[str] = ["finger_left", "finger_right"]
-    ee_link_name: str = "link_gripper_center"
+    ee_link_name: str = TCP_LINK
 
     # Kol: FT5330M stall tork sınırı + hız sınırı (ServoArmController); yüksek kazanç gerçek servonun
     # sert konum döngüsünü taklit eder; yerçekimi açık (bkz. _controller_configs). Parmak: parmak başına 10 N

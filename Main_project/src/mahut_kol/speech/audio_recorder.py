@@ -40,7 +40,7 @@ _ensure_portaudio_loaded()
 
 try:
     import sounddevice as sd
-except Exception as e:
+except Exception:
     sd = None  # type: ignore
 
 import numpy as np
@@ -70,9 +70,7 @@ class AudioRecorder:
         """
         NumPy float32 veya int16 ses dizisini 16-bit PCM WAV dosyası olarak kaydeder.
         """
-        # [-1.0, 1.0] float32 veriyi 16-bit PCM int16'ya dönüştür
         if audio_data.dtype in (np.float32, np.float64):
-            # Kırpma (clipping) ve int16 ölçekleme
             clipped = np.clip(audio_data, -1.0, 1.0)
             int_data = (clipped * 32767.0).astype(np.int16)
         else:
@@ -101,8 +99,6 @@ class AudioRecorder:
         recorded_chunks: List[np.ndarray] = []
 
         def audio_callback(indata, frames, time_info, status):
-            if status:
-                pass
             recorded_chunks.append(indata.copy())
 
         stream = sd.InputStream(
@@ -114,8 +110,7 @@ class AudioRecorder:
         )
 
         with stream:
-            # Arka planda kullanıcı ikinci kez Enter'a basana kadar bekle
-            input()
+            input()  # ses, ikinci Enter'a kadar arka planda birikir
 
         print("⏹️  Kayıt durduruldu.")
         if not recorded_chunks:
@@ -175,7 +170,6 @@ class AudioRecorder:
         print(f"\n🎧 {prompt_msg}")
         chunks_per_second = self.sample_rate / self.chunk_size
         silence_chunks_limit = int(silence_duration * chunks_per_second)
-        max_total_chunks = int(max_duration * chunks_per_second)
 
         state = self.create_vad_state(
             energy_threshold=energy_threshold,

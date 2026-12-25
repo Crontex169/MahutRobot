@@ -12,12 +12,20 @@ from typing import Any, Dict, List, Optional, Set
 
 import numpy as np
 
-from mahut_kol.envs.multi_shape_task import SUCCESS_XY_TOLERANCE
-
+from mahut_kol.envs.multi_shape_task import (
+    CAMERA_HEIGHT,
+    CAMERA_WIDTH,
+    FRONT_CAMERA_NAME,
+    SUCCESS_XY_TOLERANCE,
+    WRIST_CAMERA_NAME,
+)
 
 # ---------------------------------------------------------------------------
 # Hedef bölge işareti (yalnızca operatör ekranı)
 # ---------------------------------------------------------------------------
+
+CAMERAS = (FRONT_CAMERA_NAME, WRIST_CAMERA_NAME)  # pencerede soldan sağa
+TEXT_AREA_HEIGHT = 90  # görüntülerin altındaki talimat/durum alanı (piksel)
 
 Overlay = Dict[str, List[np.ndarray]]  # kamera adı -> [poligon (N, 2) piksel, merkez (1, 2) piksel]
 
@@ -27,16 +35,17 @@ def goal_region_world(env, n: int = 32) -> Optional[np.ndarray]:
     Kabul bölgesinin dünya noktaları (n, 3): hedefin oturma yüzeyinde (masa ya da TOP'ta
     referansın üstü), yarıçapı SUCCESS_XY_TOLERANCE olan daire. Son satır merkezdir.
     """
-    u = env.unwrapped
+    task = env.unwrapped
     try:
-        tgt = u.get_relational_target_position()[0].cpu().numpy().astype(np.float64)
+        target = task.get_relational_target_position()[0].cpu().numpy().astype(np.float64)
     except Exception:
         return None
-    z = tgt[2] - float(getattr(u, "object_height", 0.0)) / 2.0 + 0.001
-    a = np.linspace(0, 2 * np.pi, n, endpoint=False)
-    ring = np.stack([tgt[0] + SUCCESS_XY_TOLERANCE * np.cos(a), tgt[1] + SUCCESS_XY_TOLERANCE * np.sin(a),
-                     np.full(n, z)], axis=1)
-    return np.vstack([ring, [tgt[0], tgt[1], z]])
+    surface_z = target[2] - float(getattr(task, "object_height", 0.0)) / 2.0 + 0.001
+    angles = np.linspace(0, 2 * np.pi, n, endpoint=False)
+    ring = np.stack([target[0] + SUCCESS_XY_TOLERANCE * np.cos(angles),
+                     target[1] + SUCCESS_XY_TOLERANCE * np.sin(angles),
+                     np.full(n, surface_z)], axis=1)
+    return np.vstack([ring, [target[0], target[1], surface_z]])
 
 
 def project_points(params: Dict[str, Any], pts: np.ndarray) -> Optional[np.ndarray]:
@@ -46,15 +55,15 @@ def project_points(params: Dict[str, Any], pts: np.ndarray) -> Optional[np.ndarr
         x = x.cpu().numpy() if hasattr(x, "cpu") else np.asarray(x)
         return x[0] if x.ndim == 3 else x
 
-    E, K = _np(params["extrinsic_cv"]), _np(params["intrinsic_cv"])
-    pc = (E[:, :3] @ pts.T + E[:, 3:4]).T
-    if np.any(pc[:, 2] <= 1e-4):
+    extrinsic, intrinsic = _np(params["extrinsic_cv"]), _np(params["intrinsic_cv"])
+    pts_cam = (extrinsic[:, :3] @ pts.T + extrinsic[:, 3:4]).T
+    if np.any(pts_cam[:, 2] <= 1e-4):
         return None
-    uv = (K @ pc.T).T
+    uv = (intrinsic @ pts_cam.T).T
     return uv[:, :2] / uv[:, 2:3]
 
 
-def goal_overlay(env, cameras=("front", "wrist")) -> Overlay:
+def goal_overlay(env, cameras=CAMERAS) -> Overlay:
     """
     Hedef bölgenin kamera görüntülerindeki pikselleri. Bu işaret SAHNEYE EKLENMEZ, yalnızca
     pygame penceresine çizilir: kaydedilen gözlemler işaretsiz kalır (aksi halde politika
@@ -116,8 +125,8 @@ class PygameUI:
         self.pg = pygame
         pygame.init()
         self.scale = scale
-        self.W, self.H = 224 * scale * 2, 224 * scale + 90
-        self.screen = pygame.display.set_mode((self.W, self.H))
+        window_size = (CAMERA_WIDTH * scale * 2, CAMERA_HEIGHT * scale + TEXT_AREA_HEIGHT)
+        self.screen = pygame.display.set_mode(window_size)
         pygame.display.set_caption("MahutKol VLA kayıt")
         self.font = pygame.font.SysFont("dejavusans", 20)
         self.small = pygame.font.SysFont("dejavusans", 16)
@@ -146,8 +155,8 @@ class PygameUI:
     def update(self, obs, status: str, success: bool, overlay: Optional[Overlay] = None) -> Set[str]:
         pg = self.pg
         self.screen.fill((20, 20, 24))
-        side = 224 * self.scale
-        for i, cam in enumerate(("front", "wrist")):
+        side = CAMERA_WIDTH * self.scale
+        for i, cam in enumerate(CAMERAS):
             img = obs["sensor_data"][cam]["rgb"][0].cpu().numpy()
             surf = pg.surfarray.make_surface(np.transpose(img, (1, 0, 2)))
             surf = pg.transform.scale(surf, (side, side))
@@ -155,12 +164,12 @@ class PygameUI:
                 self._draw_goal(surf, overlay[cam], img.shape[1], img.shape[0], success)
             self.screen.blit(surf, (i * side, 0))
             self._draw_control_label(cam, i * side, side)
-        y0 = 224 * self.scale + 8
-        col = (80, 230, 120) if success else (235, 235, 235)
-        self.screen.blit(self.font.render(self.instruction, True, col), (10, y0))
-        self.screen.blit(self.small.render(status, True, (170, 170, 190)), (10, y0 + 32))
+        text_y = CAMERA_HEIGHT * self.scale + 8
+        text_color = (80, 230, 120) if success else (235, 235, 235)
+        self.screen.blit(self.font.render(self.instruction, True, text_color), (10, text_y))
+        self.screen.blit(self.small.render(status, True, (170, 170, 190)), (10, text_y + 32))
         hint = "BAŞARILI - Enter: kaydet, R: at" if success else "R: at ve yeniden dene   Q: çık"
-        self.screen.blit(self.small.render(hint, True, col), (10, y0 + 56))
+        self.screen.blit(self.small.render(hint, True, text_color), (10, text_y + 56))
         pg.display.flip()
         return self._events()
 

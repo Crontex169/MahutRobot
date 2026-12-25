@@ -17,10 +17,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import time
 from collections import Counter
 from pathlib import Path
-
 
 from mahut_kol.commands import BalancedCommandQueue, load_heldout, to_english_instruction
 from mahut_kol.envs.multi_shape_task import DEFAULT_MAX_EPISODE_STEPS, DEFAULT_NUM_DISTRACTORS
@@ -29,7 +29,8 @@ from mahut_kol.recording import DEFAULT_REPO_ID, DEFAULT_ROOT, FPS, VLADatasetWr
 from mahut_kol.recording.session import make_env, run_episode
 
 QUEUE_STATE_SCRIPTED = "command_queue_state_scripted.json"
-REPORT_NAME = "scripted_generation_report.json"
+REPORT_NAME = "scripted_generation_report.jsonl"
+LIFTED_OBJECT_Z = 0.04  # nesne merkezi bunun üstündeyse masadan kalkmış sayılır (m)
 
 
 def classify_failure(policy, res, probes) -> str:
@@ -66,26 +67,72 @@ def parse_args(argv=None):
     return ap.parse_args(argv)
 
 
+def make_grasp_probe(task, policy):
+    """
+    Nesnenin kaldırma sonunda ve bırakmadan önce hâlâ tutulup tutulmadığını ölçer.
+    Döner: (adım adım dolan sonuç sözlüğü, run_episode için step_cb).
+    """
+    probes = {}
+    lift_end, place_start = policy.phase_end("lift"), policy.phase_end("transport")
+
+    def probe(step, info):
+        object_z = float(task.get_manipulated_object().pose.p[0, 2])
+        grasped = bool(info["is_grasped"].item()) and object_z > LIFTED_OBJECT_Z
+        if step == lift_end:
+            probes["grasped_after_lift"] = grasped
+        if step == place_start:
+            probes["grasped_before_place"] = grasped
+
+    return probes, probe
+
+
+def build_report(attempts: int, saved: int, reasons: Counter, tried: Counter, succeeded: Counter,
+                 dataset_episodes: int) -> dict:
+    """`tried` / `succeeded`: (şekil, yön) başına deneme ve başarı sayısı."""
+    return {
+        "attempts": attempts,
+        "saved": saved,
+        "success_rate": round(saved / max(attempts, 1), 4),
+        "failure_reasons": {k: v for k, v in reasons.items() if k != "success"},
+        "success_by_shape_relation": {
+            f"{shape}|{relation}": f"{succeeded[(shape, relation)]}/{n}"
+            for (shape, relation), n in sorted(tried.items())
+        },
+        "dataset_episodes": dataset_episodes,
+        "finished_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+    }
+
+
+def print_report(report: dict, root: Path) -> None:
+    attempts, saved = report["attempts"], report["saved"]
+    print("\n📊 Scripted üretim raporu")
+    print(f"   deneme {attempts}, kaydedilen {saved}, başarı oranı %{100 * (saved / max(attempts, 1)):.1f}")
+    for reason, count in sorted(report["failure_reasons"].items(), key=lambda kv: -kv[1]):
+        print(f"   ❌ {reason}: {count}")
+    print(f"   şekil|yön başarı: {report['success_by_shape_relation']}")
+    print(f"   veri kümesi: {report['dataset_episodes']} bölüm -> {root}")
+
+
 def main(argv=None):
     args = parse_args(argv)
     root = Path(args.root).expanduser()
     heldout = load_heldout()
     heldout_keys = {c.key for c in heldout}
-    qpath = Path(args.queue_state) if args.queue_state else root / QUEUE_STATE_SCRIPTED
+    queue_path = Path(args.queue_state) if args.queue_state else root / QUEUE_STATE_SCRIPTED
 
     writer = VLADatasetWriter(root, args.repo_id)
     root.mkdir(parents=True, exist_ok=True)
-    queue = BalancedCommandQueue(qpath, seed=args.seed, include_heldout=args.include_heldout, heldout=heldout)
+    queue = BalancedCommandQueue(queue_path, seed=args.seed, include_heldout=args.include_heldout, heldout=heldout)
     print(f"📁 {root} ({'yeni' if writer.created else 'devam'}: {writer.num_episodes} bölüm) | "
           f"kuyruk: {queue.n_committed} kayıt, {queue.n_failures} başarısız deneme")
 
     env = make_env(args.max_steps, render_backend=args.render_backend)
-    u = env.unwrapped
+    task = env.unwrapped
     reasons: Counter = Counter()
-    per_shape_rel: Counter = Counter()
-    per_shape_rel_ok: Counter = Counter()
+    tried: Counter = Counter()
+    succeeded: Counter = Counter()
     saved = attempts = 0
-    t_start = time.time()
+    started = time.time()
     max_attempts = int(args.num_episodes * args.max_attempts_factor) + 10
     try:
         while saved < args.num_episodes and attempts < max_attempts:
@@ -94,26 +141,16 @@ def main(argv=None):
             attempts += 1
             obs, _ = env.reset(seed=seed, options=cmd.to_reset_options(args.num_distractors))
             instruction = to_english_instruction(cmd, seed=None if args.no_paraphrase else seed)
-            policy = MultiShapeScriptedPolicy(u)
-            policy.reset(u.agent.robot.get_qpos()[0].cpu().numpy())
-            key = (cmd.manipulated_object.split("_", 1)[1], cmd.relation)
-            per_shape_rel[key] += 1
+            policy = MultiShapeScriptedPolicy(task)
+            policy.reset(task.agent.robot.get_qpos()[0].cpu().numpy())
+            shape_relation = (cmd.manipulated_object.split("_", 1)[1], cmd.relation)
+            tried[shape_relation] += 1
             if policy.plan_error:
                 reasons[policy.plan_error] += 1
                 queue.report_failure(cmd)
                 continue
 
-            probes = {}
-            lift_end, place_start = policy.phase_end("lift"), policy.phase_end("transport")
-
-            def probe(step, info, _p=probes, _le=lift_end, _ps=place_start):
-                obj_z = float(u.get_manipulated_object().pose.p[0, 2])
-                grasped = bool(info["is_grasped"].item()) and obj_z > 0.04
-                if step == _le:
-                    _p["grasped_after_lift"] = grasped
-                if step == _ps:
-                    _p["grasped_before_place"] = grasped
-
+            probes, probe = make_grasp_probe(task, policy)
             res = run_episode(
                 env, obs,
                 act_fn=policy.act,
@@ -130,17 +167,17 @@ def main(argv=None):
                 episode_meta(
                     cmd, instruction, seed, source="scripted", heldout=cmd.key in heldout_keys,
                     success=True, duration_s=res.steps / FPS, steps=res.steps, fps=FPS,
-                    grasp_tilt_deg=round(float(policy.tilt * 180 / 3.141592653589793), 1),
+                    grasp_tilt_deg=round(float(policy.tilt * 180 / math.pi), 1),
                 ),
             )
             queue.commit(cmd)
             reasons["success"] += 1
-            per_shape_rel_ok[key] += 1
+            succeeded[shape_relation] += 1
             saved += 1
             if saved % 10 == 0 or saved == args.num_episodes:
-                el = time.time() - t_start
+                elapsed = time.time() - started
                 print(f"  {saved}/{args.num_episodes} kaydedildi | deneme {attempts} | "
-                      f"başarı %{100 * saved / attempts:.0f} | {el / saved:.1f} s/bölüm | son: bölüm {ep}",
+                      f"başarı %{100 * saved / attempts:.0f} | {elapsed / saved:.1f} s/bölüm | son: bölüm {ep}",
                       flush=True)
     except KeyboardInterrupt:
         print("\n⛔ Ctrl+C: kayıtlı bölümler ve kuyruk durumu korunuyor.")
@@ -148,27 +185,11 @@ def main(argv=None):
         writer.close()
         env.close()
 
-    rate = saved / max(attempts, 1)
-    report = {
-        "attempts": attempts,
-        "saved": saved,
-        "success_rate": round(rate, 4),
-        "failure_reasons": {k: v for k, v in reasons.items() if k != "success"},
-        "success_by_shape_relation": {
-            f"{s}|{r}": f"{per_shape_rel_ok[(s, r)]}/{n}" for (s, r), n in sorted(per_shape_rel.items())
-        },
-        "dataset_episodes": writer.num_episodes,
-        "finished_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
-    }
+    report = build_report(attempts, saved, reasons, tried, succeeded, writer.num_episodes)
     # Rapor: çalıştırma başına bir satır eklenir (eski raporlar silinmez)
-    with open(root / REPORT_NAME.replace(".json", ".jsonl"), "a", encoding="utf-8") as fh:
+    with open(root / REPORT_NAME, "a", encoding="utf-8") as fh:
         fh.write(json.dumps(report, ensure_ascii=False) + "\n")
-    print("\n📊 Scripted üretim raporu")
-    print(f"   deneme {attempts}, kaydedilen {saved}, başarı oranı %{100 * rate:.1f}")
-    for k, v in sorted(report["failure_reasons"].items(), key=lambda kv: -kv[1]):
-        print(f"   ❌ {k}: {v}")
-    print(f"   şekil|yön başarı: {report['success_by_shape_relation']}")
-    print(f"   veri kümesi: {writer.num_episodes} bölüm -> {root}")
+    print_report(report, root)
 
 
 if __name__ == "__main__":

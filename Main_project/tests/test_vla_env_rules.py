@@ -128,7 +128,6 @@ class TestKinematics(unittest.TestCase):
     def test_arm_heading_matches_ik(self):
         from mahut_kol.envs.multi_shape_task import arm_heading
 
-        K = get_kinematics()
         for x, y in [(0.12, -0.1), (0.2, 0.1), (0.16, -0.02)]:
             q, ok = solve_grasp_ik([x, y, 0.022], np.radians(50))
             self.assertTrue(ok)
@@ -244,7 +243,6 @@ class TestEnvRules(unittest.TestCase):
         self.assertTrue(succ[-1], info)
 
     def test_no_success_when_gripper_closed(self):
-        u = self.env.unwrapped
         self.env.reset(
             seed=6, options=dict(manipulated_object="blue_cube", reference_object="red_cube", relation="RIGHT")
         )

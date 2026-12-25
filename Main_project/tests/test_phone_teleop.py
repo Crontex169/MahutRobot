@@ -197,10 +197,6 @@ class TestPhoneActionSourceInSim(unittest.TestCase):
         self.assertTrue(s.done)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class TestWaitForStart(unittest.TestCase):
     """Bölüm, telefonda ilk debriyaja basılana dek başlamaz (süre bağlanırken dolmasın)."""
 
@@ -353,3 +349,7 @@ class TestFrameDriftWarning(unittest.TestCase):
         src.act(qpos)
         self.assertLess(src.mapper.frame_drift_deg, 5.0)
         self.assertNotIn("YÖN KAYDI", src.status_text())
+
+
+if __name__ == "__main__":
+    unittest.main()

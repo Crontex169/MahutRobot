@@ -59,10 +59,7 @@ def resolve_device_and_compute_type(
         device = device.lower()
 
     if compute_type is None:
-        if device == "cuda":
-            compute_type = "float16"
-        else:
-            compute_type = "int8"
+        compute_type = "float16" if device == "cuda" else "int8"
 
     return device, compute_type
 
@@ -93,12 +90,17 @@ class STTEngine:
         self.initial_prompt = initial_prompt if initial_prompt is not None else DOMAIN_INITIAL_PROMPT
         self.hotwords = hotwords if hotwords is not None else DOMAIN_HOTWORDS
 
-        resolved_device, resolved_compute = resolve_device_and_compute_type(device, compute_type)
-        self.device = resolved_device
-        self.compute_type = resolved_compute
-
+        self.device, self.compute_type = resolve_device_and_compute_type(device, compute_type)
         self.model = self._load_model()
         self.supports_hotwords = _supports_transcribe_kwarg(self.model, "hotwords")
+
+    def _create_model(self) -> WhisperModel:
+        return WhisperModel(
+            self.model_size,
+            device=self.device,
+            compute_type=self.compute_type,
+            cpu_threads=self.cpu_threads,
+        )
 
     def _load_model(self) -> WhisperModel:
         """Faster-Whisper modelini yükler. CUDA arızalanırsa zarifçe CPU int8 moduna geçer."""
@@ -106,26 +108,15 @@ class STTEngine:
             logger.info(
                 f"Faster-Whisper modeli yükleniyor: {self.model_size} ({self.device}, {self.compute_type})"
             )
-            return WhisperModel(
-                self.model_size,
-                device=self.device,
-                compute_type=self.compute_type,
-                cpu_threads=self.cpu_threads,
-            )
+            return self._create_model()
         except Exception as e:
-            if self.device == "cuda":
-                logger.warning(
-                    f"CUDA üzerinde model başlatılamadı ({e}). CPU int8 moduna geçiliyor..."
-                )
-                self.device = "cpu"
-                self.compute_type = "int8"
-                return WhisperModel(
-                    self.model_size,
-                    device="cpu",
-                    compute_type="int8",
-                    cpu_threads=self.cpu_threads,
-                )
-            raise e
+            if self.device != "cuda":
+                raise
+            logger.warning(
+                f"CUDA üzerinde model başlatılamadı ({e}). CPU int8 moduna geçiliyor..."
+            )
+            self.device, self.compute_type = "cpu", "int8"
+            return self._create_model()
 
     def _build_transcribe_kwargs(
         self,
@@ -163,8 +154,12 @@ class STTEngine:
             False verilirse bu çağrı için domain sözlüğü kapatılır.
         """
         target_lang = language or self.language
+        engine_info = {
+            "device": self.device,
+            "compute_type": self.compute_type,
+            "model_size": self.model_size,
+        }
 
-        # NumPy dizisi boş ise doğrudan boş sonuç dön
         if isinstance(audio, np.ndarray):
             if audio.size == 0:
                 return {
@@ -173,11 +168,9 @@ class STTEngine:
                     "language_probability": 0.0,
                     "duration": 0.0,
                     "segments": [],
-                    "device": self.device,
-                    "compute_type": self.compute_type,
-                    "model_size": self.model_size,
+                    **engine_info,
                 }
-            # 1D ve float32 formatı sağla
+            # Whisper tek boyutlu float32 bekler
             if audio.ndim > 1:
                 audio = audio.flatten()
             if audio.dtype != np.float32:
@@ -201,9 +194,7 @@ class STTEngine:
                     {"start": s.start, "end": s.end, "text": s.text.strip()}
                     for s in segment_list
                 ],
-                "device": self.device,
-                "compute_type": self.compute_type,
-                "model_size": self.model_size,
+                **engine_info,
             }
         except Exception as e:
             logger.error(f"Transkripsiyon hatası: {e}")
@@ -211,7 +202,5 @@ class STTEngine:
                 "text": "",
                 "error": str(e),
                 "language": target_lang,
-                "device": self.device,
-                "compute_type": self.compute_type,
-                "model_size": self.model_size,
+                **engine_info,
             }

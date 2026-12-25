@@ -6,7 +6,7 @@ referans şekil (3) | yön (5)  =  17. Slot indeksleri `schema.to_slots` ile ayn
 (renk COLORS, şekil SHAPES, yön RELATIONS sırası).
 
 Bu modül bilerek yalnızca numpy'a bağlıdır (ortam/sim içe aktarmaz): eğitim sarmalayıcısı,
-türetilmiş veri kümesi üreticisi ve `eval_policy.py` aynı fonksiyonu paylaşır; böylece
+türetilmiş veri kümesi üreticisi ve `evaluation.py` aynı fonksiyonu paylaşır; böylece
 eğitim ve çıkarım girdisi birebir aynı kalır.
 """
 

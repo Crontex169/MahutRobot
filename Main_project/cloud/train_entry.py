@@ -31,13 +31,16 @@ import time
 from pathlib import Path
 
 LOG_RE = re.compile(r"step:(?P<step>\S+).*?loss:(?P<loss>\S+).*?updt_s:(?P<updt>\S+)\s+data_s:(?P<data>\S+)")
+MAX_REPORTED_LOSSES = 40  # attempts.jsonl'a yazılan kayıp eğrisi yaklaşık bu kadar noktaya seyreltilir
+REQUIRED_STATE_FILES = ("training_step.json", "rng_state.safetensors", "optimizer_state.safetensors",
+                        "optimizer_param_groups.json")
 
 
-def _human_to_int(s: str) -> int:
+def _human_to_int(text: str) -> int:
     """lerobot adımları '1K', '20K' gibi kısaltır."""
-    s = s.strip()
-    mult = {"K": 1_000, "M": 1_000_000}.get(s[-1:].upper(), 1)
-    return int(float(s[:-1] if mult != 1 else s) * mult)
+    text = text.strip()
+    multiplier = {"K": 1_000, "M": 1_000_000}.get(text[-1:].upper(), 1)
+    return int(float(text[:-1] if multiplier != 1 else text) * multiplier)
 
 
 def load_config(path: str) -> dict:
@@ -49,8 +52,8 @@ def load_config(path: str) -> dict:
     return yaml.safe_load(text)
 
 
-REQUIRED_STATE_FILES = ("training_step.json", "rng_state.safetensors", "optimizer_state.safetensors",
-                        "optimizer_param_groups.json")
+def _is_nonempty_file(path: Path) -> bool:
+    return path.is_file() and path.stat().st_size > 0
 
 
 def checkpoint_is_complete(ck: Path) -> bool:
@@ -61,16 +64,14 @@ def checkpoint_is_complete(ck: Path) -> bool:
     ayrıca eğitimde zamanlayıcı kullanılıyorsa (train_config.json'da `scheduler` boş değil)
     scheduler_state.json. (ACT zamanlayıcı kullanmaz, bu dosya onda yoktur.) Dosyalar boş olamaz.
     """
-    pm, st = ck / "pretrained_model", ck / "training_state"
-    cfg = pm / "train_config.json"
-    needed = [pm / "model.safetensors", cfg] + [st / f for f in REQUIRED_STATE_FILES]
+    model_dir, state_dir = ck / "pretrained_model", ck / "training_state"
+    train_config = model_dir / "train_config.json"
+    required = [model_dir / "model.safetensors", train_config] + [state_dir / f for f in REQUIRED_STATE_FILES]
     try:
-        if not all(p.is_file() and p.stat().st_size > 0 for p in needed):
+        if not all(_is_nonempty_file(path) for path in required):
             return False
-        if json.loads(cfg.read_text()).get("scheduler"):
-            sched = st / "scheduler_state.json"
-            return sched.is_file() and sched.stat().st_size > 0
-        return True
+        uses_scheduler = json.loads(train_config.read_text()).get("scheduler")
+        return not uses_scheduler or _is_nonempty_file(state_dir / "scheduler_state.json")
     except (OSError, ValueError):
         return False
 
@@ -82,11 +83,11 @@ def last_checkpoint_config(run_dir: Path) -> Path | None:
     sayısal adlı checkpoint klasörleri taranır, yarım olanlar atlanıp bir öncekine düşülür.
     """
     best = None  # (adım, deneme mtime, yol)
-    for d in run_dir.glob("train*"):
-        for ck in (d / "checkpoints").glob("[0-9]*"):
+    for attempt_dir in run_dir.glob("train*"):
+        for ck in (attempt_dir / "checkpoints").glob("[0-9]*"):
             if checkpoint_is_complete(ck):
-                key = (int(ck.name), d.stat().st_mtime, ck / "pretrained_model" / "train_config.json")
-                best = max(best, key) if best else key
+                candidate = (int(ck.name), attempt_dir.stat().st_mtime, ck / "pretrained_model" / "train_config.json")
+                best = max(best, candidate) if best else candidate
     return best[2] if best else None
 
 
@@ -108,14 +109,15 @@ def build_argv(cfg: dict, data_root: Path, out_dir: Path, run_name: str, resume_
             f"--config_path={resume_cfg}", "--resume=true", f"--steps={cfg['steps']}",
             f"--save_freq={cfg['save_freq']}", f"--log_freq={cfg['log_freq']}",
         ]
-    pa = dict(cfg.get("policy_args") or {})
+    policy_args = dict(cfg.get("policy_args") or {})
     argv = []
     if cfg["policy"] == "smolvla":
-        argv.append(f"--policy.path={pa.pop('path', 'lerobot/smolvla_base')}")
+        argv.append(f"--policy.path={policy_args.pop('path', 'lerobot/smolvla_base')}")
     else:
         argv.append(f"--policy.type={cfg['policy']}")
     argv += ["--policy.push_to_hub=false", "--policy.device=cuda"]
-    argv += [f"--policy.{k}={json.dumps(v) if isinstance(v, (list, dict, bool)) else v}" for k, v in pa.items()]
+    argv += [f"--policy.{k}={json.dumps(v) if isinstance(v, (list, dict, bool)) else v}"
+             for k, v in policy_args.items()]
     if cfg.get("rename_map"):
         argv.append(f"--rename_map={json.dumps(cfg['rename_map'])}")
     argv += [
@@ -136,63 +138,61 @@ def build_argv(cfg: dict, data_root: Path, out_dir: Path, run_name: str, resume_
 def prepare_run(out_root: Path, run_name: str, launch_id: str, resume: bool) -> tuple[Path, Path | None]:
     """(deneme çıktı klasörü, sürdürülecek train_config.json | None). Var olanı ezmez."""
     run_dir = out_root / run_name
-    lj = run_dir / "launch.json"
-    if run_dir.exists():
-        prev = json.loads(lj.read_text()).get("launch_id") if lj.exists() else None
-        auto_restart = prev is not None and prev == launch_id
-        if not (auto_restart or resume):
-            raise FileExistsError(
-                f"Koşu '{run_name}' zaten var ({run_dir}); üzerine yazılmaz. Yeni bir koşu adı verin "
-                "ya da aynı koşuyu sürdürmek için --resume kullanın."
-            )
-        if not auto_restart:  # kullanıcı sürdürüyor: yeni launch_id'yi geçmişe ekle
-            with open(run_dir / "launch_history.jsonl", "a") as fh:
-                fh.write(json.dumps({"launch_id": launch_id, "t": time.time(), "resume": True}) + "\n")
-            lj.write_text(json.dumps({"launch_id": launch_id}))
-        resume_cfg = last_checkpoint_config(run_dir)
-        if resume_cfg is not None:
-            return resume_cfg.parents[3], resume_cfg
-        return next_attempt_dir(run_dir), None  # henüz checkpoint yok: yeni deneme klasörü
-    run_dir.mkdir(parents=True)
-    lj.write_text(json.dumps({"launch_id": launch_id}))
-    return run_dir / "train", None
+    launch_file = run_dir / "launch.json"
+    if not run_dir.exists():
+        run_dir.mkdir(parents=True)
+        launch_file.write_text(json.dumps({"launch_id": launch_id}))
+        return run_dir / "train", None
+
+    previous_id = json.loads(launch_file.read_text()).get("launch_id") if launch_file.exists() else None
+    auto_restart = previous_id is not None and previous_id == launch_id
+    if not (auto_restart or resume):
+        raise FileExistsError(
+            f"Koşu '{run_name}' zaten var ({run_dir}); üzerine yazılmaz. Yeni bir koşu adı verin "
+            "ya da aynı koşuyu sürdürmek için --resume kullanın."
+        )
+    if not auto_restart:  # kullanıcı sürdürüyor: yeni launch_id'yi geçmişe ekle
+        with open(run_dir / "launch_history.jsonl", "a") as fh:
+            fh.write(json.dumps({"launch_id": launch_id, "t": time.time(), "resume": True}) + "\n")
+        launch_file.write_text(json.dumps({"launch_id": launch_id}))
+    resume_cfg = last_checkpoint_config(run_dir)
+    if resume_cfg is not None:
+        return resume_cfg.parents[3], resume_cfg
+    return next_attempt_dir(run_dir), None  # henüz checkpoint yok: yeni deneme klasörü
 
 
-def run_training(argv: list[str], run_dir: Path, on_tick=None, tick_s: float = 30.0) -> dict:
-    """lerobot-train alt süreci; çıktıyı train.log'a ekler, adım/sn ölçer, düzenli on_tick() çağırır."""
+def run_training(argv: list[str], run_dir: Path) -> dict:
+    """lerobot-train alt süreci; çıktıyı train.log'a ekler, adım/sn ölçer."""
     cmd = [sys.executable, "-m", "lerobot.scripts.lerobot_train", *argv]
-    t0 = time.time()
-    steps, upd, dat, last_step, first_step, losses = 0, 0.0, 0.0, 0, None, []
-    log = open(run_dir / "train.log", "a")
-    log.write(f"\n===== deneme {time.strftime('%F %T')} =====\n{' '.join(cmd)}\n")
-    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
-    last_tick = time.time()
-    for line in proc.stdout:
-        print(line, end="", flush=True)
-        log.write(line)
-        m = LOG_RE.search(line)
-        if m:
+    started = time.time()
+    update_s = data_s = 0.0
+    first_step, last_step = None, 0
+    losses = []
+    with open(run_dir / "train.log", "a") as log:
+        log.write(f"\n===== deneme {time.strftime('%F %T')} =====\n{' '.join(cmd)}\n")
+        process = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
+        for line in process.stdout:
+            print(line, end="", flush=True)
+            log.write(line)
+            match = LOG_RE.search(line)
+            if not match:
+                continue
             try:
-                s = _human_to_int(m["step"])
-                first_step = s if first_step is None else first_step
-                last_step = s
-                losses.append((s, float(m["loss"])))
-                upd, dat = float(m["updt"]), float(m["data"])
+                step = _human_to_int(match["step"])
+                first_step = step if first_step is None else first_step
+                last_step = step
+                losses.append((step, float(match["loss"])))
+                update_s, data_s = float(match["updt"]), float(match["data"])
             except ValueError:
                 pass
-        if on_tick and time.time() - last_tick > tick_s:
-            on_tick()
-            last_tick = time.time()
-    rc = proc.wait()
-    log.close()
-    if on_tick:
-        on_tick()
-    wall = time.time() - t0
+        returncode = process.wait()
+    step_s = update_s + data_s
     return {
-        "returncode": rc, "wall_s": round(wall, 1), "first_logged_step": first_step, "last_logged_step": last_step,
-        "last_updt_s": upd, "last_data_s": dat,
-        "steps_per_s_from_log": round(1.0 / (upd + dat), 3) if (upd + dat) > 0 else None,
-        "losses": losses[:: max(1, len(losses) // 40)] + losses[-1:],
+        "returncode": returncode, "wall_s": round(time.time() - started, 1),
+        "first_logged_step": first_step, "last_logged_step": last_step,
+        "last_updt_s": update_s, "last_data_s": data_s,
+        "steps_per_s_from_log": round(1.0 / step_s, 3) if step_s > 0 else None,
+        "losses": losses[:: max(1, len(losses) // MAX_REPORTED_LOSSES)] + losses[-1:],
     }
 
 
@@ -206,27 +206,27 @@ def main(argv=None) -> int:
     ap.add_argument("--resume", action="store_true")
     ap.add_argument("--dry-run", action="store_true", help="yalnızca komutu yazdır")
     ap.add_argument("--set", action="append", default=[], metavar="ANAHTAR=DEĞER", help="ayar geçersiz kılma (JSON değer)")
-    a = ap.parse_args(argv)
+    args = ap.parse_args(argv)
 
-    cfg = load_config(a.config)
-    for kv in a.set:
-        k, v = kv.split("=", 1)
-        cfg[k] = json.loads(v)
-    out_root, data_root = Path(a.out_root), Path(a.data_root)
+    cfg = load_config(args.config)
+    for override in args.set:
+        key, value = override.split("=", 1)
+        cfg[key] = json.loads(value)
+    out_root, data_root = Path(args.out_root), Path(args.data_root)
     if not (data_root / "meta" / "info.json").exists():
         raise FileNotFoundError(f"veri kümesi yok: {data_root}")
-    out_dir, resume_cfg = prepare_run(out_root, a.run, a.launch_id or str(time.time()), a.resume)
-    argv_l = build_argv(cfg, data_root, out_dir, a.run, resume_cfg)
-    print(f"▶ koşu={a.run} {'SÜRDÜR' if resume_cfg else 'YENİ'} çıktı={out_dir}\n  {' '.join(argv_l)}", flush=True)
-    if a.dry_run:
+    out_dir, resume_cfg = prepare_run(out_root, args.run, args.launch_id or str(time.time()), args.resume)
+    train_argv = build_argv(cfg, data_root, out_dir, args.run, resume_cfg)
+    print(f"▶ koşu={args.run} {'SÜRDÜR' if resume_cfg else 'YENİ'} çıktı={out_dir}\n  {' '.join(train_argv)}", flush=True)
+    if args.dry_run:
         return 0
-    return_info = run_training(argv_l, out_root / a.run)
-    return_info.update({"run": a.run, "launch_id": a.launch_id, "resumed": resume_cfg is not None, "out_dir": str(out_dir),
-                        "config": cfg, "finished": time.strftime("%FT%T")})
-    with open(out_root / a.run / "attempts.jsonl", "a") as fh:
-        fh.write(json.dumps(return_info, default=str) + "\n")
-    print("SONUÇ", json.dumps({k: v for k, v in return_info.items() if k not in ("losses", "config")}), flush=True)
-    return return_info["returncode"]
+    attempt = run_training(train_argv, out_root / args.run)
+    attempt.update({"run": args.run, "launch_id": args.launch_id, "resumed": resume_cfg is not None,
+                    "out_dir": str(out_dir), "config": cfg, "finished": time.strftime("%FT%T")})
+    with open(out_root / args.run / "attempts.jsonl", "a") as fh:
+        fh.write(json.dumps(attempt, default=str) + "\n")
+    print("SONUÇ", json.dumps({k: v for k, v in attempt.items() if k not in ("losses", "config")}), flush=True)
+    return attempt["returncode"]
 
 
 if __name__ == "__main__":

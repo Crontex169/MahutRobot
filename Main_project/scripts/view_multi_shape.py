@@ -19,12 +19,9 @@ import numpy as np
 import torch
 from mani_skill.utils.structs import Pose
 
-import mahut_kol.envs  # noqa: F401  (ortam kaydı)
-from mahut_kol.envs.multi_shape_task import ROBOT_REST_QPOS, TABLETOP_HALF_HEIGHT
+from mahut_kol.envs.multi_shape_task import ENV_ID, ROBOT_REST_QPOS, TABLETOP_HALF_HEIGHT
 from mahut_kol.envs.shape_objects import OBJECT_COLORS, OBJECT_SHAPES, enable_actor_collision
 from mahut_kol.robots.mahut_robot import robot_state
-
-ENV_ID = "MahutKol-MultiShapeRelational-v1"
 
 
 def show_all_objects(env) -> None:

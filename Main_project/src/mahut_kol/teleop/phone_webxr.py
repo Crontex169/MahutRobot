@@ -43,7 +43,7 @@ from __future__ import annotations
 import threading
 import time
 from pathlib import Path
-from typing import Any, Dict, Optional, Sequence, Set
+from typing import Any, Dict, Optional, Sequence, Set, Tuple
 
 import numpy as np
 
@@ -71,9 +71,9 @@ CONFIG: Dict[str, Any] = {
     # Δdünya[i] = işaret[i] * Δtelefon[eksen[i]]  ("world" çerçevesi; bkz. modül açıklaması)
     "axis_map": {"x": 2, "y": 0, "z": 1},
     "axis_signs": {"x": 1.0, "y": 1.0, "z": 1.0},
-    # delta_euler indeksleri: 0 = X etrafında (pitch), 1 = Y etrafında, 2 = Z etrafında
     # Debriyajdan beri kamera yönü bu kadar döndüyse pencerede "bırakıp yeniden bas" uyarısı
     "frame_drift_warn_deg": 30.0,
+    # (delta_euler indeksi, işaret); indeks: 0 = X etrafında (pitch), 1 = Y etrafında, 2 = Z etrafında
     "tilt_from": (0, 1.0),
     "roll_from": (2, -1.0),
     "ema_alpha_pos": 0.35,
@@ -86,28 +86,26 @@ CONFIG: Dict[str, Any] = {
     "workspace_limits": {"x": (0.08, 0.30), "y": (-0.22, 0.22), "z": (0.02, 0.30)},
     "tilt_limits_deg": (0.0, 85.0),  # yeni kol (2026-12) masada dikey kavrayabiliyor
     "ik_iterations": 30,
-    "packet_timeout_s": 0.5,
+    "packet_timeout_s": 0.5,         # bu süre paket gelmezse debriyaj bırakılmış sayılır
     # Tek pakette (≈30 Hz) bundan büyük konum sıçraması ARCore takip kaybı/yeniden konumlanma
     # sayılır ve yok edilir (gerçek denemede bir anda 4-7 m sıçradı). 0.08 m/paket ≈ 2.4 m/s.
-    "max_packet_jump_m": 0.08,       # bu süre paket gelmezse debriyaj bırakılmış sayılır
+    "max_packet_jump_m": 0.08,
 }
 
 
 def phone_to_world_delta(delta_pos: Sequence[float], config: Dict[str, Any] = CONFIG) -> np.ndarray:
-    d = np.asarray(delta_pos, dtype=np.float64)
-    am, sg = config["axis_map"], config["axis_signs"]
-    return config["pos_scale"] * np.array(
-        [sg["x"] * d[am["x"]], sg["y"] * d[am["y"]], sg["z"] * d[am["z"]]]
-    )
+    delta = np.asarray(delta_pos, dtype=np.float64)
+    axis_map, signs = config["axis_map"], config["axis_signs"]
+    return config["pos_scale"] * np.array([signs[axis] * delta[axis_map[axis]] for axis in "xyz"])
 
 
 def wrist_camera_rotation(R_tcp: np.ndarray) -> np.ndarray:
     """Bilek kamerasının dünya dönüşü (SAPIEN kamera: x ileri, y sol, z yukarı)."""
     from mahut_kol.envs.multi_shape_task import WRIST_CAMERA_PITCH_DEG
 
-    a = np.radians(WRIST_CAMERA_PITCH_DEG)  # TCP y ekseni etrafında (ortamdaki montajla aynı)
-    Ry = np.array([[np.cos(a), 0.0, np.sin(a)], [0.0, 1.0, 0.0], [-np.sin(a), 0.0, np.cos(a)]])
-    return np.asarray(R_tcp) @ Ry
+    pitch = np.radians(WRIST_CAMERA_PITCH_DEG)  # TCP y ekseni etrafında (ortamdaki montajla aynı)
+    R_pitch = np.array([[np.cos(pitch), 0.0, np.sin(pitch)], [0.0, 1.0, 0.0], [-np.sin(pitch), 0.0, np.cos(pitch)]])
+    return np.asarray(R_tcp) @ R_pitch
 
 
 def wrist_control_basis(R_tcp: np.ndarray) -> Optional[np.ndarray]:
@@ -119,24 +117,19 @@ def wrist_control_basis(R_tcp: np.ndarray) -> Optional[np.ndarray]:
     Rc = wrist_camera_rotation(R_tcp)
     right = -Rc[:, 1]
     right = np.array([right[0], right[1], 0.0])
-    n = float(np.linalg.norm(right))
-    if n < 0.2:  # kamera yana yatmış: görüntü sağı neredeyse düşey
+    length = float(np.linalg.norm(right))
+    if length < 0.2:  # kamera yana yatmış: görüntü sağı neredeyse düşey
         return None
-    right /= n
+    right /= length
     up = np.array([0.0, 0.0, 1.0])
-    fwd = np.cross(up, right)
-    return np.stack([right, fwd, up], axis=1)
+    forward = np.cross(up, right)
+    return np.stack([right, forward, up], axis=1)
 
 
 def phone_to_wrist_delta(delta_pos: Sequence[float], basis: np.ndarray, scale: float = 1.0) -> np.ndarray:
     """Telefon (WebXR: +X sağ, +Y yukarı, +Z kullanıcıya doğru) -> dünya, bilek kamerası tabanında."""
     d = np.asarray(delta_pos, dtype=np.float64)
     return scale * (basis @ np.array([d[0], -d[2], d[1]]))
-
-
-# ---------------------------------------------------------------------------
-# Thread-safe paylaşılan durum
-# ---------------------------------------------------------------------------
 
 
 # ---------------------------------------------------------------------------
@@ -200,11 +193,11 @@ class PhoneTeleopMapper:
         if self.basis is None:
             self.frame_drift_deg = 0.0
             return
-        cur = wrist_control_basis(self.K.fk(self.q_cmd)[1])
-        if cur is None:
+        current = wrist_control_basis(self.K.fk(self.q_cmd)[1])
+        if current is None:
             return
-        c = float(np.clip(cur[:, 0] @ self.basis[:, 0], -1.0, 1.0))
-        self.frame_drift_deg = float(np.degrees(np.arccos(c)))
+        cos_drift = float(np.clip(current[:, 0] @ self.basis[:, 0], -1.0, 1.0))
+        self.frame_drift_deg = float(np.degrees(np.arccos(cos_drift)))
 
     def step(
         self, clutch: bool, clutch_pressed: bool, delta_pos: Sequence[float], delta_euler: Sequence[float]
@@ -221,80 +214,95 @@ class PhoneTeleopMapper:
         if not clutch:
             return self.q_cmd.copy()
 
-        c = self.cfg
-        delta_pos = np.asarray(delta_pos, dtype=np.float64) - self.delta_offset
-        delta_euler = np.asarray(delta_euler, dtype=np.float64) - self.euler_offset
-        if self.basis is not None:
-            cand = self.anchor_pos + phone_to_wrist_delta(delta_pos, self.basis, c["pos_scale"])
-        else:
-            cand = self.anchor_pos + phone_to_world_delta(delta_pos, c)
-        lim = c["workspace_limits"]
-        clipped = np.array([np.clip(cand[i], *lim[k]) for i, k in enumerate("xyz")])
-        # Kayan debriyaj: sınır dışındaki fazlalık birikmesin, geri dönüş anında başlasın
-        self.anchor_pos += clipped - cand
-        cand = clipped
-        step = cand - self.smooth_pos
-        n = np.linalg.norm(step)
-        if n > c["max_step_pos"]:
-            cand = self.smooth_pos + step * (c["max_step_pos"] / n)
-        a = c["ema_alpha_pos"]
-        new_pos = a * cand + (1 - a) * self.smooth_pos
-
-        de = np.asarray(delta_euler, dtype=np.float64)
-        ti, ts = c["tilt_from"]
-        ri, rs = c["roll_from"]
-        tlo, thi = np.radians(c["tilt_limits_deg"])
-        tilt_t = float(np.clip(self.anchor_tilt + ts * c["rot_scale"] * de[ti], tlo, thi))
-        roll_t = self.anchor_roll + rs * c["rot_scale"] * de[ri]
-        ar = c["ema_alpha_rot"]
-        new_tilt = ar * tilt_t + (1 - ar) * self.smooth_tilt
-        new_roll = ar * roll_t + (1 - ar) * self.smooth_roll
-
-        q, ok, _ = self.K.ik(
-            new_pos, tilt=new_tilt, roll=new_roll, q_init=self.q_cmd, n_iters=c["ik_iterations"]
-        )
-        if not ok:
-            # Eğim tutturulamıyorsa yalnızca konumu dene (kullanıcı sınıra itmiş olabilir)
-            q2, ok2, _ = self.K.ik(new_pos, roll=new_roll, q_init=self.q_cmd, n_iters=c["ik_iterations"])
-            if ok2:
-                q, ok = q2, True
-        if not ok:
+        pos = self._next_position(np.asarray(delta_pos, dtype=np.float64) - self.delta_offset)
+        tilt, roll = self._next_tilt_roll(np.asarray(delta_euler, dtype=np.float64) - self.euler_offset)
+        q_target, ik_ok = self._solve_ik(pos, tilt, roll)
+        if not ik_ok:
             self.ik_fails += 1
             # Erişilemeyen hedef: fazlalığı at (kayan debriyaj), hedefi ulaşılan noktaya çek
-            reached = self.K.fk(q)[0]
-            self.anchor_pos += reached - new_pos
-            new_pos = reached
-        # Eklem adım sınırı; parmaklar masaya girecekse adımı küçült (en fazla 3 kez yarıla)
-        # Eklem adım sınırı: tüm adımı ORANTILI küçült. Eklem eklem kırpmak hareketin yönünü
-        # bozuyordu (ör. masadan yukarı kalkarken bilek önce aşağı dönüp parmağı masaya sokuyordu).
-        dq = q - self.q_cmd
-        big = float(np.max(np.abs(dq)))
-        if big > c["max_step_joint"]:
-            dq *= c["max_step_joint"] / big
-        # Kol zaten masaya değecek kadar alçaktaysa (ör. kavrama sırasında) her adımı reddetmek
-        # kolu kilitliyordu (gerçek telefon denemesinde yukarı bile çıkamadı). Kural: parmaklar
-        # masanın altına inemez; zaten alttaysa daha da aşağı inemez, yukarı her zaman serbest.
-        floor = min(0.0, finger_min_z(self.K, self.q_cmd))
-        for frac in (1.0, 0.5, 0.25, 0.125):
-            q_new = self.q_cmd + frac * dq
-            if finger_min_z(self.K, q_new) >= floor - 1e-6:
-                break
-        else:
+            reached = self.K.fk(q_target)[0]
+            self.anchor_pos += reached - pos
+            pos = reached
+
+        joint_step = self._limit_joint_step(q_target - self.q_cmd)
+        fraction = self._table_safe_fraction(joint_step)
+        if fraction is None:
             self.guard_rejects += 1
             self.last_ik_ok = False  # masaya girerdi: güncellemeyi reddet, kol yerinde kalır
             return self.q_cmd.copy()
-        self.last_ik_ok = ok and frac == 1.0
-        self.q_cmd = q_new
+        self.last_ik_ok = ik_ok and fraction == 1.0
+        self.q_cmd = self.q_cmd + fraction * joint_step
         self._update_frame_drift()
-        if frac == 1.0:
-            self.smooth_pos = new_pos
-            self.smooth_tilt = new_tilt
-            self.smooth_roll = new_roll
+        if fraction == 1.0:
+            self.smooth_pos = pos
+            self.smooth_tilt = tilt
+            self.smooth_roll = roll
         else:
             # Kısmi adım: yumuşatılmış hedefi gerçekleşen TCP'ye çek (birikmiş hata olmasın)
             self.smooth_pos = self.K.fk(self.q_cmd)[0]
             self.smooth_tilt = self.K.tilt_of(self.q_cmd)
         return self.q_cmd.copy()
+
+    def _next_position(self, phone_delta: np.ndarray) -> np.ndarray:
+        """Çapa + telefon hareketi; çalışma hacmine kırpılır, adımı sınırlanır, yumuşatılır."""
+        if self.basis is not None:
+            wanted = self.anchor_pos + phone_to_wrist_delta(phone_delta, self.basis, self.cfg["pos_scale"])
+        else:
+            wanted = self.anchor_pos + phone_to_world_delta(phone_delta, self.cfg)
+        limits = self.cfg["workspace_limits"]
+        target = np.array([np.clip(wanted[i], *limits[axis]) for i, axis in enumerate("xyz")])
+        # Kayan debriyaj: sınır dışındaki fazlalık birikmesin, geri dönüş anında başlasın
+        self.anchor_pos += target - wanted
+
+        step = target - self.smooth_pos
+        distance, max_step = np.linalg.norm(step), self.cfg["max_step_pos"]
+        if distance > max_step:
+            target = self.smooth_pos + step * (max_step / distance)
+        alpha = self.cfg["ema_alpha_pos"]
+        return alpha * target + (1 - alpha) * self.smooth_pos
+
+    def _next_tilt_roll(self, phone_euler: np.ndarray) -> Tuple[float, float]:
+        """Telefonun dönüşünden yumuşatılmış kıskaç eğimi ve roll (rad)."""
+        scale, alpha = self.cfg["rot_scale"], self.cfg["ema_alpha_rot"]
+        tilt_axis, tilt_sign = self.cfg["tilt_from"]
+        roll_axis, roll_sign = self.cfg["roll_from"]
+        tilt_min, tilt_max = np.radians(self.cfg["tilt_limits_deg"])
+        tilt = float(np.clip(self.anchor_tilt + tilt_sign * scale * phone_euler[tilt_axis], tilt_min, tilt_max))
+        roll = self.anchor_roll + roll_sign * scale * phone_euler[roll_axis]
+        return (alpha * tilt + (1 - alpha) * self.smooth_tilt,
+                alpha * roll + (1 - alpha) * self.smooth_roll)
+
+    def _solve_ik(self, pos: np.ndarray, tilt: float, roll: float) -> Tuple[np.ndarray, bool]:
+        """(eklem açıları, çözüldü mü); çözülemezse ulaşılabilen en yakın duruş döner."""
+        n_iters = self.cfg["ik_iterations"]
+        q, ok, _ = self.K.ik(pos, tilt=tilt, roll=roll, q_init=self.q_cmd, n_iters=n_iters)
+        if ok:
+            return q, True
+        # Eğim tutturulamıyorsa yalnızca konumu dene (kullanıcı sınıra itmiş olabilir)
+        q_any_tilt, ok, _ = self.K.ik(pos, roll=roll, q_init=self.q_cmd, n_iters=n_iters)
+        return (q_any_tilt, True) if ok else (q, False)
+
+    def _limit_joint_step(self, joint_step: np.ndarray) -> np.ndarray:
+        """
+        Adımı ORANTILI küçültür. Eklem eklem kırpmak hareketin yönünü bozuyordu (ör. masadan
+        yukarı kalkarken bilek önce aşağı dönüp parmağı masaya sokuyordu).
+        """
+        largest, max_step = float(np.max(np.abs(joint_step))), self.cfg["max_step_joint"]
+        return joint_step * (max_step / largest) if largest > max_step else joint_step
+
+    def _table_safe_fraction(self, joint_step: np.ndarray) -> Optional[float]:
+        """
+        Adımın, parmakları masaya sokmayan en büyük kısmı; hiçbiri uygun değilse None.
+
+        Kol zaten masaya değecek kadar alçaktaysa (ör. kavrama sırasında) her adımı reddetmek
+        kolu kilitliyordu (gerçek telefon denemesinde yukarı bile çıkamadı). Kural: parmaklar
+        masanın altına inemez; zaten alttaysa daha da aşağı inemez, yukarı her zaman serbest.
+        """
+        floor = min(0.0, finger_min_z(self.K, self.q_cmd))
+        for fraction in (1.0, 0.5, 0.25, 0.125):
+            if finger_min_z(self.K, self.q_cmd + fraction * joint_step) >= floor - 1e-6:
+                return fraction
+        return None
 
 
 class PhoneActionSource(ActionSource):

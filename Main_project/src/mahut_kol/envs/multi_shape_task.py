@@ -53,8 +53,9 @@ from mahut_kol.envs.shape_objects import (
 # Sabitler
 # ---------------------------------------------------------------------------
 
+ENV_ID = "MahutKol-MultiShapeRelational-v1"
 RELATIONS = ("FRONT", "BACK", "LEFT", "RIGHT", "TOP")
-OBJECT_IDS = tuple(f"{c}_{s}" for c in OBJECT_COLORS for s in OBJECT_SHAPES)
+OBJECT_IDS = tuple(f"{color}_{shape}" for color in OBJECT_COLORS for shape in OBJECT_SHAPES)
 
 # Hedef mesafesi (eski kolda 35 mm nesnelerle seçildi; 25 mm nesnelerde açık kıskaç pedi
 # referansa ~13 mm pay bırakır).
@@ -106,11 +107,11 @@ WORKSPACE_Y_MAX = 0.14
 # 0.0301 m = kapalı). IK ile hesaplanıp yuvarlandı.
 ROBOT_REST_QPOS = [0.0, 0.19, -0.59, -0.69, 0.0, 0.0, 0.0]
 
-
 # Nesnelerin başlangıç yaw'ı: kavranabilir yönelim + gürültü. Küp 90°, prizma 120° simetrik;
 # kolun o noktadaki yönüne hizalanır (parmak ekseni kol düzlemine diktir). Silindir serbest.
 SPAWN_YAW_NOISE_DEG = 15.0
 DEFAULT_NUM_DISTRACTORS = 2
+LAYOUT_TOLERANCE = 1e-6  # metre; hazır sahne (object_poses) denetiminde yuvarlama payı
 
 # Bölüm uzunluğu (20 Hz'de 30 sn). gym.make(..., max_episode_steps=N) ile değiştirilebilir.
 DEFAULT_MAX_EPISODE_STEPS = 600
@@ -174,9 +175,9 @@ def is_valid_command(manipulated_object: str, reference_object: str, relation: s
 def valid_command_combinations() -> List[Tuple[str, str, str]]:
     """Tüm geçerli (manipüle, referans, yön) üçlüleri: 9*8*5 - 24 = 336."""
     return [
-        (m, r, rel)
-        for m, r, rel in itertools.product(OBJECT_IDS, OBJECT_IDS, RELATIONS)
-        if is_valid_command(m, r, rel)
+        command
+        for command in itertools.product(OBJECT_IDS, OBJECT_IDS, RELATIONS)
+        if is_valid_command(*command)
     ]
 
 
@@ -184,6 +185,7 @@ def valid_command_combinations() -> List[Tuple[str, str, str]]:
 # İlişkisel hedef hesaplayıcı
 # ---------------------------------------------------------------------------
 
+# yön -> (dünya ekseni, işaret)
 _REL_OFFSET_SIGN = {"FRONT": (0, -1.0), "BACK": (0, 1.0), "LEFT": (1, -1.0), "RIGHT": (1, 1.0)}
 
 
@@ -204,15 +206,15 @@ def compute_relational_target_position(
     if relation not in RELATIONS:
         raise ValueError(f"Unknown relation '{relation}'. Must be one of {RELATIONS}")
     if isinstance(ref_pos, torch.Tensor):
-        out = ref_pos.clone()
+        target = ref_pos.clone()
     else:
-        out = np.array(ref_pos, dtype=np.float32).copy()
+        target = np.array(ref_pos, dtype=np.float32)
     if relation == "TOP":
-        out[..., 2] += height
+        target[..., 2] += height
     else:
         axis, sign = _REL_OFFSET_SIGN[relation]
-        out[..., axis] += sign * delta
-    return out
+        target[..., axis] += sign * delta
+    return target
 
 
 def compute_all_relational_target_positions(
@@ -233,8 +235,22 @@ def arm_heading(x: float, y: float) -> float:
     return float(np.arctan2(y - ROBOT_BASE_POS[1], x - ROBOT_BASE_POS[0]))
 
 
-def _spawn_yaw_symmetry(shape: str) -> Optional[float]:
-    return {"cube": np.pi / 2, "triangular_prism": 2 * np.pi / 3}.get(shape)
+def yaw_from_quat(q_wxyz: Sequence[float]) -> float:
+    w, x, y, z = q_wxyz
+    return float(np.arctan2(2 * (w * z + x * y), 1 - 2 * (y * y + z * z)))
+
+
+def _sample_spawn_yaw(rng: np.random.RandomState, shape: str, x: float, y: float, yaw_noise: float) -> float:
+    """Kolun (x, y)'deki yönüne göre kavranabilir yaw + gürültü; silindirde fark etmez."""
+    if shape == "cylinder":
+        return float(rng.uniform(0, 2 * np.pi))
+    heading = arm_heading(x, y)
+    if shape == "cube":
+        symmetry = np.pi / 2
+    else:  # prizma: taban kenarı radyale dik (yerel +x radyale dik -> +90°)
+        symmetry = 2 * np.pi / 3
+        heading += np.pi / 2
+    return float(heading + rng.randint(4) * symmetry + rng.uniform(-yaw_noise, yaw_noise))
 
 
 # ---------------------------------------------------------------------------
@@ -242,7 +258,7 @@ def _spawn_yaw_symmetry(shape: str) -> Optional[float]:
 # ---------------------------------------------------------------------------
 
 
-@register_env("MahutKol-MultiShapeRelational-v1", max_episode_steps=DEFAULT_MAX_EPISODE_STEPS)
+@register_env(ENV_ID, max_episode_steps=DEFAULT_MAX_EPISODE_STEPS)
 @register_env("MultiShapeRelationalTask-v0", max_episode_steps=DEFAULT_MAX_EPISODE_STEPS)
 class MultiShapeRelationalTask(BaseEnv):
     """
@@ -319,18 +335,34 @@ class MultiShapeRelationalTask(BaseEnv):
         """Hedef çalışma alanında kalacak şekilde referansın örneklenebileceği dikdörtgen."""
         x0, x1 = self.workspace_x_bounds
         y0, y1 = self.workspace_y_bounds
-        d = self.relational_delta
         if relation == "FRONT":
-            x0 += d
+            x0 += self.relational_delta
         elif relation == "BACK":
-            x1 -= d
+            x1 -= self.relational_delta
         elif relation == "LEFT":
-            y0 += d
+            y0 += self.relational_delta
         elif relation == "RIGHT":
-            y1 -= d
+            y1 -= self.relational_delta
         if x0 > x1 or y0 > y1:
             raise ValueError(f"Çalışma alanı '{relation}' hedefi için çok küçük")
         return x0, x1, y0, y1
+
+    def _sample_free_points(
+        self, rng: np.random.RandomState, count: int, obstacles: List[np.ndarray], max_attempts: int
+    ) -> Optional[List[np.ndarray]]:
+        """Engellerden ve birbirinden yeterince uzak `count` nokta; biri için yer bulunamazsa None."""
+        x0, x1 = self.workspace_x_bounds
+        y0, y1 = self.workspace_y_bounds
+        points: List[np.ndarray] = []
+        for _ in range(count):
+            for _ in range(max_attempts):
+                candidate = np.array([rng.uniform(x0, x1), rng.uniform(y0, y1)])
+                if all(np.linalg.norm(candidate - other) >= self.min_pairwise_distance for other in obstacles + points):
+                    points.append(candidate)
+                    break
+            else:
+                return None
+        return points
 
     def sample_layout(
         self,
@@ -349,29 +381,16 @@ class MultiShapeRelationalTask(BaseEnv):
           (hedef boş; manipüle nesne bölüm başında hedefte olmasın). Çakışma olursa
           distractor'lar yeniden örneklenir; olmazsa referans da yeniden seçilir.
         """
-        x0, x1 = self.workspace_x_bounds
-        y0, y1 = self.workspace_y_bounds
-        rx0, rx1, ry0, ry1 = self._reference_bounds(relation)
-        min_d = self.min_pairwise_distance
+        x0, x1, y0, y1 = self._reference_bounds(relation)
         for _ in range(max_layout_attempts):
-            ref = np.array([rng.uniform(rx0, rx1), rng.uniform(ry0, ry1)])
-            tgt = compute_relational_target_position(
+            ref = np.array([rng.uniform(x0, x1), rng.uniform(y0, y1)])
+            target = compute_relational_target_position(
                 np.r_[ref, 0.0], relation, delta=self.relational_delta
             )[:2]
-            obstacles = [ref] if relation == "TOP" else [ref, tgt]
-            others: List[np.ndarray] = []
-            ok = True
-            for _i in range(num_others):
-                for _a in range(max_object_attempts):
-                    c = np.array([rng.uniform(x0, x1), rng.uniform(y0, y1)])
-                    if all(np.linalg.norm(c - o) >= min_d for o in obstacles + others):
-                        others.append(c)
-                        break
-                else:
-                    ok = False
-                    break
-            if ok:
-                return ref, tgt, np.array(others).reshape(num_others, 2)
+            obstacles = [ref] if relation == "TOP" else [ref, target]
+            others = self._sample_free_points(rng, num_others, obstacles, max_object_attempts)
+            if others is not None:
+                return ref, target, np.array(others).reshape(num_others, 2)
         raise RuntimeError("Çakışmasız yerleşim bulunamadı; çalışma alanı/nesne sayısını kontrol edin.")
 
     def _fixed_layout(self, fixed: Dict[str, Sequence[float]], active_keys: List[str]) -> np.ndarray:
@@ -382,122 +401,124 @@ class MultiShapeRelationalTask(BaseEnv):
         """
         if set(fixed) != set(active_keys):
             raise ValueError(f"object_poses nesneleri {sorted(fixed)} != aktif nesneler {sorted(active_keys)}")
-        pts = np.array([[float(fixed[k][0]), float(fixed[k][1])] for k in active_keys])
-        ref = pts[1]
-        tgt = compute_relational_target_position(np.r_[ref, 0.0], self.current_relation, delta=self.relational_delta)
+        points = np.array([[float(fixed[k][0]), float(fixed[k][1])] for k in active_keys])
+        reference_id, ref = active_keys[1], points[1]
+        target = compute_relational_target_position(
+            np.r_[ref, 0.0], self.current_relation, delta=self.relational_delta
+        )[:2]
         x0, x1 = self.workspace_x_bounds
         y0, y1 = self.workspace_y_bounds
-        if not (x0 - 1e-6 <= tgt[0] <= x1 + 1e-6 and y0 - 1e-6 <= tgt[1] <= y1 + 1e-6):
-            raise ValueError(f"Bu sahnede {self.current_relation} hedefi çalışma alanı dışında: {tgt[:2]}")
-        if self.current_relation != "TOP":
-            for k, p in zip(active_keys, pts):
-                if k != active_keys[1] and np.linalg.norm(p - tgt[:2]) < self.min_pairwise_distance - 1e-6:
-                    raise ValueError(f"Bu sahnede hedef dolu ('{k}' hedefe çok yakın)")
-        return pts
+        tol = LAYOUT_TOLERANCE
+        if not (x0 - tol <= target[0] <= x1 + tol and y0 - tol <= target[1] <= y1 + tol):
+            raise ValueError(f"Bu sahnede {self.current_relation} hedefi çalışma alanı dışında: {target}")
+        if self.current_relation == "TOP":
+            return points
+        for object_id, point in zip(active_keys, points):
+            if object_id != reference_id and np.linalg.norm(point - target) < self.min_pairwise_distance - tol:
+                raise ValueError(f"Bu sahnede hedef dolu ('{object_id}' hedefe çok yakın)")
+        return points
 
     # ------------------------------------------------------------------
     # Bölüm başlatma
     # ------------------------------------------------------------------
     def _choose_command(self, rng: np.random.RandomState, options: dict) -> Tuple[str, str, str]:
-        has = [k in options for k in ("manipulated_object", "reference_object", "relation")]
-        if all(has):
-            cmd = (options["manipulated_object"], options["reference_object"], options["relation"].upper())
-            validate_command(*cmd)
-            return cmd
+        fields = ("manipulated_object", "reference_object", "relation")
+        given = {k: options[k] for k in fields if k in options}
+        if "relation" in given:
+            given["relation"] = given["relation"].upper()
+        if len(given) == len(fields):
+            command = tuple(given[k] for k in fields)
+            validate_command(*command)
+            return command
         # Kısmi komut: verilen alanlara uyan geçerli kombinasyonlardan seç
         combos = [
-            c for c in valid_command_combinations()
-            if ("manipulated_object" not in options or c[0] == options["manipulated_object"])
-            and ("reference_object" not in options or c[1] == options["reference_object"])
-            and ("relation" not in options or c[2] == options["relation"].upper())
+            command for command in valid_command_combinations()
+            if all(given.get(k, value) == value for k, value in zip(fields, command))
         ]
         if not combos:
-            m = options.get("manipulated_object", "?")
-            r = options.get("reference_object", "?")
-            rel = options.get("relation", "?")
-            validate_command(
-                m if m != "?" else "red_cube", r if r != "?" else "green_cube", rel if rel != "?" else "TOP"
-            )
-            raise ValueError(f"Geçerli komut bulunamadı: {m}, {r}, {rel}")
+            # Boş alanlar geçerli değerlerle doldurulur ki asıl hatalı alanın mesajı görünsün
+            validate_command(*({"manipulated_object": "red_cube", "reference_object": "green_cube",
+                                "relation": "TOP", **options}[k] for k in fields))
+            raise ValueError("Geçerli komut bulunamadı: " + ", ".join(str(options.get(k, "?")) for k in fields))
         return combos[rng.randint(len(combos))]
+
+    def _choose_distractors(self, rng: np.random.RandomState, options: dict) -> List[str]:
+        candidates = [
+            k for k in self.manipulation_objects if k not in (self.manipulated_object_id, self.reference_object_id)
+        ]
+        if options.get("distractor_objects") is not None:
+            distractors = list(options["distractor_objects"])
+            invalid = [d for d in distractors if d not in candidates]
+            if invalid:
+                raise ValueError(f"Geçersiz distractor(lar): {invalid}")
+            return distractors
+        count = int(options.get("num_distractors", DEFAULT_NUM_DISTRACTORS))
+        count = max(0, min(count, len(candidates)))
+        return [candidates[i] for i in rng.choice(len(candidates), count, replace=False)]
+
+    def _sample_spawn_poses(
+        self, env_idx: torch.Tensor, active_keys: List[str], options: dict
+    ) -> Tuple[torch.Tensor, torch.Tensor]:
+        """Aktif nesnelerin (konum (b, n, 3), yaw (b, n)) başlangıç pozları."""
+        yaw_noise = np.radians(float(options.get("yaw_noise_deg", SPAWN_YAW_NOISE_DEG)))
+        fixed = options.get("object_poses")
+        xyz = torch.zeros((len(env_idx), len(active_keys), 3))
+        xyz[..., 2] = self.table_z
+        yaws = torch.zeros((len(env_idx), len(active_keys)))
+        for i, env_i in enumerate(env_idx.tolist()):
+            rng = self._batched_episode_rng[env_i]
+            if fixed is not None:
+                points = self._fixed_layout(fixed, active_keys)
+                object_yaws = [float(fixed[key][2]) for key in active_keys]
+            else:
+                ref, _target, others = self.sample_layout(rng, self.current_relation, len(active_keys) - 1)
+                points = np.vstack([others[:1], ref[None], others[1:]])
+                object_yaws = [
+                    _sample_spawn_yaw(rng, object_shape(key), x, y, yaw_noise)
+                    for key, (x, y) in zip(active_keys, points)
+                ]
+            xyz[i, :, :2] = torch.as_tensor(points, dtype=torch.float32)
+            for j, yaw in enumerate(object_yaws):
+                yaws[i, j] = yaw
+        return xyz, yaws
+
+    def _place_object(self, object_id: str, position: torch.Tensor, quat: Optional[torch.Tensor] = None) -> None:
+        """Nesneyi durağan olarak yerleştirir."""
+        actor = self.manipulation_objects[object_id]
+        zero_vel = torch.zeros((len(position), 3), device=self.device)
+        actor.set_pose(Pose.create_from_pq(p=position, q=quat))
+        actor.set_linear_velocity(zero_vel)
+        actor.set_angular_velocity(zero_vel)
 
     def _initialize_episode(self, env_idx: torch.Tensor, options: dict):
         options = options or {}
         with torch.device(self.device):
             b = len(env_idx)
             self.table_scene.initialize(env_idx)
-            rng0 = self._batched_episode_rng[int(env_idx[0])]
 
-            # 1. Komut (tüm paralel ortamlar aynı nesne kimliklerini kullanır)
+            # Tüm paralel ortamlar aynı komutu ve nesne kimliklerini kullanır
+            command_rng = self._batched_episode_rng[int(env_idx[0])]
             self.manipulated_object_id, self.reference_object_id, self.current_relation = (
-                self._choose_command(rng0, options)
+                self._choose_command(command_rng, options)
             )
-            all_keys = list(self.manipulation_objects.keys())
-            remaining = [k for k in all_keys if k not in (self.manipulated_object_id, self.reference_object_id)]
-            if options.get("distractor_objects") is not None:
-                distractors = list(options["distractor_objects"])
-                bad = [d for d in distractors if d not in remaining]
-                if bad:
-                    raise ValueError(f"Geçersiz distractor(lar): {bad}")
-            else:
-                n = int(options.get("num_distractors", DEFAULT_NUM_DISTRACTORS))
-                n = max(0, min(n, len(remaining)))
-                distractors = [remaining[i] for i in rng0.choice(len(remaining), n, replace=False)]
-            self.distractor_object_ids = distractors
+            self.distractor_object_ids = self._choose_distractors(command_rng, options)
+            active_keys = [self.manipulated_object_id, self.reference_object_id] + self.distractor_object_ids
 
-            active_keys = [self.manipulated_object_id, self.reference_object_id] + distractors
-            inactive_keys = [k for k in all_keys if k not in active_keys]
+            parking = torch.tensor([0.0, 0.0, DEFAULT_PARKING_Z], device=self.device).repeat(b, 1)
+            for key, actor in self.manipulation_objects.items():
+                if key not in active_keys:
+                    disable_actor_collision(actor)
+                    self._place_object(key, parking)
 
-            # 2. Aktif olmayanları park et
-            zero_vel = torch.zeros((b, 3), device=self.device)
-            underground = Pose.create_from_pq(
-                p=torch.tensor([0.0, 0.0, DEFAULT_PARKING_Z], device=self.device).repeat(b, 1)
-            )
-            for k in inactive_keys:
-                disable_actor_collision(self.manipulation_objects[k])
-                self.manipulation_objects[k].set_pose(underground)
-                self.manipulation_objects[k].set_linear_velocity(zero_vel)
-                self.manipulation_objects[k].set_angular_velocity(zero_vel)
-
-            # 3. Aktifleri yerleştir: [manipüle, referans, distractor...]
-            yaw_noise = np.radians(float(options.get("yaw_noise_deg", SPAWN_YAW_NOISE_DEG)))
-            xyz = torch.zeros((b, len(active_keys), 3))
-            xyz[..., 2] = self.table_z
-            yaws = torch.zeros((b, len(active_keys)))
-            fixed = options.get("object_poses")
-            for i, env_i in enumerate(env_idx.tolist()):
-                rng = self._batched_episode_rng[env_i]
-                if fixed is not None:
-                    pts = self._fixed_layout(fixed, active_keys)
-                    xyz[i, :, :2] = torch.as_tensor(pts, dtype=torch.float32)
-                    for j, key in enumerate(active_keys):
-                        yaws[i, j] = float(fixed[key][2])
-                    continue
-                ref, _tgt, others = self.sample_layout(rng, self.current_relation, len(active_keys) - 1)
-                pts = np.vstack([others[:1], ref[None], others[1:]])
-                xyz[i, :, :2] = torch.as_tensor(pts, dtype=torch.float32)
-                for j, key in enumerate(active_keys):
-                    sym = _spawn_yaw_symmetry(object_shape(key))
-                    if sym is None:
-                        yaw = rng.uniform(0, 2 * np.pi)
-                    else:
-                        bearing = arm_heading(pts[j, 0], pts[j, 1])
-                        # prizma: taban kenarı radyale dik (yerel +x radyale dik -> +90°)
-                        base = bearing + (np.pi / 2 if sym > np.pi / 2 else 0.0)
-                        yaw = base + rng.randint(4) * sym + rng.uniform(-yaw_noise, yaw_noise)
-                    yaws[i, j] = float(yaw)
-
+            xyz, yaws = self._sample_spawn_poses(env_idx, active_keys, options)
             for j, key in enumerate(active_keys):
                 enable_actor_collision(self.manipulation_objects[key])
                 yaw = yaws[:, j]
                 quat = torch.stack(
                     [torch.cos(yaw / 2), torch.zeros(b), torch.zeros(b), torch.sin(yaw / 2)], dim=1
                 )
-                self.manipulation_objects[key].set_pose(Pose.create_from_pq(p=xyz[:, j], q=quat))
-                self.manipulation_objects[key].set_linear_velocity(zero_vel)
-                self.manipulation_objects[key].set_angular_velocity(zero_vel)
+                self._place_object(key, xyz[:, j], quat)
 
-            # 4. Robot
             self.agent.reset(torch.tensor(ROBOT_REST_QPOS, dtype=torch.float32).repeat(b, 1))
             if self._static_steps is None or self._static_steps.shape[0] != self.num_envs:
                 self._static_steps = torch.zeros(self.num_envs, dtype=torch.int32, device=self.device)
@@ -518,12 +539,12 @@ class MultiShapeRelationalTask(BaseEnv):
 
     def get_active_object_poses(self) -> Dict[str, Tuple[float, float, float]]:
         """Aktif nesnelerin {id: (x, y, yaw)} pozları (ilk paralel ortam). object_poses ile geri kurulur."""
-        out = {}
-        for k in [self.manipulated_object_id, self.reference_object_id] + self.distractor_object_ids:
-            p = self.manipulation_objects[k].pose.p[0].cpu().numpy()
-            w, x, y, z = self.manipulation_objects[k].pose.q[0].cpu().numpy()
-            out[k] = (float(p[0]), float(p[1]), float(np.arctan2(2 * (w * z + x * y), 1 - 2 * (y * y + z * z))))
-        return out
+        poses = {}
+        for key in [self.manipulated_object_id, self.reference_object_id] + self.distractor_object_ids:
+            pose = self.manipulation_objects[key].pose
+            x, y, _ = pose.p[0].cpu().numpy()
+            poses[key] = (float(x), float(y), yaw_from_quat(pose.q[0].cpu().numpy()))
+        return poses
 
     def get_command(self) -> Dict[str, str]:
         """Geçerli bölümün komutu (CommandParser JSON alanlarıyla aynı adlar)."""
@@ -559,8 +580,9 @@ class MultiShapeRelationalTask(BaseEnv):
         zy = 2 * (y * z + w * x)
         zz = 1 - 2 * (x * x + y * y)
         if shape == "cube":
-            m = torch.max(torch.stack([zx.abs(), zy.abs(), zz.abs()], dim=1), dim=1).values
-            return m > UPRIGHT_COS_THRESHOLD
+            # Küp hangi yüzü üstünde durursa dursun diktir
+            most_vertical = torch.max(torch.stack([zx.abs(), zy.abs(), zz.abs()], dim=1), dim=1).values
+            return most_vertical > UPRIGHT_COS_THRESHOLD
         return zz > UPRIGHT_COS_THRESHOLD
 
     def _after_control_step(self):

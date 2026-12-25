@@ -16,77 +16,93 @@ import gymnasium as gym
 import numpy as np
 import torch
 
-import mahut_kol.envs  # noqa: F401
-from mahut_kol.envs.multi_shape_task import ROBOT_REST_QPOS, TABLETOP_HALF_HEIGHT, arm_heading
+from mahut_kol.envs.multi_shape_task import ENV_ID, ROBOT_REST_QPOS, TABLETOP_HALF_HEIGHT, arm_heading
+from mahut_kol.envs.scripted_policy import GRASP_DZ
 from mahut_kol.robots.kinematics import GRASP_TILTS_DEG, solve_grasp_ik
 from mahut_kol.robots.mahut_robot import GRIPPER_CLOSED, robot_state
 
 STEP = 0.3
+SHAPES = ("cube", "cylinder", "triangular_prism")
+LIFT_HEIGHT = 0.06
+MIN_LIFTED = 0.05  # nesne en az bu kadar yükseldiyse kaldırılmış sayılır (m)
 
 
 def step_response(env):
-    u = env.unwrapped
+    robot = env.unwrapped.agent.robot
     ok = True
     print("Adım cevabı (+0.3 rad, 20 Hz):  eklem | %90 süresi | aşım | 1 sn hata")
     for j in range(5):
         env.reset(seed=0)
-        a = robot_state(np.asarray(ROBOT_REST_QPOS, np.float32))
-        a[j] = np.clip(a[j] + STEP if a[j] < 1.2 else a[j] - STEP, -1.5, 1.5)
-        q0 = u.agent.robot.get_qpos()[0, j].item()
-        traj = []
-        for _ in range(20):
-            env.step(torch.as_tensor(a))
-            traj.append(u.agent.robot.get_qpos()[0, j].item())
-        traj = (np.array(traj) - q0) / (a[j] - q0)
-        t90 = (np.argmax(traj >= 0.9) + 1) / 20 if (traj >= 0.9).any() else float("inf")
-        err = abs(1 - traj[-1]) * abs(a[j] - q0)
-        print(f"  joint{j} | {t90:.2f} s | {max(0, traj.max() - 1) * 100:.1f}% | {np.degrees(err):.2f}°")
-        ok = ok and t90 <= 0.5 and np.degrees(err) < 1.0
+        target = robot_state(np.asarray(ROBOT_REST_QPOS, np.float32))
+        target[j] = np.clip(target[j] + STEP if target[j] < 1.2 else target[j] - STEP, -1.5, 1.5)
+        start = robot.get_qpos()[0, j].item()
+        positions = []
+        for _ in range(20):  # 20 Hz'de 1 s
+            env.step(torch.as_tensor(target))
+            positions.append(robot.get_qpos()[0, j].item())
+        progress = (np.array(positions) - start) / (target[j] - start)  # 0 = başlangıç, 1 = hedef
+        rise_time = (np.argmax(progress >= 0.9) + 1) / 20 if (progress >= 0.9).any() else float("inf")
+        error = abs(1 - progress[-1]) * abs(target[j] - start)
+        print(f"  joint{j} | {rise_time:.2f} s | {max(0, progress.max() - 1) * 100:.1f}% | {np.degrees(error):.2f}°")
+        ok = ok and rise_time <= 0.5 and np.degrees(error) < 1.0
     return ok
 
 
-def grasp(env, shape, seed, tilt_deg=GRASP_TILTS_DEG[0]):
-    u = env.unwrapped
-    env.reset(seed=seed, options=dict(
-        manipulated_object=f"red_{shape}", reference_object="blue_cube", relation="FRONT", num_distractors=0,
-        object_poses={f"red_{shape}": (0.16, 0.0, 0.0), "blue_cube": (0.20, 0.08, 0.0)},
-    ))
-    obj = u.manipulation_objects[f"red_{shape}"]
-    x, y = 0.16, 0.0
-    yaw = arm_heading(x, y)
-    G = np.array([x, y, TABLETOP_HALF_HEIGHT + 0.0045])
-    q, ok = solve_grasp_ik(G, np.radians(tilt_deg))
-    q_up, ok2 = solve_grasp_ik(G + [0, 0, 0.06], np.radians(tilt_deg), q_init=q)
-    if not (ok and ok2):
-        return False, "IK"
-    p = torch.tensor([[x, y, TABLETOP_HALF_HEIGHT]], dtype=torch.float32)
-    # Prizma: bir köşesi kola dönük olsun ki parmaklar iki yüze bassın; küp: yüzler parmaklara dik.
-    qz = torch.tensor([[np.cos(yaw / 2), 0, 0, np.sin(yaw / 2)]], dtype=torch.float32)
-    obj.set_pose(type(obj.pose).create_from_pq(p=p, q=qz))
-    u.agent.robot.set_qpos(torch.tensor([list(q) + [0.0, 0.0]], dtype=torch.float32))
+def place_object(obj, xyz, yaw):
+    p = torch.tensor([xyz], dtype=torch.float32)
+    q = torch.tensor([[np.cos(yaw / 2), 0, 0, np.sin(yaw / 2)]], dtype=torch.float32)
+    obj.set_pose(type(obj.pose).create_from_pq(p=p, q=q))
+
+
+def close_and_lift(env, obj, q_grasp, q_lift):
+    """Kolu kavrama duruşuna koyar, kıskacı kapatır, q_lift'e kaldırır. Döner: (nesnenin yükselişi m, temas)."""
+    agent = env.unwrapped.agent
+
+    def step(q, gripper):
+        env.step(torch.as_tensor(np.r_[q, gripper], dtype=torch.float32))
+
+    agent.robot.set_qpos(torch.tensor([list(q_grasp) + [0.0, 0.0]], dtype=torch.float32))
     for _ in range(5):
-        env.step(torch.as_tensor(np.r_[q, 0.0], dtype=torch.float32))
+        step(q_grasp, 0.0)
     for _ in range(15):
-        env.step(torch.as_tensor(np.r_[q, GRIPPER_CLOSED], dtype=torch.float32))
-    z0 = obj.pose.p[0, 2].item()
+        step(q_grasp, GRIPPER_CLOSED)
+    z_before = obj.pose.p[0, 2].item()
     for s in np.linspace(0, 1, 20):
-        env.step(torch.as_tensor(np.r_[(1 - s) * q + s * q_up, GRIPPER_CLOSED], dtype=torch.float32))
+        step((1 - s) * q_grasp + s * q_lift, GRIPPER_CLOSED)
     for _ in range(10):
-        env.step(torch.as_tensor(np.r_[q_up, GRIPPER_CLOSED], dtype=torch.float32))
-    dz = obj.pose.p[0, 2].item() - z0
-    held = bool(u.agent.is_grasping(obj)[0])
-    g = robot_state(u.agent.robot.get_qpos()[0].numpy())[-1]
-    return dz > 0.05 and held, f"Δz={dz * 1000:.1f} mm, temas={held}, kıskaç={g:.2f} rad"
+        step(q_lift, GRIPPER_CLOSED)
+    return obj.pose.p[0, 2].item() - z_before, bool(agent.is_grasping(obj)[0])
+
+
+def grasp(env, shape, seed, tilt_deg=GRASP_TILTS_DEG[0]):
+    x, y = 0.16, 0.0
+    object_id = f"red_{shape}"
+    env.reset(seed=seed, options=dict(
+        manipulated_object=object_id, reference_object="blue_cube", relation="FRONT", num_distractors=0,
+        object_poses={object_id: (x, y, 0.0), "blue_cube": (0.20, 0.08, 0.0)},
+    ))
+    task = env.unwrapped
+    obj = task.manipulation_objects[object_id]
+    grasp_point = np.array([x, y, TABLETOP_HALF_HEIGHT + GRASP_DZ])
+    q_grasp, grasp_ok = solve_grasp_ik(grasp_point, np.radians(tilt_deg))
+    q_lift, lift_ok = solve_grasp_ik(grasp_point + [0, 0, LIFT_HEIGHT], np.radians(tilt_deg), q_init=q_grasp)
+    if not (grasp_ok and lift_ok):
+        return False, "IK"
+    # Prizma: bir köşesi kola dönük olsun ki parmaklar iki yüze bassın; küp: yüzler parmaklara dik.
+    place_object(obj, (x, y, TABLETOP_HALF_HEIGHT), arm_heading(x, y))
+    lifted, held = close_and_lift(env, obj, q_grasp, q_lift)
+    gripper = robot_state(task.agent.robot.get_qpos()[0].numpy())[-1]
+    return lifted > MIN_LIFTED and held, f"Δz={lifted * 1000:.1f} mm, temas={held}, kıskaç={gripper:.2f} rad"
 
 
 def main():
-    env = gym.make("MahutKol-MultiShapeRelational-v1", obs_mode="state_dict", control_mode="pd_joint_pos")
+    env = gym.make(ENV_ID, obs_mode="state_dict", control_mode="pd_joint_pos")
     ok = step_response(env)
     print(f"Kavrama (x=0.16, y=0, eğim {GRASP_TILTS_DEG[0]}°, 6 cm kaldırma):")
-    for shape in ("cube", "cylinder", "triangular_prism"):
-        r, msg = grasp(env, shape, seed=0)
-        print(f"  {shape:<17} {'TUTTU' if r else 'TUTAMADI'}  {msg}")
-        ok = ok and r
+    for shape in SHAPES:
+        held, msg = grasp(env, shape, seed=0)
+        print(f"  {shape:<17} {'TUTTU' if held else 'TUTAMADI'}  {msg}")
+        ok = ok and held
     print("SONUÇ:", "GEÇTİ" if ok else "KALDI")
     sys.exit(0 if ok else 1)
 
