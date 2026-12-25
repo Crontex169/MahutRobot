@@ -24,7 +24,7 @@ import numpy as np
 import torch
 
 
-def main(argv=None):
+def parse_args(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--checkpoint", required=True)
     ap.add_argument("--root", required=True)
@@ -34,53 +34,68 @@ def main(argv=None):
     ap.add_argument("--horizon", type=int, default=10)
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     ap.add_argument("--out", default=None)
-    a = ap.parse_args(argv)
+    return ap.parse_args(argv)
 
+
+def load_predictor(checkpoint: str, device: str):
+    """Veri kümesi karesi -> (T, eylem boyutu) eylem parçası tahmini."""
     from lerobot.configs.policies import PreTrainedConfig
-    from lerobot.datasets.lerobot_dataset import LeRobotDataset
     from lerobot.policies.factory import get_policy_class, make_pre_post_processors
 
-    lo, _, hi = a.episodes.partition("-")
-    eps = list(range(int(lo), int(hi or lo) + 1))
-    ds = LeRobotDataset(a.repo_id, root=Path(a.root).expanduser(), episodes=eps, video_backend="pyav")
-    ckpt = os.path.realpath(os.path.expanduser(a.checkpoint))
-    cfg = PreTrainedConfig.from_pretrained(ckpt)
-    cfg.device = a.device
-    policy = get_policy_class(cfg.type).from_pretrained(ckpt, config=cfg).to(a.device).eval()
-    pre, post = make_pre_post_processors(cfg, pretrained_path=ckpt,
-                                         preprocessor_overrides={"device_processor": {"device": a.device}})
+    cfg = PreTrainedConfig.from_pretrained(checkpoint)
+    cfg.device = device
+    policy = get_policy_class(cfg.type).from_pretrained(checkpoint, config=cfg).to(device).eval()
+    preprocess, postprocess = make_pre_post_processors(
+        cfg, pretrained_path=checkpoint, preprocessor_overrides={"device_processor": {"device": device}})
 
-    ep_idx = np.asarray(ds.hf_dataset["episode_index"])
-    all_actions = np.asarray(ds.hf_dataset["action"])
-    errs, base_zero, base_mean = [], [], []
+    def predict(item: dict) -> np.ndarray:
+        batch = {k: v.unsqueeze(0) for k, v in item.items()
+                 if k.startswith("observation.") and isinstance(v, torch.Tensor)}
+        batch["task"] = [item["task"]]
+        policy.reset()
+        with torch.inference_mode():
+            chunk = policy.predict_action_chunk(preprocess(batch))  # (1, T, D) normalize edilmiş çıktı
+            return postprocess(chunk)[0].float().cpu().numpy()
+
+    return predict
+
+
+def main(argv=None):
+    args = parse_args(argv)
+    from lerobot.datasets.lerobot_dataset import LeRobotDataset
+
+    first, _, last = args.episodes.partition("-")
+    episodes = list(range(int(first), int(last or first) + 1))
+    dataset = LeRobotDataset(args.repo_id, root=Path(args.root).expanduser(), episodes=episodes, video_backend="pyav")
+    checkpoint = os.path.realpath(os.path.expanduser(args.checkpoint))
+    predict = load_predictor(checkpoint, args.device)
+
+    episode_index = np.asarray(dataset.hf_dataset["episode_index"])
+    all_actions = np.asarray(dataset.hf_dataset["action"])
     mean_action = all_actions.mean(0)
-    for ep in eps:
-        frames = np.flatnonzero(ep_idx == ep)
-        for i in frames[:: a.stride]:
-            if i + a.horizon > frames[-1]:
+    # Örnek başına, eklem başına ortalama mutlak hata: model, "sıfır eylem" ve "ortalama eylem" tabanı
+    model_errors, zero_errors, mean_errors = [], [], []
+    for episode in episodes:
+        frames = np.flatnonzero(episode_index == episode)
+        for i in frames[:: args.stride]:
+            if i + args.horizon > frames[-1]:
                 continue
-            item = ds[int(i)]
-            batch = {k: v.unsqueeze(0) for k, v in item.items()
-                     if k.startswith("observation.") and isinstance(v, torch.Tensor)}
-            batch["task"] = [item["task"]]
-            policy.reset()
-            with torch.inference_mode():
-                chunk = policy.predict_action_chunk(pre(batch))  # (1, T, D) normalize edilmiş çıktı
-                pred = post(chunk)[0, : a.horizon].float().cpu().numpy()
-            gt = all_actions[i: i + a.horizon]
-            errs.append(np.abs(pred[:, : gt.shape[-1]] - gt).mean(0))
-            base_zero.append(np.abs(gt).mean(0))
-            base_mean.append(np.abs(gt - mean_action).mean(0))
-    e, bz, bm = (np.mean(x, axis=0) for x in (errs, base_zero, base_mean))
-    out = {
-        "checkpoint": ckpt, "samples": len(errs), "horizon": a.horizon,
-        "mae_per_joint": e.round(4).tolist(), "mae_mean": round(float(e.mean()), 4),
-        "baseline_mean_action_mae": round(float(bm.mean()), 4), "baseline_zero_mae": round(float(bz.mean()), 4),
-        "ratio_model_to_mean_baseline": round(float(e.mean() / bm.mean()), 3),
+            predicted = predict(dataset[int(i)])[: args.horizon]
+            actual = all_actions[i: i + args.horizon]
+            model_errors.append(np.abs(predicted[:, : actual.shape[-1]] - actual).mean(0))
+            zero_errors.append(np.abs(actual).mean(0))
+            mean_errors.append(np.abs(actual - mean_action).mean(0))
+    model_mae, zero_mae, mean_mae = (np.mean(x, axis=0) for x in (model_errors, zero_errors, mean_errors))
+    report = {
+        "checkpoint": checkpoint, "samples": len(model_errors), "horizon": args.horizon,
+        "mae_per_joint": model_mae.round(4).tolist(), "mae_mean": round(float(model_mae.mean()), 4),
+        "baseline_mean_action_mae": round(float(mean_mae.mean()), 4),
+        "baseline_zero_mae": round(float(zero_mae.mean()), 4),
+        "ratio_model_to_mean_baseline": round(float(model_mae.mean() / mean_mae.mean()), 3),
     }
-    print(json.dumps(out, indent=1))
-    if a.out:
-        Path(a.out).write_text(json.dumps(out, indent=1))
+    print(json.dumps(report, indent=1))
+    if args.out:
+        Path(args.out).write_text(json.dumps(report, indent=1))
 
 
 if __name__ == "__main__":

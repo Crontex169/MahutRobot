@@ -23,7 +23,9 @@ from __future__ import annotations
 
 import argparse
 import sys
+from collections import Counter
 
+import gymnasium as gym
 import numpy as np
 
 from mahut_kol.envs.multi_shape_task import (
@@ -49,28 +51,38 @@ HEIGHTS = (GZ, GZ + DEFAULT_OBJECT_HEIGHT + 0.003, GZ + 2 * DEFAULT_OBJECT_HEIGH
 
 
 def fk_scan(n: int, tilts, step: float, xs, ys):
+    """{eğim: (x, y) tablosu}: rastgele duruşlar hücreye üç yükseklikte de düştü mü."""
     K = get_kinematics()
     rng = np.random.default_rng(0)
-    grids = {t: np.zeros((len(xs), len(ys)), bool) for t in tilts}
     chunk = 500_000
-    per_t = {t: [np.zeros((len(xs), len(ys)), bool) for _ in HEIGHTS] for t in tilts}
+    hit = {t: np.zeros((len(HEIGHTS), len(xs), len(ys)), bool) for t in tilts}
     for start in range(0, n, chunk):
-        Q = rng.uniform(K.q_min, K.q_max, size=(min(chunk, n - start), 5))
-        Q[:, 4] = 0.0
-        P, A = K.fk_batch(Q)
-        G = P + GRASP_DEPTH * A
-        tilt = np.degrees(np.arccos(np.clip(-A[:, 2], -1, 1)))
+        q = rng.uniform(K.q_min, K.q_max, size=(min(chunk, n - start), 5))
+        q[:, 4] = 0.0
+        tcp, approach = K.fk_batch(q)
+        points = tcp + GRASP_DEPTH * approach
+        point_tilts = np.degrees(np.arccos(np.clip(-approach[:, 2], -1, 1)))
         for t in tilts:
-            mt = np.abs(tilt - t) < 3.0
-            for hi, h in enumerate(HEIGHTS):
-                m = mt & (np.abs(G[:, 2] - h) < 0.005)
-                ix = np.round((G[m, 0] - xs[0]) / step).astype(int)
-                iy = np.round((G[m, 1] - ys[0]) / step).astype(int)
-                ok = (ix >= 0) & (ix < len(xs)) & (iy >= 0) & (iy < len(ys))
-                per_t[t][hi][ix[ok], iy[ok]] = True
-    for t in tilts:
-        grids[t] = per_t[t][0] & per_t[t][1] & per_t[t][2]
-    return grids
+            has_tilt = np.abs(point_tilts - t) < 3.0
+            for level, height in enumerate(HEIGHTS):
+                selected = has_tilt & (np.abs(points[:, 2] - height) < 0.005)
+                ix = np.round((points[selected, 0] - xs[0]) / step).astype(int)
+                iy = np.round((points[selected, 1] - ys[0]) / step).astype(int)
+                inside = (ix >= 0) & (ix < len(xs)) & (iy >= 0) & (iy < len(ys))
+                hit[t][level, ix[inside], iy[inside]] = True
+    return {t: hit[t].all(axis=0) for t in tilts}
+
+
+def solve_all_heights(x, y, tilt, q_init, seeds):
+    """(üç yüksekliğin hepsi çözüldü mü, kavrama yüksekliğinin çözümü; o da yoksa q_init)"""
+    q, q_grasp = q_init, q_init
+    for level, height in enumerate(HEIGHTS):
+        q, ok = solve_grasp_ik(np.array([x, y, height]), tilt, q_init=q, seeds=seeds)
+        if not ok:
+            return False, q_grasp
+        if level == 0:
+            q_grasp = q
+    return True, q_grasp
 
 
 def ik_grid(tilts, xs, ys):
@@ -79,47 +91,55 @@ def ik_grid(tilts, xs, ys):
     grids = {t: np.zeros((len(xs), len(ys)), bool) for t in tilts}
     for t in tilts:
         for i, x in enumerate(xs):
-            warm = None
+            warm_start = None
             for j, y in enumerate(ys):
-                q = warm
-                ok = True
-                for hi, h in enumerate(HEIGHTS):
-                    q, o = solve_grasp_ik(np.array([x, y, h]), np.radians(t), q_init=q, seeds=seeds)
-                    if not o:
-                        ok = False
-                        break
-                    if hi == 0:
-                        warm = q
-                grids[t][i, j] = ok
+                grids[t][i, j], warm_start = solve_all_heights(x, y, np.radians(t), warm_start, seeds)
         print(f"   eğim {t}° tamam", flush=True)
     return grids
 
 
 def spawn_check(n: int) -> float:
     """Ortamın spawn ettiği n sahnede scripted planın (alma + taşıma + bırakma IK'sı) kurulma oranı."""
-    import collections
-
-    import gymnasium as gym
-
     env = gym.make(ENV_ID, obs_mode="state_dict", control_mode="pd_joint_pos")
-    errs = collections.Counter()
+    outcomes = Counter()
     for seed in range(n):
         env.reset(seed=seed)
-        u = env.unwrapped
-        pol = MultiShapeScriptedPolicy(u)
-        pol.reset(u.agent.robot.get_qpos()[0].numpy())
-        errs[pol.plan_error or "ok"] += 1
+        task = env.unwrapped
+        policy = MultiShapeScriptedPolicy(task)
+        policy.reset(task.agent.robot.get_qpos()[0].numpy())
+        outcomes[policy.plan_error or "ok"] += 1
     env.close()
-    rate = errs["ok"] / n
-    print(f"4) Spawn erişilebilirliği: {errs['ok']}/{n} = {rate:.1%}  (hatalar: {dict(errs)})")
+    rate = outcomes["ok"] / n
+    print(f"4) Spawn erişilebilirliği: {outcomes['ok']}/{n} = {rate:.1%}  (hatalar: {dict(outcomes)})")
     return rate
 
 
-def print_grid(title, g, xs, ys):
-    print(f"{title} (erişilebilir hücre: {int(g.sum())})", flush=True)
+def print_grid(title, grid, xs, ys):
+    print(f"{title} (erişilebilir hücre: {int(grid.sum())})", flush=True)
     print("       y:" + "".join(f"{y * 100:5.0f}" for y in ys))
     for i, x in enumerate(xs):
-        print(f"x={x:5.2f}  " + "".join("    #" if v else "    ." for v in g[i]))
+        print(f"x={x:5.2f}  " + "".join("    #" if reachable else "    ." for reachable in grid[i]))
+
+
+def in_range(values, low, high, margin=0.0):
+    return (values >= low - margin - 1e-9) & (values <= high + margin + 1e-9)
+
+
+def check_rect(rect, tilts, xs, ys) -> bool:
+    """Dikdörtgenin her hücresi en az bir eğimle erişilebilir mi (4 cm çevresiyle birlikte çizer)."""
+    x_min, x_max, y_min, y_max = rect
+    xs = xs[in_range(xs, x_min, x_max, margin=0.04)]
+    ys = ys[in_range(ys, y_min, y_max, margin=0.04)]
+    grids = ik_grid(tilts, xs, ys)
+    for t in tilts:
+        print_grid(f"   IK eğim {t}°", grids[t], xs, ys)
+    any_tilt = np.any(list(grids.values()), axis=0)
+    print_grid("   IK birleşim (herhangi bir eğim)", any_tilt, xs, ys)
+
+    cells = any_tilt[np.ix_(in_range(xs, x_min, x_max), in_range(ys, y_min, y_max))]
+    print(f"3) Aday dikdörtgen x[{x_min}, {x_max}] y[{y_min}, {y_max}]: "
+          f"{int(cells.sum())}/{cells.size} hücre erişilebilir")
+    return bool(cells.all())
 
 
 def main():
@@ -142,32 +162,17 @@ def main():
     tilts = tuple(args.tilts) if args.tilts else GRASP_TILTS_DEG
 
     print(f"1) FK taraması: {args.fk_samples} rastgele konfigürasyon, kavrama derinliği D={GRASP_DEPTH} m")
-    fk = fk_scan(args.fk_samples, tilts, args.step, xs, ys)
+    fk_grids = fk_scan(args.fk_samples, tilts, args.step, xs, ys)
     for t in tilts:
-        print_grid(f"   FK eğim {t}°", fk[t], xs, ys)
+        print_grid(f"   FK eğim {t}°", fk_grids[t], xs, ys)
 
     if args.skip_ik:
         return
     print("2) IK doğrulaması (üç yükseklik + parmak-masa açıklığı), aday dikdörtgen ± 4 cm")
-    x0, x1, y0, y1 = rect
-    xs = xs[(xs >= x0 - 0.04 - 1e-9) & (xs <= x1 + 0.04 + 1e-9)]
-    ys = ys[(ys >= y0 - 0.04 - 1e-9) & (ys <= y1 + 0.04 + 1e-9)]
-    ik = ik_grid(tilts, xs, ys)
-    union = np.zeros_like(next(iter(ik.values())))
-    for t in tilts:
-        print_grid(f"   IK eğim {t}°", ik[t], xs, ys)
-        union |= ik[t]
-    print_grid("   IK birleşim (herhangi bir eğim)", union, xs, ys)
-
-    mx = (xs >= x0 - 1e-9) & (xs <= x1 + 1e-9)
-    my = (ys >= y0 - 1e-9) & (ys <= y1 + 1e-9)
-    sub = union[np.ix_(mx, my)]
-    print(f"3) Aday dikdörtgen x[{x0}, {x1}] y[{y0}, {y1}]: {int(sub.sum())}/{sub.size} hücre erişilebilir")
-    if sub.all():
-        print("   ✅ dikdörtgenin tamamı erişilebilir")
-    else:
+    if not check_rect(rect, tilts, xs, ys):
         print("   ❌ erişilemeyen hücreler var")
         sys.exit(1)
+    print("   ✅ dikdörtgenin tamamı erişilebilir")
 
 
 if __name__ == "__main__":

@@ -7,122 +7,135 @@ Bir (r, eğim) "görev için kullanılabilir" sayılır ise aynı eğimde hepsi 
   TOP bırakma (0.046), taşıma (0.085), geri çekilme (0.091).
 """
 import copy
-import sys
 from multiprocessing import Pool
 
 import numpy as np
 
-from mahut_kol.robots.kinematics import DEFAULT_IK_SEEDS, finger_min_z, get_kinematics, solve_grasp_ik, TABLE_CLEARANCE
+from mahut_kol.robots.kinematics import (
+    DEFAULT_IK_SEEDS,
+    GRASP_DEPTH,
+    TABLE_CLEARANCE,
+    finger_min_z,
+    get_kinematics,
+    solve_grasp_ik,
+)
 
-TILTS = list(range(0, 91, 10))
-RS = np.round(np.arange(0.04, 0.505, 0.01), 3)
+TILTS = list(range(0, 91, 10))  # derece
+R_STEP = 0.01
+RS = np.round(np.arange(0.04, 0.505, R_STEP), 3)  # taranan yarıçaplar (m)
 SEEDS = DEFAULT_IK_SEEDS[::8]
 Z_PICK, Z_TOP, Z_CARRY, Z_UP = 0.017, 0.046, 0.085, 0.091
+PICK_RAISE = np.arange(0.0, 0.0101, 0.002)  # scripted PICK_RAISE_MAX gibi
+# Bir (r, eğim) hücresinde ayrı ayrı denetlenen noktalar; sonuç dizilerinin satır sırası
+PICK, PREGRASP, TOP, CARRY, UP = range(5)
 
 
 def make_K(up=0.0, fore=0.0, base=0.0, wrist=0.0, lim=90.0):
+    """Tasarım varyantının kinematiği: üst kol/önkol/taban/bilek uzatması (m), eklem sınırı (±derece)."""
     K = copy.deepcopy(get_kinematics())
-    ch = {j.name: j for j in K.chain}
-    j2, j3, j4 = ch["joint2"].origin_p, ch["joint3"].origin_p, ch["joint4"].origin_p
-    j2 *= (np.linalg.norm(j2) + up) / np.linalg.norm(j2)
-    j3 *= (np.linalg.norm(j3) + fore) / np.linalg.norm(j3)
+    origins = {joint.name: joint.origin_p for joint in K.chain}
+    upper_arm, forearm, wrist_offset = origins["joint2"], origins["joint3"], origins["joint4"]
+    upper_arm *= (np.linalg.norm(upper_arm) + up) / np.linalg.norm(upper_arm)
+    forearm *= (np.linalg.norm(forearm) + fore) / np.linalg.norm(forearm)
     if wrist:  # bilek kayışı (link3 -> link4), x-z bileşeni ölçeklenir
-        n = np.linalg.norm(j4[[0, 2]])
-        j4[[0, 2]] *= (n + wrist) / n
+        length = np.linalg.norm(wrist_offset[[0, 2]])
+        wrist_offset[[0, 2]] *= (length + wrist) / length
     K.base_pos = K.base_pos + [0, 0, base]
-    L = np.radians(lim)
-    K.q_min[1:4], K.q_max[1:4] = -L, L
+    limit = np.radians(lim)
+    K.q_min[1:4], K.q_max[1:4] = -limit, limit
     return K
 
 
-PICK_RAISE = np.arange(0.0, 0.0101, 0.002)  # scripted PICK_RAISE_MAX gibi
-
-
-def ok_at(K, r, t, q):
-    """Her tür nokta için ayrı sonuç (5 bool) ve sıcak başlangıç q'su."""
-    tr = np.radians(t)
-    res = np.zeros(5, bool)
-    qp = None
+def solve_pick(K, r, tilt, q_init):
+    """Parmakları masaya sokmayan ilk alma çözümü: (q, kavrama noktası) ya da (None, son nokta)."""
     for dz in PICK_RAISE:
-        G = np.array([r, 0.0, Z_PICK + dz])
-        qq, ok = solve_grasp_ik(G, tr, q_init=q, K=K, seeds=SEEDS)
-        if not ok and finger_min_z(K, qq) > TABLE_CLEARANCE:
+        grasp_point = np.array([r, 0.0, Z_PICK + dz])
+        q, ok = solve_grasp_ik(grasp_point, tilt, q_init=q_init, K=K, seeds=SEEDS)
+        if not ok and finger_min_z(K, q) > TABLE_CLEARANCE:
             break  # IK erişemiyor (parmaklar masada değil): yükseltmek çözmez
-        if ok and all(finger_min_z(K, np.r_[qq[:4], rl]) > TABLE_CLEARANCE for rl in (np.pi / 4, np.pi / 2)):
-            qp = qq
-            break
-    if qp is not None:
-        res[0] = True
-        a = K.approach_of(K.fk(qp)[1])
-        res[1] = solve_grasp_ik(G - 0.055 * a + [0, 0, 0.02], tr, q_init=qp, K=K, seeds=SEEDS)[1]
-        q = qp
-    for i, z in ((2, Z_TOP), (3, Z_CARRY), (4, Z_UP)):
-        res[i] = solve_grasp_ik(np.array([r, 0, z]), tr, q_init=q, K=K, seeds=SEEDS)[1]
-    return res, (qp if qp is not None else q)
+        if ok and all(finger_min_z(K, np.r_[q[:4], roll]) > TABLE_CLEARANCE for roll in (np.pi / 4, np.pi / 2)):
+            return q, grasp_point
+    return None, grasp_point
+
+
+def ok_at(K, r, tilt_deg, q_init):
+    """Her tür nokta için ayrı sonuç (5 bool) ve sonraki hücre için başlangıç q'su."""
+    tilt = np.radians(tilt_deg)
+    reachable = np.zeros(5, bool)
+    q_pick, grasp_point = solve_pick(K, r, tilt, q_init)
+    if q_pick is not None:
+        reachable[PICK] = True
+        approach = K.approach_of(K.fk(q_pick)[1])
+        pregrasp_point = grasp_point - 0.055 * approach + [0, 0, 0.02]
+        reachable[PREGRASP] = solve_grasp_ik(pregrasp_point, tilt, q_init=q_pick, K=K, seeds=SEEDS)[1]
+        q_init = q_pick
+    for kind, z in ((TOP, Z_TOP), (CARRY, Z_CARRY), (UP, Z_UP)):
+        reachable[kind] = solve_grasp_ik(np.array([r, 0, z]), tilt, q_init=q_init, K=K, seeds=SEEDS)[1]
+    return reachable, q_init
 
 
 def candidates(K, n=3_000_000):
-    """FK örneklemesi: (tür, eğim, r) hücresine bir çözüm düşüyor mu (±1 hücre genişletilmiş)."""
-    from mahut_kol.robots.kinematics import GRASP_DEPTH
+    """FK örneklemesi: (eğim, r) hücresine bir çözüm düşüyor mu (±1 hücre genişletilmiş)."""
     rng = np.random.default_rng(0)
-    hit = {t: np.zeros(len(RS), bool) for t in TILTS}
-    zlo, zhi = Z_PICK - 0.006, Z_UP + 0.006
-    for _ in range(n // 500_000):
-        Q = rng.uniform(K.q_min, K.q_max, size=(500_000, 5)); Q[:, 4] = 0
-        P, A = K.fk_batch(Q)
-        G = P + GRASP_DEPTH * A
-        tl = np.degrees(np.arccos(np.clip(-A[:, 2], -1, 1)))
-        ir = np.round((np.hypot(G[:, 0], G[:, 1]) - RS[0]) / 0.01).astype(int)
-        m0 = (ir >= 0) & (ir < len(RS)) & (G[:, 0] > 0) & (G[:, 2] > zlo) & (G[:, 2] < zhi)
-        for t in TILTS:
-            hit[t][ir[m0 & (np.abs(tl - t) < 5)]] = True
-    return {t: hit[t] | np.roll(hit[t], 1) | np.roll(hit[t], -1) for t in TILTS}
+    hit = {tilt: np.zeros(len(RS), bool) for tilt in TILTS}
+    z_low, z_high = Z_PICK - 0.006, Z_UP + 0.006
+    chunk = 500_000
+    for _ in range(n // chunk):
+        q = rng.uniform(K.q_min, K.q_max, size=(chunk, 5))
+        q[:, 4] = 0
+        tcp, approach = K.fk_batch(q)
+        points = tcp + GRASP_DEPTH * approach
+        tilts = np.degrees(np.arccos(np.clip(-approach[:, 2], -1, 1)))
+        r_index = np.round((np.hypot(points[:, 0], points[:, 1]) - RS[0]) / R_STEP).astype(int)
+        in_range = ((r_index >= 0) & (r_index < len(RS)) & (points[:, 0] > 0)
+                    & (points[:, 2] > z_low) & (points[:, 2] < z_high))
+        for tilt in TILTS:
+            hit[tilt][r_index[in_range & (np.abs(tilts - tilt) < 5)]] = True
+    return {tilt: hit[tilt] | np.roll(hit[tilt], 1) | np.roll(hit[tilt], -1) for tilt in TILTS}
 
 
-def bench(args):
-    name, kw = args
-    K = make_K(**kw)
-    cand = candidates(K)
-    res = {}
-    for t in TILTS:
-        q, rows = None, np.zeros((5, len(RS)), bool)
+def bench(variant):
+    """Döner: (varyant adı, {eğim: (5 nokta türü × yarıçap) erişim tablosu})."""
+    name, dimensions = variant
+    K = make_K(**dimensions)
+    candidate_cells = candidates(K)
+    results = {}
+    for tilt in TILTS:
+        q, reachable = None, np.zeros((5, len(RS)), bool)
         for i, r in enumerate(RS):
-            if cand[t][i]:
-                rows[:, i], q = ok_at(K, r, t, q)
-        res[t] = rows
-    return name, res
+            if candidate_cells[tilt][i]:
+                reachable[:, i], q = ok_at(K, r, tilt, q)
+        results[tilt] = reachable
+    return name, results
 
 
 def band(row):
-    idx = np.where(row)[0]
-    if len(idx) == 0:
+    """Erişilen yarıçap aralıkları, ör. "0.08-0.21 0.25-0.27"."""
+    reached = np.where(row)[0]
+    if len(reached) == 0:
         return "-"
-    # kesintili olabilir; parçaları yaz
-    parts, s = [], idx[0]
-    for a, b in zip(idx, idx[1:]):
-        if b != a + 1:
-            parts.append((s, a)); s = b
-    parts.append((s, idx[-1]))
-    return " ".join(f"{RS[a]:.2f}-{RS[b]:.2f}" for a, b in parts)
+    runs = np.split(reached, np.where(np.diff(reached) != 1)[0] + 1)
+    return " ".join(f"{RS[run[0]]:.2f}-{RS[run[-1]]:.2f}" for run in runs)
 
 
 def best_rect(cover_r):
-    """x>=x0, y simetrik en büyük dikdörtgen; içindeki r'ler [x0, hypot(x1, yh)] aralığını sürekli kaplar."""
+    """x>=x0, y simetrik en büyük dikdörtgen; içindeki r'ler [x0, hypot(x1, yh)] aralığını sürekli kaplar.
+    Döner: (alan m², (x0, x1, yh) | None)."""
     best = (0, None)
     for x0 in np.arange(0.06, 0.20, 0.02):
         for x1 in np.arange(x0 + 0.04, 0.50, 0.02):
-            for yh in np.arange(0.04, 0.40, 0.02):
-                m = (RS >= x0 - 1e-9) & (RS <= np.hypot(x1, yh) + 1e-9)
-                if cover_r[m].all() and m.any():
-                    a = (x1 - x0) * 2 * yh
-                    if a > best[0]:
-                        best = (a, (x0, x1, yh))
+            for half_width in np.arange(0.04, 0.40, 0.02):
+                needed = (RS >= x0 - 1e-9) & (RS <= np.hypot(x1, half_width) + 1e-9)
+                if cover_r[needed].all() and needed.any():
+                    area = (x1 - x0) * 2 * half_width
+                    if area > best[0]:
+                        best = (area, (x0, x1, half_width))
     return best
 
 
-def fmt(b):
-    a, rect = b
-    return f"x {rect[0]:.2f}-{rect[1]:.2f}, y ±{rect[2]:.2f}, alan {a*1e4:.0f} cm²" if rect else "-"
+def fmt(best):
+    area, rect = best
+    return f"x {rect[0]:.2f}-{rect[1]:.2f}, y ±{rect[2]:.2f}, alan {area*1e4:.0f} cm²" if rect else "-"
 
 
 VARIANTS = [
@@ -138,15 +151,26 @@ VARIANTS = [
     ("taban +8 + ±135°", dict(base=0.08, lim=135)),
 ]
 
+
+def print_variant(name, results):
+    print(f"\n### {name}")
+    for tilt in TILTS:
+        print(f"  eğim {tilt:2d}°: alma r {band(results[tilt][PICK]):<22} "
+              f"hepsi aynı eğimde r {band(results[tilt].all(0))}")
+    for low, high in ((0, 30), (0, 90)):
+        tilts = [t for t in TILTS if low <= t <= high]
+        *single_rect, single_tilt = max((best_rect(results[t].all(0)) + (t,) for t in tilts), key=lambda b: b[0])
+        # Eğim serbest: her nokta türü kendi uygun eğimiyle çözülebilir
+        any_tilt = np.all([np.any([results[t][kind] for t in tilts], 0) for kind in range(5)], 0)
+        print(f"  [{low}-{high}°] tek eğim: {fmt(single_rect)} @ {single_tilt}° | "
+              f"eğim serbest (r {band(any_tilt)}): {fmt(best_rect(any_tilt))}", flush=True)
+
+
+def main():
+    with Pool(min(16, len(VARIANTS))) as pool:
+        for name, results in pool.imap(bench, VARIANTS):
+            print_variant(name, results)
+
+
 if __name__ == "__main__":
-    with Pool(min(16, len(VARIANTS))) as p:
-      for name, res in p.imap(bench, VARIANTS):
-        print(f"\n### {name}")
-        for t in TILTS:
-            print(f"  eğim {t:2d}°: alma r {band(res[t][0]):<22} hepsi aynı eğimde r {band(res[t].all(0))}")
-        for lo, hi in ((0, 30), (0, 90)):
-            ts = [t for t in TILTS if lo <= t <= hi]
-            single = max((best_rect(res[t].all(0)) + (t,) for t in ts), key=lambda b: b[0])
-            free = np.all([np.any([res[t][k] for t in ts], 0) for k in range(5)], 0)
-            print(f"  [{lo}-{hi}°] tek eğim: {fmt(single[:2])} @ {single[2]}° | eğim serbest (r {band(free)}): {fmt(best_rect(free))}")
-        sys.stdout.flush()
+    main()

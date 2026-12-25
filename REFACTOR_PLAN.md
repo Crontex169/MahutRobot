@@ -271,8 +271,9 @@ Each step is one commit. After every step, run the related tests, then the full 
   Evaluation reports were identical (training, held-out and language parts); derived dataset files were identical byte for byte.
 - [x] **11.** `mahut_cloud.py` and `train_entry.py`: readable argument definitions and local names.
   Compared with a fake Modal volume and a fake trainer: help texts, refusals, resume, downloads and written files were identical. No real Modal job was started.
-- [ ] **12.** `scripts/`: share the grasp sequence, split long `main` functions, clearer names in `reach_benchmark.py`
+- [x] **12.** `scripts/`: share the grasp sequence, split long `main` functions, clearer names in `reach_benchmark.py`
   and `arm_capacity.py`. Compare printed output before and after. `mjcf_to_urdf.py` is left for step 18.
+  Output of all runnable scripts and the rendered images was identical (shortened grids). `open_loop_check.py` was compared with a fake policy on real data, because there is no local checkpoint. The live-window scripts `teleop_maniskill_ps4.py` and `test_ps4.py` were readable enough and left alone.
 
 ### High risk
 

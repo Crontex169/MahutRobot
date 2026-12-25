@@ -21,10 +21,9 @@ import json
 import os
 import sys
 
-
 from mahut_kol.speech import CommandParser, VoiceCommander
 
-# Renkli terminal çıktıları
+
 class Colors:
     BLUE = "\033[94m"
     CYAN = "\033[96m"
