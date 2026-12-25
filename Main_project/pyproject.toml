@@ -28,5 +28,14 @@ dev = [
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[project.scripts]
+mahut-record = "mahut_kol.recording.record_teleop:main"
+mahut-generate = "mahut_kol.recording.record_scripted:main"
+mahut-validate = "mahut_kol.recording.validate:main"
+mahut-act-dataset = "mahut_kol.recording.act_dataset:main"
+mahut-eval = "mahut_kol.evaluation:main"
+
 [tool.setuptools.package-data]
+"mahut_kol" = ["assets/README.md", "assets/urdf/*.urdf", "assets/meshes/*.stl", "assets/objects/*.obj"]
+"mahut_kol.commands" = ["heldout_commands.json"]
 "mahut_kol.teleop" = ["web/*.html"]

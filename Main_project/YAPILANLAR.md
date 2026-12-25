@@ -355,3 +355,33 @@ Kaynak görev: `Fikirler/Promptlar/05_YENI_KOL_ENTEGRASYONU.md`. Dal: `feat/yeni
 * Mantık `src/`'ye taşındı (`git mv`, kod aynı): `eval_policy` → `mahut_kol.evaluation`, `validate_dataset` → `recording.validate`, `make_act_dataset` → `recording.act_dataset`, `record_vla_demos` → `recording.record_teleop`, `generate_scripted_demos` → `recording.record_scripted`, `generate_prism_mesh` → `envs.prism_mesh`. `scripts/` altındaki aynı adlı dosyalar 8 satırlık sarmalayıcı; komutlar değişmedi.
 * Testler betikleri dosya yolundan (`importlib`) yüklemeyi bıraktı, normal `import` kullanıyor (yalnızca `cloud/` testleri hâlâ dosyadan yükler: `cloud/` paket değil, Modal'a ayrı gönderiliyor).
 * 210 test geçti; prizma OBJ çıktısı bayt bayt aynı.
+
+## 2026-11-21: Açık kaynak paketleme
+
+* `scripts/` altındaki 6 sarmalayıcı silindi; komutlar `pyproject.toml` `[project.scripts]` ile paketle gelir: `mahut-record`, `mahut-generate`, `mahut-validate`, `mahut-act-dataset`, `mahut-eval`. Prizma: `python -m mahut_kol.envs.prism_mesh`.
+* Paketin çalışma anında okuduğu dosyalar paket içine alındı: `assets/` → `src/mahut_kol/assets/`, `configs/commands/heldout_commands.json` → `src/mahut_kol/commands/`; `package-data` ile wheel'e girer (doğrulandı). Kod artık depo köküne göreli yol kullanmıyor.
+* `view_multi_shape --save-snapshot` görüntüyü paket içine değil çalışma dizinine yazar.
+* 210 test geçti; komutların hepsi `--help` ile açılıyor.
+
+## 2026-12-07: Yeni kol v2 (uzun kol + gerçek 4-çubuk kıskaç)
+`Yeni_model/arm_mujoco.xml` güncellendi: üst kol ve önkol 13 cm (L130), yatay erişim ~48 cm, toplam 1,14 kg (gerçekçi kütleler); kıskaç artık gerçek tasarım (`Yeni_model/gripper/`): j6 (0–120°) diski 4-çubukla iki taşıyıcıyı 0–30 mm sürer, tutma yüzeyleri görünmez kutular.
+
+* **Yükleme:** MJCF MuJoCo'da hatasız derlendi; j6 süpürmesinde taşıyıcılar simetrik 0→30,1 mm. URDF `scripts/mjcf_to_urdf.py` ile yeniden üretildi (eski kolun mesh'leri silindi, 19 tekil mesh); `check_urdf.py` geçti.
+* **Kararlar (kullanıcı):** kıskaç roll servosuna 90° döndürülmüş montaj sürüyor (`joint4 = 0`'da parmaklar yatay); 46 mm açıklık sapması kalktı (yeni kıskaç açıkken pedler arası 60 mm). **Nesneler 25 mm** oldu: kıskacın parmak uçları açıkken yalnızca 27 mm, 35 mm nesneler cebe giremiyordu. Kütle 35 g kaldı, yoğunluklar buna göre; prizma meshi yeniden üretildi.
+* **Kıskaç eşlemesi:** servo açısı → kayma doğrusal değil; MuJoCo'da ölçülen 13 noktalı tablo (`GRIPPER_MAP_RAD/M`, `gripper_to_finger`, `finger_to_gripper`). Eylem/state hâlâ 6 boyut, kıskaç 0..2.094 rad. "Bırakıldı" eşiği 0.05 rad (25 mm nesneye uç V'sinde 0.09–0.28 rad'da temas).
+* **Kavrama:** masada dikey kavrama artık mümkün; `GRASP_TILTS_DEG = (0, 10, 20, 30)`, `GRASP_DEPTH = -0.004` (parmak ucu masadan ~5,6 mm yukarıda). 30°+ eğimde ped köşesi masaya iniyor, 40–50° alanı genişletmedi.
+* **Çalışma alanı:** kullanıcı genişletilmesini istedi, ancak 0–30° eğimle (taşıma yüksekliği aynı eğimde) güvenli dikdörtgen yine x 0.10–0.22, y ±0.14. x 0.10–0.26, y ±0.16 adayında 137/153 hücre (`docs/workspace_map.txt`). Kol fiziksel olarak çok daha uzağa uzanıyor; sınırlayan kıskacın dike yakın kavrama gereği.
+* **Kapılar:** G1 URDF geçti; G2 adım cevabı 0,15 s / aşım 0 / hata 0,00°, üç şekil dikey ve 10–20° eğimle tutulup 6 cm kaldırıldı; G4 spawn 200/200; G5 kameralar (`docs/yeni_kol/kameralar.png`, ön kamera (0.62, 0, 0.56) → (0.14, 0, 0.10)); G6 scripted 59/60 (%98,3; tek hata prizma LEFT). `pytest tests/` 210 geçti. Telefon teleopunda eğim alt sınırı 25° → 0°, dinlenme duruşu ve IK ilk tohumu yeni kola göre.
+* **Açık:** scripted planlayıcı uzak noktalarda başarısız eğimleri (0°, 10°) tek tek denediği için yavaş (spawn kontrolü 200 sahnede ~50 dk); eğim sırası/erken eleme ayrı iş. Gerçek kolda doğrulanmadı; 25 mm gerçek nesneler gerekiyor. `Yeni_model/fusion_mesh/` içindeki eski uzunluk STL'leri (L130 olmayan) kullanılmıyor, dokunulmadı.
+
+## 2026-12-07: Gerçekçi servo modeli (yerçekimi + hız sınırı) ve kapasite ölçümü
+Erişim benchmark'ı (`scripts/reach_benchmark.py`, `scripts/grasp_benchmark.py`, rapor `Fikirler/Raporlar/08_kol_erisim_benchmark.md`) ve kol kapasitesi/bilek kamerası ölçümü (`scripts/arm_capacity.py`, rapor `09_kol_kapasite_kamera.md`) yapıldı. Ardından sim gerçeğe yaklaştırıldı (kullanıcı onayı):
+
+* **Yerçekimi açık:** ManiSkill varsayılanı (`balance_passive_force`) kol linklerinde yerçekimini kapatıyordu; servolar kolun ağırlığını taşımıyordu. Artık `balance_passive_force=False`.
+* **Servo modeli (`ServoArmController`):** iç hedef komuta en çok `ARM_MAX_VEL` = 4,4 rad/s hızla yaklaşır, alt adımlarda doğrusal ara değer; tork sınırı `ARM_STALL_TORQUE` = 2,82 Nm. Besleme bilinmediği için temkinli FT5330M 6 V değerleri (7,4 V: 3,43 Nm, 5,45 rad/s).
+* **Sönüm 20 → 5:** yerçekimi açıkken PhysX TGS durağan kolda ~0,1 rad/s hayalet eklem hızı raporluyor; yüksek sönüm buna karşı çalışıp 0,4–1,4° sarkma yaratıyordu (G6 53/60). D=5'te sarkma 0,1°, adım cevabı %90'a 0,10 s, aşım ≤%0,5.
+* **Scripted:** IK dal değişimi Kartezyen çizgilerde tek adımda 0,37 rad'a kadar sıçratıyordu; plan, adım başına eklem değişimi servo hızının %80'ini aşmayacak şekilde ara adımlarla sıklaştırıldı (`MAX_JOINT_STEP`).
+* **Kapılar:** G2 geçti (üç şekil tutulup 55–57 mm kaldırıldı); G6 60 bölüm 57/60 = %95,0 (2 prizma placement_miss, 1 not_settled); `pytest tests/` 210 geçti.
+* **7,4 V (kullanıcı):** servolar gerçekte 7,4 V ile besleniyor; `ARM_STALL_TORQUE` 3,43 Nm, `ARM_MAX_VEL` 5,45 rad/s yapıldı. G6 bu ayarla 56/60 = %93,3 (4 hatanın hepsi prizma placement_miss, xy 12–24 mm; kapı ≥%95'in bir bölüm altında). Prizma bırakma ayrı iş.
+* **Not:** bundan önce kaydedilen veriler yerçekimsiz, hız sınırsız simle üretildi; yeni veriyle karıştırılmamalı. 
+

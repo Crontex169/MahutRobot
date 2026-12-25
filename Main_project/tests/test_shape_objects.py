@@ -5,7 +5,7 @@ Verifies:
 1. Factory registry keys and naming ({color}_{shape})
 2. Visual RenderMaterial RGBA colors and IEEE 754 tolerance
 3. PhysX contact materials (friction=2.0, restitution=0.0)
-4. Collision shape geometries and dimensions (35 mm scale)
+4. Collision shape geometries and dimensions (25 mm scale)
 5. Physical mass (0.035 kg), inertia tensor, and center of mass alignment
 6. Underground pre-parking initial pose (z = -10.0 m)
 7. Collision group isolation against ground plane depenetration
@@ -101,7 +101,7 @@ class TestShapeObjectsFactory(unittest.TestCase):
             self.assertAlmostEqual(mat.restitution, 0.0, places=5)
 
     def test_geometric_dimensions(self):
-        """Verify collision shape geometries and bounding dimensions conform to 35 mm scale."""
+        """Verify collision shape geometries and bounding dimensions conform to 25 mm scale."""
         for key, actor in self.objects.items():
             entity = get_entity(actor)
             dynamic_comp = entity.find_component_by_type(physx.PhysxRigidDynamicComponent)

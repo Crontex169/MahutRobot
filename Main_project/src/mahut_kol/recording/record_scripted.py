@@ -9,8 +9,8 @@ kuyruğunun dengesini bozmasın. Kesilirse aynı komutla tekrar çalıştırınc
 devam eder (veri kümesi ve kuyruk durumu eklemeli).
 
 Örnekler:
-    ~/.venvs/lerobot/bin/python scripts/generate_scripted_demos.py --num-episodes 2000
-    ~/.venvs/lerobot/bin/python scripts/generate_scripted_demos.py --num-episodes 5 --root /tmp/deneme
+    mahut-generate --num-episodes 2000
+    mahut-generate --num-episodes 5 --root /tmp/deneme
 """
 
 from __future__ import annotations

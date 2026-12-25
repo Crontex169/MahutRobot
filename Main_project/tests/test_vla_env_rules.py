@@ -87,8 +87,10 @@ class TestCommandRules(unittest.TestCase):
                 compute_relational_target_position(ref, a)[:2] - compute_relational_target_position(ref, b)[:2]
             )
             self.assertGreater(d, 2 * SUCCESS_XY_TOLERANCE)
-        # Toleransın kenarındaki nesne referansa geçmez (35 mm nesneler)
-        self.assertGreaterEqual(DEFAULT_RELATIONAL_DELTA - SUCCESS_XY_TOLERANCE, 0.035 - 1e-9)
+        # Toleransın kenarındaki nesne referansa geçmez
+        from mahut_kol.envs.multi_shape_task import DEFAULT_OBJECT_HEIGHT
+
+        self.assertGreaterEqual(DEFAULT_RELATIONAL_DELTA - SUCCESS_XY_TOLERANCE, DEFAULT_OBJECT_HEIGHT - 1e-9)
 
 
 class TestKinematics(unittest.TestCase):

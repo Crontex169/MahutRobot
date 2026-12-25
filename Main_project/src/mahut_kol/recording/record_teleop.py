@@ -12,12 +12,12 @@ Sidecar: <root>/mahut_episodes.jsonl (source: teleop). Komut kuyruğu durumu:
 
 Örnekler:
     # Telefon (önce: adb reverse tcp:8000 tcp:8000; telefonda http://localhost:8000)
-    ~/.venvs/lerobot/bin/python scripts/record_vla_demos.py --device phone
+    mahut-record --device phone
     # Klavye / PS4 (pygame penceresi odakta)
-    ~/.venvs/lerobot/bin/python scripts/record_vla_demos.py --device gamepad
+    mahut-record --device gamepad
     # Komutu Türkçe yazarak ya da sesle ver
-    ~/.venvs/lerobot/bin/python scripts/record_vla_demos.py --device phone --command-source text
-    ~/.venvs/lerobot/bin/python scripts/record_vla_demos.py --device phone --command-source voice
+    mahut-record --device phone --command-source text
+    mahut-record --device phone --command-source voice
 """
 
 from __future__ import annotations

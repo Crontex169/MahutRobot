@@ -1,0 +1,20 @@
+
+## roll 0° (parmaklar yatay)   (satır: eğim, sütun: r cm; T=3/3, sayı=tutulan şekil, i=IK/masa)
+            8   12   16   20   24   28   32
+   0°       T    T    T    i    i    i    i
+  10°       T    T    T    T    i    i    i
+  20°       T    2    T    T    T    i    i
+  30°       T    T    T    T    T    T    i
+  40°       i    T    T    T    T    T    T
+  50°       i    i    T    T    T    T    T
+  60°       i    i    i    T    T    T    T
+
+## roll 90° (parmaklar eğim düzleminde)   (satır: eğim, sütun: r cm; T=3/3, sayı=tutulan şekil, i=IK/masa)
+            8   12   16   20   24   28   32
+   0°       T    T    T    i    i    i    i
+  10°       T    T    T    T    i    i    i
+  20°       T    T    T    T    T    i    i
+  30°       T    T    T    T    T    T    i
+  40°       T    T    T    T    T    T    T
+  50°       i    i    2    T    T    2    2
+  60°       i    i    i    i    i    i    i

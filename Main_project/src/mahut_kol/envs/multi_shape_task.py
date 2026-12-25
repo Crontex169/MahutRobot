@@ -16,7 +16,7 @@ yerleştirme görevi (ManiSkill 3 / SAPIEN).
     LEFT:  (x, y - Δ, z)   görüntüde referansın solu
     RIGHT: (x, y + Δ, z)   görüntüde referansın sağı
     TOP:   (x, y, z + h)   referansın üstü (referans üçgen prizma ise geçersiz)
-  Δ = 0.06 m, h = 0.035 m.
+  Δ = 0.06 m, h = 0.025 m.
 - Başarı: nesne hedefte (xy toleransı + z toleransı + dik) VE bırakılmış (kıskaç açık, temas
   yok) VE ardışık SETTLE_STEPS kontrol adımı boyunca durağan.
 """
@@ -56,34 +56,34 @@ from mahut_kol.envs.shape_objects import (
 RELATIONS = ("FRONT", "BACK", "LEFT", "RIGHT", "TOP")
 OBJECT_IDS = tuple(f"{c}_{s}" for c in OBJECT_COLORS for s in OBJECT_SHAPES)
 
-# Hedef mesafesi. 0.045 m'de yan yana iki 35 mm nesne arasında ~1 cm boşluk kalıyordu;
-# kıskaç parmakları (her biri 16 mm kalın) LEFT/RIGHT yerleştirmede referansa sürtüyordu.
+# Hedef mesafesi (eski kolda 35 mm nesnelerle seçildi; 25 mm nesnelerde açık kıskaç pedi
+# referansa ~13 mm pay bırakır).
 DEFAULT_RELATIONAL_DELTA = 0.06   # metre
-DEFAULT_OBJECT_HEIGHT = 0.035     # metre (35 mm)
-TABLETOP_HALF_HEIGHT = 0.0175     # metre (masa üstündeki nesne merkezinin z'si)
+DEFAULT_OBJECT_HEIGHT = 0.025     # metre (25 mm)
+TABLETOP_HALF_HEIGHT = 0.0125     # metre (masa üstündeki nesne merkezinin z'si)
 
 # Başarı toleransları (gerekçe):
 # - Komşu iki yön hedefi (ör. RIGHT ve FRONT) arası mesafe Δ·√2 = 0.085 m. Başarı daireleri
 #   örtüşmesin diye yarıçap < 0.042 m olmalı.
-# - Hedefe r kadar uzaktaki nesne referans merkezine en az Δ - r uzaktadır. İki 35 mm nesne
-#   iç içe geçmesin diye Δ - r >= 0.035 -> r <= 0.025 m.
+# - Hedefe r kadar uzaktaki nesne referans merkezine en az Δ - r uzaktadır. İki 25 mm nesne
+#   iç içe geçmesin diye Δ - r >= 0.025 -> r <= 0.035 m; 0.025 m ile 1 cm pay kalır.
 # - r = 0.025 m'de bir nesne yalnızca kendi yönünün ±asin(0.025/0.06) ≈ ±25° dilimindeyse
 #   başarılı sayılır; iki yönün ortasında (45°) duran nesne hiçbir yön için başarılı değildir.
 SUCCESS_XY_TOLERANCE = 0.025      # metre
 SUCCESS_Z_TOLERANCE = 0.012       # metre (TOP'ta referansın üstünde, diğerlerinde masada)
 UPRIGHT_COS_THRESHOLD = float(np.cos(np.radians(20.0)))  # dik durma eşiği
 
-# "Bırakıldı" tanımı: kıskaç 35 mm nesneye temas açısından daha açık ve temas yok. Kıskaç servo
-# açısı 0 = açık (parmak arası 46 mm), π = kapalı; 35 mm nesneye temas ~0.79 rad (parmak 5.5 mm).
-# 0.4 rad'da parmak arası ~40.4 mm.
-GRIPPER_RELEASED_RAD = 0.4
+# "Bırakıldı" tanımı: kıskaç nesneye temas açısından daha açık ve temas yok. Kıskaç servo açısı
+# 0 = açık, 2.094 = kapalı. Parmak uçları açıkken 27 mm; 25 mm nesne uç V'sinde 0.09-0.28 rad'da
+# temas eder (scripts/check_robot_control.py), bu yüzden eşik neredeyse tam açık.
+GRIPPER_RELEASED_RAD = 0.05
 # "Durağan" tanımı: nesne hızları eşik altında, ardışık SETTLE_STEPS kontrol adımı (20 Hz).
 STATIC_LIN_VEL = 0.02             # m/s
 STATIC_ANG_VEL = 0.5              # rad/s
 SETTLE_STEPS = 3
 
-# Nesne merkezleri arası en küçük mesafe. 35 mm iki küp en kötü yönelimde 0.0495 m'de temas
-# eder; açık kıskaç parmakları nesne merkezinden ~0.058 m'ye uzanır. 0.065 m hem çakışmayı
+# Nesne merkezleri arası en küçük mesafe. Açık kıskacın pedleri nesne merkezinden ~0.035 m'ye
+# uzanır, komşu 25 mm nesnenin yarısıyla ~0.048 m eder. 0.065 m hem çakışmayı
 # önler hem kavrama sırasında komşu nesneye sürtünme payı bırakır. Hedef noktası da (TOP hariç)
 # aynı mesafeyle boş tutulur. Δ = 0.06 < 0.065 olduğu için referansın komşusu yalnızca hedef
 # olabilir; distractor hedefle referans arasına giremez.
@@ -101,10 +101,10 @@ WORKSPACE_X_MAX = 0.22
 WORKSPACE_Y_MIN = -0.14
 WORKSPACE_Y_MAX = 0.14
 
-# Bölüm başında kol (robot qpos: joint0..4, finger_left, finger_right): TCP ≈ (0.14, 0, 0.11),
-# kıskaç düşeyden 55° eğik, parmaklar yatay (joint4 = 0) ve tam açık (parmak 0 m = açık,
-# 0.022 m = kapalı). IK ile hesaplanıp yuvarlandı.
-ROBOT_REST_QPOS = [0.0, 0.92, 0.06, -0.25, 0.0, 0.0, 0.0]
+# Bölüm başında kol (robot qpos: joint0..4, finger_left, finger_right): TCP ≈ (0.17, 0, 0.12),
+# kıskaç düşeyden 25° eğik, parmaklar yatay (joint4 = 0) ve tam açık (parmak 0 m = açık,
+# 0.0301 m = kapalı). IK ile hesaplanıp yuvarlandı.
+ROBOT_REST_QPOS = [0.0, 0.19, -0.59, -0.69, 0.0, 0.0, 0.0]
 
 
 # Nesnelerin başlangıç yaw'ı: kavranabilir yönelim + gürültü. Küp 90°, prizma 120° simetrik;
@@ -122,8 +122,8 @@ CAMERA_WIDTH = 224
 CAMERA_HEIGHT = 224
 # Sabit kamera: operatör tarafında (x > 0), robota (-x) bakar -> görüntü sağı = +y = RIGHT.
 FRONT_CAMERA_NAME = "front"
-FRONT_CAMERA_EYE = (0.50, 0.0, 0.42)
-FRONT_CAMERA_TARGET = (0.12, 0.0, 0.06)
+FRONT_CAMERA_EYE = (0.62, 0.0, 0.56)
+FRONT_CAMERA_TARGET = (0.14, 0.0, 0.10)
 FRONT_CAMERA_FOV_DEG = 55.0
 # Bilek kamerası: link_gripper_center'a (TCP) monte, kıskacın üst tarafında, parmak uçlarına bakar.
 # Poz TCP çerçevesinde (x = parmak yönü, z = kıskacın üst tarafı). Kamera ekseni: +x ileri, +z yukarı.

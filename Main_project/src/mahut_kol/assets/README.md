@@ -45,7 +45,7 @@ assets/
 ---
 
 ## 3. URDF Doğrulama
-URDF dosyanızı `assets/urdf/mahut_kol.urdf` konumuna kaydettikten sonra, kök dizindeki doğrulama betiğini çalıştırın:
+URDF dosyanızı `mahut_kol/assets/urdf/mahut_kol.urdf` konumuna kaydettikten sonra, kök dizindeki doğrulama betiğini çalıştırın:
 ```bash
 python scripts/check_urdf.py
 ```

@@ -1,6 +1,6 @@
 """
 Kayıt oturumu: ortam kurulumu ve bölüm döngüsü. Operatör arayüzü ve hedef işareti: `ui.py`.
-`scripts/record_vla_demos.py` ve `scripts/generate_scripted_demos.py` tarafından paylaşılır.
+`mahut-record` ve `mahut-generate` tarafından paylaşılır.
 """
 
 from __future__ import annotations

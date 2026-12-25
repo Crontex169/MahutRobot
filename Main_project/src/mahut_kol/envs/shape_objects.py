@@ -37,12 +37,12 @@ OBJECT_COLORS: Dict[str, List[float]] = {
     "blue": [0.15, 0.30, 0.85, 1.0],
 }
 
-# Geometries (meters) - 35 mm scale
-CUBE_HALF_SIZE: List[float] = [0.0175, 0.0175, 0.0175]  # 35 x 35 x 35 mm
-CYLINDER_RADIUS: float = 0.0175                         # r = 17.5 mm
-CYLINDER_HALF_LENGTH: float = 0.0175                    # h = 35 mm (total length = 2 * half_length)
-PRISM_BASE_EDGE: float = 0.035                          # a = 35 mm equilateral base
-PRISM_HEIGHT: float = 0.035                             # h = 35 mm
+# Geometries (meters) - 25 mm scale (yeni kıskacın parmak uçları açıkken 27 mm; 2026-12)
+CUBE_HALF_SIZE: List[float] = [0.0125, 0.0125, 0.0125]  # 25 x 25 x 25 mm
+CYLINDER_RADIUS: float = 0.0125                         # r = 12.5 mm
+CYLINDER_HALF_LENGTH: float = 0.0125                    # h = 25 mm (total length = 2 * half_length)
+PRISM_BASE_EDGE: float = 0.025                          # a = 25 mm equilateral base
+PRISM_HEIGHT: float = 0.025                             # h = 25 mm
 
 # Physical Defaults
 DEFAULT_MASS: float = 0.035                             # 35 grams
@@ -53,13 +53,13 @@ DEFAULT_PARKING_Z: float = -10.0
 PRE_PARK_POSE: sapien.Pose = sapien.Pose(p=[0.0, 0.0, DEFAULT_PARKING_Z])
 
 # Calibrated densities (kg/m^3) for target mass 0.035 kg:
-# - Cube: V = 0.035^3 = 4.2875e-5 m^3 -> rho ≈ 816.33 kg/m^3
-# - Cylinder: V = pi * 0.0175^2 * 0.035 ≈ 3.3674e-5 m^3 -> rho ≈ 1039.38 kg/m^3
-# - Prism: V = (sqrt(3)/4) * 0.035^3 ≈ 1.8565e-5 m^3 -> rho ≈ 1885.25 kg/m^3
+# - Cube: V = 0.025^3 = 1.5625e-5 m^3 -> rho = 2240.0 kg/m^3
+# - Cylinder: V = pi * 0.0125^2 * 0.025 ≈ 1.2272e-5 m^3 -> rho ≈ 2852.0 kg/m^3
+# - Prism: V = (sqrt(3)/4) * 0.025^3 ≈ 6.7658e-6 m^3 -> rho ≈ 5173.1 kg/m^3
 SHAPE_DENSITIES: Dict[str, float] = {
-    "cube": 816.33,
-    "cylinder": 1039.38,
-    "triangular_prism": 1885.25,
+    "cube": 2240.0,
+    "cylinder": 2852.0,
+    "triangular_prism": 5173.1,
 }
 
 # Upright orientation for cylinder: SAPIEN cylinder length is along local X-axis.
@@ -74,7 +74,7 @@ CYLINDER_UPRIGHT_POSE: sapien.Pose = sapien.Pose(q=CYLINDER_UPRIGHT_ROTATION)
 
 def get_prism_mesh_path(custom_path: Optional[Union[str, Path]] = None) -> Path:
     """
-    Resolve the absolute path to assets/objects/triangular_prism.obj.
+    Resolve the absolute path to mahut_kol/assets/objects/triangular_prism.obj.
 
     Searches:
     1. Explicit custom_path if provided.
@@ -106,7 +106,7 @@ def get_prism_mesh_path(custom_path: Optional[Union[str, Path]] = None) -> Path:
 
     raise FileNotFoundError(
         "Triangular prism OBJ asset not found in parent directories or CWD. "
-        "Please ensure 'python3 scripts/generate_prism_mesh.py' has been run to generate the mesh."
+        "Please ensure 'python -m mahut_kol.envs.prism_mesh' has been run to generate the mesh."
     )
 
 
@@ -262,7 +262,7 @@ def build_triangular_prism(
     initial_parking_z: float = DEFAULT_PARKING_Z,
     pre_disable_collisions: bool = True,
 ) -> Union[Actor, sapien.Entity]:
-    """Build a triangular prism manipulation object from assets/objects/triangular_prism.obj."""
+    """Build a triangular prism manipulation object from mahut_kol/assets/objects/triangular_prism.obj."""
     mesh_p = str(get_prism_mesh_path(mesh_path))
     if material is None:
         material = physx.PhysxMaterial(

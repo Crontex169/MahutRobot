@@ -1,0 +1,224 @@
+
+### mevcut
+  eğim  0°: alma r 0.04-0.23              hepsi aynı eğimde r 0.04-0.16
+  eğim 10°: alma r 0.04-0.27              hepsi aynı eğimde r 0.04-0.20
+  eğim 20°: alma r 0.04-0.30              hepsi aynı eğimde r 0.04-0.25
+  eğim 30°: alma r 0.04-0.34              hepsi aynı eğimde r 0.04-0.29
+  eğim 40°: alma r 0.04-0.10 0.13-0.38    hepsi aynı eğimde r 0.04-0.09 0.13-0.34
+  eğim 50°: alma r 0.05-0.08 0.16-0.41    hepsi aynı eğimde r 0.16-0.38
+  eğim 60°: alma r -                      hepsi aynı eğimde r -
+  eğim 70°: alma r -                      hepsi aynı eğimde r -
+  eğim 80°: alma r -                      hepsi aynı eğimde r -
+  eğim 90°: alma r -                      hepsi aynı eğimde r -
+  [0-30°] tek eğim: x 0.06-0.22, y ±0.20, alan 640 cm² @ 30° | eğim serbest (r 0.04-0.29): x 0.06-0.22, y ±0.20, alan 640 cm²
+  [0-90°] tek eğim: x 0.16-0.32, y ±0.22, alan 704 cm² @ 50° | eğim serbest (r 0.04-0.41): x 0.06-0.32, y ±0.26, alan 1352 cm²
+
+### üst kol +2 cm
+  eğim  0°: alma r 0.04-0.25              hepsi aynı eğimde r 0.04-0.19
+  eğim 10°: alma r 0.04-0.29              hepsi aynı eğimde r 0.04-0.23
+  eğim 20°: alma r 0.04-0.32              hepsi aynı eğimde r 0.04-0.28
+  eğim 30°: alma r 0.04-0.36              hepsi aynı eğimde r 0.04-0.32
+  eğim 40°: alma r 0.04-0.40              hepsi aynı eğimde r 0.04-0.36
+  eğim 50°: alma r 0.04-0.10 0.14-0.43    hepsi aynı eğimde r 0.05-0.06 0.08-0.09 0.14-0.40
+  eğim 60°: alma r -                      hepsi aynı eğimde r -
+  eğim 70°: alma r -                      hepsi aynı eğimde r -
+  eğim 80°: alma r -                      hepsi aynı eğimde r -
+  eğim 90°: alma r -                      hepsi aynı eğimde r -
+  [0-30°] tek eğim: x 0.06-0.26, y ±0.20, alan 800 cm² @ 30° | eğim serbest (r 0.04-0.32): x 0.06-0.26, y ±0.20, alan 800 cm²
+  [0-90°] tek eğim: x 0.06-0.28, y ±0.24, alan 1056 cm² @ 40° | eğim serbest (r 0.04-0.43): x 0.06-0.32, y ±0.30, alan 1560 cm²
+
+### üst kol +4 cm
+  eğim  0°: alma r 0.04-0.27              hepsi aynı eğimde r 0.04-0.22
+  eğim 10°: alma r 0.04-0.31              hepsi aynı eğimde r 0.04-0.26
+  eğim 20°: alma r 0.04-0.35              hepsi aynı eğimde r 0.04-0.31
+  eğim 30°: alma r 0.04-0.38              hepsi aynı eğimde r 0.04-0.35
+  eğim 40°: alma r 0.05-0.42              hepsi aynı eğimde r 0.05-0.39
+  eğim 50°: alma r 0.12-0.21 0.24-0.45    hepsi aynı eğimde r 0.12-0.21 0.24-0.43
+  eğim 60°: alma r -                      hepsi aynı eğimde r -
+  eğim 70°: alma r -                      hepsi aynı eğimde r -
+  eğim 80°: alma r -                      hepsi aynı eğimde r -
+  eğim 90°: alma r -                      hepsi aynı eğimde r -
+  [0-30°] tek eğim: x 0.06-0.28, y ±0.22, alan 968 cm² @ 30° | eğim serbest (r 0.04-0.35): x 0.06-0.28, y ±0.22, alan 968 cm²
+  [0-90°] tek eğim: x 0.06-0.30, y ±0.26, alan 1248 cm² @ 40° | eğim serbest (r 0.04-0.45): x 0.06-0.36, y ±0.28, alan 1680 cm²
+
+### önkol +2 cm
+  eğim  0°: alma r 0.04-0.25              hepsi aynı eğimde r 0.04-0.19
+  eğim 10°: alma r 0.04-0.29              hepsi aynı eğimde r 0.04-0.23
+  eğim 20°: alma r 0.04-0.32              hepsi aynı eğimde r 0.04-0.28
+  eğim 30°: alma r 0.05-0.36              hepsi aynı eğimde r 0.05-0.32
+  eğim 40°: alma r 0.12-0.12 0.14-0.40    hepsi aynı eğimde r 0.14-0.36
+  eğim 50°: alma r 0.10-0.10 0.18-0.43    hepsi aynı eğimde r 0.18-0.40
+  eğim 60°: alma r -                      hepsi aynı eğimde r -
+  eğim 70°: alma r -                      hepsi aynı eğimde r -
+  eğim 80°: alma r -                      hepsi aynı eğimde r -
+  eğim 90°: alma r -                      hepsi aynı eğimde r -
+  [0-30°] tek eğim: x 0.06-0.26, y ±0.20, alan 800 cm² @ 30° | eğim serbest (r 0.04-0.32): x 0.06-0.26, y ±0.20, alan 800 cm²
+  [0-90°] tek eğim: x 0.06-0.26, y ±0.20, alan 800 cm² @ 30° | eğim serbest (r 0.04-0.43): x 0.06-0.32, y ±0.30, alan 1560 cm²
+
+### önkol +4 cm
+  eğim  0°: alma r 0.04-0.27              hepsi aynı eğimde r 0.04-0.22
+  eğim 10°: alma r 0.04-0.31              hepsi aynı eğimde r 0.04-0.26
+  eğim 20°: alma r 0.04-0.35              hepsi aynı eğimde r 0.04-0.31
+  eğim 30°: alma r 0.13-0.38              hepsi aynı eğimde r 0.13-0.35
+  eğim 40°: alma r 0.14-0.14 0.18-0.42    hepsi aynı eğimde r 0.18-0.39
+  eğim 50°: alma r 0.06-0.12 0.20-0.45    hepsi aynı eğimde r 0.21-0.43
+  eğim 60°: alma r -                      hepsi aynı eğimde r -
+  eğim 70°: alma r -                      hepsi aynı eğimde r -
+  eğim 80°: alma r -                      hepsi aynı eğimde r -
+  eğim 90°: alma r -                      hepsi aynı eğimde r -
+  [0-30°] tek eğim: x 0.06-0.24, y ±0.20, alan 720 cm² @ 20° | eğim serbest (r 0.04-0.35): x 0.06-0.28, y ±0.22, alan 968 cm²
+  [0-90°] tek eğim: x 0.06-0.24, y ±0.20, alan 720 cm² @ 20° | eğim serbest (r 0.04-0.45): x 0.06-0.36, y ±0.28, alan 1680 cm²
+
+### ikisi +3 cm
+  eğim  0°: alma r 0.04-0.30              hepsi aynı eğimde r 0.04-0.25
+  eğim 10°: alma r 0.04-0.33              hepsi aynı eğimde r 0.04-0.29
+  eğim 20°: alma r 0.04-0.37              hepsi aynı eğimde r 0.04-0.33
+  eğim 30°: alma r 0.04-0.40              hepsi aynı eğimde r 0.04-0.37
+  eğim 40°: alma r 0.04-0.44              hepsi aynı eğimde r 0.04-0.41
+  eğim 50°: alma r 0.04-0.14 0.16-0.47    hepsi aynı eğimde r 0.04-0.13 0.17-0.45
+  eğim 60°: alma r -                      hepsi aynı eğimde r -
+  eğim 70°: alma r -                      hepsi aynı eğimde r -
+  eğim 80°: alma r -                      hepsi aynı eğimde r -
+  eğim 90°: alma r -                      hepsi aynı eğimde r -
+  [0-30°] tek eğim: x 0.06-0.30, y ±0.22, alan 1056 cm² @ 30° | eğim serbest (r 0.04-0.37): x 0.06-0.30, y ±0.22, alan 1056 cm²
+  [0-90°] tek eğim: x 0.06-0.32, y ±0.26, alan 1352 cm² @ 40° | eğim serbest (r 0.04-0.47): x 0.06-0.36, y ±0.30, alan 1800 cm²
+
+### taban +4 cm
+  eğim  0°: alma r 0.04-0.25              hepsi aynı eğimde r 0.04-0.20
+  eğim 10°: alma r 0.04-0.29              hepsi aynı eğimde r 0.04-0.24
+  eğim 20°: alma r 0.04-0.32              hepsi aynı eğimde r 0.04-0.28
+  eğim 30°: alma r 0.04-0.35              hepsi aynı eğimde r 0.04-0.32
+  eğim 40°: alma r 0.04-0.11 0.14-0.39    hepsi aynı eğimde r 0.04-0.06 0.08-0.08 0.14-0.36
+  eğim 50°: alma r 0.04-0.09 0.17-0.21 0.24-0.41 hepsi aynı eğimde r 0.19-0.21 0.24-0.40
+  eğim 60°: alma r -                      hepsi aynı eğimde r -
+  eğim 70°: alma r -                      hepsi aynı eğimde r -
+  eğim 80°: alma r -                      hepsi aynı eğimde r -
+  eğim 90°: alma r -                      hepsi aynı eğimde r -
+  [0-30°] tek eğim: x 0.06-0.26, y ±0.20, alan 800 cm² @ 30° | eğim serbest (r 0.04-0.32): x 0.06-0.26, y ±0.20, alan 800 cm²
+  [0-90°] tek eğim: x 0.06-0.26, y ±0.20, alan 800 cm² @ 30° | eğim serbest (r 0.04-0.41): x 0.06-0.32, y ±0.26, alan 1352 cm²
+
+### taban +8 cm
+  eğim  0°: alma r 0.04-0.26              hepsi aynı eğimde r 0.04-0.23
+  eğim 10°: alma r 0.04-0.30              hepsi aynı eğimde r 0.04-0.27
+  eğim 20°: alma r 0.04-0.33              hepsi aynı eğimde r 0.04-0.31
+  eğim 30°: alma r 0.04-0.36              hepsi aynı eğimde r 0.04-0.34
+  eğim 40°: alma r 0.04-0.12 0.15-0.15 0.17-0.18 0.20-0.39 hepsi aynı eğimde r 0.04-0.07 0.09-0.10 0.17-0.18 0.20-0.38
+  eğim 50°: alma r 0.32-0.41              hepsi aynı eğimde r 0.32-0.41
+  eğim 60°: alma r -                      hepsi aynı eğimde r -
+  eğim 70°: alma r -                      hepsi aynı eğimde r -
+  eğim 80°: alma r -                      hepsi aynı eğimde r -
+  eğim 90°: alma r -                      hepsi aynı eğimde r -
+  [0-30°] tek eğim: x 0.06-0.28, y ±0.20, alan 880 cm² @ 30° | eğim serbest (r 0.04-0.34): x 0.06-0.28, y ±0.20, alan 880 cm²
+  [0-90°] tek eğim: x 0.06-0.28, y ±0.20, alan 880 cm² @ 30° | eğim serbest (r 0.04-0.41): x 0.06-0.32, y ±0.26, alan 1352 cm²
+
+### taban +12 cm
+  eğim  0°: alma r 0.04-0.27              hepsi aynı eğimde r 0.04-0.25
+  eğim 10°: alma r 0.04-0.30              hepsi aynı eğimde r 0.04-0.29
+  eğim 20°: alma r 0.04-0.34              hepsi aynı eğimde r 0.04-0.32
+  eğim 30°: alma r 0.04-0.15 0.19-0.36    hepsi aynı eğimde r 0.04-0.15 0.19-0.36
+  eğim 40°: alma r 0.04-0.12 0.28-0.39    hepsi aynı eğimde r 0.04-0.08 0.11-0.11 0.28-0.39
+  eğim 50°: alma r 0.35-0.40              hepsi aynı eğimde r 0.35-0.40
+  eğim 60°: alma r -                      hepsi aynı eğimde r -
+  eğim 70°: alma r -                      hepsi aynı eğimde r -
+  eğim 80°: alma r -                      hepsi aynı eğimde r -
+  eğim 90°: alma r -                      hepsi aynı eğimde r -
+  [0-30°] tek eğim: x 0.06-0.26, y ±0.20, alan 800 cm² @ 20° | eğim serbest (r 0.04-0.36): x 0.06-0.28, y ±0.24, alan 1056 cm²
+  [0-90°] tek eğim: x 0.06-0.26, y ±0.20, alan 800 cm² @ 20° | eğim serbest (r 0.04-0.40): x 0.06-0.30, y ±0.26, alan 1248 cm²
+
+### taban -4 cm (masaya gömülü)
+  eğim  0°: alma r 0.04-0.20              hepsi aynı eğimde r -
+  eğim 10°: alma r 0.04-0.24              hepsi aynı eğimde r 0.04-0.13
+  eğim 20°: alma r 0.04-0.28              hepsi aynı eğimde r 0.04-0.20
+  eğim 30°: alma r 0.04-0.32              hepsi aynı eğimde r 0.04-0.25
+  eğim 40°: alma r 0.04-0.07 0.10-0.36    hepsi aynı eğimde r 0.04-0.05 0.07-0.07 0.10-0.30
+  eğim 50°: alma r 0.05-0.06 0.15-0.40    hepsi aynı eğimde r 0.15-0.35
+  eğim 60°: alma r -                      hepsi aynı eğimde r -
+  eğim 70°: alma r -                      hepsi aynı eğimde r -
+  eğim 80°: alma r -                      hepsi aynı eğimde r -
+  eğim 90°: alma r -                      hepsi aynı eğimde r -
+  [0-30°] tek eğim: x 0.06-0.20, y ±0.16, alan 448 cm² @ 30° | eğim serbest (r 0.04-0.25): x 0.06-0.20, y ±0.16, alan 448 cm²
+  [0-90°] tek eğim: x 0.16-0.28, y ±0.22, alan 528 cm² @ 50° | eğim serbest (r 0.04-0.40): x 0.06-0.30, y ±0.26, alan 1248 cm²
+
+### bilek -2 cm
+  eğim  0°: alma r 0.04-0.23              hepsi aynı eğimde r 0.04-0.18
+  eğim 10°: alma r 0.04-0.27              hepsi aynı eğimde r 0.04-0.22
+  eğim 20°: alma r 0.04-0.30              hepsi aynı eğimde r 0.04-0.25
+  eğim 30°: alma r 0.04-0.33              hepsi aynı eğimde r 0.04-0.29
+  eğim 40°: alma r 0.04-0.37              hepsi aynı eğimde r 0.04-0.33
+  eğim 50°: alma r 0.04-0.10 0.15-0.39    hepsi aynı eğimde r 0.06-0.06 0.15-0.37
+  eğim 60°: alma r -                      hepsi aynı eğimde r -
+  eğim 70°: alma r -                      hepsi aynı eğimde r -
+  eğim 80°: alma r -                      hepsi aynı eğimde r -
+  eğim 90°: alma r -                      hepsi aynı eğimde r -
+  [0-30°] tek eğim: x 0.06-0.22, y ±0.20, alan 640 cm² @ 30° | eğim serbest (r 0.04-0.29): x 0.06-0.22, y ±0.20, alan 640 cm²
+  [0-90°] tek eğim: x 0.06-0.24, y ±0.24, alan 864 cm² @ 40° | eğim serbest (r 0.04-0.39): x 0.06-0.30, y ±0.26, alan 1248 cm²
+
+### bilek -4 cm
+  eğim  0°: alma r 0.04-0.24              hepsi aynı eğimde r 0.04-0.19
+  eğim 10°: alma r 0.04-0.27              hepsi aynı eğimde r 0.04-0.23
+  eğim 20°: alma r 0.04-0.30              hepsi aynı eğimde r 0.04-0.26
+  eğim 30°: alma r 0.04-0.33              hepsi aynı eğimde r 0.04-0.29
+  eğim 40°: alma r 0.04-0.35              hepsi aynı eğimde r 0.04-0.33
+  eğim 50°: alma r 0.04-0.11 0.13-0.38    hepsi aynı eğimde r 0.04-0.11 0.14-0.36
+  eğim 60°: alma r -                      hepsi aynı eğimde r -
+  eğim 70°: alma r -                      hepsi aynı eğimde r -
+  eğim 80°: alma r -                      hepsi aynı eğimde r -
+  eğim 90°: alma r -                      hepsi aynı eğimde r -
+  [0-30°] tek eğim: x 0.06-0.22, y ±0.20, alan 640 cm² @ 30° | eğim serbest (r 0.04-0.29): x 0.06-0.22, y ±0.20, alan 640 cm²
+  [0-90°] tek eğim: x 0.06-0.24, y ±0.24, alan 864 cm² @ 40° | eğim serbest (r 0.04-0.38): x 0.06-0.30, y ±0.24, alan 1152 cm²
+
+### eklem ±120°
+  eğim  0°: alma r 0.04-0.23              hepsi aynı eğimde r 0.04-0.16
+  eğim 10°: alma r 0.04-0.27              hepsi aynı eğimde r 0.04-0.20
+  eğim 20°: alma r 0.04-0.30              hepsi aynı eğimde r 0.04-0.25
+  eğim 30°: alma r 0.04-0.34              hepsi aynı eğimde r 0.04-0.29
+  eğim 40°: alma r 0.05-0.38              hepsi aynı eğimde r 0.05-0.34
+  eğim 50°: alma r 0.07-0.08 0.12-0.41    hepsi aynı eğimde r 0.07-0.07 0.12-0.38
+  eğim 60°: alma r -                      hepsi aynı eğimde r -
+  eğim 70°: alma r -                      hepsi aynı eğimde r -
+  eğim 80°: alma r -                      hepsi aynı eğimde r -
+  eğim 90°: alma r -                      hepsi aynı eğimde r -
+  [0-30°] tek eğim: x 0.06-0.22, y ±0.20, alan 640 cm² @ 30° | eğim serbest (r 0.04-0.29): x 0.06-0.22, y ±0.20, alan 640 cm²
+  [0-90°] tek eğim: x 0.06-0.28, y ±0.20, alan 880 cm² @ 40° | eğim serbest (r 0.04-0.41): x 0.06-0.32, y ±0.26, alan 1352 cm²
+
+### eklem ±135°
+  eğim  0°: alma r 0.04-0.23              hepsi aynı eğimde r 0.04-0.16
+  eğim 10°: alma r 0.04-0.27              hepsi aynı eğimde r 0.04-0.20
+  eğim 20°: alma r 0.04-0.30              hepsi aynı eğimde r 0.04-0.25
+  eğim 30°: alma r 0.04-0.34              hepsi aynı eğimde r 0.04-0.29
+  eğim 40°: alma r 0.04-0.38              hepsi aynı eğimde r 0.04-0.34
+  eğim 50°: alma r 0.06-0.41              hepsi aynı eğimde r 0.06-0.38
+  eğim 60°: alma r -                      hepsi aynı eğimde r -
+  eğim 70°: alma r -                      hepsi aynı eğimde r -
+  eğim 80°: alma r -                      hepsi aynı eğimde r -
+  eğim 90°: alma r -                      hepsi aynı eğimde r -
+  [0-30°] tek eğim: x 0.06-0.22, y ±0.20, alan 640 cm² @ 30° | eğim serbest (r 0.04-0.29): x 0.06-0.22, y ±0.20, alan 640 cm²
+  [0-90°] tek eğim: x 0.06-0.30, y ±0.24, alan 1152 cm² @ 50° | eğim serbest (r 0.04-0.41): x 0.06-0.32, y ±0.26, alan 1352 cm²
+
+### taban +8 + önkol +4
+  eğim  0°: alma r 0.04-0.30              hepsi aynı eğimde r 0.04-0.28
+  eğim 10°: alma r 0.04-0.34              hepsi aynı eğimde r 0.04-0.32
+  eğim 20°: alma r 0.04-0.37              hepsi aynı eğimde r 0.04-0.35
+  eğim 30°: alma r 0.15-0.40              hepsi aynı eğimde r 0.15-0.39
+  eğim 40°: alma r 0.13-0.16 0.18-0.43    hepsi aynı eğimde r 0.14-0.14 0.18-0.18 0.21-0.42
+  eğim 50°: alma r 0.12-0.13 0.20-0.22 0.29-0.45 hepsi aynı eğimde r 0.29-0.45
+  eğim 60°: alma r -                      hepsi aynı eğimde r -
+  eğim 70°: alma r -                      hepsi aynı eğimde r -
+  eğim 80°: alma r -                      hepsi aynı eğimde r -
+  eğim 90°: alma r -                      hepsi aynı eğimde r -
+  [0-30°] tek eğim: x 0.06-0.28, y ±0.22, alan 968 cm² @ 20° | eğim serbest (r 0.04-0.39): x 0.06-0.30, y ±0.26, alan 1248 cm²
+  [0-90°] tek eğim: x 0.06-0.28, y ±0.22, alan 968 cm² @ 20° | eğim serbest (r 0.04-0.45): x 0.06-0.36, y ±0.28, alan 1680 cm²
+
+### taban +8 + ±135°
+  eğim  0°: alma r 0.04-0.26              hepsi aynı eğimde r 0.04-0.23
+  eğim 10°: alma r 0.04-0.30              hepsi aynı eğimde r 0.04-0.27
+  eğim 20°: alma r 0.04-0.33              hepsi aynı eğimde r 0.04-0.31
+  eğim 30°: alma r 0.04-0.36              hepsi aynı eğimde r 0.04-0.34
+  eğim 40°: alma r 0.04-0.39              hepsi aynı eğimde r 0.04-0.38
+  eğim 50°: alma r 0.04-0.17 0.20-0.41    hepsi aynı eğimde r 0.04-0.04 0.07-0.09 0.12-0.13 0.16-0.17 0.20-0.41
+  eğim 60°: alma r -                      hepsi aynı eğimde r -
+  eğim 70°: alma r -                      hepsi aynı eğimde r -
+  eğim 80°: alma r -                      hepsi aynı eğimde r -
+  eğim 90°: alma r -                      hepsi aynı eğimde r -
+  [0-30°] tek eğim: x 0.06-0.28, y ±0.20, alan 880 cm² @ 30° | eğim serbest (r 0.04-0.34): x 0.06-0.28, y ±0.20, alan 880 cm²
+  [0-90°] tek eğim: x 0.06-0.30, y ±0.24, alan 1152 cm² @ 40° | eğim serbest (r 0.04-0.41): x 0.06-0.32, y ±0.26, alan 1352 cm²

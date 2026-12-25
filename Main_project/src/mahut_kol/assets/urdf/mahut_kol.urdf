@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Üretildi: scripts/mjcf_to_urdf.py (Yeni_model/arm_mujoco.xml). Elle düzenleme. -->
+<robot name="mahut_kol">
+  <material name="mat0"><color rgba="0.95 0.55 0.15 1.0"/></material>
+  <material name="mat1"><color rgba="0.15 0.15 0.15 1.0"/></material>
+  <material name="mat2"><color rgba="0.8 0.8 0.85 1.0"/></material>
+  <material name="mat3"><color rgba="0.7 0.7 0.7 1.0"/></material>
+  <material name="mat4"><color rgba="0.6 0.6 0.65 1.0"/></material>
+  <material name="mat5"><color rgba="0.25 0.25 0.28 1.0"/></material>
+  <material name="mat6"><color rgba="0.1 0.1 0.1 1.0"/></material>
+  <material name="mat7"><color rgba="0.2 0.5 0.9 1.0"/></material>
+  <material name="mat8"><color rgba="0.2 0.9 0.3 0.5"/></material>
+  <material name="mat9"><color rgba="0.9 0.9 0.9 1.0"/></material>
+  <link name="base_link">
+    <inertial><origin xyz="-0.002279165 2.8966873e-06 0.033642546" rpy="0 -0 0"/><mass value="0.40603555"/><inertia ixx="0.00067622282" ixy="-2.6782495e-09" ixz="9.140869e-06" iyy="0.00069254125" iyz="7.1025998e-09" izz="0.0009522399"/></inertial>
+    <visual><origin xyz="0.00017414587 -8.1382822e-07 0.032529586" rpy="1.5704775 -1.5626057 -3.1412738"/><geometry><mesh filename="../meshes/base.stl"/></geometry><material name="mat0"/></visual>
+    <collision><origin xyz="0.00017414587 -8.1382822e-07 0.032529586" rpy="1.5704775 -1.5626057 -3.1412738"/><geometry><mesh filename="../meshes/base.stl"/></geometry></collision>
+    <visual><origin xyz="-0.0094135191 -2.8190671e-09 0.038651575" rpy="-1.4544058 -1.110223e-15 1.5707963"/><geometry><mesh filename="../meshes/servo1.stl"/></geometry><material name="mat1"/></visual>
+    <collision><origin xyz="-0.0094135191 -2.8190671e-09 0.038651575" rpy="-1.4544058 -1.110223e-15 1.5707963"/><geometry><mesh filename="../meshes/servo1.stl"/></geometry></collision>
+  </link>
+  <link name="link0">
+    <inertial><origin xyz="9.0924137e-05 0.00058495263 0.016272772" rpy="0 -0 0"/><mass value="0.1777483"/><inertia ixx="9.2133267e-05" ixy="-1.0988281e-07" ixz="-4.2323222e-07" iyy="9.6966004e-05" iyz="-5.2478614e-07" izz="0.00014591888"/></inertial>
+    <visual><origin xyz="-2.6465775e-06 -3.0028526e-09 0.0007421913" rpy="-1.5707963 1.5707963 0"/><geometry><mesh filename="../meshes/horn1.stl"/></geometry><material name="mat2"/></visual>
+    <collision><origin xyz="-2.6465775e-06 -3.0028526e-09 0.0007421913" rpy="-1.5707963 1.5707963 0"/><geometry><mesh filename="../meshes/horn1.stl"/></geometry></collision>
+    <visual><origin xyz="0.0005211609 0.0020814385 0.011676969" rpy="1.9574938 -1.4936363 -1.8952096"/><geometry><mesh filename="../meshes/link1.stl"/></geometry><material name="mat0"/></visual>
+    <collision><origin xyz="0.0005211609 0.0020814385 0.011676969" rpy="1.9574938 -1.4936363 -1.8952096"/><geometry><mesh filename="../meshes/link1.stl"/></geometry></collision>
+    <visual><origin xyz="-0.00045177394 -0.00080157727 0.027874001" rpy="0.11639048 1.5707963 0"/><geometry><mesh filename="../meshes/servo1.stl"/></geometry><material name="mat1"/></visual>
+    <collision><origin xyz="-0.00045177394 -0.00080157727 0.027874001" rpy="0.11639048 1.5707963 0"/><geometry><mesh filename="../meshes/servo1.stl"/></geometry></collision>
+  </link>
+  <link name="link1">
+    <inertial><origin xyz="0.0029104225 0.027569546 0.077155826" rpy="0 -0 0"/><mass value="0.065754936"/><inertia ixx="0.00016127521" ixy="-3.9772487e-07" ixz="-8.5761796e-06" iyy="0.00012335402" iyz="1.7888829e-06" izz="4.4003398e-05"/></inertial>
+    <visual><origin xyz="2.6367682e-06 -0.0007421913 -2.27673e-07" rpy="-3.0543262 -1.4155344e-15 1.5707963"/><geometry><mesh filename="../meshes/horn1.stl"/></geometry><material name="mat2"/></visual>
+    <collision><origin xyz="2.6367682e-06 -0.0007421913 -2.27673e-07" rpy="-3.0543262 -1.4155344e-15 1.5707963"/><geometry><mesh filename="../meshes/horn1.stl"/></geometry></collision>
+    <visual><origin xyz="0.0021634052 0.025263223 0.069186677" rpy="-3.1412283 -0.079705321 -3.1405458"/><geometry><mesh filename="../meshes/link2.stl"/></geometry><material name="mat0"/></visual>
+    <collision><origin xyz="0.0021634052 0.025263223 0.069186677" rpy="-3.1412283 -0.079705321 -3.1405458"/><geometry><mesh filename="../meshes/link2.stl"/></geometry></collision>
+    <visual><origin xyz="2.6206498e-06 0.057942297 -2.353809e-07" rpy="2.7052603 -4.7773018e-07 1.5707953"/><geometry><mesh filename="../meshes/pin1.stl"/></geometry><material name="mat3"/></visual>
+    <collision><origin xyz="2.6206498e-06 0.057942297 -2.353809e-07" rpy="2.7052603 -4.7773018e-07 1.5707953"/><geometry><mesh filename="../meshes/pin1.stl"/></geometry></collision>
+    <visual><origin xyz="2.6366124e-06 0.050026 -2.2879336e-07" rpy="-0.43633231 -1.2212453e-15 1.5707963"/><geometry><mesh filename="../meshes/bearing1.stl"/></geometry><material name="mat4"/></visual>
+    <collision><origin xyz="2.6366124e-06 0.050026 -2.2879336e-07" rpy="-0.43633231 -1.2212453e-15 1.5707963"/><geometry><mesh filename="../meshes/bearing1.stl"/></geometry></collision>
+    <visual><origin xyz="0.011333058 -0.0007421913 0.12950707" rpy="2.443461 -9.9920072e-16 1.5707963"/><geometry><mesh filename="../meshes/horn1.stl"/></geometry><material name="mat2"/></visual>
+    <collision><origin xyz="0.011333058 -0.0007421913 0.12950707" rpy="2.443461 -9.9920072e-16 1.5707963"/><geometry><mesh filename="../meshes/horn1.stl"/></geometry></collision>
+    <visual><origin xyz="0.011333073 0.057942297 0.12950708" rpy="-0.43633231 4.7773017e-07 1.5707974"/><geometry><mesh filename="../meshes/pin1.stl"/></geometry><material name="mat3"/></visual>
+    <collision><origin xyz="0.011333073 0.057942297 0.12950708" rpy="-0.43633231 4.7773017e-07 1.5707974"/><geometry><mesh filename="../meshes/pin1.stl"/></geometry></collision>
+    <visual><origin xyz="0.011333057 0.050026 0.12950707" rpy="1.1344631 -1.6098234e-15 1.5707963"/><geometry><mesh filename="../meshes/bearing1.stl"/></geometry><material name="mat4"/></visual>
+    <collision><origin xyz="0.011333057 0.050026 0.12950707" rpy="1.1344631 -1.6098234e-15 1.5707963"/><geometry><mesh filename="../meshes/bearing1.stl"/></geometry></collision>
+  </link>
+  <link name="link2">
+    <inertial><origin xyz="0.065315606 0.030149215 0.0015072357" rpy="0 -0 0"/><mass value="0.20160859"/><inertia ixx="4.5019567e-05" ixy="1.636855e-06" ixz="9.7407236e-07" iyy="0.00061122526" iyz="-1.1442155e-06" izz="0.00063819041"/></inertial>
+    <visual><origin xyz="0.0094129026 0.025374425 1.703526e-06" rpy="0.11639048 1.5707963 0"/><geometry><mesh filename="../meshes/servo1.stl"/></geometry><material name="mat1"/></visual>
+    <collision><origin xyz="0.0094129026 0.025374425 1.703526e-06" rpy="0.11639048 1.5707963 0"/><geometry><mesh filename="../meshes/servo1.stl"/></geometry></collision>
+    <visual><origin xyz="0.066904374 0.034546988 0.0039263574" rpy="1.5491387 1.4619991 -1.5970373"/><geometry><mesh filename="../meshes/link3.stl"/></geometry><material name="mat0"/></visual>
+    <collision><origin xyz="0.066904374 0.034546988 0.0039263574" rpy="1.5491387 1.4619991 -1.5970373"/><geometry><mesh filename="../meshes/link3.stl"/></geometry></collision>
+    <visual><origin xyz="0.12059016 0.025374425 1.701634e-06" rpy="0.11639048 -1.5707963 0"/><geometry><mesh filename="../meshes/servo1.stl"/></geometry><material name="mat1"/></visual>
+    <collision><origin xyz="0.12059016 0.025374425 1.701634e-06" rpy="0.11639048 -1.5707963 0"/><geometry><mesh filename="../meshes/servo1.stl"/></geometry></collision>
+  </link>
+  <link name="link3">
+    <inertial><origin xyz="0.015290752 0.024842739 -0.041243315" rpy="0 -0 0"/><mass value="0.10176345"/><inertia ixx="5.2379781e-05" ixy="1.1015739e-06" ixz="7.4642746e-06" iyy="5.0982136e-05" iyz="-3.0576655e-06" izz="3.4762355e-05"/></inertial>
+    <visual><origin xyz="1.1157705e-06 -0.0007421913 2.3998829e-06" rpy="2.0071286 -4.4408921e-16 1.5707963"/><geometry><mesh filename="../meshes/horn1.stl"/></geometry><material name="mat2"/></visual>
+    <collision><origin xyz="1.1157705e-06 -0.0007421913 2.3998829e-06" rpy="2.0071286 -4.4408921e-16 1.5707963"/><geometry><mesh filename="../meshes/horn1.stl"/></geometry></collision>
+    <visual><origin xyz="0.011224492 0.023563903 -0.031240676" rpy="0.62157461 0.32746324 -3.129721"/><geometry><mesh filename="../meshes/link4.stl"/></geometry><material name="mat0"/></visual>
+    <collision><origin xyz="0.011224492 0.023563903 -0.031240676" rpy="0.62157461 0.32746324 -3.129721"/><geometry><mesh filename="../meshes/link4.stl"/></geometry></collision>
+    <visual><origin xyz="0.00022768685 0.057942297 -0.00010323794" rpy="-1.9198622 1.0622341e-06 1.5707959"/><geometry><mesh filename="../meshes/pin1.stl"/></geometry><material name="mat3"/></visual>
+    <collision><origin xyz="0.00022768685 0.057942297 -0.00010323794" rpy="-1.9198622 1.0622341e-06 1.5707959"/><geometry><mesh filename="../meshes/pin1.stl"/></geometry></collision>
+    <visual><origin xyz="0.00022769202 0.050026 -0.00010325442" rpy="-1.9198622 -4.2243986e-14 1.5707963"/><geometry><mesh filename="../meshes/bearing1.stl"/></geometry><material name="mat4"/></visual>
+    <collision><origin xyz="0.00022769202 0.050026 -0.00010325442" rpy="-1.9198622 -4.2243986e-14 1.5707963"/><geometry><mesh filename="../meshes/bearing1.stl"/></geometry></collision>
+    <visual><origin xyz="0.018623431 0.025276001 -0.049331971" rpy="2.0362527 -2.1094237e-15 -1.5707963"/><geometry><mesh filename="../meshes/servo1.stl"/></geometry><material name="mat1"/></visual>
+    <collision><origin xyz="0.018623431 0.025276001 -0.049331971" rpy="2.0362527 -2.1094237e-15 -1.5707963"/><geometry><mesh filename="../meshes/servo1.stl"/></geometry></collision>
+  </link>
+  <link name="link4">
+    <inertial><origin xyz="0.033960101 0.0061601855 -0.0017733221" rpy="0 -0 0"/><mass value="0.11692008"/><inertia ixx="8.9988939e-05" ixy="3.6272437e-06" ixz="-2.9920114e-06" iyy="5.7677843e-05" iyz="-9.8010991e-07" izz="0.00011933767"/></inertial>
+    <visual><origin xyz="0.0007421913 1.8735363e-06 -1.8692896e-06" rpy="-2.3561945 -1.8658353e-16 3.1415927"/><geometry><mesh filename="../meshes/horn1.stl"/></geometry><material name="mat2"/></visual>
+    <collision><origin xyz="0.0007421913 1.8735363e-06 -1.8692896e-06" rpy="-2.3561945 -1.8658353e-16 3.1415927"/><geometry><mesh filename="../meshes/horn1.stl"/></geometry></collision>
+    <visual><origin xyz="0.019957113 0.0018883574 -0.010137289" rpy="-3.109281 -0.018370071 -1.4051896"/><geometry><mesh filename="../meshes/link5.stl"/></geometry><material name="mat0"/></visual>
+    <collision><origin xyz="0.019957113 0.0018883574 -0.010137289" rpy="-3.109281 -0.018370071 -1.4051896"/><geometry><mesh filename="../meshes/link5.stl"/></geometry></collision>
+    <visual><origin xyz="0.028825575 0.0094127413 1.874967e-06" rpy="-1.4544058 1.5707963 0"/><geometry><mesh filename="../meshes/servo1.stl"/></geometry><material name="mat1"/></visual>
+    <visual><origin xyz="0.054942191 1.8686664e-06 1.8728913e-06" rpy="-1.8688691e-15 1.1134988e-15 3.1415927"/><geometry><mesh filename="../meshes/horn1.stl"/></geometry><material name="mat2"/></visual>
+    <visual><origin xyz="0.059697221 0.00086695635 0.00049980687" rpy="2.0942213 0.014177239 -0.024559794"/><geometry><mesh filename="../meshes/g_disk.stl"/></geometry><material name="mat5"/></visual>
+    <visual><origin xyz="0.055298994 0.0014251541 1.8776827e-06" rpy="-1.5750271 1.5707963 0"/><geometry><mesh filename="../meshes/g_frame.stl"/></geometry><material name="mat0"/></visual>
+    <visual><origin xyz="0.075284 4.5187241e-06 -0.0089981241" rpy="-1.5707963 -9.1188679e-16 -7.8553388e-16"/><geometry><mesh filename="../meshes/g_rod.stl"/></geometry><material name="mat6"/></visual>
+    <visual><origin xyz="0.075284 4.5187241e-06 0.0090018759" rpy="-1.5707963 -9.1188679e-16 -7.8553388e-16"/><geometry><mesh filename="../meshes/g_rod.stl"/></geometry><material name="mat6"/></visual>
+  </link>
+  <link name="finger_left_link">
+    <inertial><origin xyz="0.029939842 0.011799471 -0.00081096297" rpy="0 -0 0"/><mass value="0.038041221"/><inertia ixx="1.2278016e-05" ixy="-4.4640286e-06" ixz="-7.3854928e-07" iyy="2.1531487e-05" iyz="8.3574564e-07" izz="2.902534e-05"/></inertial>
+    <visual><origin xyz="0.014846406 -0.00034717882 -7.6133114e-09" rpy="-1.5707963 -8.9509981e-16 -0.2203881"/><geometry><mesh filename="../meshes/g_carriage_l.stl"/></geometry><material name="mat7"/></visual>
+    <visual><origin xyz="0.045884862 0.014685736 1.4647392e-08" rpy="4.357262e-10 1.5707953 -2.599015"/><geometry><mesh filename="../meshes/g_finger_l.stl"/></geometry><material name="mat7"/></visual>
+    <collision><origin xyz="0.054 0.0253 -0.0076" rpy="3.1415927 6.9371239e-31 1.5707963"/><geometry><box size="0.0045 0.024 0.006"/></geometry></collision>
+    <collision><origin xyz="0.054 0.0253 0.0076" rpy="3.1415927 6.9371239e-31 1.5707963"/><geometry><box size="0.0045 0.024 0.006"/></geometry></collision>
+    <collision><origin xyz="0.0773514 0.0342757 -0.0076" rpy="3.1415927 -6.7186612e-16 0.74194733"/><geometry><box size="0.0244182 0.004 0.006"/></geometry></collision>
+    <collision><origin xyz="0.0773514 0.0342757 0.0076" rpy="3.1415927 -6.7186612e-16 0.74194733"/><geometry><box size="0.0244182 0.004 0.006"/></geometry></collision>
+    <collision><origin xyz="0.032107 0.0343148 -0.0076" rpy="3.1415927 6.8767451e-16 2.3711183"/><geometry><box size="0.0236908 0.004 0.006"/></geometry></collision>
+    <collision><origin xyz="0.032107 0.0343148 0.0076" rpy="3.1415927 6.8767451e-16 2.3711183"/><geometry><box size="0.0236908 0.004 0.006"/></geometry></collision>
+    <visual><origin xyz="0.006 0.02131056 -0.0043500022" rpy="-1.7721544 -9.2942607e-16 -8.9655618e-16"/><geometry><mesh filename="../meshes/g_link.stl"/></geometry><material name="mat9"/></visual>
+    <visual><origin xyz="0.006 1.2763239e-12 6.2527425e-12" rpy="2.9402346 -9.760778e-16 -7.9421375e-16"/><geometry><mesh filename="../meshes/g_bearing.stl"/></geometry><material name="mat4"/></visual>
+    <visual><origin xyz="0.006 0.042621121 -0.0087000045" rpy="2.9402346 -9.760778e-16 -7.9421375e-16"/><geometry><mesh filename="../meshes/g_bearing.stl"/></geometry><material name="mat4"/></visual>
+  </link>
+  <link name="finger_right_link">
+    <inertial><origin xyz="0.028004142 -0.011568233 0.0010018477" rpy="0 -0 0"/><mass value="0.030793535"/><inertia ixx="9.4072169e-06" ixy="3.0934501e-06" ixz="5.4000737e-07" iyy="1.4358255e-05" iyz="8.4287527e-07" izz="2.1454075e-05"/></inertial>
+    <visual><origin xyz="0.015071724 -0.00038824327 -5.9400564e-09" rpy="-1.5707963 -9.2644624e-16 0.22040925"/><geometry><mesh filename="../meshes/g_carriage_r.stl"/></geometry><material name="mat7"/></visual>
+    <visual><origin xyz="0.044511741 -0.013779418 1.6607809e-08" rpy="-6.6830363e-10 1.5707954 2.5912132"/><geometry><mesh filename="../meshes/g_finger_r.stl"/></geometry><material name="mat7"/></visual>
+    <collision><origin xyz="0.054 -0.0253 3.1225023e-17" rpy="3.1415927 6.9371239e-31 1.5707963"/><geometry><box size="0.0045 0.024 0.008"/></geometry></collision>
+    <collision><origin xyz="0.0773514 -0.0342757 6.2450045e-17" rpy="3.1415927 6.7286388e-16 2.3996453"/><geometry><box size="0.0244182 0.004 0.008"/></geometry></collision>
+    <collision><origin xyz="0.032107 -0.0343148 1.9081958e-17" rpy="3.1415927 -6.3848859e-16 0.77047433"/><geometry><box size="0.0236908 0.004 0.008"/></geometry></collision>
+    <visual><origin xyz="0.0105 -0.02131056 0.0043500022" rpy="1.3694383 -9.6739794e-16 -8.9655618e-16"/><geometry><mesh filename="../meshes/g_link.stl"/></geometry><material name="mat9"/></visual>
+    <visual><origin xyz="0.0105 -1.2763373e-12 -6.2527084e-12" rpy="-0.20135803 -9.760778e-16 -7.9421375e-16"/><geometry><mesh filename="../meshes/g_bearing.stl"/></geometry><material name="mat4"/></visual>
+    <visual><origin xyz="0.0105 -0.042621121 0.0087000045" rpy="-0.20135803 -9.760778e-16 -7.9421375e-16"/><geometry><mesh filename="../meshes/g_bearing.stl"/></geometry><material name="mat4"/></visual>
+  </link>
+  <link name="link_gripper_center"/>
+  <joint name="joint0" type="revolute"><parent link="base_link"/><child link="link0"/><origin xyz="0 0 0.063126" rpy="0 -0 0"/><axis xyz="5.8792768e-17 -1.3322676e-15 1"/><limit lower="-1.5708" upper="1.5708" effort="3.4" velocity="3.0"/></joint>
+  <joint name="joint1" type="revolute"><parent link="link0"/><child link="link1"/><origin xyz="-0.0098652831 -0.025276002 0.027874229" rpy="0 -0 0"/><axis xyz="6.9388939e-18 -1 -1.5543122e-15"/><limit lower="-1.5708" upper="1.5708" effort="3.4" velocity="3.0"/></joint>
+  <joint name="joint2" type="revolute"><parent link="link1"/><child link="link2"/><origin xyz="0.011331029 -4.8572257e-17 0.12950537" rpy="0 -0 0"/><axis xyz="8.8817842e-16 1 1.0824674e-15"/><limit lower="-1.5708" upper="1.5708" effort="3.4" velocity="3.0"/></joint>
+  <joint name="joint3" type="revolute"><parent link="link2"/><child link="link3"/><origin xyz="0.12999991 -4.3715032e-16 -6.9677308e-07" rpy="0 -0 0"/><axis xyz="-2.6645353e-15 -1 -3.3306691e-16"/><limit lower="-1.5708" upper="1.5708" effort="3.4" velocity="3.0"/></joint>
+  <joint name="joint4" type="revolute"><parent link="link3"/><child link="link4"/><origin xyz="0.03614708 0.025274127 -0.069956783" rpy="-9.3057124e-15 1.2217305 -1.2375661e-14"/><axis xyz="1 0 0"/><limit lower="-1.5708" upper="1.5708" effort="3.4" velocity="3.0"/></joint>
+  <joint name="finger_left" type="prismatic"><parent link="link4"/><child link="finger_left_link"/><origin xyz="0.057784 -0.057685481 1.8758941e-06" rpy="-5.7159846e-32 1.4443051e-17 -3.8630814e-32"/><axis xyz="8.8475255e-16 1 -5.9164568e-31"/><limit lower="0" upper="0.0301377" effort="20.0" velocity="0.2"/></joint>
+  <joint name="finger_right" type="prismatic"><parent link="link4"/><child link="finger_right_link"/><origin xyz="0.057784 0.057694519 1.8758941e-06" rpy="-5.7159846e-32 1.4443051e-17 -3.8630814e-32"/><axis xyz="-8.8475255e-16 -1 5.9164568e-31"/><limit lower="0" upper="0.0301377" effort="20.0" velocity="0.2"/></joint>
+  <joint name="joint_gripper_center" type="fixed"><parent link="link4"/><child link="link_gripper_center"/><origin xyz="0.138284 4.5187241e-06 1.8758941e-06" rpy="-5.7159846e-32 1.4443051e-17 -3.8630814e-32"/></joint>
+</robot>

@@ -13,7 +13,7 @@ Kontroller:
   7. Held-out sızıntısı: held-out listesindeki komutlar veri kümesinde var mı
 
 Kullanım:
-    ~/.venvs/lerobot/bin/python scripts/validate_dataset.py [--root ~/vla_data/mahut_multishape]
+    mahut-validate [--root ~/vla_data/mahut_multishape]
         [--video-check sample|all|none] [--video-samples 20] [--allow-heldout] [--json rapor.json]
 Çıkış kodu: 0 = sorun yok, 1 = hata var.
 """

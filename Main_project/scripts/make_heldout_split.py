@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Held-out komut listesini üretir (configs/commands/heldout_commands.json).
+Held-out komut listesini üretir (src/mahut_kol/commands/heldout_commands.json).
 Var olan dosyanın üzerine yazmaz; yalnızca ilk kurulumda bir kez çalıştırılır.
 
     python3 scripts/make_heldout_split.py [--out yol] [--seed N]

@@ -3,7 +3,7 @@ URDF doğrulama (G1 kapısı): SAPIEN'e yükler, link kütle/atalet ve çarpış
 eklem limitlerini yazdırır; verilen duruşta (varsayılan: ROBOT_REST_QPOS ve q = 0) bitişik
 olmayan link'ler arasında kendi kendine çarpışma arar. Sorun varsa çıkış kodu 1.
 
-Kullanım: python3 scripts/check_urdf.py [--urdf assets/urdf/mahut_kol.urdf] [--qpos q0 .. q6]
+Kullanım: python3 scripts/check_urdf.py [--urdf yol.urdf] [--qpos q0 .. q6]
 """
 
 import argparse
@@ -35,7 +35,7 @@ def self_collisions(robot, scene, qpos):
 
 def main():
     ap = argparse.ArgumentParser(description="URDF Doğrulama Aracı")
-    ap.add_argument("--urdf", default="assets/urdf/mahut_kol.urdf")
+    ap.add_argument("--urdf", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "../src/mahut_kol/assets/urdf/mahut_kol.urdf"))
     ap.add_argument("--qpos", type=float, nargs="*", help="Kontrol edilecek duruş (7 değer)")
     args = ap.parse_args()
 

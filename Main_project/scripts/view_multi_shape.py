@@ -12,7 +12,7 @@ Bu betik:
 Kullanım:
     python3 scripts/view_multi_shape.py                   # İnteraktif 3D Simülasyon Penceresi
     python3 scripts/view_multi_shape.py --show-all-9       # 9 nesnenin tamamını masada 3x3 dizilmiş gösterir
-    python3 scripts/view_multi_shape.py --save-snapshot    # Ekran görüntüsü alır (assets/multi_shape_view.png)
+    python3 scripts/view_multi_shape.py --save-snapshot    # Ekran görüntüsü alır (./multi_shape_view.png)
 """
 
 from __future__ import annotations
@@ -22,7 +22,6 @@ import time
 from pathlib import Path
 
 # src dizinini Python yoluna ekle
-_REPO_ROOT = Path(__file__).resolve().parent.parent
 
 import gymnasium as gym
 import numpy as np
@@ -45,7 +44,7 @@ def main():
     parser.add_argument(
         "--save-snapshot",
         action="store_true",
-        help="Görüntüyü 'assets/multi_shape_view.png' olarak kaydeder ve çıkar.",
+        help="Görüntüyü './multi_shape_view.png' olarak kaydeder ve çıkar.",
     )
     parser.add_argument(
         "--episodes",
@@ -85,7 +84,7 @@ def main():
             img = img[0]
 
         bgr = cv2.cvtColor(img, cv2.COLOR_RGB2BGR)
-        out_path = _REPO_ROOT / "assets" / "multi_shape_view.png"
+        out_path = Path("multi_shape_view.png")
         cv2.imwrite(str(out_path), bgr)
         env.close()
         print(f"✅ Görüntü kaydedildi: {out_path}")

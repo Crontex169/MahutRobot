@@ -15,10 +15,10 @@ observation.state = 6 boyutlu robot_state (5 kol + kıskaç servo açısı), tas
      yerleştirme" (yanlış dil izleme) oranı.
 
 Örnekler:
-    python3 scripts/eval_policy.py --checkpoint ~/vla_runs/<koşu>/checkpoints/last/pretrained_model
-    python3 scripts/eval_policy.py --checkpoint latest --episodes 40 --heldout-episodes 30 --language-scenes 10
+    mahut-eval --checkpoint ~/vla_runs/<koşu>/checkpoints/last/pretrained_model
+    mahut-eval --checkpoint latest --episodes 40 --heldout-episodes 30 --language-scenes 10
     # Boru hattı duman testi (model yok): betik kendi oracle'ı ile çalışır
-    python3 scripts/eval_policy.py --policy scripted --episodes 3 --heldout-episodes 2 --language-scenes 1
+    mahut-eval --policy scripted --episodes 3 --heldout-episodes 2 --language-scenes 1
 Bu betik yalnızca değerlendirme altyapısıdır; model değerlendirmesi burada koşulmaz.
 """
 

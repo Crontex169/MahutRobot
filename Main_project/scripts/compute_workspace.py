@@ -34,8 +34,10 @@ from mahut_kol.robots.kinematics import (
     solve_grasp_ik,
 )
 
-GZ = 0.022
-HEIGHTS = (GZ, GZ + 0.038, GZ + 0.065)
+from mahut_kol.envs.multi_shape_task import DEFAULT_OBJECT_HEIGHT, TABLETOP_HALF_HEIGHT  # noqa: E402
+
+GZ = TABLETOP_HALF_HEIGHT + 0.0045  # nesne merkezinin biraz üstü (scripted GRASP_DZ)
+HEIGHTS = (GZ, GZ + DEFAULT_OBJECT_HEIGHT + 0.003, GZ + 2 * DEFAULT_OBJECT_HEIGHT + 0.005)  # kavrama, TOP, taşıma
 
 
 def fk_scan(n: int, tilts, step: float, xs, ys):
@@ -135,8 +137,8 @@ def main():
         WORKSPACE_X_MAX, WORKSPACE_X_MIN, WORKSPACE_Y_MAX, WORKSPACE_Y_MIN,
     )
     rect = args.rect or (WORKSPACE_X_MIN, WORKSPACE_X_MAX, WORKSPACE_Y_MIN, WORKSPACE_Y_MAX)
-    xs = np.round(np.arange(0.06, 0.28 + 1e-9, args.step), 4)
-    ys = np.round(np.arange(-0.22, 0.18 + 1e-9, args.step), 4)
+    xs = np.round(np.arange(0.06, 0.40 + 1e-9, args.step), 4)
+    ys = np.round(np.arange(-0.30, 0.30 + 1e-9, args.step), 4)
     tilts = tuple(args.tilts) if args.tilts else GRASP_TILTS_DEG
 
     print(f"1) FK taraması: {args.fk_samples} rastgele konfigürasyon, kavrama derinliği D={GRASP_DEPTH} m")

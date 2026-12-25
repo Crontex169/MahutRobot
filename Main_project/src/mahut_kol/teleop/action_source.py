@@ -1,7 +1,7 @@
 """
 Cihazdan bağımsız teleoperasyon eylem kaynağı arayüzü.
 
-Kayıt betiği (`scripts/record_vla_demos.py`) yalnızca `ActionSource` ile konuşur; telefon
+Kayıt betiği (`mahut-record`) yalnızca `ActionSource` ile konuşur; telefon
 (WebXR), PS4 gamepad ya da klavye aynı betiğe takılır.
 
 Sözleşme:

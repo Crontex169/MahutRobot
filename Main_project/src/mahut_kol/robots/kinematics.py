@@ -4,7 +4,7 @@ MahutKol 5-DoF kol için URDF tabanlı saf numpy kinematiği (FK, Jacobian, IK).
 Neden ayrı modül:
 - `pick_cube_task.py` içindeki fk/ik MuJoCo modelini (`mahut_kol_robot.xml`) kullanır ve
   yalnızca joint0 = joint4 = 0 düzleminde çalışır. Simülasyonda yüklenen model ise URDF'tir.
-- Bu modül doğrudan `assets/urdf/mahut_kol.urdf` zincirini okur; ManiSkill'deki
+- Bu modül doğrudan `mahut_kol/assets/urdf/mahut_kol.urdf` zincirini okur; ManiSkill'deki
   `link_gripper_center` (TCP) pozuyla birebir aynı sonucu verir (bkz. tests/test_kinematics.py).
 - Telefon teleopu (Aşama 3), scripted demo üretici (Aşama 5) ve çalışma alanı
   hesaplaması (Aşama 1) aynı çözücüyü paylaşır.
@@ -36,7 +36,7 @@ from typing import List, Optional, Sequence, Tuple
 import numpy as np
 
 _DEFAULT_URDF = os.path.abspath(
-    os.path.join(os.path.dirname(__file__), "../../../assets/urdf/mahut_kol.urdf")
+    os.path.join(os.path.dirname(__file__), "../assets/urdf/mahut_kol.urdf")
 )
 
 # Robotun dünya çerçevesindeki taban pozu (ortamların _load_agent'ında kullanılan değer).
@@ -282,7 +282,7 @@ class MahutKinematics:
 # Başlangıç duruşları: joint1-3 eklem aralıklarını (±90°) kaba bir ızgarayla kaplar (yerel
 # minimumlara karşı çoklu başlangıç). İlk eleman çalışma alanı üstündeki tipik eğik kavrama
 # duruşudur (tek başlangıçlı ik() bunu kullanır).
-DEFAULT_IK_SEEDS = ((0.0, 0.8, 0.5, 0.3, 0.0),) + tuple(
+DEFAULT_IK_SEEDS = ((0.0, 0.2, -0.4, -0.5, 0.0),) + tuple(
     (0.0, j1, j2, j3, 0.0)
     for j1 in (-0.9, -0.2, 0.5, 1.2)
     for j2 in (-1.2, -0.4, 0.4, 1.2)
@@ -309,10 +309,10 @@ def get_kinematics() -> MahutKinematics:
 # Nesne merkezinin TCP'den parmak yönünde uzaklığı. Pedler TCP'nin 0.05 m ötesine uzanır;
 # 0.035 m'de 35 mm nesnenin ~%80'i pedler arasında kalır ve eğik yaklaşmada parmak uçları
 # masadan ~5-8 mm yukarıda kalır.
-GRASP_DEPTH = 0.0
+GRASP_DEPTH = -0.004
 # Kavrama eğimleri (yaklaşma yönünün düşeyle açısı, derece). Tabana yakın noktalar 45°,
 # uzak noktalar 55° ile erişilebilir; 50° ortada en geniş alanı kapsar (scripts/compute_workspace.py).
-GRASP_TILTS_DEG = (40, 45, 50, 55)
+GRASP_TILTS_DEG = (0, 10, 20, 30)
 TABLE_CLEARANCE = 0.002
 # joint4 = 0'da parmaklar yatay (kıskaç roll servosuna 90° döndürülmüş monte, bkz.
 # scripts/mjcf_to_urdf.py). Kıskaç 180° simetrik olduğundan gereken her parmak yönü

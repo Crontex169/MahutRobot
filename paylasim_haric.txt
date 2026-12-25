@@ -1,0 +1,44 @@
+# Paylaşım paketine GİRMEYECEK dosyalar (rsync --exclude-from biçimi). Listede olmayan her şey pakete girer.
+.git/
+.agents/
+.superpowers/
+graphify-out/
+__pycache__/
+.pytest_cache/
+*.egg-info/
+.venv_libero/
+.libero/
+/MJMODEL.TXT
+/Notlarım
+/CLAUDE.md
+/half presentation/
+/Fikirler/Arastirma/
+/Fikirler/Promptlar/
+/Fikirler/ARASTIRMA_PROMPT.md
+/Fikirler/IYILESTIRME_PLANI.md
+/Fikirler/scripted_demo_check.png
+*.mp4
+*.log
+*.out
+*.done
+/Main_project/PROJECT.md
+/Main_project/YAPILANLAR.md
+/Main_project/src/mahut_kol/robots/controllers.py
+/Main_project/configs/robot/
+/Paper/docs/other/kaynaklar/
+/Paper/docs/other/yapilacaklar.md
+/Paper/docs/other/SUNUM_NOTLARI.md
+/Paper/docs/other/vla_aday_secimi.md
+/Paper/results/other/libero_smoke/
+/Paper/results/real/libero_modal/oracle_v1_INVALID/
+/Paper/results/real/libero_modal/debug1/
+/Paper/results/real/libero_modal/debug2/
+/Paper/results/real/libero_modal/smoke/
+/Paper/results/real/libero_modal/pi05_smoke/
+/Side_project/ORAL_EXAM_DENIZ.md
+/Real-Sim/blink.py
+/paylasim_haric.txt
+/Main_project/Yeni_model/fusion_mesh/FT5330M.stp_Varsayılan.stl
+/Main_project/Yeni_model/fusion_mesh/J2-J3 Connection^arm assembly 1_Varsayılan.stl
+/Main_project/Yeni_model/fusion_mesh/j1 j2 v2^arm assembly 1.stl
+/Main_project/Yeni_model/fusion_mesh/servo intermediate part.stp_Varsayılan.stl

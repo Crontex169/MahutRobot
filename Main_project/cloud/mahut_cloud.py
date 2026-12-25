@@ -139,7 +139,7 @@ def cmd_download(a):
     for f in ("train.log", "attempts.jsonl", "launch_history.jsonl"):
         subprocess.run([modal_cli(), "volume", "get", RUNS_VOL, f"{remote}/{f}", str(dest / f)], capture_output=True)
     (dest / "checkpoints" / "last").symlink_to(out.name)
-    print(f"✅ {dest}\n   değerlendirme: python scripts/eval_policy.py --checkpoint {dest}/checkpoints/last/pretrained_model")
+    print(f"✅ {dest}\n   değerlendirme: mahut-eval --checkpoint {dest}/checkpoints/last/pretrained_model")
 
 
 def cmd_ls(a):
