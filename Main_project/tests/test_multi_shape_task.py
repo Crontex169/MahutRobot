@@ -1,5 +1,5 @@
 """
-Unit tests for Milestone 3: MultiShapeRelationalTask Environment.
+Unit tests for the MultiShapeRelationalTask environment.
 
 Verifies:
 1. Environment registration under both aliases
@@ -12,18 +12,15 @@ Verifies:
 8. Observation extraction and evaluation metrics
 """
 
-import math
 import unittest
 
 import gymnasium as gym
 import numpy as np
 import torch
 
-
-import mahut_kol.envs
+import mahut_kol.envs  # noqa: F401 (ortamı kaydeder)
 from mahut_kol.envs.multi_shape_task import (
     TABLETOP_HALF_HEIGHT,
-    MultiShapeRelationalTask,
     compute_all_relational_target_positions,
     compute_relational_target_position,
 )
@@ -94,7 +91,7 @@ class TestMultiShapeRelationalTaskEnv(unittest.TestCase):
 
     def test_reset_and_spawning(self):
         """Verify active vs inactive objects placement on reset."""
-        obs, info = self.env.reset(options={"num_distractors": 2})
+        self.env.reset(options={"num_distractors": 2})
         unwrapped = self.env.unwrapped
 
         self.assertIsNotNone(unwrapped.manipulated_object_id)
@@ -144,7 +141,7 @@ class TestMultiShapeRelationalTaskEnv(unittest.TestCase):
             "distractor_objects": ["green_cube"],
             "relation": "TOP",
         }
-        obs, info = self.env.reset(options=options)
+        self.env.reset(options=options)
         unwrapped = self.env.unwrapped
         self.assertEqual(unwrapped.manipulated_object_id, "blue_cylinder")
         self.assertEqual(unwrapped.reference_object_id, "red_cylinder")

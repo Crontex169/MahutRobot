@@ -51,7 +51,6 @@ class TestAudioRecorder(unittest.TestCase):
 
     def test_simulate_vad_detection(self):
         """VAD durum makinesinin simüle edilmiş ses dizisinde sessizlik/konuşmayı tespitini doğrula."""
-        sr = 16000
         chunk_size = 512
 
         # 0.2 saniye sessizlik, 0.4 saniye ses (konuşma), 0.3 saniye sessizlik

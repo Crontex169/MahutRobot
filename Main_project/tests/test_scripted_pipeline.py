@@ -20,9 +20,6 @@ from mahut_kol.recording import SIDECAR_NAME, read_sidecar
 from mahut_kol.recording.session import make_env
 
 
-
-
-
 class ScriptedPolicyActionSource:
     """Kayıt betiğine telefon yerine takılan sahte cihaz: scripted politikayı oynatır."""
 

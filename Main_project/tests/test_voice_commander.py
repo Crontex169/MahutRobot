@@ -53,7 +53,7 @@ class TestVoiceCommander(unittest.TestCase):
         )
         res = commander.process_text("Mavi silindiri it")
         self.assertTrue(res["valid"])
-        self.assertEqual(cmd_action := res["action"], "push")
+        self.assertEqual(res["action"], "push")
         self.assertEqual(res["manipulated_object"], "blue_cylinder")
 
     def test_listen_and_parse_with_mock(self):
@@ -82,7 +82,7 @@ class TestVoiceCommander(unittest.TestCase):
                 return {"text": "", "error": "CUDA out of memory", "language": language}
 
         commander = VoiceCommander(stt_engine=ErrorSTT(), recorder=DummyRecorder())
-        transcript, cmd = commander.process_audio(np.zeros(16000, dtype=np.float32))
+        _, cmd = commander.process_audio(np.zeros(16000, dtype=np.float32))
         self.assertFalse(cmd["valid"])
         self.assertIn("STT Hatası", cmd["error"])
         self.assertIn("CUDA out of memory", cmd["error"])

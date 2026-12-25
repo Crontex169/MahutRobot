@@ -246,7 +246,7 @@ Each step is one commit. After every step, run the related tests, then the full 
 
 ### Low risk
 
-- [ ] **2.** Tests: remove unused imports and variables, move `unittest.main()` to the end, drop outdated headings.
+- [x] **2.** Tests: remove unused imports and variables, move `unittest.main()` to the end, drop outdated headings.
 - [ ] **3.** Correct misleading comments and docstrings: `onehot.py`, `phone_webxr.py` config, `validate.py` section
   numbers, `arm_capacity.py` gravity text. Remove comments that only repeat the code.
 - [ ] **4.** Delete confirmed dead code (each name searched across the project): `max_total_chunks`, `if status: pass`,
