@@ -9,7 +9,7 @@ MahutKol: özel 5-DOF robot kol + çift parmak paralel tutucu. Depo dört ana ha
 - **`Main_project/`**: ana hat. ManiSkill 3 (SAPIEN/PhysX) simülasyonu, teleoperasyonla demo toplama, LeRobot formatı, VLA eğitimi (ACT/SmolVLA) ve robotumuza göre ince ayar, kapalı çevrim değerlendirme. Python paketi `mahut_kol` burada.
 - **`Real-Sim/`**: gerçek kol ↔ simülasyon/bilgisayar köprüsü (ESP32-S3 MicroPython firmware, `lerobot_robot_mahut` sürücüsü).
 - **`Paper/`**: Türkçe dil talimatlarıyla LIBERO üzerinde sonuçlar. Her klasör `real/` (yayınlanacak ana hat) ve `other/` (ön test, sağlama, notlar) olarak ikiye ayrılır; koddaki her şey İngilizce, yalnızca veri ve notlar Türkçe. Yeni kod/veri de bu ayrıma uymalı. **`Paper/` ile ilgili bir sorun, deney veya literatür işine başlamadan önce `Paper/docs/README.md`yi oku** (hangi soru hangi dosyada, çözülmüş sorunlar, makale notları ve yerel tam metinler); yeni bir sonuç veya çözüm bulunca oraya ya da gösterdiği dosyaya ekle.
-- **`Side_project/`**: yalnızca MuJoCo teleoperasyon (SO-100); ana pakete bağlı değil.
+- **`Side_project/`**: yalnızca MuJoCo teleoperasyon (SO-100); ana pakete bağlı değil. Yalnızca yerelde durur, git'e girmez (`.gitignore`).
 
 Kökte ortak olanlar: `Fikirler/` (PM notları/promptlar), `graphify-out/`. Dokümantasyon ve yorumlar çoğunlukla Türkçe; yeni içerikte aynı dili koru. Ana hattın kılavuzları: `Main_project/PROJE_REHBERI.md`, `Main_project/docs/`, ilerleme günlüğü `Main_project/YAPILANLAR.md`.
 

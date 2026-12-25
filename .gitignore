@@ -73,3 +73,7 @@ graphify-out/cache/
 # İki küp sunumu: 3,5 GB model ve kaynak CAD + iç içe depo kopyası (diskte kalır)
 half presentation/tr_uzun_d/
 half presentation/fusion_mesh (1)/
+
+# SO-100 MuJoCo denemeleri ve model dökümü: yalnızca yerelde ve Drive'da
+Side_project/
+MJMODEL.TXT

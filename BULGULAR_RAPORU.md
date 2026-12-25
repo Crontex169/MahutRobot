@@ -51,7 +51,7 @@ Güncelleme: **2026-12-18**. Bu dosya depodaki bütün `.md` belgeleri, raporlar
 | `Main_project/` | Ana hat: ManiSkill sim, `mahut_kol` Python paketi, teleop, kayıt, Modal eğitimi, değerlendirme | `Main_project/PROJE_REHBERI.md`, günlük `Main_project/YAPILANLAR.md` |
 | `Paper/` | Türkçe talimatla LIBERO deneyleri. Her klasör `real/` (makaleye girecek) + `other/` (ön test, notlar) | `Paper/docs/README.md` |
 | `Real-Sim/` | ESP32-S3 MicroPython firmware, LeRobot robot sürücüsü `lerobot_robot_mahut` | `Real-Sim/HATIRLATICI.md` |
-| `Side_project/` | SO-100 MuJoCo teleop (telefon WebXR, webcam, PS4) ve HRI deneyi. Ana pakete bağlı değil, **dosyalarına dokunulmaz** | `Side_project/README_HRI.md`, `Side_project/ORAL_EXAM_DENIZ.md` |
+| `Side_project/` | SO-100 MuJoCo teleop (telefon WebXR, webcam, PS4) ve HRI deneyi. Ana pakete bağlı değil, **dosyalarına dokunulmaz**; git deposunda yok | `Side_project/README_HRI.md`, `Side_project/ORAL_EXAM_DENIZ.md` |
 | `Fikirler/` | PM notları, görev promptları, raporlar, literatür taraması | `Fikirler/Raporlar/`, `Fikirler/Arastirma/00_OZET.md` |
 | `graphify-out/` | Otomatik bilgi grafı (elle düzenleme) | `graphify-out/GRAPH_REPORT.md` |
 
