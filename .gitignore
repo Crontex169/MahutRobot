@@ -66,3 +66,6 @@ Main_project/Data_Model/*
 
 # Kaynak CAD/MJCF (Fusion çıktısı, git'e girmez; URDF bundan üretilir)
 Main_project/Yeni_model/
+
+# graphify önbelleği (yeniden üretilebilir; diskte kalır)
+graphify-out/cache/
