@@ -43,7 +43,7 @@ from mahut_kol.recording import (
     build_frame,
     episode_meta,
 )
-from mahut_kol.recording.session import make_env, run_episode, wait_for_start
+from mahut_kol.recording.session import EpisodeResult, make_env, run_episode, wait_for_start
 from mahut_kol.recording.ui import PygameUI, TerminalUI, goal_overlay
 
 # İnsan teleopu scripted politikadan yavaş: 60 s (ortamın 600 adımı = 30 s dar kalıyor)
@@ -85,6 +85,52 @@ def make_action_source(args):
     return GamepadKeyboardActionSource()
 
 
+def make_command_source(args, root: Path, heldout):
+    heldout_keys = {c.key for c in heldout}
+    if args.command_source == "queue":
+        queue_path = Path(args.queue_state) if args.queue_state else root / QUEUE_STATE_NAME
+        return QueueCommandSource(
+            BalancedCommandQueue(queue_path, seed=args.seed, include_heldout=args.include_heldout, heldout=heldout)
+        )
+    if args.command_source == "text":
+        return TextCommandSource(heldout_keys=heldout_keys, include_heldout=args.include_heldout)
+    return VoiceCommandSource(
+        mode=args.voice_mode, heldout_keys=heldout_keys, include_heldout=args.include_heldout,
+        model_size=args.whisper_model,
+    )
+
+
+def make_ui(args):
+    if args.no_display:
+        return TerminalUI()
+    control_camera = None
+    if args.device == "phone":
+        control_camera = "wrist" if args.control_frame == "wrist" else "front"
+    return PygameUI(control_camera=control_camera)
+
+
+def review_episode(res: EpisodeResult, ui) -> str:
+    """Biten bölüme ne yapılacağı: "save", "discard", "failed" (başarı yok) ya da "quit"."""
+    if res.aborted == "quit":
+        print("👋 Çıkılıyor (bu bölüm kaydedilmedi).")
+        return "quit"
+    if res.aborted == "reset":
+        print("↩️  Bölüm atıldı, aynı komut yeniden denenecek.")
+        return "discard"
+    if not res.success:
+        # Pencereyi dondurup tuş beklemek yerine doğrudan sonraki bölüme geçilir.
+        print(f"⏱️  {res.steps} adımda başarı yok; bölüm atıldı.")
+        return "failed"
+    choice = ui.confirm(f"✅ Başarılı ({res.steps} adım, {res.duration_s:.1f} s).")
+    if choice == "quit":
+        print("👋 Çıkılıyor (bu bölüm kaydedilmedi).")
+        return "quit"
+    if choice != "save":
+        print("↩️  Bölüm atıldı.")
+        return "discard"
+    return "save"
+
+
 def main(argv=None):
     args = parse_args(argv)
     root = Path(args.root).expanduser()
@@ -95,25 +141,10 @@ def main(argv=None):
     print(f"📁 Veri kümesi: {root}  ({'yeni' if writer.created else 'devam'}; "
           f"{writer.num_episodes} bölüm, {writer.num_frames} kare)")
 
-    if args.command_source == "queue":
-        qpath = Path(args.queue_state) if args.queue_state else root / QUEUE_STATE_NAME
-        source = QueueCommandSource(
-            BalancedCommandQueue(qpath, seed=args.seed, include_heldout=args.include_heldout, heldout=heldout)
-        )
-    elif args.command_source == "text":
-        source = TextCommandSource(heldout_keys=heldout_keys, include_heldout=args.include_heldout)
-    else:
-        source = VoiceCommandSource(
-            mode=args.voice_mode, heldout_keys=heldout_keys, include_heldout=args.include_heldout,
-            model_size=args.whisper_model,
-        )
-
+    source = make_command_source(args, root, heldout)
     env = make_env(args.max_steps)
     actions = make_action_source(args)
-    control_camera = None
-    if args.device == "phone":
-        control_camera = "wrist" if args.control_frame == "wrist" else "front"
-    ui = TerminalUI() if args.no_display else PygameUI(control_camera=control_camera)
+    ui = make_ui(args)
     saved = 0
     attempt = 0
     try:
@@ -157,23 +188,12 @@ def main(argv=None):
                 realtime_hz=FPS,
                 overlay_fn=overlay_fn,
             )
-            if res.aborted == "quit":
-                print("👋 Çıkılıyor (bu bölüm kaydedilmedi).")
+            outcome = review_episode(res, ui)
+            if outcome == "quit":
                 break
-            if res.aborted == "reset":
-                print("↩️  Bölüm atıldı, aynı komut yeniden denenecek.")
-                continue
-            if not res.success:
-                print(f"⏱️  {res.steps} adımda başarı yok; bölüm atıldı.")
+            if outcome == "failed":
                 source.on_failed(cmd)
-                # Pencereyi dondurup tuş beklemek yerine doğrudan sonraki bölüme geç.
-                continue
-            choice = ui.confirm(f"✅ Başarılı ({res.steps} adım, {res.duration_s:.1f} s).")
-            if choice == "quit":
-                print("👋 Çıkılıyor (bu bölüm kaydedilmedi).")
-                break
-            if choice != "save":
-                print("↩️  Bölüm atıldı.")
+            if outcome != "save":
                 continue
             ep = writer.add_episode(
                 res.frames,
