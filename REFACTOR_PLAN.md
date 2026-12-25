@@ -288,8 +288,9 @@ Each step is one commit. After every step, run the related tests, then the full 
 - [x] **17.** `scripted_policy.py` and `multi_shape_task.py`: name step counts and distances, split `_build` and
   `_initialize_episode` without changing the order of random calls; snapshot must be identical.
   Identical bit for bit in all scene checks, 111 command, layout and error cases, 36 random plans (19 of them unreachable) and end-to-end recordings; the planner in `half presentation/iki_kup.py` still gives the same plans.
-- [ ] **18.** `mjcf_to_urdf.py`: split `main`, only if the regenerated URDF and meshes, written to a temporary folder,
+- [x] **18.** `mjcf_to_urdf.py`: split `main`, only if the regenerated URDF and meshes, written to a temporary folder,
   are byte-identical to today's output from the same input. Otherwise leave it.
+  Regenerated into a temporary folder from the same input: the URDF, all 19 meshes and the printed gripper table are byte-identical to the old generator's output and to the files in the repository.
 
 ### Finish
 
