@@ -29,8 +29,26 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "files": 14
+    },
+    {
+      "date": "2026-11-21T08:34:00.307999+00:00",
+      "input_tokens": 323000,
+      "output_tokens": 0,
+      "files": 152
+    },
+    {
+      "date": "2026-12-04T14:16:47.159284+00:00",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "files": 352
+    },
+    {
+      "date": "2026-12-18T11:03:24.593304+00:00",
+      "input_tokens": 557210,
+      "output_tokens": 0,
+      "files": 96
     }
   ],
-  "total_input_tokens": 0,
+  "total_input_tokens": 880210,
   "total_output_tokens": 0
 }

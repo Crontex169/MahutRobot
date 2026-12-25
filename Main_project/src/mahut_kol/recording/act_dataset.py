@@ -16,7 +16,7 @@ Neden türev veri kümesi (eğitim sarmalayıcısı / lerobot yaması yerine):
 Hedef kök zaten varsa HATA verir (üzerine yazmaz, silmez).
 
 Örnek:
-    ~/.venvs/lerobot/bin/python scripts/make_act_dataset.py \
+    mahut-act-dataset \
         --src ~/vla_data/mahut_smoke_v1 --dst ~/vla_data/mahut_smoke_v1_act
 """
 

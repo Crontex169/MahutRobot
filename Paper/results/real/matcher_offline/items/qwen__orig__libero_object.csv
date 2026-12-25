@@ -1,0 +1,11 @@
+method,set,sub,type,command,gold,pred,score
+qwen,orig,libero_object,,harf çorbasını al ve sepete koy,pick up the alphabet soup and place it in the basket,pick up the salad dressing and place it in the basket,1.0
+qwen,orig,libero_object,,krem peyniri al ve sepete koy,pick up the cream cheese and place it in the basket,pick up the cream cheese and place it in the basket,1.0
+qwen,orig,libero_object,,salata sosunu al ve sepete koy,pick up the salad dressing and place it in the basket,pick up the salad dressing and place it in the basket,1.0
+qwen,orig,libero_object,,barbekü sosunu al ve sepete koy,pick up the bbq sauce and place it in the basket,,0.0
+qwen,orig,libero_object,,ketçabı al ve sepete koy,pick up the ketchup and place it in the basket,pick up the bbq sauce and place it in the basket,1.0
+qwen,orig,libero_object,,domates sosunu al ve sepete koy,pick up the tomato sauce and place it in the basket,,0.0
+qwen,orig,libero_object,,tereyağını al ve sepete koy,pick up the butter and place it in the basket,,0.0
+qwen,orig,libero_object,,sütü al ve sepete koy,pick up the milk and place it in the basket,,0.0
+qwen,orig,libero_object,,çikolatalı pudingi al ve sepete koy,pick up the chocolate pudding and place it in the basket,,0.0
+qwen,orig,libero_object,,portakal suyunu al ve sepete koy,pick up the orange juice and place it in the basket,pick up the orange juice and place it in the basket,1.0

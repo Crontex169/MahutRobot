@@ -1,0 +1,19 @@
+Loading weights from local directory
+{
+ "checkpoint": "/home/deniz/vla_runs/act_ezber_01/checkpoints/003000/pretrained_model",
+ "samples": 50,
+ "horizon": 50,
+ "mae_per_joint": [
+  0.048900000751018524,
+  0.039000000804662704,
+  0.058400001376867294,
+  0.052299998700618744,
+  0.0,
+  0.0017999999690800905,
+  0.0015999999595806003
+ ],
+ "mae_mean": 0.0289,
+ "baseline_mean_action_mae": 0.2016,
+ "baseline_zero_mae": 0.4571,
+ "ratio_model_to_mean_baseline": 0.143
+}

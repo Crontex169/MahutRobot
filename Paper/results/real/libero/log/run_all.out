@@ -1,0 +1,79 @@
+== PARALLEL=1 Paz 29 Kas 2026 12:16:37 +03
+skip libero_goal K0 (done)
+skip libero_goal K1 (done)
+skip libero_goal K2 (done)
+skip libero_goal K2_nllb (done)
+skip libero_goal K2_tgemma (done)
+skip libero_goal K2_tgemma_gloss (done)
+skip libero_goal K2_google (done)
+skip libero_goal K9 (done)
+### libero_goal: nothing to do
+skip libero_spatial K0 (done)
+skip libero_spatial K1 (done)
+skip libero_spatial K2 (done)
+skip libero_spatial K2_nllb (done)
+skip libero_spatial K2_tgemma (done)
+skip libero_spatial K2_tgemma_gloss (done)
+skip libero_spatial K2_google (done)
+skip libero_spatial K9 (done)
+### libero_spatial: nothing to do
+skip libero_object K0 (done)
+skip libero_object K1 (done)
+skip libero_object K2 (done)
+skip libero_object K2_nllb (done)
+skip libero_object K2_tgemma (done)
+skip libero_object K2_tgemma_gloss (done)
+skip libero_object K2_google (done)
+skip libero_object K9 (done)
+### libero_object: nothing to do
+skip libero_10 K0 (done)
+### libero_10: K1 K2 K2_nllb K2_tgemma K2_tgemma_gloss K2_google K9
+== K1 12:16:37
+== K2 12:37:35
+== K2_nllb 13:00:05
+== K2_tgemma 13:21:29
+== K2_tgemma_gloss 13:42:13
+== K2_google 14:02:39
+== K9 14:23:45
+K1 'pc_success': 0.0
+K2 'pc_success': 0.0
+K2_nllb 'pc_success': 0.0
+K2_tgemma 'pc_success': 0.0
+K2_tgemma_gloss 'pc_success': 0.0
+K2_google 'pc_success': 0.0
+K9 'pc_success': 0.0
+| run | success | 95% CI | n | task_id:successes |
+|---|---|---|---|---|
+| smolvla_libero_libero_10_K0_s1000 | 30% | 11%–60% | 10 | 1:0/2 4:0/2 6:2/2 8:0/2 9:1/2 |
+| smolvla_libero_libero_10_K1_s1000 | 0% | 0%–28% | 10 | 1:0/2 4:0/2 6:0/2 8:0/2 9:0/2 |
+| smolvla_libero_libero_10_K2_google_s1000 | 0% | 0%–28% | 10 | 1:0/2 4:0/2 6:0/2 8:0/2 9:0/2 |
+| smolvla_libero_libero_10_K2_nllb_s1000 | 0% | 0%–28% | 10 | 1:0/2 4:0/2 6:0/2 8:0/2 9:0/2 |
+| smolvla_libero_libero_10_K2_s1000 | 0% | 0%–28% | 10 | 1:0/2 4:0/2 6:0/2 8:0/2 9:0/2 |
+| smolvla_libero_libero_10_K2_tgemma_gloss_s1000 | 0% | 0%–28% | 10 | 1:0/2 4:0/2 6:0/2 8:0/2 9:0/2 |
+| smolvla_libero_libero_10_K2_tgemma_s1000 | 0% | 0%–28% | 10 | 1:0/2 4:0/2 6:0/2 8:0/2 9:0/2 |
+| smolvla_libero_libero_10_K9_s1000 | 0% | 0%–28% | 10 | 1:0/2 4:0/2 6:0/2 8:0/2 9:0/2 |
+| smolvla_libero_libero_goal_K0_s1000 | 80% | 49%–94% | 10 | 1:2/2 4:1/2 6:1/2 8:2/2 9:2/2 |
+| smolvla_libero_libero_goal_K1_s1000 | 0% | 0%–28% | 10 | 1:0/2 4:0/2 6:0/2 8:0/2 9:0/2 |
+| smolvla_libero_libero_goal_K2_google_s1000 | 20% | 6%–51% | 10 | 1:1/2 4:0/2 6:1/2 8:0/2 9:0/2 |
+| smolvla_libero_libero_goal_K2_nllb_s1000 | 60% | 31%–83% | 10 | 1:2/2 4:1/2 6:1/2 8:2/2 9:0/2 |
+| smolvla_libero_libero_goal_K2_s1000 | 0% | 0%–28% | 10 | 1:0/2 4:0/2 6:0/2 8:0/2 9:0/2 |
+| smolvla_libero_libero_goal_K2_tgemma_gloss_s1000 | 50% | 24%–76% | 10 | 1:0/2 4:1/2 6:2/2 8:0/2 9:2/2 |
+| smolvla_libero_libero_goal_K2_tgemma_s1000 | 30% | 11%–60% | 10 | 1:0/2 4:1/2 6:2/2 8:0/2 9:0/2 |
+| smolvla_libero_libero_goal_K9_s1000 | 0% | 0%–28% | 10 | 1:0/2 4:0/2 6:0/2 8:0/2 9:0/2 |
+| smolvla_libero_libero_object_K0_s1000 | 100% | 72%–100% | 10 | 1:2/2 4:2/2 6:2/2 8:2/2 9:2/2 |
+| smolvla_libero_libero_object_K1_s1000 | 0% | 0%–28% | 10 | 1:0/2 4:0/2 6:0/2 8:0/2 9:0/2 |
+| smolvla_libero_libero_object_K2_google_s1000 | 10% | 2%–40% | 10 | 1:0/2 4:0/2 6:1/2 8:0/2 9:0/2 |
+| smolvla_libero_libero_object_K2_nllb_s1000 | 10% | 2%–40% | 10 | 1:0/2 4:0/2 6:1/2 8:0/2 9:0/2 |
+| smolvla_libero_libero_object_K2_s1000 | 30% | 11%–60% | 10 | 1:0/2 4:1/2 6:2/2 8:0/2 9:0/2 |
+| smolvla_libero_libero_object_K2_tgemma_gloss_s1000 | 40% | 17%–69% | 10 | 1:2/2 4:0/2 6:1/2 8:1/2 9:0/2 |
+| smolvla_libero_libero_object_K2_tgemma_s1000 | 0% | 0%–28% | 10 | 1:0/2 4:0/2 6:0/2 8:0/2 9:0/2 |
+| smolvla_libero_libero_object_K9_s1000 | 0% | 0%–28% | 10 | 1:0/2 4:0/2 6:0/2 8:0/2 9:0/2 |
+| smolvla_libero_libero_spatial_K0_s1000 | 90% | 60%–98% | 10 | 1:2/2 4:2/2 6:2/2 8:2/2 9:1/2 |
+| smolvla_libero_libero_spatial_K1_s1000 | 0% | 0%–28% | 10 | 1:0/2 4:0/2 6:0/2 8:0/2 9:0/2 |
+| smolvla_libero_libero_spatial_K2_google_s1000 | 10% | 2%–40% | 10 | 1:0/2 4:0/2 6:1/2 8:0/2 9:0/2 |
+| smolvla_libero_libero_spatial_K2_nllb_s1000 | 0% | 0%–28% | 10 | 1:0/2 4:0/2 6:0/2 8:0/2 9:0/2 |
+| smolvla_libero_libero_spatial_K2_s1000 | 0% | 0%–28% | 10 | 1:0/2 4:0/2 6:0/2 8:0/2 9:0/2 |
+| smolvla_libero_libero_spatial_K2_tgemma_gloss_s1000 | 0% | 0%–28% | 10 | 1:0/2 4:0/2 6:0/2 8:0/2 9:0/2 |
+| smolvla_libero_libero_spatial_K2_tgemma_s1000 | 0% | 0%–28% | 10 | 1:0/2 4:0/2 6:0/2 8:0/2 9:0/2 |
+| smolvla_libero_libero_spatial_K9_s1000 | 0% | 0%–28% | 10 | 1:0/2 4:0/2 6:0/2 8:0/2 9:0/2 |
+== ALL DONE Paz 29 Kas 2026 14:44:23 +03

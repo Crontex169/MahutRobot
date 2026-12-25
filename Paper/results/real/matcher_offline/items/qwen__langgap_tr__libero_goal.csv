@@ -1,0 +1,10 @@
+method,set,sub,type,command,gold,pred,score
+qwen,langgap_tr,libero_goal,,şarap şişesini ocağın üzerine koy,,put the wine bottle on top of the cabinet,1.0
+qwen,langgap_tr,libero_goal,,krema peynirini ocağa koy,,put the cream cheese in the bowl,1.0
+qwen,langgap_tr,libero_goal,,krema peynirini dolabın üzerine koy,,,0.0
+qwen,langgap_tr,libero_goal,,şarap şişesini tabak üzerine koy,,put the bowl on top of the cabinet,1.0
+qwen,langgap_tr,libero_goal,,krem peyniri tabağa koy,,,0.0
+qwen,langgap_tr,libero_goal,,Üst çekmecenin kapağını açın ve içine krem peynir koyun.,,put the bowl on the plate,1.0
+qwen,langgap_tr,libero_goal,,dolabın alt çekmecesini aç,,,0.0
+qwen,langgap_tr,libero_goal,,kaseyi ocağın önünde koy,,turn on the stove,1.0
+qwen,langgap_tr,libero_goal,,şarap şişesini ocağın önünde koy,,put the bowl on the plate,1.0

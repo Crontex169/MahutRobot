@@ -1,0 +1,4 @@
+suite,arm,success_pc,ci_low,ci_high,k,n,tasks
+libero_goal,FL8,0,0,66,0,2,1:0/2
+libero_goal,K0,50,9,91,1,2,1:1/2
+libero_goal,OS,50,9,91,1,2,1:1/2

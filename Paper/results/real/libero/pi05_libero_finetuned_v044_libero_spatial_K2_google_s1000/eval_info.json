@@ -1,0 +1,154 @@
+{
+ "per_task": [
+  {
+   "task_group": "libero_spatial",
+   "task_id": 1,
+   "metrics": {
+    "sum_rewards": [
+     1.0,
+     0.0
+    ],
+    "max_rewards": [
+     1.0,
+     0.0
+    ],
+    "successes": [
+     true,
+     false
+    ],
+    "video_paths": [
+     "/tmp/tmp8s3pp7ys/pi05_libero_finetuned_v044_libero_spatial_K2_google_s1000/videos/libero_spatial_1/eval_episode_0.mp4",
+     "/tmp/tmp8s3pp7ys/pi05_libero_finetuned_v044_libero_spatial_K2_google_s1000/videos/libero_spatial_1/eval_episode_1.mp4"
+    ]
+   }
+  },
+  {
+   "task_group": "libero_spatial",
+   "task_id": 4,
+   "metrics": {
+    "sum_rewards": [
+     1.0,
+     1.0
+    ],
+    "max_rewards": [
+     1.0,
+     1.0
+    ],
+    "successes": [
+     true,
+     true
+    ],
+    "video_paths": [
+     "/tmp/tmp8s3pp7ys/pi05_libero_finetuned_v044_libero_spatial_K2_google_s1000/videos/libero_spatial_4/eval_episode_0.mp4",
+     "/tmp/tmp8s3pp7ys/pi05_libero_finetuned_v044_libero_spatial_K2_google_s1000/videos/libero_spatial_4/eval_episode_1.mp4"
+    ]
+   }
+  },
+  {
+   "task_group": "libero_spatial",
+   "task_id": 6,
+   "metrics": {
+    "sum_rewards": [
+     1.0,
+     1.0
+    ],
+    "max_rewards": [
+     1.0,
+     1.0
+    ],
+    "successes": [
+     true,
+     true
+    ],
+    "video_paths": [
+     "/tmp/tmp8s3pp7ys/pi05_libero_finetuned_v044_libero_spatial_K2_google_s1000/videos/libero_spatial_6/eval_episode_0.mp4",
+     "/tmp/tmp8s3pp7ys/pi05_libero_finetuned_v044_libero_spatial_K2_google_s1000/videos/libero_spatial_6/eval_episode_1.mp4"
+    ]
+   }
+  },
+  {
+   "task_group": "libero_spatial",
+   "task_id": 8,
+   "metrics": {
+    "sum_rewards": [
+     0.0,
+     1.0
+    ],
+    "max_rewards": [
+     0.0,
+     1.0
+    ],
+    "successes": [
+     false,
+     true
+    ],
+    "video_paths": [
+     "/tmp/tmp8s3pp7ys/pi05_libero_finetuned_v044_libero_spatial_K2_google_s1000/videos/libero_spatial_8/eval_episode_0.mp4",
+     "/tmp/tmp8s3pp7ys/pi05_libero_finetuned_v044_libero_spatial_K2_google_s1000/videos/libero_spatial_8/eval_episode_1.mp4"
+    ]
+   }
+  },
+  {
+   "task_group": "libero_spatial",
+   "task_id": 9,
+   "metrics": {
+    "sum_rewards": [
+     1.0,
+     1.0
+    ],
+    "max_rewards": [
+     1.0,
+     1.0
+    ],
+    "successes": [
+     true,
+     true
+    ],
+    "video_paths": [
+     "/tmp/tmp8s3pp7ys/pi05_libero_finetuned_v044_libero_spatial_K2_google_s1000/videos/libero_spatial_9/eval_episode_0.mp4",
+     "/tmp/tmp8s3pp7ys/pi05_libero_finetuned_v044_libero_spatial_K2_google_s1000/videos/libero_spatial_9/eval_episode_1.mp4"
+    ]
+   }
+  }
+ ],
+ "per_group": {
+  "libero_spatial": {
+   "avg_sum_reward": 0.8,
+   "avg_max_reward": 0.8,
+   "pc_success": 80.0,
+   "n_episodes": 10,
+   "video_paths": [
+    "/tmp/tmp8s3pp7ys/pi05_libero_finetuned_v044_libero_spatial_K2_google_s1000/videos/libero_spatial_1/eval_episode_0.mp4",
+    "/tmp/tmp8s3pp7ys/pi05_libero_finetuned_v044_libero_spatial_K2_google_s1000/videos/libero_spatial_1/eval_episode_1.mp4",
+    "/tmp/tmp8s3pp7ys/pi05_libero_finetuned_v044_libero_spatial_K2_google_s1000/videos/libero_spatial_4/eval_episode_0.mp4",
+    "/tmp/tmp8s3pp7ys/pi05_libero_finetuned_v044_libero_spatial_K2_google_s1000/videos/libero_spatial_4/eval_episode_1.mp4",
+    "/tmp/tmp8s3pp7ys/pi05_libero_finetuned_v044_libero_spatial_K2_google_s1000/videos/libero_spatial_6/eval_episode_0.mp4",
+    "/tmp/tmp8s3pp7ys/pi05_libero_finetuned_v044_libero_spatial_K2_google_s1000/videos/libero_spatial_6/eval_episode_1.mp4",
+    "/tmp/tmp8s3pp7ys/pi05_libero_finetuned_v044_libero_spatial_K2_google_s1000/videos/libero_spatial_8/eval_episode_0.mp4",
+    "/tmp/tmp8s3pp7ys/pi05_libero_finetuned_v044_libero_spatial_K2_google_s1000/videos/libero_spatial_8/eval_episode_1.mp4",
+    "/tmp/tmp8s3pp7ys/pi05_libero_finetuned_v044_libero_spatial_K2_google_s1000/videos/libero_spatial_9/eval_episode_0.mp4",
+    "/tmp/tmp8s3pp7ys/pi05_libero_finetuned_v044_libero_spatial_K2_google_s1000/videos/libero_spatial_9/eval_episode_1.mp4"
+   ]
+  }
+ },
+ "overall": {
+  "avg_sum_reward": 0.8,
+  "avg_max_reward": 0.8,
+  "pc_success": 80.0,
+  "n_episodes": 10,
+  "eval_s": 77.30262660980225,
+  "eval_ep_s": 7.730262708663941,
+  "video_paths": [
+   "/tmp/tmp8s3pp7ys/pi05_libero_finetuned_v044_libero_spatial_K2_google_s1000/videos/libero_spatial_1/eval_episode_0.mp4",
+   "/tmp/tmp8s3pp7ys/pi05_libero_finetuned_v044_libero_spatial_K2_google_s1000/videos/libero_spatial_1/eval_episode_1.mp4",
+   "/tmp/tmp8s3pp7ys/pi05_libero_finetuned_v044_libero_spatial_K2_google_s1000/videos/libero_spatial_4/eval_episode_0.mp4",
+   "/tmp/tmp8s3pp7ys/pi05_libero_finetuned_v044_libero_spatial_K2_google_s1000/videos/libero_spatial_4/eval_episode_1.mp4",
+   "/tmp/tmp8s3pp7ys/pi05_libero_finetuned_v044_libero_spatial_K2_google_s1000/videos/libero_spatial_6/eval_episode_0.mp4",
+   "/tmp/tmp8s3pp7ys/pi05_libero_finetuned_v044_libero_spatial_K2_google_s1000/videos/libero_spatial_6/eval_episode_1.mp4",
+   "/tmp/tmp8s3pp7ys/pi05_libero_finetuned_v044_libero_spatial_K2_google_s1000/videos/libero_spatial_8/eval_episode_0.mp4",
+   "/tmp/tmp8s3pp7ys/pi05_libero_finetuned_v044_libero_spatial_K2_google_s1000/videos/libero_spatial_8/eval_episode_1.mp4",
+   "/tmp/tmp8s3pp7ys/pi05_libero_finetuned_v044_libero_spatial_K2_google_s1000/videos/libero_spatial_9/eval_episode_0.mp4",
+   "/tmp/tmp8s3pp7ys/pi05_libero_finetuned_v044_libero_spatial_K2_google_s1000/videos/libero_spatial_9/eval_episode_1.mp4"
+  ]
+ }
+}

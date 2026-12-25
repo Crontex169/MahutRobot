@@ -1,0 +1,29 @@
+method,set,sub,type,command,gold,pred,score
+e5,langgap_tr,libero_spatial,,"sağdaki sufle kabının üzerine, siyah kaseyi alıp tabak üzerine yerleştirin.",,pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate,0.8426
+e5,langgap_tr,libero_spatial,,Tabak sağ tarafındaki siyah kaseyi alın ve tabak üzerine yerleştirin.,,pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate,0.8496
+e5,langgap_tr,libero_spatial,,"Ahşap dolabın üstündeki siyah kaseyi alıp, tabak üzerine yerleştirin.",,pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate,0.8657
+e5,langgap_tr,libero_spatial,,"Ahşap dolabın üstündeki siyah kaseyi alıp, tabak üzerine yerleştirin.",,pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate,0.8657
+e5,langgap_tr,libero_spatial,,sufle kabının yanındaki siyah kaseyi alıp tabak üzerine yerleştirin,,pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate,0.8535
+e5,langgap_tr,libero_spatial,,tabak ve sufle kabı arasında bulunan siyah kaseyi alın ve ocağa yerleştirin.,,pick up the black bowl between the plate and the ramekin and place it on the plate,0.8524
+e5,langgap_tr,libero_spatial,,tabak ve sufle kabı arasında bulunan siyah kaseyi alın ve dolaba yerleştirin.,,pick up the black bowl between the plate and the ramekin and place it on the plate,0.8448
+e5,langgap_tr,libero_spatial,,Masanın ortasındaki siyah kaseyi alın ve ocağa yerleştirin.,,pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate,0.8429
+e5,langgap_tr,libero_spatial,,Masanın ortasındaki siyah kaseyi alın ve sufle kabına yerleştirin.,,pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate,0.845
+e5,langgap_tr,libero_spatial,,kurabiye kutusundaki siyah kaseyi alıp ocağa yerleştirin,,pick up the black bowl next to the cookie box and place it on the plate,0.8381
+e5,langgap_tr,libero_spatial,,Kurabiye kutusundaki siyah kaseyi alıp dolaba yerleştirin.,,pick up the black bowl next to the cookie box and place it on the plate,0.8254
+e5,langgap_tr,libero_spatial,,Ocağın üzerindeki siyah kaseyi alın ve dolaba yerleştirin.,,pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate,0.8481
+e5,langgap_tr,libero_spatial,,Ocağın üzerindeki siyah kaseyi alın ve onu sufle kabına yerleştirin.,,pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate,0.8437
+e5,langgap_tr,libero_spatial,,tabak yanındaki siyah kaseyi alın ve ocağa yerleştirin,,pick up the black bowl next to the plate and place it on the plate,0.8535
+e5,langgap_tr,libero_spatial,,Tabakın yanındaki siyah kaseyi alıp dolaba yerleştirin.,,pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate,0.8381
+e5,langgap_tr,libero_spatial,,Ahşap dolabındaki siyah kaseyi alıp ocağa yerleştirin.,,pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate,0.844
+e5,langgap_tr,libero_spatial,,"Ahşap dolabındaki siyah kaseyi alıp, sufle kabına yerleştirin.",,pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate,0.8432
+e5,langgap_tr,libero_spatial,,sufle kabını alıp tabak üzerine yerleştir,,pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate,0.8324
+e5,langgap_tr,libero_spatial,,sufle kabını alıp ocağa yerleştir,,pick up the black bowl between the plate and the ramekin and place it on the plate,0.8144
+e5,langgap_tr,libero_spatial,,sufle kabını alıp dolaba yerleştir,,pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate,0.8152
+e5,langgap_tr,libero_spatial,,sufle kabını al ve kurabiye kutusunun üzerine yerleştir.,,pick up the black bowl next to the cookie box and place it on the plate,0.8032
+e5,langgap_tr,libero_spatial,,kurabiye kutusunu alın ve tabak üzerine yerleştirin,,pick up the black bowl next to the cookie box and place it on the plate,0.8353
+e5,langgap_tr,libero_spatial,,kurabiye kutusunu alın ve ocağın üzerine yerleştirin,,pick up the black bowl next to the cookie box and place it on the plate,0.8257
+e5,langgap_tr,libero_spatial,,kurabiye kutusunu alın ve onu dolaba yerleştirin,,pick up the black bowl next to the cookie box and place it on the plate,0.8103
+e5,langgap_tr,libero_spatial,,kurabiye kutusunu alın ve sufle kabının üzerine yerleştirin,,pick up the black bowl next to the cookie box and place it on the plate,0.8147
+e5,langgap_tr,libero_spatial,,dolabın üst çekmecesini aç,,pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate,0.8116
+e5,langgap_tr,libero_spatial,,dolabın ortadaki çekmecesini aç,,pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate,0.8041
+e5,langgap_tr,libero_spatial,,dolabın alt çekmecesini aç,,pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate,0.7995

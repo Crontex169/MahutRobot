@@ -1,0 +1,32 @@
+{
+ "per_task": [
+  {
+   "task_group": "libero_goal",
+   "task_id": 1,
+   "instruction": "put the bowl on the stove",
+   "metrics": {
+    "successes": [
+     true
+    ],
+    "seeds": [
+     1000
+    ]
+   }
+  }
+ ],
+ "overall": {
+  "pc_success": 100.0,
+  "n_episodes": 1,
+  "eval_s": 4.5
+ },
+ "config": {
+  "checkpoint": "VLA-Adapter/LIBERO-Goal",
+  "arm": "K0",
+  "suite": "libero_goal",
+  "num_open_loop_steps": 8,
+  "max_steps": 300,
+  "center_crop": true,
+  "use_pro_version": false,
+  "max_memory_allocated_gib": 3.32
+ }
+}

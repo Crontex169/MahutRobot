@@ -1,0 +1,6 @@
+backend,n,suites,exact_pct,chrf,term_acc_pct
+qwen3vl2b,40,libero_goal libero_spatial libero_object libero_10,2.5,56.0,39.4
+google,40,libero_10 libero_goal libero_object libero_spatial,5.0,73.0,79.8
+nllb,40,libero_10 libero_goal libero_object libero_spatial,10.0,72.0,79.8
+tgemma,40,libero_10 libero_goal libero_object libero_spatial,5.0,62.2,72.7
+tgemma_gloss,40,libero_10 libero_goal libero_object libero_spatial,12.5,78.9,99.0

@@ -1,0 +1,29 @@
+method,set,sub,type,command,gold,pred,score
+qwen,langgap_tr,libero_spatial,,"sağdaki sufle kabının üzerine, siyah kaseyi alıp tabak üzerine yerleştirin.",,pick up the black bowl on the stove and place it on the plate,1.0
+qwen,langgap_tr,libero_spatial,,Tabak sağ tarafındaki siyah kaseyi alın ve tabak üzerine yerleştirin.,,pick up the black bowl next to the cookie box and place it on the plate,1.0
+qwen,langgap_tr,libero_spatial,,"Ahşap dolabın üstündeki siyah kaseyi alıp, tabak üzerine yerleştirin.",,pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate,1.0
+qwen,langgap_tr,libero_spatial,,"Ahşap dolabın üstündeki siyah kaseyi alıp, tabak üzerine yerleştirin.",,pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate,1.0
+qwen,langgap_tr,libero_spatial,,sufle kabının yanındaki siyah kaseyi alıp tabak üzerine yerleştirin,,pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate,1.0
+qwen,langgap_tr,libero_spatial,,tabak ve sufle kabı arasında bulunan siyah kaseyi alın ve ocağa yerleştirin.,,pick up the black bowl from table center and place it on the plate,1.0
+qwen,langgap_tr,libero_spatial,,tabak ve sufle kabı arasında bulunan siyah kaseyi alın ve dolaba yerleştirin.,,pick up the black bowl from table center and place it on the plate,1.0
+qwen,langgap_tr,libero_spatial,,Masanın ortasındaki siyah kaseyi alın ve ocağa yerleştirin.,,pick up the black bowl from table center and place it on the plate,1.0
+qwen,langgap_tr,libero_spatial,,Masanın ortasındaki siyah kaseyi alın ve sufle kabına yerleştirin.,,pick up the black bowl from table center and place it on the plate,1.0
+qwen,langgap_tr,libero_spatial,,kurabiye kutusundaki siyah kaseyi alıp ocağa yerleştirin,,pick up the black bowl on the cookie box and place it on the plate,1.0
+qwen,langgap_tr,libero_spatial,,Kurabiye kutusundaki siyah kaseyi alıp dolaba yerleştirin.,,pick up the black bowl on the cookie box and place it on the plate,1.0
+qwen,langgap_tr,libero_spatial,,Ocağın üzerindeki siyah kaseyi alın ve dolaba yerleştirin.,,pick up the black bowl next to the plate and place it on the plate,1.0
+qwen,langgap_tr,libero_spatial,,Ocağın üzerindeki siyah kaseyi alın ve onu sufle kabına yerleştirin.,,pick up the black bowl next to the plate and place it on the plate,1.0
+qwen,langgap_tr,libero_spatial,,tabak yanındaki siyah kaseyi alın ve ocağa yerleştirin,,pick up the black bowl next to the plate and place it on the plate,1.0
+qwen,langgap_tr,libero_spatial,,Tabakın yanındaki siyah kaseyi alıp dolaba yerleştirin.,,pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate,1.0
+qwen,langgap_tr,libero_spatial,,Ahşap dolabındaki siyah kaseyi alıp ocağa yerleştirin.,,pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate,1.0
+qwen,langgap_tr,libero_spatial,,"Ahşap dolabındaki siyah kaseyi alıp, sufle kabına yerleştirin.",,pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate,1.0
+qwen,langgap_tr,libero_spatial,,sufle kabını alıp tabak üzerine yerleştir,,pick up the black bowl next to the plate and place it on the plate,1.0
+qwen,langgap_tr,libero_spatial,,sufle kabını alıp ocağa yerleştir,,,0.0
+qwen,langgap_tr,libero_spatial,,sufle kabını alıp dolaba yerleştir,,,0.0
+qwen,langgap_tr,libero_spatial,,sufle kabını al ve kurabiye kutusunun üzerine yerleştir.,,pick up the black bowl next to the plate and place it on the plate,1.0
+qwen,langgap_tr,libero_spatial,,kurabiye kutusunu alın ve tabak üzerine yerleştirin,,,0.0
+qwen,langgap_tr,libero_spatial,,kurabiye kutusunu alın ve ocağın üzerine yerleştirin,,,0.0
+qwen,langgap_tr,libero_spatial,,kurabiye kutusunu alın ve onu dolaba yerleştirin,,,0.0
+qwen,langgap_tr,libero_spatial,,kurabiye kutusunu alın ve sufle kabının üzerine yerleştirin,,,0.0
+qwen,langgap_tr,libero_spatial,,dolabın üst çekmecesini aç,,,0.0
+qwen,langgap_tr,libero_spatial,,dolabın ortadaki çekmecesini aç,,,0.0
+qwen,langgap_tr,libero_spatial,,dolabın alt çekmecesini aç,,,0.0

@@ -17,10 +17,8 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import subprocess
 import sys
-import time
 import uuid
 from pathlib import Path
 
@@ -30,7 +28,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 from devir_lib import volume_names  # noqa: E402
-from modal_yardim import download_dir, modal_exe as modal_cli, open_volume, vol_list  # noqa: E402
+from modal_yardim import download_dir, modal_exe as modal_cli, open_volume, run_training, train_checkpoints, vol_list  # noqa: E402
 
 DATA_VOL, RUNS_VOL = volume_names()  # MAHUT_VOLUME_SUFFIX yalnızca teste özel
 UPLOAD_DIRS = ("meta", "data", "videos")           # images/ (geçici kare PNG'leri) yüklenmez
@@ -70,7 +68,6 @@ def cmd_upload(a):
     if listdir(DATA_VOL, f"/{a.name}"):
         sys.exit(f"Volume '{DATA_VOL}' içinde '{a.name}' zaten var; üzerine yazılmaz. Yeni sürümlü ad verin (ör. ..._r2).")
     vol = open_volume(DATA_VOL)
-    n = 0
     with vol.batch_upload(force=False) as b:
         for d in UPLOAD_DIRS:
             if (src / d).exists():
@@ -79,7 +76,6 @@ def cmd_upload(a):
             if (src / f).exists():
                 b.put_file(str(src / f), f"/{a.name}/{f}")
     print(f"✅ yüklendi: {DATA_VOL}:/{a.name}  ({', '.join(e for e in listdir(DATA_VOL, f'/{a.name}'))})")
-    n += 1
 
 
 def cmd_train(a):
@@ -104,14 +100,8 @@ def cmd_train(a):
         sys.exit(f"Koşu '{a.run}' zaten var; üzerine yazılmaz. Yeni ad verin ya da --resume kullanın.")
     if a.resume and not exists:
         sys.exit(f"--resume verildi ama koşu '{a.run}' yok.")
-    env = dict(os.environ, MAHUT_GPU=str(cfg["gpu"]), MAHUT_TIMEOUT_MIN=str(cfg["timeout_min"]),
-               MAHUT_MAX_RETRIES=str(cfg.get("max_retries", 2)))
-    cmd = [modal_cli(), "run"] + ([] if a.no_detach else ["--detach"]) + [
-        f"{HERE / 'modal_app.py'}::train_cli",
-        "--config-json", json.dumps(cfg), "--run", a.run, "--launch-id", uuid.uuid4().hex,
-    ] + (["--resume"] if a.resume else [])
     print(f"▶ {a.run}: gpu={cfg['gpu']} timeout={cfg['timeout_min']}dk adım={cfg['steps']} veri={cfg['dataset']}")
-    sys.exit(subprocess.run(cmd, env=env).returncode)
+    sys.exit(run_training(cfg, a.run, uuid.uuid4().hex, a.resume, detach=not a.no_detach))
 
 
 def cmd_download(a):
@@ -119,16 +109,10 @@ def cmd_download(a):
     if dest.exists():
         sys.exit(f"{dest} zaten var; üzerine yazılmaz. Başka --dest verin.")
     remote = f"/runs/{a.run}"
-    attempts = [p for p in listdir(RUNS_VOL, remote) if Path(p).name.startswith("train") and "." not in Path(p).name]
-    best = None
-    for att in attempts:
-        for ck in listdir(RUNS_VOL, f"{att}/checkpoints"):
-            name = Path(ck).name
-            if name.isdigit() and (a.step is None or int(name) == a.step):
-                best = max(best, (int(name), ck)) if best else (int(name), ck)
-    if not best:
+    found = [c for c in train_checkpoints(lambda p: listdir(RUNS_VOL, p), a.run) if a.step in (None, c[0])]
+    if not found:
         sys.exit(f"{remote} altında checkpoint bulunamadı")
-    step, ck = best
+    step, ck = found[0]
     dest.mkdir(parents=True)
     out = dest / "checkpoints" / f"{step:06d}"
     out.parent.mkdir(parents=True)
@@ -139,7 +123,7 @@ def cmd_download(a):
     for f in ("train.log", "attempts.jsonl", "launch_history.jsonl"):
         subprocess.run([modal_cli(), "volume", "get", RUNS_VOL, f"{remote}/{f}", str(dest / f)], capture_output=True)
     (dest / "checkpoints" / "last").symlink_to(out.name)
-    print(f"✅ {dest}\n   değerlendirme: python scripts/eval_policy.py --checkpoint {dest}/checkpoints/last/pretrained_model")
+    print(f"✅ {dest}\n   değerlendirme: mahut-eval --checkpoint {dest}/checkpoints/last/pretrained_model")
 
 
 def cmd_ls(a):

@@ -1,0 +1,1282 @@
+[
+ {
+  "task": "black_LEFT",
+  "wording": 1,
+  "split": "train",
+  "en": "put the black cube to the left of the white cube",
+  "tr": "siyah küpü beyaz küpün soluna koy",
+  "tr2en_nllb": "put the black cube to the left of the white cube"
+ },
+ {
+  "task": "black_LEFT",
+  "wording": 2,
+  "split": "train",
+  "en": "place the black cube on the left side of the white cube",
+  "tr": "siyah küpü beyaz küpün sol tarafına yerleştir",
+  "tr2en_nllb": "put the black cube on the left side of the white cube"
+ },
+ {
+  "task": "black_LEFT",
+  "wording": 3,
+  "split": "train",
+  "en": "move the black block to the left of the white block",
+  "tr": "siyah bloğu beyaz bloğun soluna taşı",
+  "tr2en_nllb": "move the black block to the left of the white block"
+ },
+ {
+  "task": "black_LEFT",
+  "wording": 4,
+  "split": "train",
+  "en": "pick up the black cube and put it to the left of the white cube",
+  "tr": "siyah küpü al ve beyaz küpün soluna koy",
+  "tr2en_nllb": "take the black cube and put it to the left of the white cube"
+ },
+ {
+  "task": "black_LEFT",
+  "wording": 5,
+  "split": "train",
+  "en": "take the black block and place it on the left side of the white block",
+  "tr": "siyah bloğu al ve beyaz bloğun sol tarafına yerleştir",
+  "tr2en_nllb": "take the black block and place it on the left side of the white block"
+ },
+ {
+  "task": "black_LEFT",
+  "wording": 6,
+  "split": "train",
+  "en": "grab the black cube and leave it to the left of the white cube",
+  "tr": "siyah küpü al ve beyaz küpün soluna bırak",
+  "tr2en_nllb": "take the black cube and put it to the left of the white cube"
+ },
+ {
+  "task": "black_LEFT",
+  "wording": 7,
+  "split": "train",
+  "en": "put the black box to the left of the white box",
+  "tr": "siyah kutuyu beyaz kutunun soluna koy",
+  "tr2en_nllb": "put the black box to the left of the white box"
+ },
+ {
+  "task": "black_LEFT",
+  "wording": 8,
+  "split": "test",
+  "en": "to the left of the white cube, put the black cube",
+  "tr": "beyaz küpün soluna siyah küpü koy",
+  "tr2en_nllb": "put the black cube to the left of the white cube"
+ },
+ {
+  "task": "black_LEFT",
+  "wording": 9,
+  "split": "train",
+  "en": "please put the black cube to the left of the white cube",
+  "tr": "lütfen siyah küpü beyaz küpün soluna koy",
+  "tr2en_nllb": "please put the black cube to the left of the white cube"
+ },
+ {
+  "task": "black_LEFT",
+  "wording": 10,
+  "split": "test",
+  "en": "can you put the black cube to the left of the white cube",
+  "tr": "siyah küpü beyaz küpün soluna koyar mısın",
+  "tr2en_nllb": "can you put the black cube to the left of the white cube?"
+ },
+ {
+  "task": "black_LEFT",
+  "wording": 11,
+  "split": "train",
+  "en": "carry the black cube to the left of the white cube",
+  "tr": "siyah küpü beyaz küpün soluna götür",
+  "tr2en_nllb": "move the black cube to the left of the white cube"
+ },
+ {
+  "task": "black_LEFT",
+  "wording": 12,
+  "split": "train",
+  "en": "position the black block so that it is to the left of the white block",
+  "tr": "siyah bloğu beyaz bloğun solunda olacak şekilde yerleştir",
+  "tr2en_nllb": "place the black block to the left of the white block"
+ },
+ {
+  "task": "black_LEFT",
+  "wording": 13,
+  "split": "train",
+  "en": "lift the black cube and set it down to the left of the white cube",
+  "tr": "siyah küpü yukarı kaldır ve beyaz küpün soluna bırak",
+  "tr2en_nllb": "lift the black cube up and place it to the left of the white cube"
+ },
+ {
+  "task": "black_LEFT",
+  "wording": 14,
+  "split": "train",
+  "en": "put the black colored cube to the left of the white colored cube",
+  "tr": "siyah renkli küpü beyaz renkli küpün soluna koy",
+  "tr2en_nllb": "put the black cube to the left of the white cube"
+ },
+ {
+  "task": "black_LEFT",
+  "wording": 15,
+  "split": "train",
+  "en": "hold the black block and move it to the left of the white block",
+  "tr": "siyah bloğu tut ve beyaz bloğun soluna taşı",
+  "tr2en_nllb": "hold the black block and move it to the left of the white block"
+ },
+ {
+  "task": "black_LEFT",
+  "wording": 16,
+  "split": "train",
+  "en": "the black cube should be to the left of the white cube",
+  "tr": "siyah küp beyaz küpün solunda olsun",
+  "tr2en_nllb": "let the black cube be to the left of the white cube"
+ },
+ {
+  "task": "black_LEFT",
+  "wording": 17,
+  "split": "train",
+  "en": "leave the black box to the left of the white box",
+  "tr": "siyah kutuyu beyaz kutunun soluna bırak",
+  "tr2en_nllb": "put the black box to the left of the white box"
+ },
+ {
+  "task": "black_LEFT",
+  "wording": 18,
+  "split": "train",
+  "en": "grasp the black cube, then place it to the left of the white cube",
+  "tr": "siyah küpü kavra, sonra beyaz küpün soluna yerleştir",
+  "tr2en_nllb": "grasp the black cube, then place it to the left of the white cube"
+ },
+ {
+  "task": "black_LEFT",
+  "wording": 19,
+  "split": "test",
+  "en": "take the black box and carry it to the left of the white box",
+  "tr": "siyah kutuyu al ve beyaz kutunun soluna götür",
+  "tr2en_nllb": "take the black box and move it to the left of the white box"
+ },
+ {
+  "task": "black_LEFT",
+  "wording": 20,
+  "split": "train",
+  "en": "i want the black cube to the left of the white cube",
+  "tr": "siyah küpü beyaz küpün solunda istiyorum",
+  "tr2en_nllb": "i want the black cube to the left of the white cube"
+ },
+ {
+  "task": "black_RIGHT",
+  "wording": 1,
+  "split": "train",
+  "en": "put the black cube to the right of the white cube",
+  "tr": "siyah küpü beyaz küpün sağına koy",
+  "tr2en_nllb": "put the black cube to the right of the white cube"
+ },
+ {
+  "task": "black_RIGHT",
+  "wording": 2,
+  "split": "train",
+  "en": "place the black cube on the right side of the white cube",
+  "tr": "siyah küpü beyaz küpün sağ tarafına yerleştir",
+  "tr2en_nllb": "put the black cube on the right side of the white cube"
+ },
+ {
+  "task": "black_RIGHT",
+  "wording": 3,
+  "split": "train",
+  "en": "move the black block to the right of the white block",
+  "tr": "siyah bloğu beyaz bloğun sağına taşı",
+  "tr2en_nllb": "move the black block to the right of the white block"
+ },
+ {
+  "task": "black_RIGHT",
+  "wording": 4,
+  "split": "train",
+  "en": "pick up the black cube and put it to the right of the white cube",
+  "tr": "siyah küpü al ve beyaz küpün sağına koy",
+  "tr2en_nllb": "take the black cube and put it to the right of the white cube"
+ },
+ {
+  "task": "black_RIGHT",
+  "wording": 5,
+  "split": "train",
+  "en": "take the black block and place it on the right side of the white block",
+  "tr": "siyah bloğu al ve beyaz bloğun sağ tarafına yerleştir",
+  "tr2en_nllb": "take the black block and place it on the right side of the white block"
+ },
+ {
+  "task": "black_RIGHT",
+  "wording": 6,
+  "split": "train",
+  "en": "grab the black cube and leave it to the right of the white cube",
+  "tr": "siyah küpü al ve beyaz küpün sağına bırak",
+  "tr2en_nllb": "take the black cube and put it to the right of the white cube"
+ },
+ {
+  "task": "black_RIGHT",
+  "wording": 7,
+  "split": "train",
+  "en": "put the black box to the right of the white box",
+  "tr": "siyah kutuyu beyaz kutunun sağına koy",
+  "tr2en_nllb": "put the black box to the right of the white box"
+ },
+ {
+  "task": "black_RIGHT",
+  "wording": 8,
+  "split": "test",
+  "en": "to the right of the white cube, put the black cube",
+  "tr": "beyaz küpün sağına siyah küpü koy",
+  "tr2en_nllb": "put the black cube to the right of the white cube"
+ },
+ {
+  "task": "black_RIGHT",
+  "wording": 9,
+  "split": "train",
+  "en": "please put the black cube to the right of the white cube",
+  "tr": "lütfen siyah küpü beyaz küpün sağına koy",
+  "tr2en_nllb": "please place the black cube to the right of the white cube"
+ },
+ {
+  "task": "black_RIGHT",
+  "wording": 10,
+  "split": "test",
+  "en": "can you put the black cube to the right of the white cube",
+  "tr": "siyah küpü beyaz küpün sağına koyar mısın",
+  "tr2en_nllb": "can you put the black cube to the right of the white cube?"
+ },
+ {
+  "task": "black_RIGHT",
+  "wording": 11,
+  "split": "train",
+  "en": "carry the black cube to the right of the white cube",
+  "tr": "siyah küpü beyaz küpün sağına götür",
+  "tr2en_nllb": "move the black cube to the right of the white cube"
+ },
+ {
+  "task": "black_RIGHT",
+  "wording": 12,
+  "split": "train",
+  "en": "position the black block so that it is to the right of the white block",
+  "tr": "siyah bloğu beyaz bloğun sağında olacak şekilde yerleştir",
+  "tr2en_nllb": "place the black block to the right of the white block"
+ },
+ {
+  "task": "black_RIGHT",
+  "wording": 13,
+  "split": "train",
+  "en": "lift the black cube and set it down to the right of the white cube",
+  "tr": "siyah küpü yukarı kaldır ve beyaz küpün sağına bırak",
+  "tr2en_nllb": "lift the black cube up and place it to the right of the white cube"
+ },
+ {
+  "task": "black_RIGHT",
+  "wording": 14,
+  "split": "train",
+  "en": "put the black colored cube to the right of the white colored cube",
+  "tr": "siyah renkli küpü beyaz renkli küpün sağına koy",
+  "tr2en_nllb": "put the black cube to the right of the white cube"
+ },
+ {
+  "task": "black_RIGHT",
+  "wording": 15,
+  "split": "train",
+  "en": "hold the black block and move it to the right of the white block",
+  "tr": "siyah bloğu tut ve beyaz bloğun sağına taşı",
+  "tr2en_nllb": "hold the black block and move it to the right of the white block"
+ },
+ {
+  "task": "black_RIGHT",
+  "wording": 16,
+  "split": "train",
+  "en": "the black cube should be to the right of the white cube",
+  "tr": "siyah küp beyaz küpün sağında olsun",
+  "tr2en_nllb": "let the black cube be to the right of the white cube"
+ },
+ {
+  "task": "black_RIGHT",
+  "wording": 17,
+  "split": "train",
+  "en": "leave the black box to the right of the white box",
+  "tr": "siyah kutuyu beyaz kutunun sağına bırak",
+  "tr2en_nllb": "put the black box to the right of the white box"
+ },
+ {
+  "task": "black_RIGHT",
+  "wording": 18,
+  "split": "train",
+  "en": "grasp the black cube, then place it to the right of the white cube",
+  "tr": "siyah küpü kavra, sonra beyaz küpün sağına yerleştir",
+  "tr2en_nllb": "grasp the black cube, then place it to the right of the white cube"
+ },
+ {
+  "task": "black_RIGHT",
+  "wording": 19,
+  "split": "test",
+  "en": "take the black box and carry it to the right of the white box",
+  "tr": "siyah kutuyu al ve beyaz kutunun sağına götür",
+  "tr2en_nllb": "take the black box and move it to the right of the white box"
+ },
+ {
+  "task": "black_RIGHT",
+  "wording": 20,
+  "split": "train",
+  "en": "i want the black cube to the right of the white cube",
+  "tr": "siyah küpü beyaz küpün sağında istiyorum",
+  "tr2en_nllb": "i want the black cube to the right of the white cube"
+ },
+ {
+  "task": "black_FRONT",
+  "wording": 1,
+  "split": "train",
+  "en": "put the black cube in front of the white cube",
+  "tr": "siyah küpü beyaz küpün önüne koy",
+  "tr2en_nllb": "put the black cube in front of the white cube"
+ },
+ {
+  "task": "black_FRONT",
+  "wording": 2,
+  "split": "train",
+  "en": "place the black cube at the front of the white cube",
+  "tr": "siyah küpü beyaz küpün önüne yerleştir",
+  "tr2en_nllb": "put the black cube in front of the white cube"
+ },
+ {
+  "task": "black_FRONT",
+  "wording": 3,
+  "split": "train",
+  "en": "move the black block in front of the white block",
+  "tr": "siyah bloğu beyaz bloğun önüne taşı",
+  "tr2en_nllb": "move the black block in front of the white block"
+ },
+ {
+  "task": "black_FRONT",
+  "wording": 4,
+  "split": "train",
+  "en": "pick up the black cube and put it in front of the white cube",
+  "tr": "siyah küpü al ve beyaz küpün önüne koy",
+  "tr2en_nllb": "take the black cube and put it in front of the white cube"
+ },
+ {
+  "task": "black_FRONT",
+  "wording": 5,
+  "split": "train",
+  "en": "take the black block and place it at the front of the white block",
+  "tr": "siyah bloğu al ve beyaz bloğun önüne yerleştir",
+  "tr2en_nllb": "take the black block and put it in front of the white block"
+ },
+ {
+  "task": "black_FRONT",
+  "wording": 6,
+  "split": "train",
+  "en": "grab the black cube and leave it in front of the white cube",
+  "tr": "siyah küpü al ve beyaz küpün önüne bırak",
+  "tr2en_nllb": "take the black cube and put it in front of the white cube"
+ },
+ {
+  "task": "black_FRONT",
+  "wording": 7,
+  "split": "train",
+  "en": "put the black box in front of the white box",
+  "tr": "siyah kutuyu beyaz kutunun önüne koy",
+  "tr2en_nllb": "put the black box in front of the white box"
+ },
+ {
+  "task": "black_FRONT",
+  "wording": 8,
+  "split": "test",
+  "en": "in front of the white cube, put the black cube",
+  "tr": "beyaz küpün önüne siyah küpü koy",
+  "tr2en_nllb": "put the black one in front of the white one"
+ },
+ {
+  "task": "black_FRONT",
+  "wording": 9,
+  "split": "train",
+  "en": "please put the black cube in front of the white cube",
+  "tr": "lütfen siyah küpü beyaz küpün önüne koy",
+  "tr2en_nllb": "please put the black cube in front of the white cube"
+ },
+ {
+  "task": "black_FRONT",
+  "wording": 10,
+  "split": "test",
+  "en": "can you put the black cube in front of the white cube",
+  "tr": "siyah küpü beyaz küpün önüne koyar mısın",
+  "tr2en_nllb": "can you put the black cube in front of the white cube?"
+ },
+ {
+  "task": "black_FRONT",
+  "wording": 11,
+  "split": "train",
+  "en": "carry the black cube in front of the white cube",
+  "tr": "siyah küpü beyaz küpün önüne götür",
+  "tr2en_nllb": "move the black cube in front of the white cube"
+ },
+ {
+  "task": "black_FRONT",
+  "wording": 12,
+  "split": "train",
+  "en": "position the black block so that it is in front of the white block",
+  "tr": "siyah bloğu beyaz bloğun önünde olacak şekilde yerleştir",
+  "tr2en_nllb": "place the black block in front of the white block"
+ },
+ {
+  "task": "black_FRONT",
+  "wording": 13,
+  "split": "train",
+  "en": "lift the black cube and set it down in front of the white cube",
+  "tr": "siyah küpü yukarı kaldır ve beyaz küpün önüne bırak",
+  "tr2en_nllb": "lift the black cube up and place it in front of the white cube"
+ },
+ {
+  "task": "black_FRONT",
+  "wording": 14,
+  "split": "train",
+  "en": "put the black colored cube in front of the white colored cube",
+  "tr": "siyah renkli küpü beyaz renkli küpün önüne koy",
+  "tr2en_nllb": "put the black cube in front of the white cube"
+ },
+ {
+  "task": "black_FRONT",
+  "wording": 15,
+  "split": "train",
+  "en": "hold the black block and move it in front of the white block",
+  "tr": "siyah bloğu tut ve beyaz bloğun önüne taşı",
+  "tr2en_nllb": "hold the black block and move it in front of the white block"
+ },
+ {
+  "task": "black_FRONT",
+  "wording": 16,
+  "split": "train",
+  "en": "the black cube should be in front of the white cube",
+  "tr": "siyah küp beyaz küpün önünde olsun",
+  "tr2en_nllb": "let the black cube be in front of the white cube"
+ },
+ {
+  "task": "black_FRONT",
+  "wording": 17,
+  "split": "train",
+  "en": "leave the black box in front of the white box",
+  "tr": "siyah kutuyu beyaz kutunun önüne bırak",
+  "tr2en_nllb": "put the black box in front of the white box"
+ },
+ {
+  "task": "black_FRONT",
+  "wording": 18,
+  "split": "train",
+  "en": "grasp the black cube, then place it in front of the white cube",
+  "tr": "siyah küpü kavra, sonra beyaz küpün önüne yerleştir",
+  "tr2en_nllb": "hold the black cube, then place it in front of the white cube"
+ },
+ {
+  "task": "black_FRONT",
+  "wording": 19,
+  "split": "test",
+  "en": "take the black box and carry it in front of the white box",
+  "tr": "siyah kutuyu al ve beyaz kutunun önüne götür",
+  "tr2en_nllb": "take the black box and move it in front of the white box"
+ },
+ {
+  "task": "black_FRONT",
+  "wording": 20,
+  "split": "train",
+  "en": "i want the black cube in front of the white cube",
+  "tr": "siyah küpü beyaz küpün önünde istiyorum",
+  "tr2en_nllb": "i want the black cube in front of the white cube"
+ },
+ {
+  "task": "black_BACK",
+  "wording": 1,
+  "split": "train",
+  "en": "put the black cube behind the white cube",
+  "tr": "siyah küpü beyaz küpün arkasına koy",
+  "tr2en_nllb": "put the black cube behind the white cube"
+ },
+ {
+  "task": "black_BACK",
+  "wording": 2,
+  "split": "train",
+  "en": "place the black cube at the back of the white cube",
+  "tr": "siyah küpü beyaz küpün arkasına yerleştir",
+  "tr2en_nllb": "put the black cube behind the white cube"
+ },
+ {
+  "task": "black_BACK",
+  "wording": 3,
+  "split": "train",
+  "en": "move the black block behind the white block",
+  "tr": "siyah bloğu beyaz bloğun arkasına taşı",
+  "tr2en_nllb": "move the black block behind the white block"
+ },
+ {
+  "task": "black_BACK",
+  "wording": 4,
+  "split": "train",
+  "en": "pick up the black cube and put it behind the white cube",
+  "tr": "siyah küpü al ve beyaz küpün arkasına koy",
+  "tr2en_nllb": "take the black cube and put it behind the white cube"
+ },
+ {
+  "task": "black_BACK",
+  "wording": 5,
+  "split": "train",
+  "en": "take the black block and place it at the back of the white block",
+  "tr": "siyah bloğu al ve beyaz bloğun arkasına yerleştir",
+  "tr2en_nllb": "take the black block and put it behind the white block"
+ },
+ {
+  "task": "black_BACK",
+  "wording": 6,
+  "split": "train",
+  "en": "grab the black cube and leave it behind the white cube",
+  "tr": "siyah küpü al ve beyaz küpün arkasına bırak",
+  "tr2en_nllb": "take the black cube and put it behind the white cube"
+ },
+ {
+  "task": "black_BACK",
+  "wording": 7,
+  "split": "train",
+  "en": "put the black box behind the white box",
+  "tr": "siyah kutuyu beyaz kutunun arkasına koy",
+  "tr2en_nllb": "put the black box behind the white box"
+ },
+ {
+  "task": "black_BACK",
+  "wording": 8,
+  "split": "test",
+  "en": "behind the white cube, put the black cube",
+  "tr": "beyaz küpün arkasına siyah küpü koy",
+  "tr2en_nllb": "put the black cube behind the white cube"
+ },
+ {
+  "task": "black_BACK",
+  "wording": 9,
+  "split": "train",
+  "en": "please put the black cube behind the white cube",
+  "tr": "lütfen siyah küpü beyaz küpün arkasına koy",
+  "tr2en_nllb": "please put the black cube behind the white cube"
+ },
+ {
+  "task": "black_BACK",
+  "wording": 10,
+  "split": "test",
+  "en": "can you put the black cube behind the white cube",
+  "tr": "siyah küpü beyaz küpün arkasına koyar mısın",
+  "tr2en_nllb": "can you put the black cube behind the white cube?"
+ },
+ {
+  "task": "black_BACK",
+  "wording": 11,
+  "split": "train",
+  "en": "carry the black cube behind the white cube",
+  "tr": "siyah küpü beyaz küpün arkasına götür",
+  "tr2en_nllb": "move the black cube behind the white cube"
+ },
+ {
+  "task": "black_BACK",
+  "wording": 12,
+  "split": "train",
+  "en": "position the black block so that it is behind the white block",
+  "tr": "siyah bloğu beyaz bloğun arkasında olacak şekilde yerleştir",
+  "tr2en_nllb": "place the black block behind the white block"
+ },
+ {
+  "task": "black_BACK",
+  "wording": 13,
+  "split": "train",
+  "en": "lift the black cube and set it down behind the white cube",
+  "tr": "siyah küpü yukarı kaldır ve beyaz küpün arkasına bırak",
+  "tr2en_nllb": "lift the black cube up and put it behind the white cube"
+ },
+ {
+  "task": "black_BACK",
+  "wording": 14,
+  "split": "train",
+  "en": "put the black colored cube behind the white colored cube",
+  "tr": "siyah renkli küpü beyaz renkli küpün arkasına koy",
+  "tr2en_nllb": "put the black cube behind the white cube"
+ },
+ {
+  "task": "black_BACK",
+  "wording": 15,
+  "split": "train",
+  "en": "hold the black block and move it behind the white block",
+  "tr": "siyah bloğu tut ve beyaz bloğun arkasına taşı",
+  "tr2en_nllb": "hold the black block and move it behind the white block"
+ },
+ {
+  "task": "black_BACK",
+  "wording": 16,
+  "split": "train",
+  "en": "the black cube should be behind the white cube",
+  "tr": "siyah küp beyaz küpün arkasında olsun",
+  "tr2en_nllb": "let the black cube be behind the white cube"
+ },
+ {
+  "task": "black_BACK",
+  "wording": 17,
+  "split": "train",
+  "en": "leave the black box behind the white box",
+  "tr": "siyah kutuyu beyaz kutunun arkasına bırak",
+  "tr2en_nllb": "put the black box behind the white box"
+ },
+ {
+  "task": "black_BACK",
+  "wording": 18,
+  "split": "train",
+  "en": "grasp the black cube, then place it behind the white cube",
+  "tr": "siyah küpü kavra, sonra beyaz küpün arkasına yerleştir",
+  "tr2en_nllb": "hold the black cube, then place it behind the white cube"
+ },
+ {
+  "task": "black_BACK",
+  "wording": 19,
+  "split": "test",
+  "en": "take the black box and carry it behind the white box",
+  "tr": "siyah kutuyu al ve beyaz kutunun arkasına götür",
+  "tr2en_nllb": "take the black box and put it behind the white box"
+ },
+ {
+  "task": "black_BACK",
+  "wording": 20,
+  "split": "train",
+  "en": "i want the black cube behind the white cube",
+  "tr": "siyah küpü beyaz küpün arkasında istiyorum",
+  "tr2en_nllb": "i want the black cube behind the white cube"
+ },
+ {
+  "task": "white_LEFT",
+  "wording": 1,
+  "split": "train",
+  "en": "put the white cube to the left of the black cube",
+  "tr": "beyaz küpü siyah küpün soluna koy",
+  "tr2en_nllb": "put the white cube to the left of the black cube"
+ },
+ {
+  "task": "white_LEFT",
+  "wording": 2,
+  "split": "train",
+  "en": "place the white cube on the left side of the black cube",
+  "tr": "beyaz küpü siyah küpün sol tarafına yerleştir",
+  "tr2en_nllb": "place the white cube on the left side of the black cube"
+ },
+ {
+  "task": "white_LEFT",
+  "wording": 3,
+  "split": "train",
+  "en": "move the white block to the left of the black block",
+  "tr": "beyaz bloğu siyah bloğun soluna taşı",
+  "tr2en_nllb": "move the white block to the left of the black block"
+ },
+ {
+  "task": "white_LEFT",
+  "wording": 4,
+  "split": "train",
+  "en": "pick up the white cube and put it to the left of the black cube",
+  "tr": "beyaz küpü al ve siyah küpün soluna koy",
+  "tr2en_nllb": "take the white cube and put it to the left of the black cube"
+ },
+ {
+  "task": "white_LEFT",
+  "wording": 5,
+  "split": "train",
+  "en": "take the white block and place it on the left side of the black block",
+  "tr": "beyaz bloğu al ve siyah bloğun sol tarafına yerleştir",
+  "tr2en_nllb": "take the white block and place it on the left side of the black block"
+ },
+ {
+  "task": "white_LEFT",
+  "wording": 6,
+  "split": "train",
+  "en": "grab the white cube and leave it to the left of the black cube",
+  "tr": "beyaz küpü al ve siyah küpün soluna bırak",
+  "tr2en_nllb": "take the white cube and put it to the left of the black cube"
+ },
+ {
+  "task": "white_LEFT",
+  "wording": 7,
+  "split": "train",
+  "en": "put the white box to the left of the black box",
+  "tr": "beyaz kutuyu siyah kutunun soluna koy",
+  "tr2en_nllb": "put the white box to the left of the black box"
+ },
+ {
+  "task": "white_LEFT",
+  "wording": 8,
+  "split": "test",
+  "en": "to the left of the black cube, put the white cube",
+  "tr": "siyah küpün soluna beyaz küpü koy",
+  "tr2en_nllb": "put the white cube to the left of the black cube"
+ },
+ {
+  "task": "white_LEFT",
+  "wording": 9,
+  "split": "train",
+  "en": "please put the white cube to the left of the black cube",
+  "tr": "lütfen beyaz küpü siyah küpün soluna koy",
+  "tr2en_nllb": "please put the white cube to the left of the black cube"
+ },
+ {
+  "task": "white_LEFT",
+  "wording": 10,
+  "split": "test",
+  "en": "can you put the white cube to the left of the black cube",
+  "tr": "beyaz küpü siyah küpün soluna koyar mısın",
+  "tr2en_nllb": "can you put the white cube to the left of the black cube?"
+ },
+ {
+  "task": "white_LEFT",
+  "wording": 11,
+  "split": "train",
+  "en": "carry the white cube to the left of the black cube",
+  "tr": "beyaz küpü siyah küpün soluna götür",
+  "tr2en_nllb": "move the white cube to the left of the black cube"
+ },
+ {
+  "task": "white_LEFT",
+  "wording": 12,
+  "split": "train",
+  "en": "position the white block so that it is to the left of the black block",
+  "tr": "beyaz bloğu siyah bloğun solunda olacak şekilde yerleştir",
+  "tr2en_nllb": "place the white block to the left of the black block"
+ },
+ {
+  "task": "white_LEFT",
+  "wording": 13,
+  "split": "train",
+  "en": "lift the white cube and set it down to the left of the black cube",
+  "tr": "beyaz küpü yukarı kaldır ve siyah küpün soluna bırak",
+  "tr2en_nllb": "lift the white cube up and drop it to the left of the black cube"
+ },
+ {
+  "task": "white_LEFT",
+  "wording": 14,
+  "split": "train",
+  "en": "put the white colored cube to the left of the black colored cube",
+  "tr": "beyaz renkli küpü siyah renkli küpün soluna koy",
+  "tr2en_nllb": "put the white cube to the left of the black cube"
+ },
+ {
+  "task": "white_LEFT",
+  "wording": 15,
+  "split": "train",
+  "en": "hold the white block and move it to the left of the black block",
+  "tr": "beyaz bloğu tut ve siyah bloğun soluna taşı",
+  "tr2en_nllb": "hold the white block and move it to the left of the black block"
+ },
+ {
+  "task": "white_LEFT",
+  "wording": 16,
+  "split": "train",
+  "en": "the white cube should be to the left of the black cube",
+  "tr": "beyaz küp siyah küpün solunda olsun",
+  "tr2en_nllb": "let the white cube be to the left of the black cube"
+ },
+ {
+  "task": "white_LEFT",
+  "wording": 17,
+  "split": "train",
+  "en": "leave the white box to the left of the black box",
+  "tr": "beyaz kutuyu siyah kutunun soluna bırak",
+  "tr2en_nllb": "put the white box to the left of the black box"
+ },
+ {
+  "task": "white_LEFT",
+  "wording": 18,
+  "split": "train",
+  "en": "grasp the white cube, then place it to the left of the black cube",
+  "tr": "beyaz küpü kavra, sonra siyah küpün soluna yerleştir",
+  "tr2en_nllb": "grasp the white cube, then place it to the left of the black cube"
+ },
+ {
+  "task": "white_LEFT",
+  "wording": 19,
+  "split": "test",
+  "en": "take the white box and carry it to the left of the black box",
+  "tr": "beyaz kutuyu al ve siyah kutunun soluna götür",
+  "tr2en_nllb": "take the white box and move it to the left of the black box"
+ },
+ {
+  "task": "white_LEFT",
+  "wording": 20,
+  "split": "train",
+  "en": "i want the white cube to the left of the black cube",
+  "tr": "beyaz küpü siyah küpün solunda istiyorum",
+  "tr2en_nllb": "i want the white cube to the left of the black cube"
+ },
+ {
+  "task": "white_RIGHT",
+  "wording": 1,
+  "split": "train",
+  "en": "put the white cube to the right of the black cube",
+  "tr": "beyaz küpü siyah küpün sağına koy",
+  "tr2en_nllb": "put the white cube to the right of the black cube"
+ },
+ {
+  "task": "white_RIGHT",
+  "wording": 2,
+  "split": "train",
+  "en": "place the white cube on the right side of the black cube",
+  "tr": "beyaz küpü siyah küpün sağ tarafına yerleştir",
+  "tr2en_nllb": "put the white cube on the right side of the black cube"
+ },
+ {
+  "task": "white_RIGHT",
+  "wording": 3,
+  "split": "train",
+  "en": "move the white block to the right of the black block",
+  "tr": "beyaz bloğu siyah bloğun sağına taşı",
+  "tr2en_nllb": "move the white block to the right of the black block"
+ },
+ {
+  "task": "white_RIGHT",
+  "wording": 4,
+  "split": "train",
+  "en": "pick up the white cube and put it to the right of the black cube",
+  "tr": "beyaz küpü al ve siyah küpün sağına koy",
+  "tr2en_nllb": "take the white cube and put it to the right of the black cube"
+ },
+ {
+  "task": "white_RIGHT",
+  "wording": 5,
+  "split": "train",
+  "en": "take the white block and place it on the right side of the black block",
+  "tr": "beyaz bloğu al ve siyah bloğun sağ tarafına yerleştir",
+  "tr2en_nllb": "take the white block and place it on the right side of the black block"
+ },
+ {
+  "task": "white_RIGHT",
+  "wording": 6,
+  "split": "train",
+  "en": "grab the white cube and leave it to the right of the black cube",
+  "tr": "beyaz küpü al ve siyah küpün sağına bırak",
+  "tr2en_nllb": "take the white cube and put it to the right of the black cube"
+ },
+ {
+  "task": "white_RIGHT",
+  "wording": 7,
+  "split": "train",
+  "en": "put the white box to the right of the black box",
+  "tr": "beyaz kutuyu siyah kutunun sağına koy",
+  "tr2en_nllb": "put the white box to the right of the black box"
+ },
+ {
+  "task": "white_RIGHT",
+  "wording": 8,
+  "split": "test",
+  "en": "to the right of the black cube, put the white cube",
+  "tr": "siyah küpün sağına beyaz küpü koy",
+  "tr2en_nllb": "put the white cube to the right of the black cube"
+ },
+ {
+  "task": "white_RIGHT",
+  "wording": 9,
+  "split": "train",
+  "en": "please put the white cube to the right of the black cube",
+  "tr": "lütfen beyaz küpü siyah küpün sağına koy",
+  "tr2en_nllb": "please place the white cube to the right of the black cube"
+ },
+ {
+  "task": "white_RIGHT",
+  "wording": 10,
+  "split": "test",
+  "en": "can you put the white cube to the right of the black cube",
+  "tr": "beyaz küpü siyah küpün sağına koyar mısın",
+  "tr2en_nllb": "can you put the white cube to the right of the black cube?"
+ },
+ {
+  "task": "white_RIGHT",
+  "wording": 11,
+  "split": "train",
+  "en": "carry the white cube to the right of the black cube",
+  "tr": "beyaz küpü siyah küpün sağına götür",
+  "tr2en_nllb": "move the white cube to the right of the black cube"
+ },
+ {
+  "task": "white_RIGHT",
+  "wording": 12,
+  "split": "train",
+  "en": "position the white block so that it is to the right of the black block",
+  "tr": "beyaz bloğu siyah bloğun sağında olacak şekilde yerleştir",
+  "tr2en_nllb": "place the white block to the right of the black block"
+ },
+ {
+  "task": "white_RIGHT",
+  "wording": 13,
+  "split": "train",
+  "en": "lift the white cube and set it down to the right of the black cube",
+  "tr": "beyaz küpü yukarı kaldır ve siyah küpün sağına bırak",
+  "tr2en_nllb": "lift the white cube up and place it to the right of the black cube"
+ },
+ {
+  "task": "white_RIGHT",
+  "wording": 14,
+  "split": "train",
+  "en": "put the white colored cube to the right of the black colored cube",
+  "tr": "beyaz renkli küpü siyah renkli küpün sağına koy",
+  "tr2en_nllb": "put the white cube to the right of the black cube"
+ },
+ {
+  "task": "white_RIGHT",
+  "wording": 15,
+  "split": "train",
+  "en": "hold the white block and move it to the right of the black block",
+  "tr": "beyaz bloğu tut ve siyah bloğun sağına taşı",
+  "tr2en_nllb": "hold the white block and move it to the right of the black block"
+ },
+ {
+  "task": "white_RIGHT",
+  "wording": 16,
+  "split": "train",
+  "en": "the white cube should be to the right of the black cube",
+  "tr": "beyaz küp siyah küpün sağında olsun",
+  "tr2en_nllb": "let the white cube be to the right of the black cube"
+ },
+ {
+  "task": "white_RIGHT",
+  "wording": 17,
+  "split": "train",
+  "en": "leave the white box to the right of the black box",
+  "tr": "beyaz kutuyu siyah kutunun sağına bırak",
+  "tr2en_nllb": "put the white box to the right of the black box"
+ },
+ {
+  "task": "white_RIGHT",
+  "wording": 18,
+  "split": "train",
+  "en": "grasp the white cube, then place it to the right of the black cube",
+  "tr": "beyaz küpü kavra, sonra siyah küpün sağına yerleştir",
+  "tr2en_nllb": "hold the white cube, then place it to the right of the black cube"
+ },
+ {
+  "task": "white_RIGHT",
+  "wording": 19,
+  "split": "test",
+  "en": "take the white box and carry it to the right of the black box",
+  "tr": "beyaz kutuyu al ve siyah kutunun sağına götür",
+  "tr2en_nllb": "take the white box and move it to the right of the black box"
+ },
+ {
+  "task": "white_RIGHT",
+  "wording": 20,
+  "split": "train",
+  "en": "i want the white cube to the right of the black cube",
+  "tr": "beyaz küpü siyah küpün sağında istiyorum",
+  "tr2en_nllb": "i want the white cube to the right of the black cube"
+ },
+ {
+  "task": "white_FRONT",
+  "wording": 1,
+  "split": "train",
+  "en": "put the white cube in front of the black cube",
+  "tr": "beyaz küpü siyah küpün önüne koy",
+  "tr2en_nllb": "put the white cube in front of the black cube"
+ },
+ {
+  "task": "white_FRONT",
+  "wording": 2,
+  "split": "train",
+  "en": "place the white cube at the front of the black cube",
+  "tr": "beyaz küpü siyah küpün önüne yerleştir",
+  "tr2en_nllb": "put the white cube in front of the black cube"
+ },
+ {
+  "task": "white_FRONT",
+  "wording": 3,
+  "split": "train",
+  "en": "move the white block in front of the black block",
+  "tr": "beyaz bloğu siyah bloğun önüne taşı",
+  "tr2en_nllb": "move the white block in front of the black block"
+ },
+ {
+  "task": "white_FRONT",
+  "wording": 4,
+  "split": "train",
+  "en": "pick up the white cube and put it in front of the black cube",
+  "tr": "beyaz küpü al ve siyah küpün önüne koy",
+  "tr2en_nllb": "take the white cube and put it in front of the black cube"
+ },
+ {
+  "task": "white_FRONT",
+  "wording": 5,
+  "split": "train",
+  "en": "take the white block and place it at the front of the black block",
+  "tr": "beyaz bloğu al ve siyah bloğun önüne yerleştir",
+  "tr2en_nllb": "take the white block and put it in front of the black block"
+ },
+ {
+  "task": "white_FRONT",
+  "wording": 6,
+  "split": "train",
+  "en": "grab the white cube and leave it in front of the black cube",
+  "tr": "beyaz küpü al ve siyah küpün önüne bırak",
+  "tr2en_nllb": "take the white cube and put it in front of the black cube"
+ },
+ {
+  "task": "white_FRONT",
+  "wording": 7,
+  "split": "train",
+  "en": "put the white box in front of the black box",
+  "tr": "beyaz kutuyu siyah kutunun önüne koy",
+  "tr2en_nllb": "put the white box in front of the black box"
+ },
+ {
+  "task": "white_FRONT",
+  "wording": 8,
+  "split": "test",
+  "en": "in front of the black cube, put the white cube",
+  "tr": "siyah küpün önüne beyaz küpü koy",
+  "tr2en_nllb": "put the white cube in front of the black cube"
+ },
+ {
+  "task": "white_FRONT",
+  "wording": 9,
+  "split": "train",
+  "en": "please put the white cube in front of the black cube",
+  "tr": "lütfen beyaz küpü siyah küpün önüne koy",
+  "tr2en_nllb": "please put the white cube in front of the black cube"
+ },
+ {
+  "task": "white_FRONT",
+  "wording": 10,
+  "split": "test",
+  "en": "can you put the white cube in front of the black cube",
+  "tr": "beyaz küpü siyah küpün önüne koyar mısın",
+  "tr2en_nllb": "can you put the white cube in front of the black cube?"
+ },
+ {
+  "task": "white_FRONT",
+  "wording": 11,
+  "split": "train",
+  "en": "carry the white cube in front of the black cube",
+  "tr": "beyaz küpü siyah küpün önüne götür",
+  "tr2en_nllb": "move the white cube in front of the black cube"
+ },
+ {
+  "task": "white_FRONT",
+  "wording": 12,
+  "split": "train",
+  "en": "position the white block so that it is in front of the black block",
+  "tr": "beyaz bloğu siyah bloğun önünde olacak şekilde yerleştir",
+  "tr2en_nllb": "place the white block in front of the black block"
+ },
+ {
+  "task": "white_FRONT",
+  "wording": 13,
+  "split": "train",
+  "en": "lift the white cube and set it down in front of the black cube",
+  "tr": "beyaz küpü yukarı kaldır ve siyah küpün önüne bırak",
+  "tr2en_nllb": "lift the white cube up and place it in front of the black cube"
+ },
+ {
+  "task": "white_FRONT",
+  "wording": 14,
+  "split": "train",
+  "en": "put the white colored cube in front of the black colored cube",
+  "tr": "beyaz renkli küpü siyah renkli küpün önüne koy",
+  "tr2en_nllb": "put the white cube in front of the black cube"
+ },
+ {
+  "task": "white_FRONT",
+  "wording": 15,
+  "split": "train",
+  "en": "hold the white block and move it in front of the black block",
+  "tr": "beyaz bloğu tut ve siyah bloğun önüne taşı",
+  "tr2en_nllb": "hold the white block and move it in front of the black block"
+ },
+ {
+  "task": "white_FRONT",
+  "wording": 16,
+  "split": "train",
+  "en": "the white cube should be in front of the black cube",
+  "tr": "beyaz küp siyah küpün önünde olsun",
+  "tr2en_nllb": "let the white cube be in front of the black cube"
+ },
+ {
+  "task": "white_FRONT",
+  "wording": 17,
+  "split": "train",
+  "en": "leave the white box in front of the black box",
+  "tr": "beyaz kutuyu siyah kutunun önüne bırak",
+  "tr2en_nllb": "put the white box in front of the black box"
+ },
+ {
+  "task": "white_FRONT",
+  "wording": 18,
+  "split": "train",
+  "en": "grasp the white cube, then place it in front of the black cube",
+  "tr": "beyaz küpü kavra, sonra siyah küpün önüne yerleştir",
+  "tr2en_nllb": "hold the white cube, then place it in front of the black cube"
+ },
+ {
+  "task": "white_FRONT",
+  "wording": 19,
+  "split": "test",
+  "en": "take the white box and carry it in front of the black box",
+  "tr": "beyaz kutuyu al ve siyah kutunun önüne götür",
+  "tr2en_nllb": "take the white box and move it in front of the black box"
+ },
+ {
+  "task": "white_FRONT",
+  "wording": 20,
+  "split": "train",
+  "en": "i want the white cube in front of the black cube",
+  "tr": "beyaz küpü siyah küpün önünde istiyorum",
+  "tr2en_nllb": "i want the white cube in front of the black cube"
+ },
+ {
+  "task": "white_BACK",
+  "wording": 1,
+  "split": "train",
+  "en": "put the white cube behind the black cube",
+  "tr": "beyaz küpü siyah küpün arkasına koy",
+  "tr2en_nllb": "put the white cube behind the black cube"
+ },
+ {
+  "task": "white_BACK",
+  "wording": 2,
+  "split": "train",
+  "en": "place the white cube at the back of the black cube",
+  "tr": "beyaz küpü siyah küpün arkasına yerleştir",
+  "tr2en_nllb": "put the white cube behind the black cube"
+ },
+ {
+  "task": "white_BACK",
+  "wording": 3,
+  "split": "train",
+  "en": "move the white block behind the black block",
+  "tr": "beyaz bloğu siyah bloğun arkasına taşı",
+  "tr2en_nllb": "move the white block behind the black block"
+ },
+ {
+  "task": "white_BACK",
+  "wording": 4,
+  "split": "train",
+  "en": "pick up the white cube and put it behind the black cube",
+  "tr": "beyaz küpü al ve siyah küpün arkasına koy",
+  "tr2en_nllb": "take the white cube and put it behind the black cube"
+ },
+ {
+  "task": "white_BACK",
+  "wording": 5,
+  "split": "train",
+  "en": "take the white block and place it at the back of the black block",
+  "tr": "beyaz bloğu al ve siyah bloğun arkasına yerleştir",
+  "tr2en_nllb": "take the white block and put it behind the black block"
+ },
+ {
+  "task": "white_BACK",
+  "wording": 6,
+  "split": "train",
+  "en": "grab the white cube and leave it behind the black cube",
+  "tr": "beyaz küpü al ve siyah küpün arkasına bırak",
+  "tr2en_nllb": "take the white cube and put it behind the black cube"
+ },
+ {
+  "task": "white_BACK",
+  "wording": 7,
+  "split": "train",
+  "en": "put the white box behind the black box",
+  "tr": "beyaz kutuyu siyah kutunun arkasına koy",
+  "tr2en_nllb": "put the white box behind the black box"
+ },
+ {
+  "task": "white_BACK",
+  "wording": 8,
+  "split": "test",
+  "en": "behind the black cube, put the white cube",
+  "tr": "siyah küpün arkasına beyaz küpü koy",
+  "tr2en_nllb": "put the white cube behind the black cube"
+ },
+ {
+  "task": "white_BACK",
+  "wording": 9,
+  "split": "train",
+  "en": "please put the white cube behind the black cube",
+  "tr": "lütfen beyaz küpü siyah küpün arkasına koy",
+  "tr2en_nllb": "please put the white cube behind the black cube"
+ },
+ {
+  "task": "white_BACK",
+  "wording": 10,
+  "split": "test",
+  "en": "can you put the white cube behind the black cube",
+  "tr": "beyaz küpü siyah küpün arkasına koyar mısın",
+  "tr2en_nllb": "can you put the white cube behind the black cube?"
+ },
+ {
+  "task": "white_BACK",
+  "wording": 11,
+  "split": "train",
+  "en": "carry the white cube behind the black cube",
+  "tr": "beyaz küpü siyah küpün arkasına götür",
+  "tr2en_nllb": "move the white cube behind the black cube"
+ },
+ {
+  "task": "white_BACK",
+  "wording": 12,
+  "split": "train",
+  "en": "position the white block so that it is behind the black block",
+  "tr": "beyaz bloğu siyah bloğun arkasında olacak şekilde yerleştir",
+  "tr2en_nllb": "place the white block behind the black block"
+ },
+ {
+  "task": "white_BACK",
+  "wording": 13,
+  "split": "train",
+  "en": "lift the white cube and set it down behind the black cube",
+  "tr": "beyaz küpü yukarı kaldır ve siyah küpün arkasına bırak",
+  "tr2en_nllb": "lift the white cube up and put it behind the black cube"
+ },
+ {
+  "task": "white_BACK",
+  "wording": 14,
+  "split": "train",
+  "en": "put the white colored cube behind the black colored cube",
+  "tr": "beyaz renkli küpü siyah renkli küpün arkasına koy",
+  "tr2en_nllb": "put the white cube behind the black cube"
+ },
+ {
+  "task": "white_BACK",
+  "wording": 15,
+  "split": "train",
+  "en": "hold the white block and move it behind the black block",
+  "tr": "beyaz bloğu tut ve siyah bloğun arkasına taşı",
+  "tr2en_nllb": "hold the white block and move it to the back of the black block"
+ },
+ {
+  "task": "white_BACK",
+  "wording": 16,
+  "split": "train",
+  "en": "the white cube should be behind the black cube",
+  "tr": "beyaz küp siyah küpün arkasında olsun",
+  "tr2en_nllb": "let the white cube be behind the black cube"
+ },
+ {
+  "task": "white_BACK",
+  "wording": 17,
+  "split": "train",
+  "en": "leave the white box behind the black box",
+  "tr": "beyaz kutuyu siyah kutunun arkasına bırak",
+  "tr2en_nllb": "put the white box behind the black box"
+ },
+ {
+  "task": "white_BACK",
+  "wording": 18,
+  "split": "train",
+  "en": "grasp the white cube, then place it behind the black cube",
+  "tr": "beyaz küpü kavra, sonra siyah küpün arkasına yerleştir",
+  "tr2en_nllb": "hold the white cube, then place it behind the black cube"
+ },
+ {
+  "task": "white_BACK",
+  "wording": 19,
+  "split": "test",
+  "en": "take the white box and carry it behind the black box",
+  "tr": "beyaz kutuyu al ve siyah kutunun arkasına götür",
+  "tr2en_nllb": "take the white box and put it behind the black box"
+ },
+ {
+  "task": "white_BACK",
+  "wording": 20,
+  "split": "train",
+  "en": "i want the white cube behind the black cube",
+  "tr": "beyaz küpü siyah küpün arkasında istiyorum",
+  "tr2en_nllb": "i want the white cube behind the black cube"
+ }
+]

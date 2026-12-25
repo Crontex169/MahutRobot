@@ -82,7 +82,7 @@ class TestVoiceCommander(unittest.TestCase):
                 return {"text": "", "error": "CUDA out of memory", "language": language}
 
         commander = VoiceCommander(stt_engine=ErrorSTT(), recorder=DummyRecorder())
-        transcript, cmd = commander.process_audio_array(np.zeros(16000, dtype=np.float32))
+        transcript, cmd = commander.process_audio(np.zeros(16000, dtype=np.float32))
         self.assertFalse(cmd["valid"])
         self.assertIn("STT Hatası", cmd["error"])
         self.assertIn("CUDA out of memory", cmd["error"])

@@ -1,0 +1,69 @@
+{
+ "policy": "lerobot/pi05_libero_finetuned_v044",
+ "gpu": "NVIDIA L4",
+ "extra": "--policy.compile_model=false",
+ "suite": "libero_goal",
+ "arm": "K0",
+ "task": "1",
+ "n": 1,
+ "batch": 1,
+ "seed": 1000,
+ "wall_s": 127.3,
+ "os_log": [],
+ "instruction": [],
+ "pkgs": [
+  "bddl                      1.0.1",
+  "gymnasium                 1.4.0",
+  "lerobot                   0.4.4",
+  "mujoco                    3.8.1",
+  "numpy                     2.2.6",
+  "robosuite                 1.4.0",
+  "torch                     2.6.0",
+  "transformers              4.53.3"
+ ],
+ "log_tail": "ning_success_rate=0.0%]\u001b[A\n\nRunning rollout with at most 300 steps:  24%|\u2588\u2588\u258d       | 72/300 [00:04<00:09, 22.86it/s, running_success_rate=0.0%]\u001b[A\n\nRunning rollout with at most 300 steps:  24%|\u2588\u2588\u258d       | 73/300 [00:04<00:09, 23.57it/s, running_success_rate=0.0%]\u001b[A\n\nRunning rollout with at most 300 steps:  24%|\u2588\u2588\u258d       | 73/300 [00:04<00:09, 23.57it/s, running_success_rate=0.0%]\u001b[A\n\nRunning rollout with at most 300 steps:  25%|\u2588\u2588\u258d       | 74/300 [00:04<00:09, 23.57it/s, running_success_rate=0.0%]\u001b[A\n\nRunning rollout with at most 300 steps:  25%|\u2588\u2588\u258c       | 75/300 [00:04<00:09, 23.57it/s, running_success_rate=0.0%]\u001b[A\n\nRunning rollout with at most 300 steps:  25%|\u2588\u2588\u258c       | 76/300 [00:04<00:09, 23.97it/s, running_success_rate=0.0%]\u001b[A\n\nRunning rollout with at most 300 steps:  25%|\u2588\u2588\u258c       | 76/300 [00:04<00:09, 23.97it/s, running_success_rate=0.0%]\u001b[A\n\nRunning rollout with at most 300 steps:  26%|\u2588\u2588\u258c       | 77/300 [00:04<00:09, 23.97it/s, running_success_rate=0.0%]\u001b[A\n\nRunning rollout with at most 300 steps:  26%|\u2588\u2588\u258c       | 78/300 [00:04<00:09, 23.97it/s, running_success_rate=0.0%]\u001b[A\n\nRunning rollout with at most 300 steps:  26%|\u2588\u2588\u258b       | 79/300 [00:04<00:09, 23.18it/s, running_success_rate=0.0%]\u001b[A\n\nRunning rollout with at most 300 steps:  26%|\u2588\u2588\u258b       | 79/300 [00:05<00:09, 23.18it/s, running_success_rate=0.0%]\u001b[A\n\nRunning rollout with at most 300 steps:  27%|\u2588\u2588\u258b       | 80/300 [00:05<00:09, 23.18it/s, running_success_rate=0.0%]\u001b[A\n\nRunning rollout with at most 300 steps:  27%|\u2588\u2588\u258b       | 81/300 [00:05<00:09, 23.18it/s, running_success_rate=0.0%]\u001b[A\n\nRunning rollout with at most 300 steps:  27%|\u2588\u2588\u258b       | 82/300 [00:05<00:09, 22.53it/s, running_success_rate=0.0%]\u001b[A\n\nRunning rollout with at most 300 steps:  27%|\u2588\u2588\u258b       | 82/300 [00:05<00:09, 22.53it/s, running_success_rate=0.0%]\u001b[A\n\nRunning rollout with at most 300 steps:  28%|\u2588\u2588\u258a       | 83/300 [00:05<00:09, 22.53it/s, running_success_rate=0.0%]\u001b[A\n\nRunning rollout with at most 300 steps:  28%|\u2588\u2588\u258a       | 84/300 [00:06<00:09, 22.53it/s, running_success_rate=100.0%]\u001b[A\n\nRunning rollout with at most 300 steps:  28%|\u2588\u2588\u258a       | 85/300 [00:06<00:41,  5.15it/s, running_success_rate=100.0%]\u001b[A\n\n                                                                                                                     \u001b[A\nStepping through eval batches:   0%|          | 0/1 [00:16<?, ?it/s, running_success_rate=100.0%]\nStepping through eval batches: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 1/1 [00:16<00:00, 16.45s/it, running_success_rate=100.0%]\nStepping through eval batches: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 1/1 [00:16<00:00, 16.45s/it, running_success_rate=100.0%]\nhuggingface/tokenizers: The current process just got forked, after parallelism has already been used. Disabling parallelism to avoid deadlocks...\nTo disable this warning, you can either:\n\t- Avoid using `tokenizers` before the fork if possible\n\t- Explicitly set the environment variable TOKENIZERS_PARALLELISM=(true | false)\nINFO 2026-12-03 13:02:09 bot_eval.py:579 End of eval\n",
+ "eval_info": {
+  "per_task": [
+   {
+    "task_group": "libero_goal",
+    "task_id": 1,
+    "metrics": {
+     "sum_rewards": [
+      1.0
+     ],
+     "max_rewards": [
+      1.0
+     ],
+     "successes": [
+      true
+     ],
+     "video_paths": [
+      "/tmp/tmpx3ha0gs0/pi05_libero_finetuned_v044_libero_goal_K0_s1000/videos/libero_goal_1/eval_episode_0.mp4"
+     ]
+    }
+   }
+  ],
+  "per_group": {
+   "libero_goal": {
+    "avg_sum_reward": 1.0,
+    "avg_max_reward": 1.0,
+    "pc_success": 100.0,
+    "n_episodes": 1,
+    "video_paths": [
+     "/tmp/tmpx3ha0gs0/pi05_libero_finetuned_v044_libero_goal_K0_s1000/videos/libero_goal_1/eval_episode_0.mp4"
+    ]
+   }
+  },
+  "overall": {
+   "avg_sum_reward": 1.0,
+   "avg_max_reward": 1.0,
+   "pc_success": 100.0,
+   "n_episodes": 1,
+   "eval_s": 17.09714674949646,
+   "eval_ep_s": 17.097147464752197,
+   "video_paths": [
+    "/tmp/tmpx3ha0gs0/pi05_libero_finetuned_v044_libero_goal_K0_s1000/videos/libero_goal_1/eval_episode_0.mp4"
+   ]
+  }
+ }
+}

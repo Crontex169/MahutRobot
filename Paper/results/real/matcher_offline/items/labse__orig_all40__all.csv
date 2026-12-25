@@ -1,0 +1,41 @@
+method,set,sub,type,command,gold,pred,score
+labse,orig_all40,all,,dolabın orta çekmecesini aç,open the middle drawer of the cabinet,open the middle drawer of the cabinet,0.9364
+labse,orig_all40,all,,kaseyi ocağın üstüne koy,put the bowl on the stove,put the bowl on the stove,0.8995
+labse,orig_all40,all,,şarap şişesini dolabın üstüne koy,put the wine bottle on top of the cabinet,put the wine bottle on top of the cabinet,0.908
+labse,orig_all40,all,,üst çekmeceyi aç ve kaseyi içine koy,open the top drawer and put the bowl inside,open the top drawer and put the bowl inside,0.9399
+labse,orig_all40,all,,kaseyi dolabın üstüne koy,put the bowl on top of the cabinet,put the bowl on top of the cabinet,0.9139
+labse,orig_all40,all,,tabağı ocağın önüne it,push the plate to the front of the stove,push the plate to the front of the stove,0.8912
+labse,orig_all40,all,,krem peyniri kasenin içine koy,put the cream cheese in the bowl,put the cream cheese in the bowl,0.9055
+labse,orig_all40,all,,ocağı aç,turn on the stove,turn on the stove,0.8512
+labse,orig_all40,all,,kaseyi tabağın üstüne koy,put the bowl on the plate,put the bowl on the plate,0.9037
+labse,orig_all40,all,,şarap şişesini rafa koy,put the wine bottle on the rack,put the wine bottle on the rack,0.9113
+labse,orig_all40,all,,tabakla sufle kabının arasındaki siyah kaseyi al ve tabağın üstüne koy,pick up the black bowl between the plate and the ramekin and place it on the plate,pick up the black bowl next to the cookie box and place it on the plate,0.7929
+labse,orig_all40,all,,sufle kabının yanındaki siyah kaseyi al ve tabağın üstüne koy,pick up the black bowl next to the ramekin and place it on the plate,pick up the black bowl next to the cookie box and place it on the plate,0.8342
+labse,orig_all40,all,,masanın ortasındaki siyah kaseyi al ve tabağın üstüne koy,pick up the black bowl from table center and place it on the plate,pick up the black bowl from table center and place it on the plate,0.8863
+labse,orig_all40,all,,kurabiye kutusunun üstündeki siyah kaseyi al ve tabağın üstüne koy,pick up the black bowl on the cookie box and place it on the plate,pick up the black bowl on the cookie box and place it on the plate,0.8651
+labse,orig_all40,all,,ahşap dolabın üst çekmecesindeki siyah kaseyi al ve tabağın üstüne koy,pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate,pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate,0.8856
+labse,orig_all40,all,,sufle kabının üstündeki siyah kaseyi al ve tabağın üstüne koy,pick up the black bowl on the ramekin and place it on the plate,pick up the black bowl on the stove and place it on the plate,0.8222
+labse,orig_all40,all,,kurabiye kutusunun yanındaki siyah kaseyi al ve tabağın üstüne koy,pick up the black bowl next to the cookie box and place it on the plate,pick up the black bowl next to the cookie box and place it on the plate,0.8829
+labse,orig_all40,all,,ocağın üstündeki siyah kaseyi al ve tabağın üstüne koy,pick up the black bowl on the stove and place it on the plate,pick up the black bowl on the stove and place it on the plate,0.8868
+labse,orig_all40,all,,tabağın yanındaki siyah kaseyi al ve tabağın üstüne koy,pick up the black bowl next to the plate and place it on the plate,pick up the black bowl next to the plate and place it on the plate,0.8978
+labse,orig_all40,all,,ahşap dolabın üstündeki siyah kaseyi al ve tabağın üstüne koy,pick up the black bowl on the wooden cabinet and place it on the plate,pick up the black bowl on the wooden cabinet and place it on the plate,0.8921
+labse,orig_all40,all,,harf çorbasını al ve sepete koy,pick up the alphabet soup and place it in the basket,pick up the alphabet soup and place it in the basket,0.8636
+labse,orig_all40,all,,krem peyniri al ve sepete koy,pick up the cream cheese and place it in the basket,pick up the cream cheese and place it in the basket,0.9033
+labse,orig_all40,all,,salata sosunu al ve sepete koy,pick up the salad dressing and place it in the basket,pick up the salad dressing and place it in the basket,0.9004
+labse,orig_all40,all,,barbekü sosunu al ve sepete koy,pick up the bbq sauce and place it in the basket,pick up the bbq sauce and place it in the basket,0.8652
+labse,orig_all40,all,,ketçabı al ve sepete koy,pick up the ketchup and place it in the basket,pick up the butter and place it in the basket,0.8524
+labse,orig_all40,all,,domates sosunu al ve sepete koy,pick up the tomato sauce and place it in the basket,pick up the tomato sauce and place it in the basket,0.9163
+labse,orig_all40,all,,tereyağını al ve sepete koy,pick up the butter and place it in the basket,pick up the butter and place it in the basket,0.9182
+labse,orig_all40,all,,sütü al ve sepete koy,pick up the milk and place it in the basket,pick up the milk and place it in the basket,0.9149
+labse,orig_all40,all,,çikolatalı pudingi al ve sepete koy,pick up the chocolate pudding and place it in the basket,pick up the chocolate pudding and place it in the basket,0.909
+labse,orig_all40,all,,portakal suyunu al ve sepete koy,pick up the orange juice and place it in the basket,pick up the orange juice and place it in the basket,0.8959
+labse,orig_all40,all,,harf çorbasını da domates sosunu da sepete koy,put both the alphabet soup and the tomato sauce in the basket,put both the alphabet soup and the tomato sauce in the basket,0.8632
+labse,orig_all40,all,,krem peynir kutusunu da tereyağını da sepete koy,put both the cream cheese box and the butter in the basket,put both the cream cheese box and the butter in the basket,0.8894
+labse,orig_all40,all,,ocağı aç ve moka potu üstüne koy,turn on the stove and put the moka pot on it,turn on the stove and put the moka pot on it,0.9011
+labse,orig_all40,all,,siyah kaseyi dolabın alt çekmecesine koy ve çekmeceyi kapat,put the black bowl in the bottom drawer of the cabinet and close it,put the black bowl in the bottom drawer of the cabinet and close it,0.9066
+labse,orig_all40,all,,"beyaz kupayı soldaki tabağa, sarı beyaz kupayı da sağdaki tabağa koy",put the white mug on the left plate and put the yellow and white mug on the right plate,put the white mug on the left plate and put the yellow and white mug on the right plate,0.8774
+labse,orig_all40,all,,kitabı al ve düzenleyicinin arka bölmesine koy,pick up the book and place it in the back compartment of the caddy,pick up the book and place it in the back compartment of the caddy,0.8513
+labse,orig_all40,all,,beyaz kupayı tabağa koy ve çikolatalı pudingi tabağın sağına koy,put the white mug on the plate and put the chocolate pudding to the right of the plate,put the white mug on the plate and put the chocolate pudding to the right of the plate,0.8958
+labse,orig_all40,all,,harf çorbasını da krem peynir kutusunu da sepete koy,put both the alphabet soup and the cream cheese box in the basket,put both the alphabet soup and the cream cheese box in the basket,0.8433
+labse,orig_all40,all,,iki moka potu da ocağın üstüne koy,put both moka pots on the stove,put both moka pots on the stove,0.9036
+labse,orig_all40,all,,sarı beyaz kupayı mikrodalgaya koy ve kapağını kapat,put the yellow and white mug in the microwave and close it,put the yellow and white mug in the microwave and close it,0.8602

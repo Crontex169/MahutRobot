@@ -1,19 +1,17 @@
 """
 MultiShapeRelationalTask için otomatik (scripted) gösterim politikası.
 
-`pick_cube_task.scripted_actions` mantığının çok şekilli ilişkisel göreve genişletilmiş hali:
 yaklaş -> kavra -> kaldır -> hedefin üstüne taşı -> indir -> bırak -> geri çekil -> bekle.
 
 - Kinematik: `mahut_kol.robots.kinematics` (URDF ile birebir FK, eğim kısıtlı DLS IK).
-- Kıskaç düşeyden eğik yaklaşır (bilek 18.5 cm uzun, ±90° limitlerle masada dikey kavrama
-  yok). Eğim hem alma hem bırakma noktasında çözülebilen TILT_ORDER_DEG içinden seçilir;
-  taşıma boyunca sabit tutulur, böylece nesne dik bırakılır.
+- Kıskaç düşeyden 0–30° eğik yaklaşır. Eğim hem alma hem bırakma noktasında çözülebilen
+  TILT_ORDER_DEG içinden seçilir; taşıma boyunca sabit tutulur, böylece nesne dik bırakılır.
 - Şekle göre: kavrama noktası nesne merkezinin biraz üstü; parmak ekseni kol düzlemine dik
   (ortam yaw'ı buna göre hizalı spawn eder, ± 15° gürültü). Prizmada taban kenarı parmak
   eksenine paralel. Kalan yaw sapması bilek roll'u (joint4) ile kesin olarak telafi edilir
-  (use_roll=True varsayılan; eğik yaklaşımda parmak ekseni yataydan biraz sapar, 46 mm açıklık
-  bunu tolere eder). joint4 = 0'da parmaklar yatay; kıskaç 180° simetrik (wrap_roll).
-- Kıskaç (servo açısı, rad): yaklaşmada tam açık, kapatmada π (kuvvet sınırlı), bırakmada tam açık.
+  (use_roll=True varsayılan; eğik yaklaşımda parmak ekseni yataydan biraz sapar).
+  joint4 = 0'da parmaklar yatay; kıskaç 180° simetrik (wrap_roll).
+- Kıskaç (servo açısı, rad): yaklaşmada tam açık, kapatmada 2.094 (kuvvet sınırlı), bırakmada tam açık.
 - Distractor'lar: taşıma yüksekliği tüm nesnelerin üstünden geçecek kadar; ortam hedef
   noktasını boş tutar.
 
@@ -37,21 +35,22 @@ from mahut_kol.robots.kinematics import (
     solve_grasp_ik,
     wrap_roll,
 )
-from mahut_kol.robots.mahut_robot import GRIPPER_CLOSED, GRIPPER_M_PER_RAD, GRIPPER_OPEN, robot_state
+from mahut_kol.robots.mahut_robot import ARM_MAX_VEL, GRIPPER_CLOSED, GRIPPER_OPEN, gripper_to_finger, robot_state
 
-FINGER_PREGRASP = GRIPPER_OPEN  # tam açık yaklaş (46 mm)
-FINGER_CLOSE = GRIPPER_CLOSED   # kapat (kuvvet sınırlı; 35 mm nesneye temas ~0.79 rad)
+FINGER_PREGRASP = GRIPPER_OPEN  # tam açık yaklaş (27 mm)
+FINGER_CLOSE = GRIPPER_CLOSED   # kapat (kuvvet sınırlı; 25 mm nesneye uç V'sinde temas ~0.1-0.3 rad)
 FINGER_RELEASE = GRIPPER_OPEN   # bırakma: < GRIPPER_RELEASED_RAD
 GRASP_DZ = 0.0045         # kavrama noktası = nesne merkezi + 4.5 mm
-CARRY_Z_MIN = 0.085       # taşıma: kavrama noktası en az bu yükseklikte (nesne altı ~6 cm,
-                          # 35 mm'lik nesnelerin ~2.8 cm üstünden geçer)
+CARRY_Z_MIN = 0.085       # taşıma: kavrama noktası en az bu yükseklikte (nesne altı ~6.8 cm,
+                          # 25 mm'lik nesnelerin ~4.3 cm üstünden geçer)
 CARRY_CLEARANCE = 0.03    # taşıma: alma/bırakma noktalarının en az bu kadar üstü
 PLACE_DZ = 0.004          # bırakma anında nesne alt yüzü hedefin bu kadar üstünde
 PREGRASP_BACK = 0.055     # yaklaşma ekseni boyunca geri çekilme
 PREGRASP_UP = 0.02
 SPEED = 0.006             # m / kontrol adımı (20 Hz -> 12 cm/s)
-TILT_ORDER_DEG = (45, 50, 40, 55)
+TILT_ORDER_DEG = (0, 10, 20, 30)
 PICK_RAISE_MAX = 0.010    # m
+MAX_JOINT_STEP = 0.8 * ARM_MAX_VEL / 20  # rad / kontrol adımı (20 Hz), servo hızının %80'i
 
 
 def _yaw_of(q_wxyz: Sequence[float]) -> float:
@@ -145,11 +144,19 @@ class MultiShapeScriptedPolicy:
         phases = []
 
         def add(name, seg):
-            phases.append((name, len(plan), len(plan) + len(seg)))
-            plan.extend(seg)
+            # Servo hız sınırı: adımlar arası kol eklemi değişimi MAX_JOINT_STEP'i aşarsa ara adım ekle
+            # (IK dal değişimi Kartezyen çizgide tek adımda ~0.35 rad sıçratabiliyor).
+            dense, prev = [], plan[-1] if plan else np.r_[q0, FINGER_PREGRASP]
+            for t in seg:
+                k = int(np.ceil(np.abs(t[:5] - prev[:5]).max() / MAX_JOINT_STEP))
+                dense += [prev + (t - prev) * (i / k) for i in range(1, k)]
+                dense.append(t)
+                prev = t
+            phases.append((name, len(plan), len(plan) + len(dense)))
+            plan.extend(dense)
 
         # Roll telafisi parmak köşesini masaya indirebilir: kavrama noktası en fazla
-        # PICK_RAISE_MAX kadar yükseltilerek denenir (35 mm nesnede kavrama payı yeterli kalır).
+        # PICK_RAISE_MAX kadar yükseltilerek denenir.
         err = "pick"
         for dz in np.arange(0.0, PICK_RAISE_MAX + 1e-9, 0.002):
             q_pg, ok = self._ik(G_pick + [0, 0, dz], tilt, q0, GRASP_ROLL)
@@ -222,7 +229,7 @@ class MultiShapeScriptedPolicy:
         add("hold", [seg[-1]] * 40)
         # Masaya girme son kontrolü
         for t in plan:
-            if finger_min_z(self.K, t[:5], float(t[5]) * GRIPPER_M_PER_RAD) < 0.0:
+            if finger_min_z(self.K, t[:5], float(gripper_to_finger(t[5]))) < 0.0:
                 return None, None, "table_collision"
         return [np.asarray(t, dtype=np.float32) for t in plan], phases, None
 

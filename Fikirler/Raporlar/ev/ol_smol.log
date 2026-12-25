@@ -1,0 +1,22 @@
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading  HuggingFaceTB/SmolVLM2-500M-Video-Instruct weights ...
+Reducing the number of VLM layers to 16 ...
+Loading weights from local directory
+{
+ "checkpoint": "/home/deniz/vla_runs/smolvla_ezber_01/checkpoints/002000/pretrained_model",
+ "samples": 50,
+ "horizon": 50,
+ "mae_per_joint": [
+  0.026900000870227814,
+  0.029200000688433647,
+  0.04749999940395355,
+  0.03959999978542328,
+  0.0,
+  0.000699999975040555,
+  0.000699999975040555
+ ],
+ "mae_mean": 0.0206,
+ "baseline_mean_action_mae": 0.2016,
+ "baseline_zero_mae": 0.4571,
+ "ratio_model_to_mean_baseline": 0.102
+}

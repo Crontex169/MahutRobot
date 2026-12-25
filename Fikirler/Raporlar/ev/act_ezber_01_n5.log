@@ -1,0 +1,35 @@
+Loading weights from local directory
+[politika] tür=act cihaz=cuda env_state=True girdiler=['observation.environment_state', 'observation.images.front', 'observation.images.wrist', 'observation.state']
+[replay ep0 seed=70000000] ❌ grasp_failed {'approached': False, 'grasped': False, 'lifted': False, 'carried': False, 'min_tcp_dist': 0.101, 'released': False, 'wrong_object_moved': False} pick the red triangular prism and place it in front of the red cube
+[replay ep1 seed=70000001] ❌ grasp_failed {'approached': False, 'grasped': False, 'lifted': False, 'carried': False, 'min_tcp_dist': 0.1149, 'released': False, 'wrong_object_moved': False} pick the red cube and place it on top of the red cylinder
+[replay ep2 seed=70000002] ❌ grasp_failed {'approached': False, 'grasped': False, 'lifted': False, 'carried': False, 'min_tcp_dist': 0.1823, 'released': False, 'wrong_object_moved': False} pick the blue cube and place it to the left of the blue cylinder
+[replay ep3 seed=70000003] ❌ grasp_failed {'approached': False, 'grasped': False, 'lifted': False, 'carried': False, 'min_tcp_dist': 0.1107, 'released': False, 'wrong_object_moved': False} pick the green cylinder and place it behind the blue cylinder
+[replay ep4 seed=70000004] ❌ grasp_failed {'approached': False, 'grasped': False, 'lifted': False, 'carried': False, 'min_tcp_dist': 0.1052, 'released': False, 'wrong_object_moved': False} pick the green cube and place it to the left of the blue triangular prism
+[replay ep5 seed=70000005] ❌ grasp_failed {'approached': False, 'grasped': False, 'lifted': False, 'carried': False, 'min_tcp_dist': 0.0969, 'released': False, 'wrong_object_moved': False} pick the red cube and place it to the left of the blue cube
+[replay ep6 seed=70000006] ❌ grasp_failed {'approached': False, 'grasped': False, 'lifted': False, 'carried': False, 'min_tcp_dist': 0.0761, 'released': False, 'wrong_object_moved': False} pick the green triangular prism and place it behind the green cube
+[replay ep7 seed=70000007] ❌ grasp_failed {'approached': False, 'grasped': False, 'lifted': False, 'carried': False, 'min_tcp_dist': 0.1107, 'released': False, 'wrong_object_moved': False} pick the red cylinder and place it to the right of the green cylinder
+[replay ep8 seed=70000009] ❌ grasp_failed {'approached': False, 'grasped': False, 'lifted': False, 'carried': False, 'min_tcp_dist': 0.1063, 'released': False, 'wrong_object_moved': False} pick the green cylinder and place it to the left of the green triangular prism
+[replay ep9 seed=70000010] ❌ grasp_failed {'approached': False, 'grasped': False, 'lifted': False, 'carried': False, 'min_tcp_dist': 0.099, 'released': False, 'wrong_object_moved': False} pick the red triangular prism and place it to the left of the red cylinder
+
+===== ÖZET =====
+policy: 003000
+train_success: 0/0 (%0, GA95 %0-%100)
+train_by_manipulated_object: {}
+train_by_reference_object: {}
+train_by_relation: {}
+train_by_shape: {}
+heldout_success: 0/0 (%0, GA95 %0-%100)
+heldout_by_relation: {}
+language_scenes: 0
+language_success: 0/0 (%0, GA95 %0-%100)
+language_correct_object_moved: 0/0 (%0, GA95 %0-%100)
+language_placed_for_other_command: 0/0 (%0, GA95 %0-%100)
+exec: {'n_action_steps': 5, 'temporal_ensemble_coeff': None}
+replay_success: 0/10 (%0, GA95 %0-%28)
+replay_scene_source: ['seed+komut']
+replay_phases: {'approached': '0/10 (%0, GA95 %0-%28)', 'grasped': '0/10 (%0, GA95 %0-%28)', 'lifted': '0/10 (%0, GA95 %0-%28)', 'carried': '0/10 (%0, GA95 %0-%28)', 'released': '0/10 (%0, GA95 %0-%28)', 'wrong_object_moved': '0/10 (%0, GA95 %0-%28)', 'failure_reasons': {'grasp_failed': 10}}
+train_phases: None
+heldout_phases: None
+elapsed_s: 32.2
+policy_stats: {'act_calls': 6000, 'nonfinite_actions': 0, 'action_min': [-0.5870000123977661, 0.37700000405311584, -0.06300000101327896, -2.4700000286102295, 0.0, -0.003000000026077032, -0.003000000026077032], 'action_max': [0.7940000295639038, 0.9169999957084656, 0.9120000004768372, -1.156999945640564, 0.0, 0.009999999776482582, 0.009999999776482582], 'exec': {'n_action_steps': 5, 'temporal_ensemble_coeff': None}, 'act_latency_ms_mean': 1.73, 'act_latency_ms_p95': 6.41, 'act_latency_ms_max': 164.62, 'gpu_peak_mem_mib': 227.1, 'gpu_peak_reserved_mib': 264.0}
+📄 Rapor: /home/deniz/Ortak/MahutKol/Fikirler/Raporlar/ev/act_ezber_01_n5.json

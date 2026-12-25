@@ -1,0 +1,11 @@
+method,set,sub,type,command,gold,pred,score
+labse,orig,libero_object,,harf çorbasını al ve sepete koy,pick up the alphabet soup and place it in the basket,pick up the alphabet soup and place it in the basket,0.8636
+labse,orig,libero_object,,krem peyniri al ve sepete koy,pick up the cream cheese and place it in the basket,pick up the cream cheese and place it in the basket,0.9033
+labse,orig,libero_object,,salata sosunu al ve sepete koy,pick up the salad dressing and place it in the basket,pick up the salad dressing and place it in the basket,0.9004
+labse,orig,libero_object,,barbekü sosunu al ve sepete koy,pick up the bbq sauce and place it in the basket,pick up the bbq sauce and place it in the basket,0.8652
+labse,orig,libero_object,,ketçabı al ve sepete koy,pick up the ketchup and place it in the basket,pick up the butter and place it in the basket,0.8523
+labse,orig,libero_object,,domates sosunu al ve sepete koy,pick up the tomato sauce and place it in the basket,pick up the tomato sauce and place it in the basket,0.9162
+labse,orig,libero_object,,tereyağını al ve sepete koy,pick up the butter and place it in the basket,pick up the butter and place it in the basket,0.9181
+labse,orig,libero_object,,sütü al ve sepete koy,pick up the milk and place it in the basket,pick up the milk and place it in the basket,0.9149
+labse,orig,libero_object,,çikolatalı pudingi al ve sepete koy,pick up the chocolate pudding and place it in the basket,pick up the chocolate pudding and place it in the basket,0.909
+labse,orig,libero_object,,portakal suyunu al ve sepete koy,pick up the orange juice and place it in the basket,pick up the orange juice and place it in the basket,0.8959

@@ -1,0 +1,548 @@
+{
+ "summary": {
+  "policy": "003000",
+  "train_success": "0/0 (%0, GA95 %0-%100)",
+  "train_by_manipulated_object": {},
+  "train_by_reference_object": {},
+  "train_by_relation": {},
+  "train_by_shape": {},
+  "heldout_success": "0/0 (%0, GA95 %0-%100)",
+  "heldout_by_relation": {},
+  "language_scenes": 0,
+  "language_success": "0/0 (%0, GA95 %0-%100)",
+  "language_correct_object_moved": "0/0 (%0, GA95 %0-%100)",
+  "language_placed_for_other_command": "0/0 (%0, GA95 %0-%100)",
+  "exec": {
+   "n_action_steps": 1,
+   "temporal_ensemble_coeff": 0.01
+  },
+  "replay_success": "0/10 (%0, GA95 %0-%28)",
+  "replay_scene_source": [
+   "seed+komut"
+  ],
+  "replay_phases": {
+   "approached": "9/10 (%90, GA95 %60-%98)",
+   "grasped": "10/10 (%100, GA95 %72-%100)",
+   "lifted": "9/10 (%90, GA95 %60-%98)",
+   "carried": "9/10 (%90, GA95 %60-%98)",
+   "released": "0/10 (%0, GA95 %0-%28)",
+   "wrong_object_moved": "0/10 (%0, GA95 %0-%28)",
+   "failure_reasons": {
+    "placement_miss": 6,
+    "not_released": 3,
+    "grasp_failed": 1
+   }
+  },
+  "train_phases": null,
+  "heldout_phases": null,
+  "elapsed_s": 62.2,
+  "policy_stats": {
+   "act_calls": 6000,
+   "nonfinite_actions": 0,
+   "action_min": [
+    -0.6269999742507935,
+    -0.03700000047683716,
+    -0.6269999742507935,
+    -2.428999900817871,
+    0.0,
+    -0.003000000026077032,
+    -0.003000000026077032
+   ],
+   "action_max": [
+    0.871999979019165,
+    1.9110000133514404,
+    1.4809999465942383,
+    -0.5690000057220459,
+    0.0,
+    0.04399999976158142,
+    0.04399999976158142
+   ],
+   "exec": {
+    "n_action_steps": 1,
+    "temporal_ensemble_coeff": 0.01
+   },
+   "act_latency_ms_mean": 6.3,
+   "act_latency_ms_p95": 7.48,
+   "act_latency_ms_max": 168.85,
+   "gpu_peak_mem_mib": 227.1,
+   "gpu_peak_reserved_mib": 264.0
+  }
+ },
+ "results": {
+  "train": [],
+  "heldout": [],
+  "language": [],
+  "replay": [
+   {
+    "command": "red_triangular_prism|red_cube|FRONT",
+    "instruction": "pick the red triangular prism and place it in front of the red cube",
+    "seed": 70000000,
+    "success": false,
+    "steps": 600,
+    "moved": {
+     "red_triangular_prism": 0.04934912547469139,
+     "red_cube": 1.4904530871717725e-06,
+     "green_cube": 8.217284630518407e-07,
+     "green_triangular_prism": 4.5982821461620915e-07
+    },
+    "end": {
+     "red_triangular_prism": [
+      0.11176268011331558,
+      -0.01668848842382431,
+      0.046197135001420975
+     ],
+     "red_cube": [
+      0.18746957182884216,
+      0.0038019914645701647,
+      0.017499936744570732
+     ],
+     "green_cube": [
+      0.18539415299892426,
+      -0.12126252055168152,
+      0.01749993860721588
+     ],
+     "green_triangular_prism": [
+      0.14515812695026398,
+      0.07894677668809891,
+      0.017500141635537148
+     ]
+    },
+    "phases": {
+     "approached": true,
+     "grasped": true,
+     "lifted": true,
+     "carried": true,
+     "min_tcp_dist": 0.0375,
+     "released": false,
+     "wrong_object_moved": false
+    },
+    "failure_reason": "placement_miss",
+    "episode_index": 0,
+    "scene": "seed+komut"
+   },
+   {
+    "command": "red_cube|red_cylinder|TOP",
+    "instruction": "pick the red cube and place it on top of the red cylinder",
+    "seed": 70000001,
+    "success": false,
+    "steps": 600,
+    "moved": {
+     "red_cube": 0.08303208649158478,
+     "red_cylinder": 9.104353466682369e-07,
+     "green_triangular_prism": 2.7919801937059674e-07,
+     "blue_cube": 5.532024829335569e-07
+    },
+    "end": {
+     "red_cube": [
+      0.15969318151474,
+      -0.030195191502571106,
+      0.06734132021665573
+     ],
+     "red_cylinder": [
+      0.17586848139762878,
+      -0.007770625874400139,
+      0.01750028505921364
+     ],
+     "green_triangular_prism": [
+      0.10891576111316681,
+      0.062208112329244614,
+      0.017500050365924835
+     ],
+     "blue_cube": [
+      0.21681398153305054,
+      0.0717579647898674,
+      0.0174998939037323
+     ]
+    },
+    "phases": {
+     "approached": true,
+     "grasped": true,
+     "lifted": true,
+     "carried": true,
+     "min_tcp_dist": 0.0354,
+     "released": false,
+     "wrong_object_moved": false
+    },
+    "failure_reason": "placement_miss",
+    "episode_index": 1,
+    "scene": "seed+komut"
+   },
+   {
+    "command": "blue_cube|blue_cylinder|LEFT",
+    "instruction": "pick the blue cube and place it to the left of the blue cylinder",
+    "seed": 70000002,
+    "success": false,
+    "steps": 600,
+    "moved": {
+     "blue_cube": 0.1870875358581543,
+     "blue_cylinder": 1.8804415446993517e-07,
+     "red_cylinder": 0.00010116969497175887,
+     "red_cube": 1.5593800526403356e-06
+    },
+    "end": {
+     "blue_cube": [
+      0.11012793332338333,
+      -0.0011226149508729577,
+      0.018533281981945038
+     ],
+     "blue_cylinder": [
+      0.11237037181854248,
+      0.061686187982559204,
+      0.01750006154179573
+     ],
+     "red_cylinder": [
+      0.20249909162521362,
+      -0.07290075719356537,
+      0.017514707520604134
+     ],
+     "red_cube": [
+      0.20000872015953064,
+      0.03219836950302124,
+      0.01749991625547409
+     ]
+    },
+    "phases": {
+     "approached": true,
+     "grasped": true,
+     "lifted": true,
+     "carried": true,
+     "min_tcp_dist": 0.04,
+     "released": false,
+     "wrong_object_moved": false
+    },
+    "failure_reason": "not_released",
+    "episode_index": 2,
+    "scene": "seed+komut"
+   },
+   {
+    "command": "green_cylinder|blue_cylinder|BACK",
+    "instruction": "pick the green cylinder and place it behind the blue cylinder",
+    "seed": 70000003,
+    "success": false,
+    "steps": 600,
+    "moved": {
+     "green_cylinder": 0.138318732380867,
+     "blue_cylinder": 1.1393847216822905e-06,
+     "red_cylinder": 7.233205110424024e-07,
+     "blue_triangular_prism": 1.668967456680548e-06
+    },
+    "end": {
+     "green_cylinder": [
+      0.19854746758937836,
+      -0.04434557631611824,
+      0.017932172864675522
+     ],
+     "blue_cylinder": [
+      0.1453709453344345,
+      -0.037698160856962204,
+      0.017500191926956177
+     ],
+     "red_cylinder": [
+      0.1434197723865509,
+      -0.11265004426240921,
+      0.017500190064311028
+     ],
+     "blue_triangular_prism": [
+      0.13002367317676544,
+      0.027282675728201866,
+      0.017500150948762894
+     ]
+    },
+    "phases": {
+     "approached": true,
+     "grasped": true,
+     "lifted": true,
+     "carried": true,
+     "min_tcp_dist": 0.0407,
+     "released": false,
+     "wrong_object_moved": false
+    },
+    "failure_reason": "not_released",
+    "episode_index": 3,
+    "scene": "seed+komut"
+   },
+   {
+    "command": "green_cube|blue_triangular_prism|LEFT",
+    "instruction": "pick the green cube and place it to the left of the blue triangular prism",
+    "seed": 70000004,
+    "success": false,
+    "steps": 600,
+    "moved": {
+     "green_cube": 0.002149315783753991,
+     "blue_triangular_prism": 2.441847527734353e-06,
+     "red_cube": 3.9656410422139743e-07,
+     "red_triangular_prism": 5.372689884097781e-07
+    },
+    "end": {
+     "green_cube": [
+      0.17379821836948395,
+      0.05044864863157272,
+      0.0174998939037323
+     ],
+     "blue_triangular_prism": [
+      0.13793490827083588,
+      -0.03167274594306946,
+      0.017500272020697594
+     ],
+     "red_cube": [
+      0.1068730428814888,
+      0.09402670711278915,
+      0.01750001311302185
+     ],
+     "red_triangular_prism": [
+      0.1519838571548462,
+      -0.15806859731674194,
+      0.01750011369585991
+     ]
+    },
+    "phases": {
+     "approached": false,
+     "grasped": true,
+     "lifted": false,
+     "carried": false,
+     "min_tcp_dist": 0.0585,
+     "released": false,
+     "wrong_object_moved": false
+    },
+    "failure_reason": "grasp_failed",
+    "episode_index": 4,
+    "scene": "seed+komut"
+   },
+   {
+    "command": "red_cube|blue_cube|LEFT",
+    "instruction": "pick the red cube and place it to the left of the blue cube",
+    "seed": 70000005,
+    "success": false,
+    "steps": 600,
+    "moved": {
+     "red_cube": 0.02014726772904396,
+     "blue_cube": 2.4299431515828473e-06,
+     "green_cube": 4.041924512421247e-06,
+     "blue_triangular_prism": 1.5742602954560425e-06
+    },
+    "end": {
+     "red_cube": [
+      0.17267128825187683,
+      -0.04459861293435097,
+      0.05170638486742973
+     ],
+     "blue_cube": [
+      0.21829210221767426,
+      -0.00874556228518486,
+      0.017499906942248344
+     ],
+     "green_cube": [
+      0.1944848895072937,
+      -0.13718083500862122,
+      0.01749998703598976
+     ],
+     "blue_triangular_prism": [
+      0.1092134416103363,
+      0.07288090139627457,
+      0.01750008948147297
+     ]
+    },
+    "phases": {
+     "approached": true,
+     "grasped": true,
+     "lifted": true,
+     "carried": true,
+     "min_tcp_dist": 0.039,
+     "released": false,
+     "wrong_object_moved": false
+    },
+    "failure_reason": "placement_miss",
+    "episode_index": 5,
+    "scene": "seed+komut"
+   },
+   {
+    "command": "green_triangular_prism|green_cube|BACK",
+    "instruction": "pick the green triangular prism and place it behind the green cube",
+    "seed": 70000006,
+    "success": false,
+    "steps": 600,
+    "moved": {
+     "green_triangular_prism": 0.12525591254234314,
+     "green_cube": 3.83102587875328e-06,
+     "red_triangular_prism": 4.215237822791096e-06,
+     "blue_cube": 2.3256511667568702e-06
+    },
+    "end": {
+     "green_triangular_prism": [
+      0.17393004894256592,
+      -0.061198629438877106,
+      0.0299054142087698
+     ],
+     "green_cube": [
+      0.10236802697181702,
+      -0.0750386193394661,
+      0.017499899491667747
+     ],
+     "red_triangular_prism": [
+      0.20683832466602325,
+      -0.13164393603801727,
+      0.017500191926956177
+     ],
+     "blue_cube": [
+      0.11462034285068512,
+      0.00447949580848217,
+      0.017499923706054688
+     ]
+    },
+    "phases": {
+     "approached": true,
+     "grasped": true,
+     "lifted": true,
+     "carried": true,
+     "min_tcp_dist": 0.0449,
+     "released": false,
+     "wrong_object_moved": false
+    },
+    "failure_reason": "placement_miss",
+    "episode_index": 6,
+    "scene": "seed+komut"
+   },
+   {
+    "command": "red_cylinder|green_cylinder|RIGHT",
+    "instruction": "pick the red cylinder and place it to the right of the green cylinder",
+    "seed": 70000007,
+    "success": false,
+    "steps": 600,
+    "moved": {
+     "red_cylinder": 0.16315783560276031,
+     "green_cylinder": 5.272569296721485e-07,
+     "blue_cube": 6.286806524258282e-07,
+     "blue_triangular_prism": 9.424321660844726e-07
+    },
+    "end": {
+     "red_cylinder": [
+      0.13299256563186646,
+      -0.07126539945602417,
+      0.02772599458694458
+     ],
+     "green_cylinder": [
+      0.1423717588186264,
+      -0.15158791840076447,
+      0.017500314861536026
+     ],
+     "blue_cube": [
+      0.2051757574081421,
+      -0.1337001621723175,
+      0.01749997027218342
+     ],
+     "blue_triangular_prism": [
+      0.21579977869987488,
+      0.11347196996212006,
+      0.01750016212463379
+     ]
+    },
+    "phases": {
+     "approached": true,
+     "grasped": true,
+     "lifted": true,
+     "carried": true,
+     "min_tcp_dist": 0.0375,
+     "released": false,
+     "wrong_object_moved": false
+    },
+    "failure_reason": "not_released",
+    "episode_index": 7,
+    "scene": "seed+komut"
+   },
+   {
+    "command": "green_cylinder|green_triangular_prism|LEFT",
+    "instruction": "pick the green cylinder and place it to the left of the green triangular prism",
+    "seed": 70000009,
+    "success": false,
+    "steps": 600,
+    "moved": {
+     "green_cylinder": 0.17134569585323334,
+     "green_triangular_prism": 9.630578006181167e-07,
+     "red_cylinder": 2.893282271543285e-07,
+     "red_triangular_prism": 3.073015022891923e-06
+    },
+    "end": {
+     "green_cylinder": [
+      0.17128248512744904,
+      0.028008440509438515,
+      0.040181562304496765
+     ],
+     "green_triangular_prism": [
+      0.17104358971118927,
+      0.0754333883523941,
+      0.01750018633902073
+     ],
+     "red_cylinder": [
+      0.2023056447505951,
+      -0.08086439967155457,
+      0.017500247806310654
+     ],
+     "red_triangular_prism": [
+      0.11129643023014069,
+      -0.02423929236829281,
+      0.01750030927360058
+     ]
+    },
+    "phases": {
+     "approached": true,
+     "grasped": true,
+     "lifted": true,
+     "carried": true,
+     "min_tcp_dist": 0.0378,
+     "released": false,
+     "wrong_object_moved": false
+    },
+    "failure_reason": "placement_miss",
+    "episode_index": 8,
+    "scene": "seed+komut"
+   },
+   {
+    "command": "red_triangular_prism|red_cylinder|LEFT",
+    "instruction": "pick the red triangular prism and place it to the left of the red cylinder",
+    "seed": 70000010,
+    "success": false,
+    "steps": 600,
+    "moved": {
+     "red_triangular_prism": 0.14339900016784668,
+     "red_cylinder": 0.004295535385608673,
+     "green_triangular_prism": 1.2794203030352946e-06,
+     "green_cylinder": 4.980756216355076e-07
+    },
+    "end": {
+     "red_triangular_prism": [
+      0.22440657019615173,
+      -0.14461736381053925,
+      0.03902777284383774
+     ],
+     "red_cylinder": [
+      0.21890881657600403,
+      -0.08983545750379562,
+      0.017516590654850006
+     ],
+     "green_triangular_prism": [
+      0.16334939002990723,
+      0.01947813108563423,
+      0.01750015839934349
+     ],
+     "green_cylinder": [
+      0.12980705499649048,
+      0.10422606021165848,
+      0.017500128597021103
+     ]
+    },
+    "phases": {
+     "approached": true,
+     "grasped": true,
+     "lifted": true,
+     "carried": true,
+     "min_tcp_dist": 0.0384,
+     "released": false,
+     "wrong_object_moved": false
+    },
+    "failure_reason": "placement_miss",
+    "episode_index": 9,
+    "scene": "seed+komut"
+   }
+  ]
+ }
+}

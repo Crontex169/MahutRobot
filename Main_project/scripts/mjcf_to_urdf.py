@@ -8,20 +8,20 @@ eklemlere göre URDF link'lerinde toplar. Mesh'ler MuJoCo'nun derlediği (metre,
 
 Dönüşümler:
 - Kol sıfır pozda +x'e baksın diye 180° yaw; j1 ekseni (x, y) = (0, 0), zemin z = 0.
-- j1..j5 -> joint0..joint4 (link0..link4). j6 (kıskaç servosu) URDF'te eklem değil: horn6
-  link4'e sabitlenir, parmaklar iki prismatik eklem (0..0.018 m), servo açısı kontrolcüde
-  parmaklara eşlenir (bkz. robots/mahut_robot.py).
+- j1..j5 -> joint0..joint4 (link0..link4). j6 (kıskaç servosu) ve 4-çubuk mekanizması URDF'te
+  eklem değil: servo6/horn6/disk/kıskaç gövdesi link4'e sabit; taşıyıcılar (g_carriage_l/r +
+  parmak + bağlantı kolu) iki prismatik parmak eklemi. Servo açısı -> kayma eşlemesi MuJoCo'da
+  (equality kısıtlı 4-çubuk) ölçülüp yazdırılır; robots/mahut_robot.py GRIPPER_MAP'e kopyalanır.
+  shortcut: bağlantı kolları (g_link) taşıyıcıya sabit, q = 0 açısında görünür; görsel, fizik etkisi yok.
 - link4 ve TCP çerçevesi: x = yaklaşma (= joint4 ekseni), y = parmak açılma doğrultusu.
-- Mesh'ler çarpışma olarak da eklenir (SAPIEN dışbükey zarf alır); MJCF'te kol mesh'lerinin
-  çarpışması kapalıydı.
+- Kol mesh'leri çarpışma olarak da eklenir (SAPIEN dışbükey zarf alır; MJCF'te kapalıydı).
+  Kıskaç alt ağacında MJCF'teki gibi yalnızca görünmez ped kutuları (g_col) çarpışır.
 
 CAD'DEN BİLİNÇLİ SAPMALAR (kullanıcı kararı 2026-11-18; gerçek kıskaç/montaj buna göre yapılmalı):
 - GRIPPER_ROLL_DEG = 90: kıskaç (gövde + parmaklar + TCP) bilek roll ekseni etrafında 90°
   döndürülür. MJCF'te j5 = 0'da parmaklar kol düzleminde açılıyordu; yatay kavrama için servo
   limitine (±90°) gitmek gerekiyordu. Döndürülünce j5 = 0'da parmaklar yatay, yaw düzeltmesi
   için ±90° simetrik pay var ve bilek kamerası hep üstte.
-- FINGER_OFFSET / FINGER_TRAVEL = 0.026 / 0.022 m (MJCF: 0.022 / 0.018): açık kıskaç 38 -> 46 mm.
-  38 mm'de eğik kavramada ±15° dönük 35 mm küp sığmıyordu (scripted küp başarısı 5/16).
 
 Kullanım: python3 scripts/mjcf_to_urdf.py [--mjcf Yeni_model/arm_mujoco.xml]
 """
@@ -37,9 +37,24 @@ import trimesh
 ROOT = Path(__file__).resolve().parents[1]
 ARM = {"j1": 0, "j2": 1, "j3": 2, "j4": 3, "j5": 4}
 GRIPPER_ROLL_DEG = 90.0
-FINGER_OFFSET = 0.026  # m, parmak gövdesinin kıskaç merkezinden uzaklığı (MJCF 0.022)
-FINGER_TRAVEL = 0.022  # m, parmak başına strok (MJCF 0.018); kapalıda iç açıklık yine 2 mm
-FINGERS = {"finger_left": "finger_left", "finger_right": "finger_right"}
+FINGERS = {"g_carriage_l": "finger_left", "g_carriage_r": "finger_right"}  # MJCF gövdesi -> URDF eklemi
+
+
+def gripper_map(m, n=13):
+    """j6 (servo, rad) -> taşıyıcı kayması (m): kolu sabit tutup 4-çubuğu MuJoCo'da oturtur."""
+    d = mujoco.MjData(m)
+    j6 = m.joint("j6").id
+    sl = m.jnt_qposadr[m.joint("g_slide_l").id]
+    out = []
+    for a in np.linspace(*m.jnt_range[j6], n):
+        mujoco.mj_resetData(m, d)
+        d.ctrl[m.actuator("j6_gripper").id] = a
+        for _ in range(3000):
+            d.qpos[:5] = 0
+            d.qvel[:5] = 0
+            mujoco.mj_step(m, d)
+        out.append((a, d.qpos[sl]))
+    return np.array(out)
 
 
 def rpy(R):
@@ -58,7 +73,7 @@ def origin(p, R):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--mjcf", default=str(ROOT / "Yeni_model/arm_mujoco.xml"))
-    ap.add_argument("--out", default=str(ROOT / "assets/urdf/mahut_kol.urdf"))
+    ap.add_argument("--out", default=str(ROOT / "src/mahut_kol/assets/urdf/mahut_kol.urdf"))
     args = ap.parse_args()
 
     m = mujoco.MjModel.from_xml_path(args.mjcf)
@@ -79,7 +94,14 @@ def main():
     th = np.radians(GRIPPER_ROLL_DEG)
     Rg = np.eye(3) + np.sin(th) * k + (1 - np.cos(th)) * k @ k
     g = m.body("gripper").id
-    in_gripper = {b for b in range(m.nbody) if b == g or m.body_parentid[b] == g}
+    s6 = m.body("servo6").id
+
+    def under(b, root):
+        while b > 0 and b != root:
+            b = m.body_parentid[b]
+        return b == root
+
+    in_gripper = {b for b in range(m.nbody) if under(b, s6)}
     _P, _Rw = P, Rw
     P_body = lambda b, x: o4 + Rg @ (_P(x) - o4) if b in in_gripper else _P(x)  # noqa: E731
     R_body = lambda b, R: Rg @ _Rw(R) if b in in_gripper else _Rw(R)  # noqa: E731
@@ -93,19 +115,15 @@ def main():
     for jn, i in ARM.items():
         frames[f"link{i}"] = (P(d.xanchor[m.joint(jn).id]), R4 if i == 4 else np.eye(3))
     gx = R_body(g, d.xmat[g])
-    for b in FINGERS:
-        # Parmak gövdesi kıskaç x ekseninde ±FINGER_OFFSET (MJCF: ±0.022)
-        p_f = P_body(m.body(b).id, d.xpos[m.body(b).id])
-        p_g = P_body(g, d.xpos[g])
-        along = (p_f - p_g) @ gx[:, 0]
-        frames[f"{b}_link"] = (p_f + (np.sign(along) * FINGER_OFFSET - along) * gx[:, 0], R4)
+    for b, name in FINGERS.items():
+        frames[f"{name}_link"] = (P_body(m.body(b).id, d.xpos[m.body(b).id]), R4)
 
     def owner(b):
         while b > 0:
             name = m.body(b).name
             if name in FINGERS:
-                return f"{name}_link"
-            if name == "gripper":
+                return f"{FINGERS[name]}_link"
+            if name == "servo6":
                 return "link4"
             for k in range(m.body_jntnum[b]):
                 jn = m.joint(m.body_jntadr[b] + k).name
@@ -124,6 +142,8 @@ def main():
 
     mesh_dir = Path(args.out).parent.parent / "meshes"
     mesh_dir.mkdir(parents=True, exist_ok=True)
+    for old in mesh_dir.glob("*.stl"):  # eski kolun mesh'leri kalmasın
+        old.unlink()
     written = {}
     colors = {}
     links_xml = []
@@ -132,6 +152,7 @@ def main():
         # Kütle / atalet (bileşik, link çerçevesinde)
         ms = np.array([m.body_mass[b] for b in bodies[link]])
         cs = np.array([P_body(b, d.xipos[b]) for b in bodies[link]])
+        ms = np.maximum(ms, 1e-9)
         M = ms.sum()
         C = (ms[:, None] * cs).sum(0) / M
         I = np.zeros((3, 3))
@@ -151,8 +172,6 @@ def main():
             gb = m.geom_bodyid[gi]
             Rgeo = RL.T @ R_body(gb, d.geom_xmat[gi])
             pg = RL.T @ (P_body(gb, d.geom_xpos[gi]) - o)
-            if link.startswith("finger_"):  # parmak gövdesi FINGER_OFFSET'e taşındı; geom link'e göre aynı
-                pg = RL.T @ (P_body(gb, d.geom_xpos[gi]) - P_body(gb, d.xpos[gb]))
             rgba = tuple(np.round(m.geom_rgba[gi], 3))
             mat = colors.setdefault(rgba, f"mat{len(colors)}")
             if m.geom_type[gi] == mujoco.mjtGeom.mjGEOM_MESH:
@@ -169,8 +188,11 @@ def main():
                 geo = '<box size="{} {} {}"/>'.format(*(2 * m.geom_size[gi]))
             else:
                 raise ValueError(f"Desteklenmeyen geom tipi: {m.geom_type[gi]}")
-            parts.append(f'    <visual>{origin(pg, Rgeo)}<geometry>{geo}</geometry><material name="{mat}"/></visual>')
-            parts.append(f"    <collision>{origin(pg, Rgeo)}<geometry>{geo}</geometry></collision>")
+            pad = m.geom_contype[gi] > 0  # g_col: görünmez tutma yüzeyi
+            if not pad:
+                parts.append(f'    <visual>{origin(pg, Rgeo)}<geometry>{geo}</geometry><material name="{mat}"/></visual>')
+            if pad or gb not in in_gripper:
+                parts.append(f"    <collision>{origin(pg, Rgeo)}<geometry>{geo}</geometry></collision>")
         links_xml.append(f'  <link name="{link}">\n' + "\n".join(parts) + "\n  </link>")
 
     def joint(name, jtype, parent, child, axis=None, lo=None, hi=None, effort=3.4, vel=3.0):
@@ -191,11 +213,10 @@ def main():
         lo, hi = m.jnt_range[jid]
         joints_xml.append(joint(f"joint{i}", "revolute", parent, f"link{i}", W @ d.xaxis[jid], lo, hi))
         parent = f"link{i}"
-    for b in FINGERS:
+    for b, name in FINGERS.items():
         jid = m.body_jntadr[m.body(b).id]
-        joints_xml.append(
-            joint(b, "prismatic", "link4", f"{b}_link", gx @ m.jnt_axis[jid], 0.0, FINGER_TRAVEL, effort=20.0, vel=0.2)
-        )
+        lo, hi = m.jnt_range[jid]
+        joints_xml.append(joint(name, "prismatic", "link4", f"{name}_link", gx @ m.jnt_axis[jid], lo, hi, effort=20.0, vel=0.2))
     tcp = P_body(g, d.site_xpos[m.site("tcp").id])
     frames["link_gripper_center"] = (tcp, R4)
     links_xml.append('  <link name="link_gripper_center"/>')
@@ -213,6 +234,10 @@ def main():
     print(f"{args.out}: {len(frames)} link, {len(joints_xml)} eklem, {len(written)} mesh -> {mesh_dir}")
     print(f"TCP (q=0): {np.round(tcp, 4)}, yaklaşma: {np.round(a4, 3)}, toplam kütle: "
           f"{sum(m.body_mass[b] for v in bodies.values() for b in v):.3f} kg")
+    gm = gripper_map(m)
+    print("GRIPPER_MAP (robots/mahut_robot.py'ye kopyala):")
+    print("  j6 (rad)  :", np.array2string(gm[:, 0], precision=4, separator=", ", max_line_width=200))
+    print("  kayma (m) :", np.array2string(gm[:, 1], precision=5, separator=", ", max_line_width=200))
 
 
 if __name__ == "__main__":

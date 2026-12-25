@@ -10,11 +10,9 @@ from __future__ import annotations
 
 import ctypes.util
 import os
-import sys
-import threading
 import time
 import wave
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional
 
 # PortAudio dinamik kütüphanesini ~/.local/lib ve diğer yollardan bulma kancası
 def _ensure_portaudio_loaded():
@@ -86,21 +84,6 @@ class AudioRecorder:
             wf.setsampwidth(2)  # 2 byte = 16 bit
             wf.setframerate(self.sample_rate)
             wf.writeframes(int_data.tobytes())
-
-    def record_fixed_duration(self, duration_seconds: float = 3.0) -> np.ndarray:
-        """Belirtilen süre boyunca mikrofondan kayıt yapar."""
-        if sd is None:
-            raise RuntimeError("sounddevice modülü yüklenemedi. PortAudio kurulu olduğundan emin olun.")
-
-        frames = int(duration_seconds * self.sample_rate)
-        recording = sd.rec(
-            frames,
-            samplerate=self.sample_rate,
-            channels=self.channels,
-            dtype="float32",
-            blocking=True,
-        )
-        return recording.flatten()
 
     def record_push_to_talk(
         self,

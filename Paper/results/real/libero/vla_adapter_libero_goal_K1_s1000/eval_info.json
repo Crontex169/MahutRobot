@@ -1,0 +1,94 @@
+{
+ "per_task": [
+  {
+   "task_group": "libero_goal",
+   "task_id": 1,
+   "instruction": "kaseyi oca\u011f\u0131n \u00fcst\u00fcne koy",
+   "metrics": {
+    "successes": [
+     false,
+     false
+    ],
+    "seeds": [
+     1000,
+     1001
+    ]
+   }
+  },
+  {
+   "task_group": "libero_goal",
+   "task_id": 4,
+   "instruction": "kaseyi dolab\u0131n \u00fcst\u00fcne koy",
+   "metrics": {
+    "successes": [
+     false,
+     false
+    ],
+    "seeds": [
+     1000,
+     1001
+    ]
+   }
+  },
+  {
+   "task_group": "libero_goal",
+   "task_id": 6,
+   "instruction": "krem peyniri kasenin i\u00e7ine koy",
+   "metrics": {
+    "successes": [
+     false,
+     false
+    ],
+    "seeds": [
+     1000,
+     1001
+    ]
+   }
+  },
+  {
+   "task_group": "libero_goal",
+   "task_id": 8,
+   "instruction": "kaseyi taba\u011f\u0131n \u00fcst\u00fcne koy",
+   "metrics": {
+    "successes": [
+     false,
+     false
+    ],
+    "seeds": [
+     1000,
+     1001
+    ]
+   }
+  },
+  {
+   "task_group": "libero_goal",
+   "task_id": 9,
+   "instruction": "\u015farap \u015fi\u015fesini rafa koy",
+   "metrics": {
+    "successes": [
+     false,
+     false
+    ],
+    "seeds": [
+     1000,
+     1001
+    ]
+   }
+  }
+ ],
+ "overall": {
+  "pc_success": 0.0,
+  "n_episodes": 10,
+  "eval_s": 98.4
+ },
+ "config": {
+  "checkpoint": "VLA-Adapter/LIBERO-Goal",
+  "arm": "K1",
+  "suite": "libero_goal",
+  "num_open_loop_steps": 8,
+  "max_steps": 300,
+  "center_crop": true,
+  "use_pro_version": false,
+  "max_memory_allocated_gib": 3.33
+ }
+}

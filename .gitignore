@@ -66,3 +66,14 @@ Main_project/Data_Model/*
 
 # Kaynak CAD/MJCF (Fusion çıktısı, git'e girmez; URDF bundan üretilir)
 Main_project/Yeni_model/
+
+# graphify önbelleği (yeniden üretilebilir; diskte kalır)
+graphify-out/cache/
+
+# İki küp sunumu: 3,5 GB model ve kaynak CAD + iç içe depo kopyası (diskte kalır)
+half presentation/tr_uzun_d/
+half presentation/fusion_mesh (1)/
+
+# SO-100 MuJoCo denemeleri ve model dökümü: yalnızca yerelde ve Drive'da
+Side_project/
+MJMODEL.TXT

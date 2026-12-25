@@ -1,0 +1,31 @@
+method,set,sub,type,command,gold,pred,score
+qwen,outside,3 other suites,,tabakla sufle kabının arasındaki siyah kaseyi al ve tabağın üstüne koy,,,0.0
+qwen,outside,3 other suites,,sufle kabının yanındaki siyah kaseyi al ve tabağın üstüne koy,,put the bowl on top of the cabinet,1.0
+qwen,outside,3 other suites,,masanın ortasındaki siyah kaseyi al ve tabağın üstüne koy,,put the wine bottle on top of the cabinet,1.0
+qwen,outside,3 other suites,,kurabiye kutusunun üstündeki siyah kaseyi al ve tabağın üstüne koy,,put the bowl on top of the cabinet,1.0
+qwen,outside,3 other suites,,ahşap dolabın üst çekmecesindeki siyah kaseyi al ve tabağın üstüne koy,,put the bowl on the plate,1.0
+qwen,outside,3 other suites,,sufle kabının üstündeki siyah kaseyi al ve tabağın üstüne koy,,put the bowl on top of the cabinet,1.0
+qwen,outside,3 other suites,,kurabiye kutusunun yanındaki siyah kaseyi al ve tabağın üstüne koy,,put the bowl on top of the cabinet,1.0
+qwen,outside,3 other suites,,ocağın üstündeki siyah kaseyi al ve tabağın üstüne koy,,put the bowl on top of the cabinet,1.0
+qwen,outside,3 other suites,,tabağın yanındaki siyah kaseyi al ve tabağın üstüne koy,,put the bowl on top of the cabinet,1.0
+qwen,outside,3 other suites,,ahşap dolabın üstündeki siyah kaseyi al ve tabağın üstüne koy,,put the bowl on the plate,1.0
+qwen,outside,3 other suites,,harf çorbasını al ve sepete koy,,,0.0
+qwen,outside,3 other suites,,krem peyniri al ve sepete koy,,put the cream cheese in the bowl,1.0
+qwen,outside,3 other suites,,salata sosunu al ve sepete koy,,,0.0
+qwen,outside,3 other suites,,barbekü sosunu al ve sepete koy,,,0.0
+qwen,outside,3 other suites,,ketçabı al ve sepete koy,,open the top drawer and put the bowl inside,1.0
+qwen,outside,3 other suites,,domates sosunu al ve sepete koy,,,0.0
+qwen,outside,3 other suites,,tereyağını al ve sepete koy,,,0.0
+qwen,outside,3 other suites,,sütü al ve sepete koy,,put the cream cheese in the bowl,1.0
+qwen,outside,3 other suites,,çikolatalı pudingi al ve sepete koy,,,0.0
+qwen,outside,3 other suites,,portakal suyunu al ve sepete koy,,,0.0
+qwen,outside,3 other suites,,harf çorbasını da domates sosunu da sepete koy,,,0.0
+qwen,outside,3 other suites,,krem peynir kutusunu da tereyağını da sepete koy,,put the cream cheese in the bowl,1.0
+qwen,outside,3 other suites,,ocağı aç ve moka potu üstüne koy,,put the bowl on the plate,1.0
+qwen,outside,3 other suites,,siyah kaseyi dolabın alt çekmecesine koy ve çekmeceyi kapat,,,0.0
+qwen,outside,3 other suites,,"beyaz kupayı soldaki tabağa, sarı beyaz kupayı da sağdaki tabağa koy",,put the bowl on top of the cabinet,1.0
+qwen,outside,3 other suites,,kitabı al ve düzenleyicinin arka bölmesine koy,,,0.0
+qwen,outside,3 other suites,,beyaz kupayı tabağa koy ve çikolatalı pudingi tabağın sağına koy,,open the top drawer and put the bowl inside,1.0
+qwen,outside,3 other suites,,harf çorbasını da krem peynir kutusunu da sepete koy,,,0.0
+qwen,outside,3 other suites,,iki moka potu da ocağın üstüne koy,,put the bowl on top of the cabinet,1.0
+qwen,outside,3 other suites,,sarı beyaz kupayı mikrodalgaya koy ve kapağını kapat,,open the top drawer and put the bowl inside,1.0

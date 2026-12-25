@@ -9,7 +9,7 @@ Protokol ve WebSocket sunucusu: `phone_server.py`.
 
 Kurulum (telefon USB ile bağlı, USB hata ayıklama açık):
     adb reverse tcp:8000 tcp:8000
-    python3 scripts/record_vla_demos.py --device phone
+    mahut-record --device phone
     Telefonda Chrome: http://localhost:8000 -> "AR Teleop Başlat"
 
 Varsayılan konum eşlemesi (CONFIG["control_frame"] = "wrist"): kıskaç kamerası görüntüsüne göre;
@@ -84,7 +84,7 @@ CONFIG: Dict[str, Any] = {
     # payıyla kapsar. x >= 0.08: daha yakında kol tabanın üstüne katlanıyor ve bilek kamerası
     # geriye bakıyordu (operatöre yönler ters geliyordu).
     "workspace_limits": {"x": (0.08, 0.30), "y": (-0.22, 0.22), "z": (0.02, 0.30)},
-    "tilt_limits_deg": (25.0, 85.0),
+    "tilt_limits_deg": (0.0, 85.0),  # yeni kol (2026-12) masada dikey kavrayabiliyor
     "ik_iterations": 30,
     "packet_timeout_s": 0.5,
     # Tek pakette (≈30 Hz) bundan büyük konum sıçraması ARCore takip kaybı/yeniden konumlanma

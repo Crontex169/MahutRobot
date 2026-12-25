@@ -1,7 +1,6 @@
 """Üçgen prizma meshi: geometri, depodaki OBJ ile üretecin uyumu. Fizik: test_shape_objects."""
 
 import math
-from pathlib import Path
 
 import numpy as np
 import pytest
@@ -9,9 +8,7 @@ import trimesh
 
 from mahut_kol.envs import prism_mesh as gpm
 
-ROOT = Path(__file__).resolve().parents[1]
-
-OBJ = ROOT / "assets" / "objects" / "triangular_prism.obj"
+OBJ = gpm.DEFAULT_OUTPUT_PATH
 
 
 @pytest.mark.parametrize("a,h", [(0.035, 0.035), (0.02, 0.05)])

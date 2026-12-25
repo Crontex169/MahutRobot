@@ -1,0 +1,54 @@
+# Real-Sim hatırlatıcı
+
+Gerçek kol ↔ simülasyon bağlantısı için notlar. Bu klasöre yazmaya devam ediyoruz.
+
+## Şu anki durum (2026-11-20)
+
+- Kart: **ESP32-S3**, `/dev/ttyACM0`, üzerinde **MicroPython 1.24.1**.
+- `blink.py` kartta `main.py` olarak yüklü (test amaçlı).
+- Motorlar güçte değil, şimdilik sadece 1 motor var.
+- **Potansiyometre okunabiliyor:** ESP32'nin 1. pininden (GPIO1, ADC1_CH0) geliyor.
+
+- Servo sinyali GPIO13 (50 Hz, 500-2500 us varsayımı), ayrı adaptör, GND ortak.
+- İç pot yalnızca servo PWM alırken çalışıyor (sinyalsiz 0.02 V).
+- Ölçülen pot voltajı: -90° → 3.06 V, 0° → 0.82 V, +90° → 0.30 V (ters yönlü, doğrusal değil gibi; kalibrasyonla netleşecek).
+- **pot_test.py sonucu (2026-11-20, GPIO1 ADC):** doğrusal, `açı ≈ -0.0660 * mV + 108.2`
+  (-15.2 mV/derece, -90° = 2990 mV, 0° = 1653 mV, +90° = 278 mV). Doğrusal uyum hatası rms 0.75°, en fazla 2.9°;
+  gidiş-dönüş farkı en fazla 35 mV (~2.3°). Multimetrenin 0°'deki 0.82 V ölçümü ADC ile uyuşmuyor (1.65 V).
+- 3.06 V, 3.3 V sınırına yakın: ADS1115'e geçince besleme/gain seçimini buna göre yap.
+
+## Plan
+
+- Potlar doğrudan ESP32'ye değil, **ADS1115** (harici ADC) üzerinde toplanacak.
+- Kullanıcının ilk fikri: 3 ADS1115 × 2 pot, her birinden 1 çıkış = ESP32'de 3 pin.
+  Önerilen: ADS1115 analog çıkış vermez, I2C ile konuşur. 2 ADS1115 (ADDR farklı, ör. 0x48 ve 0x49)
+  6 potu kapsar (8 kanal), ikisi aynı SDA+SCL hattına bağlanır → ESP32'de toplam 2 pin.
+- ADS1115'i **3.3 V** ile besle (VDD 2-5.5 V destekler ama 5 V'ta I2C pull-up'ları ESP32 pinlerini 5 V'a çeker).
+- **I2C pinleri:** SDA = GPIO2, SCL = GPIO42 (iki ADS1115 aynı hatta).
+- **Servo PWM pinleri (öneri, onay bekliyor):** joint0..4 + gripper = GPIO13, 14, 15, 16, 17, 18.
+  Girişler VDD'yi aşmamalı; pot en fazla 3.06 V ölçüldü, uygun. Gain ±4.096 V (PGA=1).
+- Henüz yapılmadı: pin seçimi, ADS1115 kodu, kalibrasyon (ham değer → radyan), LeRobot sürücüsü.
+
+## LeRobot entegrasyonu (2026-11-20, tek motorla uçtan uca çalıştı)
+
+- `firmware/main.py`: ESP32 programı, kartta `main.py`. Satır protokolü: `W u0..u5` (us yaz), `R` (pot mV oku,
+  okunamayan -1), `D` (PWM kes), `I` (kimlik). Servo pinleri GPIO13-18, I2C SDA=2 SCL=42, ADS 0x48/0x49.
+  `R` ~210 Hz. **joint0 şimdilik GPIO1'den okunuyor** (`POT_MAP`), ADS gelince değiştir.
+- `lerobot_robot_mahut/`: LeRobot eklentisi, `robot.type=mahut_kol`. Kurulum:
+  `~/.venvs/lerobot/bin/pip install -e Real-Sim/lerobot_robot_mahut` (pip>=23 gerekir; venv'de yükseltildi).
+  Şema sim ile aynı: `joint0..4, gripper`, radyan. Potu olmayan/kalibre edilmemiş eklem `nan` döner.
+- Kalibrasyon: eklem başına ±0.5 rad tarama, `mV = mv_zero + mv_per_rad * rad` doğrusu, JSON
+  `~/.cache/huggingface/lerobot/calibration/robots/mahut_kol/<id>.json`. Sıfır duruşu = servonun 1500 us konumu; sim'deki 0 duruşuyla eşleşmesi montajda (servo kolu takılırken) sağlanır, kalibrasyonda elle bir şey yapılmaz.
+  joint0 sonucu: -873 mV/rad, sıfırda 1650 mV, en büyük hata 1.4°; komut→pot farkı < 1°.
+- Varsayım: 500-2500 us = 180°, kıskaç 0 rad = 500 us. `max_relative_target` varsayılan 0.2 rad/adım.
+
+## Komutlar
+
+```bash
+# karta kod yükle ve yeniden başlat
+~/.venvs/pio/bin/mpremote cp blink.py :main.py + reset
+# seri çıktıyı izle
+~/.venvs/pio/bin/mpremote repl
+```
+
+Not: seri porta erişim için kullanıcının `dialout` grubunda olması gerekir.

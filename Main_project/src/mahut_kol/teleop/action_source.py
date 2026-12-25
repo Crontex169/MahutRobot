@@ -1,12 +1,12 @@
 """
 Cihazdan bağımsız teleoperasyon eylem kaynağı arayüzü.
 
-Kayıt betiği (`scripts/record_vla_demos.py`) yalnızca `ActionSource` ile konuşur; telefon
+Kayıt betiği (`mahut-record`) yalnızca `ActionSource` ile konuşur; telefon
 (WebXR), PS4 gamepad ya da klavye aynı betiğe takılır.
 
 Sözleşme:
 - Eylem her zaman 6 boyutlu mutlak `pd_joint_pos` hedefidir:
-  [joint0..joint4 (rad), kıskaç servo açısı (rad)]. Kıskaç: 0 = açık, π = kapalı.
+  [joint0..joint4 (rad), kıskaç servo açısı (rad)]. Kıskaç: 0 = açık, 2.094 = kapalı.
 - `qpos` robotun 7 boyutlu eklem konumudur (5 kol + 2 parmak, m); `robot_state` ile 6'ya çevrilir.
 - `reset(qpos)` bölüm başında ölçülen eklem konumuyla çağrılır; kaynak hedefini buna eşitler.
 - `act(qpos)` her kontrol adımında (20 Hz) çağrılır ve sıradaki hedefi döner.

@@ -18,7 +18,7 @@ Dengeli kuyruk:
 Held-out:
 - 336 geçerli komuttan 30 tanesi (yön başına 6) değerlendirme için ayrılır. Hiçbir
   (manipüle×yön) ya da (referans×yön) hücresinden birden fazla seçilmez; böylece her hücrenin
-  eğitimde en az 4 komutu kalır. Liste sabit JSON'dur (configs/commands/heldout_commands.json).
+  eğitimde en az 4 komutu kalır. Liste sabit JSON'dur (mahut_kol/commands/heldout_commands.json, pakete dahil).
 """
 
 from __future__ import annotations
@@ -33,8 +33,7 @@ from typing import Dict, Iterable, List, Optional, Sequence, Tuple, Union
 from mahut_kol.commands.schema import Command, all_valid_commands
 from mahut_kol.envs.multi_shape_task import RELATIONS
 
-_REPO_ROOT = Path(__file__).resolve().parents[3]
-DEFAULT_HELDOUT_PATH = _REPO_ROOT / "configs" / "commands" / "heldout_commands.json"
+DEFAULT_HELDOUT_PATH = Path(__file__).resolve().parent / "heldout_commands.json"
 HELDOUT_PER_RELATION = 6
 HELDOUT_SEED = 20261107
 

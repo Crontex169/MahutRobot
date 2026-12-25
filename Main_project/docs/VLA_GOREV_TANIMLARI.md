@@ -17,7 +17,7 @@ Tüm sabitler bu dosyanın başındadır; burada yazan değerler onların açık
 | RIGHT | (x, y + Δ, z) | referansın sağı | `to the right of` |
 | TOP | (x, y, z + h) | referansın üstünde | `on top of` |
 
-Δ = 0.06 m, h = 0.035 m. FRONT "robota doğru" olarak tanımlıdır: operatör masaya robotun
+Δ = 0.06 m, h = 0.025 m (nesneler 25 mm, 2026-12). FRONT "robota doğru" olarak tanımlıdır: operatör masaya robotun
 karşısından bakar, referansın "önü" robotun tarafıdır.
 
 ![front ve wrist kameraları](yeni_kol/kameralar.png)
@@ -36,11 +36,10 @@ RIGHT'ın görüntüde LEFT'in sağında, FRONT'un BACK'in üstünde olduğunu d
 
 ## Sahne yerleşimi
 
-- Çalışma alanı (nesne merkezleri ve hedefler): x ∈ [0.10, 0.22], y ∈ [−0.16, 0.12] m.
+- Çalışma alanı (nesne merkezleri ve hedefler): x ∈ [0.10, 0.22], y ∈ [−0.14, 0.14] m.
   `scripts/compute_workspace.py` ile FK örnekleme + IK doğrulamasıyla hesaplandı
-  (çıktı: `docs/workspace_map.txt`). MahutKol tam aşağı bakarak yalnızca tabana çok yakın
-  erişebildiğinden kavrama düşeyden 45–55° eğik yapılır. Kol düzlemi tabandan yanal ≈ −4.4 cm
-  kaçık olduğu için alan y'de simetrik değildir.
+  (çıktı: `docs/workspace_map.txt`). Kavrama düşeyden 0–30° eğik yapılır
+  (`GRASP_TILTS_DEG`); kol düzlemi taban ekseninden geçtiği için alan y'de simetriktir.
 - Kayıtta 2 distractor (toplam 4 aktif nesne). Aktif olmayanlar z = −10'da park.
 - Nesne merkezleri arası ≥ 0.065 m (açık parmaklar nesne merkezinden ~0.058 m'ye uzanır).
 - **Hedef boş:** manipüle nesne ve distractor'lar hedef noktasından da ≥ 0.065 m uzakta;
@@ -53,19 +52,19 @@ RIGHT'ın görüntüde LEFT'in sağında, FRONT'un BACK'in üstünde olduğunu d
 `success = is_placed ∧ is_released ∧ is_static`
 
 - `is_placed`: hedefe yatay uzaklık < 0.025 m, |Δz| < 0.012 m, nesne dik (≤ 20° eğim).
-- `is_released`: parmak eklemleri < 0.022 (0 = açık, 0.042 = kapalı) ve temas kuvveti yok.
+- `is_released`: kıskaç servo açısı < 0.05 rad (0 = açık, 2.094 = kapalı) ve temas kuvveti yok.
 - `is_static`: nesne ardışık 3 kontrol adımı boyunca hız < 0.02 m/s ve < 0.5 rad/s.
 
 Tolerans gerekçesi: komşu iki yönün hedefleri arası Δ√2 = 0.085 m; başarı daireleri örtüşmesin
-diye yarıçap < 0.042 m. Ayrıca hedefe r uzaktaki nesne referansa en az Δ − r yakındır; iki 35 mm
-nesne iç içe geçmesin diye r ≤ 0.025 m. Bu durumda bir nesne yalnızca kendi yönünün ±25°
+diye yarıçap < 0.042 m. Ayrıca hedefe r uzaktaki nesne referansa en az Δ − r yakındır; iki 25 mm
+nesne iç içe geçmesin diye r ≤ 0.035 m; r = 0.025 m ile 1 cm pay kalır. Bu durumda bir nesne yalnızca kendi yönünün ±25°
 diliminde başarılı sayılır.
 
 ## Kameralar (geçici; donanım netleşince güncellenecek)
 
 | Ad | Konum | Çözünürlük | FOV |
 |---|---|---|---|
-| `front` | göz (0.46, −0.03, 0.36) → hedef (0.15, −0.03, 0.02) | 224 × 224 | 52° |
+| `front` | göz (0.62, 0, 0.56) → hedef (0.14, 0, 0.10) | 224 × 224 | 55° |
 | `wrist` | `link_gripper_center`'a monte, TCP çerçevesinde (−0.02, 0, 0.045), 35° aşağı eğik | 224 × 224 | 80° |
 
 Değerler `multi_shape_task.py` başındaki `CAMERA_*`, `FRONT_CAMERA_*`, `WRIST_CAMERA_*`

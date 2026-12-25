@@ -10,7 +10,7 @@ Kurallar:
 - `close()` (ya da `with`) LeRobot `finalize()` çağırır; parquet yazıcıları kapanmadan
   çıkılırsa son dosyanın meta verisi eksik kalabilir.
 
-Teleop (`scripts/record_vla_demos.py`) ve scripted (`scripts/generate_scripted_demos.py`)
+Teleop (`mahut-record`) ve scripted (`mahut-generate`)
 kayıtları aynı şemayı ve aynı yazıcıyı kullanır; ayrım sidecar'daki `source` alanıdır.
 """
 
@@ -194,7 +194,7 @@ class VLADatasetWriter:
             print(
                 f"⚠️  Sidecar satır sayısı ({len(rows)}) LeRobot bölüm sayısıyla ({self.num_episodes}) "
                 f"uyuşmuyor: {self.sidecar_path}. Yeni bölümler yine de doğru indeksle eklenecek; "
-                "scripts/validate_dataset.py ile kontrol edin."
+                "mahut-validate ile kontrol edin."
             )
 
     def add_episode(self, frames: Iterable[Dict[str, Any]], meta: Dict[str, Any]) -> int:

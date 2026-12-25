@@ -7,7 +7,7 @@ eklem uzayı artımsal (delta pos) eylemlerine dönüştürür.
 """
 
 import os
-from typing import List, Optional
+from typing import List
 import numpy as np
 
 # Arka plan joystick olaylarını destekle
@@ -71,7 +71,7 @@ class MahutPS4Controller:
         j4 = float(droll_filt * self.arm_scale)
 
         # Tutucu (Prismatic):
-        # URDF sınırları: lower=0.0 (açık), upper=0.042 (kapalı).
+        # 0 = açık; sınırlama clip_action'da (action_source.py).
         # R2 tetiği basıldıkça kapatır (+delta).
         # L2 tetiği basıldıkça açar (-delta).
         val_r2 = float(r2) if float(r2) > 0.05 else 0.0

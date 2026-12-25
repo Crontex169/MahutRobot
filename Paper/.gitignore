@@ -1,0 +1,5 @@
+.venv_libero/
+.libero/
+results/real/libero/*/videos/
+*.log
+docs/other/kaynaklar/

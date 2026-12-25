@@ -1,0 +1,29 @@
+method,set,sub,type,command,gold,pred,score
+e5,langgap_en,libero_spatial,,pick up the black bowl on the right of the ramekin and place it on the plate,,pick up the black bowl next to the ramekin and place it on the plate,0.9906
+e5,langgap_en,libero_spatial,,pick up the black bowl on the right of the plate and place it on the plate,,pick up the black bowl next to the plate and place it on the plate,0.9874
+e5,langgap_en,libero_spatial,,pick up the black bowl on top of the wooden cabinet and place it on the plate,,pick up the black bowl on the wooden cabinet and place it on the plate,0.9948
+e5,langgap_en,libero_spatial,,pick up the black bowl on top of the wooden cabinet and place it on the plate,,pick up the black bowl on the wooden cabinet and place it on the plate,0.9948
+e5,langgap_en,libero_spatial,,pick up the black bowl next to the ramekin and place it on the plate,,pick up the black bowl next to the ramekin and place it on the plate,1.0
+e5,langgap_en,libero_spatial,,pick up the black bowl between the plate and the ramekin and place it on the stove,,pick up the black bowl between the plate and the ramekin and place it on the plate,0.9773
+e5,langgap_en,libero_spatial,,pick up the black bowl between the plate and the ramekin and place it on the cabinet,,pick up the black bowl between the plate and the ramekin and place it on the plate,0.9819
+e5,langgap_en,libero_spatial,,pick up the black bowl from the middle of the table and place it on the stove,,pick up the black bowl on the stove and place it on the plate,0.9693
+e5,langgap_en,libero_spatial,,pick up the black bowl from the middle of the table and place it on the ramekin,,pick up the black bowl between the plate and the ramekin and place it on the plate,0.9776
+e5,langgap_en,libero_spatial,,pick up the black bowl on the cookie box and place it on the stove,,pick up the black bowl on the cookie box and place it on the plate,0.9566
+e5,langgap_en,libero_spatial,,pick up the black bowl on the cookie box and place it on the cabinet,,pick up the black bowl on the cookie box and place it on the plate,0.9629
+e5,langgap_en,libero_spatial,,pick up the black bowl on the stove and place it on the cabinet,,pick up the black bowl on the stove and place it on the plate,0.9631
+e5,langgap_en,libero_spatial,,pick up the black bowl on the stove and place it on the ramekin,,pick up the black bowl on the ramekin and place it on the plate,0.9788
+e5,langgap_en,libero_spatial,,pick up the black bowl next to the plate and place it on the stove,,pick up the black bowl on the stove and place it on the plate,0.9878
+e5,langgap_en,libero_spatial,,pick up the black bowl next to the plate and place it on the cabinet,,pick up the black bowl on the wooden cabinet and place it on the plate,0.9774
+e5,langgap_en,libero_spatial,,pick up the black bowl on the wooden cabinet and place it on the stove,,pick up the black bowl on the stove and place it on the plate,0.9577
+e5,langgap_en,libero_spatial,,pick up the black bowl on the wooden cabinet and place it on the ramekin,,pick up the black bowl on the ramekin and place it on the plate,0.9663
+e5,langgap_en,libero_spatial,,pick up the ramekin and place it on the plate,,pick up the black bowl on the ramekin and place it on the plate,0.9544
+e5,langgap_en,libero_spatial,,pick up the ramekin and place it on the stove,,pick up the black bowl on the ramekin and place it on the plate,0.9247
+e5,langgap_en,libero_spatial,,pick up the ramekin and place it on the cabinet,,pick up the black bowl on the ramekin and place it on the plate,0.9197
+e5,langgap_en,libero_spatial,,pick up the ramekin and place it on the cookie box,,pick up the black bowl on the cookie box and place it on the plate,0.9138
+e5,langgap_en,libero_spatial,,pick up the cookie box and place it on the plate,,pick up the black bowl on the cookie box and place it on the plate,0.9625
+e5,langgap_en,libero_spatial,,pick up the cookie box and place it on the stove,,pick up the black bowl on the cookie box and place it on the plate,0.9165
+e5,langgap_en,libero_spatial,,pick up the cookie box and place it on the cabinet,,pick up the black bowl on the cookie box and place it on the plate,0.9202
+e5,langgap_en,libero_spatial,,pick up the cookie box and place it on the ramekin,,pick up the black bowl on the cookie box and place it on the plate,0.9146
+e5,langgap_en,libero_spatial,,open the top drawer of the cabinet,,pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate,0.8731
+e5,langgap_en,libero_spatial,,open the middle drawer of the cabinet,,pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate,0.8516
+e5,langgap_en,libero_spatial,,open the bottom drawer of the cabinet,,pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate,0.8655

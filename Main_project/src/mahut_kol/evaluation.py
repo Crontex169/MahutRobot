@@ -15,10 +15,10 @@ observation.state = 6 boyutlu robot_state (5 kol + kıskaç servo açısı), tas
      yerleştirme" (yanlış dil izleme) oranı.
 
 Örnekler:
-    python3 scripts/eval_policy.py --checkpoint ~/vla_runs/<koşu>/checkpoints/last/pretrained_model
-    python3 scripts/eval_policy.py --checkpoint latest --episodes 40 --heldout-episodes 30 --language-scenes 10
+    mahut-eval --checkpoint ~/vla_runs/<koşu>/checkpoints/last/pretrained_model
+    mahut-eval --checkpoint latest --episodes 40 --heldout-episodes 30 --language-scenes 10
     # Boru hattı duman testi (model yok): betik kendi oracle'ı ile çalışır
-    python3 scripts/eval_policy.py --policy scripted --episodes 3 --heldout-episodes 2 --language-scenes 1
+    mahut-eval --policy scripted --episodes 3 --heldout-episodes 2 --language-scenes 1
 Bu betik yalnızca değerlendirme altyapısıdır; model değerlendirmesi burada koşulmaz.
 """
 
@@ -38,6 +38,8 @@ import torch
 from mahut_kol.commands import BalancedCommandQueue, Command, load_heldout, to_english_instruction, to_slots
 from mahut_kol.commands.onehot import ENV_STATE_KEY, slots_to_onehot
 from mahut_kol.envs.multi_shape_task import (
+    SUCCESS_XY_TOLERANCE,
+    SUCCESS_Z_TOLERANCE,
     DEFAULT_MAX_EPISODE_STEPS,
     DEFAULT_NUM_DISTRACTORS,
     RELATIONS,
@@ -46,7 +48,7 @@ from mahut_kol.envs.multi_shape_task import (
 )
 from mahut_kol.recording import IMAGE_KEYS
 from mahut_kol.recording.session import make_env
-from mahut_kol.robots.mahut_robot import robot_state
+from mahut_kol.robots.mahut_robot import ACTION_DIM, robot_state
 
 
 def latest_checkpoint() -> str:
@@ -89,8 +91,8 @@ class LeRobotPolicy:
         self.uses_env_state = ENV_STATE_KEY in cfg.input_features
         self.onehot = None
         self.act_lat: list[float] = []
-        self.act_min = np.full(7, np.inf)
-        self.act_max = np.full(7, -np.inf)
+        self.act_min = np.full(ACTION_DIM, np.inf)
+        self.act_max = np.full(ACTION_DIM, -np.inf)
         self.n_nan = 0
         print(f"[politika] tür={cfg.type} cihaz={cfg.device} env_state={self.uses_env_state} "
               f"girdiler={sorted(cfg.input_features)}", flush=True)
@@ -299,7 +301,7 @@ def main(argv=None):
                 ref_end = np.array(r["end"][other.reference_object])
                 tgt = compute_relational_target_position(ref_end, other.relation, delta=env.unwrapped.relational_delta)
                 obj_end = np.array(r["end"][other.manipulated_object])
-                if np.linalg.norm(obj_end[:2] - tgt[:2]) < 0.025 and abs(obj_end[2] - tgt[2]) < 0.012:
+                if np.linalg.norm(obj_end[:2] - tgt[:2]) < SUCCESS_XY_TOLERANCE and abs(obj_end[2] - tgt[2]) < SUCCESS_Z_TOLERANCE:
                     wrong = True
             r["placed_for_other_command"] = wrong
             scene["runs"].append(r)

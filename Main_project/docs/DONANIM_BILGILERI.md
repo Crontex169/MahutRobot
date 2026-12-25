@@ -20,7 +20,7 @@ Robotun 5 kol eklemi ve paralel kıskaç mekanizmasında yüksek torklu **Feetec
 * **Geri Bildirim / Kontrol:** Standart 50Hz PWM veya Seri Bus (model varyantına göre)
 
 ### Simülasyondaki Karşılığı:
-Kol eklemleri (`joint0` – `joint4`) için `configs/robot/mahut_kol.yaml` ve `src/mahut_kol/robots/mahut_robot.py` dosyalarında `force_limit` değeri doğrudan motorun stall torku olan **`3.432 Nm`** olarak yapılandırılmıştır.
+Kol eklemleri (`joint0` – `joint4`) için `src/mahut_kol/robots/mahut_robot.py` dosyasında `force_limit` değeri doğrudan motorun stall torku olan **`3.432 Nm`** olarak yapılandırılmıştır.
 
 ---
 

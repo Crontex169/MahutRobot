@@ -1,0 +1,29 @@
+Kol	Eğitim	Test
+K0	Yalnızca İngilizce (taban)	EN
+K1	Eğitim yok, Türkçe sıfır atış	TR
+K2	Eğitim yok, TR → EN çeviri	TR → EN
+K3	Yalnızca Türkçe ince ayar	TR
+K4	Karışık TR+EN (50/50)	TR ve EN
+K5	K4 + her görev için 5–7 farklı Türkçe ifade	TR
+K8	Yalnızca kritik adımlarda TR ince ayar (az veriyle)	TR
+K9	Yanlış görevin talimatı (kontrol kolu, "model dili gerçekten kullanıyor mu?")	
+
+
+1. Görme kodlayıcı (SigLIP)
+kamera başına yalnızca 64 "görsel token" kalıyo
+2. Dil modeli (SmolVLM2 omurgası)
+Burada "talimattaki kırmızı küp, görüntünün şu bölgesi" türünden eşleştirme yapılıyor. Asıl anlama işi bu katmanda gerçekleşiyor.Türkçe meselesi tam bu katmanda.
+3. Eylem uzmanı (action expert, yaklaşık 100M)
+Robota özgü bilgi burada öğreniliyor: hangi eklem ne kadar dönecek, kıskaç ne zaman kapanacak. Panda modelinin bizim kolda çalışmamasının asıl nedeni bu katman.
+4. Projeksiyon katmanları (küçük çeviriciler)
+: SmolVLA state ve eylemi içeride 32 boyuta tamamlıyor (padding). Panda'nın 7–8 boyutu da bizim 6 boyutumuz da 32'ye doldurulup aynı kutuya giriyor. Yani mimari bizim kolu teknik olarak kabul ediyor
+
+
+Bwyond ENglish
+We observe that the multilingual gap is more
+pronounced in the LIBERO-Goal environment
+keywords
+The first
+failure mode is that the model fails to understand the instruction
+The second failure
+mode is that the model recognizes the instruction but fails to execute the correct action

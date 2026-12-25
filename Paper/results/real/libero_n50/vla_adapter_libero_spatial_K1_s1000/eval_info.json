@@ -1,0 +1,174 @@
+{
+ "per_task": [
+  {
+   "task_group": "libero_spatial",
+   "task_id": 1,
+   "instruction": "sufle kab\u0131n\u0131n yan\u0131ndaki siyah kaseyi al ve taba\u011f\u0131n \u00fcst\u00fcne koy",
+   "metrics": {
+    "successes": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "seeds": [
+     1000,
+     1001,
+     1002,
+     1003,
+     1004,
+     1005,
+     1006,
+     1007,
+     1008,
+     1009
+    ]
+   }
+  },
+  {
+   "task_group": "libero_spatial",
+   "task_id": 4,
+   "instruction": "ah\u015fap dolab\u0131n \u00fcst \u00e7ekmecesindeki siyah kaseyi al ve taba\u011f\u0131n \u00fcst\u00fcne koy",
+   "metrics": {
+    "successes": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "seeds": [
+     1000,
+     1001,
+     1002,
+     1003,
+     1004,
+     1005,
+     1006,
+     1007,
+     1008,
+     1009
+    ]
+   }
+  },
+  {
+   "task_group": "libero_spatial",
+   "task_id": 6,
+   "instruction": "kurabiye kutusunun yan\u0131ndaki siyah kaseyi al ve taba\u011f\u0131n \u00fcst\u00fcne koy",
+   "metrics": {
+    "successes": [
+     false,
+     false,
+     false,
+     false,
+     true,
+     true,
+     true,
+     false,
+     false,
+     true
+    ],
+    "seeds": [
+     1000,
+     1001,
+     1002,
+     1003,
+     1004,
+     1005,
+     1006,
+     1007,
+     1008,
+     1009
+    ]
+   }
+  },
+  {
+   "task_group": "libero_spatial",
+   "task_id": 8,
+   "instruction": "taba\u011f\u0131n yan\u0131ndaki siyah kaseyi al ve taba\u011f\u0131n \u00fcst\u00fcne koy",
+   "metrics": {
+    "successes": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     true,
+     false,
+     false,
+     false
+    ],
+    "seeds": [
+     1000,
+     1001,
+     1002,
+     1003,
+     1004,
+     1005,
+     1006,
+     1007,
+     1008,
+     1009
+    ]
+   }
+  },
+  {
+   "task_group": "libero_spatial",
+   "task_id": 9,
+   "instruction": "ah\u015fap dolab\u0131n \u00fcst\u00fcndeki siyah kaseyi al ve taba\u011f\u0131n \u00fcst\u00fcne koy",
+   "metrics": {
+    "successes": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "seeds": [
+     1000,
+     1001,
+     1002,
+     1003,
+     1004,
+     1005,
+     1006,
+     1007,
+     1008,
+     1009
+    ]
+   }
+  }
+ ],
+ "overall": {
+  "pc_success": 10.0,
+  "n_episodes": 50,
+  "eval_s": 374.7
+ },
+ "config": {
+  "checkpoint": "VLA-Adapter/LIBERO-Spatial",
+  "arm": "K1",
+  "suite": "libero_spatial",
+  "num_open_loop_steps": 8,
+  "max_steps": 220,
+  "center_crop": true,
+  "use_pro_version": false,
+  "max_memory_allocated_gib": 3.34
+ }
+}

@@ -6,7 +6,7 @@ Verifies:
 2. Relational target pose math for all 5 relations (numpy and torch)
 3. Object pool integrity: exactly 9 manipulation objects loaded
 4. Underground inactive object parking (z = -10.0 m)
-5. Tabletop active object placement (z = 0.0175 m)
+5. Tabletop active object placement (z = TABLETOP_HALF_HEIGHT)
 6. Pairwise non-overlapping distance between active objects (> 0.045 m)
 7. Option overrides for manipulated, reference, and distractor selection
 8. Observation extraction and evaluation metrics
@@ -14,7 +14,6 @@ Verifies:
 
 import math
 import unittest
-from typing import Dict, List
 
 import gymnasium as gym
 import numpy as np
@@ -23,9 +22,6 @@ import torch
 
 import mahut_kol.envs
 from mahut_kol.envs.multi_shape_task import (
-    DEFAULT_OBJECT_HEIGHT,
-    DEFAULT_RELATIONAL_DELTA,
-    RELATIONS,
     TABLETOP_HALF_HEIGHT,
     MultiShapeRelationalTask,
     compute_all_relational_target_positions,
@@ -117,7 +113,7 @@ class TestMultiShapeRelationalTaskEnv(unittest.TestCase):
             pose = unwrapped.manipulation_objects[inact].pose.p.squeeze().tolist()
             self.assertLessEqual(pose[2], -5.0, f"Inactive object {inact} at z={pose[2]}")
 
-        # Check active objects are on table (z close to 0.0175) and within workspace
+        # Check active objects are on table (z close to TABLETOP_HALF_HEIGHT) and within workspace
         active_positions = []
         for act in active_keys:
             pose = unwrapped.manipulation_objects[act].pose.p.squeeze().tolist()

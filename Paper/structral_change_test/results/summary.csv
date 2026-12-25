@@ -1,0 +1,13 @@
+suite,category,n,action_shift,above_noise_pct,img_shift,lang_shift
+libero_goal,adjective,11,0.221,0.0,0.329,0.161
+libero_goal,function,100,0.16,0.0,0.562,0.196
+libero_goal,insertion,49,0.268,2.0,0.566,0.246
+libero_goal,noun,89,0.335,14.6,0.502,0.273
+libero_goal,preposition,25,0.23,8.0,0.439,0.311
+libero_goal,verb,44,0.227,2.3,0.525,0.295
+libero_spatial,adjective,65,0.145,0.0,0.302,0.144
+libero_spatial,function,198,0.153,0.0,0.469,0.237
+libero_spatial,insertion,48,0.401,10.4,0.717,0.242
+libero_spatial,noun,168,0.311,5.4,0.589,0.328
+libero_spatial,preposition,91,0.159,0.0,0.423,0.25
+libero_spatial,verb,96,0.237,2.1,0.488,0.24

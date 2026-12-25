@@ -10,6 +10,16 @@ pip install -r requirements.txt && pip install -e .   # Python >=3.10, numpy<2
 pytest tests/
 ```
 
+Kurulum şu komutları ekler (hepsi `--help` alır):
+
+| Komut | İş |
+|---|---|
+| `mahut-record` | Teleop ile demo kaydı (`--device phone\|gamepad`, `--command-source queue\|text\|voice`) |
+| `mahut-generate` | Otomatik (scripted) demo üretimi, aynı veri kümesine ekler |
+| `mahut-validate` | Veri kümesi şema/kapsama/held-out sızıntı raporu |
+| `mahut-act-dataset` | ACT için one-hot türev veri kümesi |
+| `mahut-eval` | Kapalı çevrim değerlendirme (`--checkpoint yol\|latest` ya da `--policy scripted`) |
+
 - Genel kılavuz, akış, klasör yapısı ve tüm komutlar: [PROJE_REHBERI.md](PROJE_REHBERI.md)
 - Görev tanımları (yönler, başarı, kameralar): [docs/VLA_GOREV_TANIMLARI.md](docs/VLA_GOREV_TANIMLARI.md)
 - Donanım: [docs/DONANIM_BILGILERI.md](docs/DONANIM_BILGILERI.md)

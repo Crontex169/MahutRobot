@@ -14,14 +14,11 @@ safetensors
 # --- 3D / Kinematik / Mesh İşleme ---
 trimesh>=4.0.0
 # pinocchio>=2.6.0; sys_platform != 'win32'
-coacd  # Konveks mesh ayrıştırma
 scipy
 numpy<2
 
 # --- Konfigürasyon, Görselleştirme & Teleoperasyon ---
 pyyaml
-omegaconf
-hydra-core
 opencv-python
 pygame  # Gamepad ve klavye teleoperasyon arayüzü
 fastapi  # Telefon (WebXR) teleop WebSocket sunucusu

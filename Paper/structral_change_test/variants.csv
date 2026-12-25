@@ -1,0 +1,203 @@
+suite,task_id,category,position,old_word,new_word,original,variant
+libero_goal,0,function,1,the,a,open the middle drawer of the cabinet,open a middle drawer of the cabinet
+libero_goal,0,adjective,2,middle,central,open the middle drawer of the cabinet,open the central drawer of the cabinet
+libero_goal,0,noun,3,drawer,compartment,open the middle drawer of the cabinet,open the middle compartment of the cabinet
+libero_goal,0,function,5,the,a,open the middle drawer of the cabinet,open the middle drawer of a cabinet
+libero_goal,0,noun,6,cabinet,cupboard,open the middle drawer of the cabinet,open the middle drawer of the cupboard
+libero_goal,0,insertion,0,,please,open the middle drawer of the cabinet,please open the middle drawer of the cabinet
+libero_goal,1,verb,0,put,place,put the bowl on the stove,place the bowl on the stove
+libero_goal,1,function,1,the,a,put the bowl on the stove,put a bowl on the stove
+libero_goal,1,noun,2,bowl,dish,put the bowl on the stove,put the dish on the stove
+libero_goal,1,preposition,3,on,upon,put the bowl on the stove,put the bowl upon the stove
+libero_goal,1,function,4,the,a,put the bowl on the stove,put the bowl on a stove
+libero_goal,1,noun,5,stove,cooktop,put the bowl on the stove,put the bowl on the cooktop
+libero_goal,1,insertion,0,,please,put the bowl on the stove,please put the bowl on the stove
+libero_goal,2,verb,0,put,place,put the wine bottle on top of the cabinet,place the wine bottle on top of the cabinet
+libero_goal,2,function,1,the,a,put the wine bottle on top of the cabinet,put a wine bottle on top of the cabinet
+libero_goal,2,noun,3,bottle,flask,put the wine bottle on top of the cabinet,put the wine flask on top of the cabinet
+libero_goal,2,function,7,the,a,put the wine bottle on top of the cabinet,put the wine bottle on top of a cabinet
+libero_goal,2,noun,8,cabinet,cupboard,put the wine bottle on top of the cabinet,put the wine bottle on top of the cupboard
+libero_goal,2,insertion,0,,please,put the wine bottle on top of the cabinet,please put the wine bottle on top of the cabinet
+libero_goal,3,function,1,the,a,open the top drawer and put the bowl inside,open a top drawer and put the bowl inside
+libero_goal,3,adjective,2,top,upper,open the top drawer and put the bowl inside,open the upper drawer and put the bowl inside
+libero_goal,3,noun,3,drawer,compartment,open the top drawer and put the bowl inside,open the top compartment and put the bowl inside
+libero_goal,3,function,4,and,then,open the top drawer and put the bowl inside,open the top drawer then put the bowl inside
+libero_goal,3,verb,5,put,place,open the top drawer and put the bowl inside,open the top drawer and place the bowl inside
+libero_goal,3,function,6,the,a,open the top drawer and put the bowl inside,open the top drawer and put a bowl inside
+libero_goal,3,noun,7,bowl,dish,open the top drawer and put the bowl inside,open the top drawer and put the dish inside
+libero_goal,3,insertion,0,,please,open the top drawer and put the bowl inside,please open the top drawer and put the bowl inside
+libero_goal,4,verb,0,put,place,put the bowl on top of the cabinet,place the bowl on top of the cabinet
+libero_goal,4,function,1,the,a,put the bowl on top of the cabinet,put a bowl on top of the cabinet
+libero_goal,4,noun,2,bowl,dish,put the bowl on top of the cabinet,put the dish on top of the cabinet
+libero_goal,4,function,6,the,a,put the bowl on top of the cabinet,put the bowl on top of a cabinet
+libero_goal,4,noun,7,cabinet,cupboard,put the bowl on top of the cabinet,put the bowl on top of the cupboard
+libero_goal,4,insertion,0,,please,put the bowl on top of the cabinet,please put the bowl on top of the cabinet
+libero_goal,5,verb,0,push,slide,push the plate to the front of the stove,slide the plate to the front of the stove
+libero_goal,5,function,1,the,a,push the plate to the front of the stove,push a plate to the front of the stove
+libero_goal,5,noun,2,plate,platter,push the plate to the front of the stove,push the platter to the front of the stove
+libero_goal,5,preposition,3,to,toward,push the plate to the front of the stove,push the plate toward the front of the stove
+libero_goal,5,function,7,the,a,push the plate to the front of the stove,push the plate to the front of a stove
+libero_goal,5,noun,8,stove,cooktop,push the plate to the front of the stove,push the plate to the front of the cooktop
+libero_goal,5,insertion,0,,please,push the plate to the front of the stove,please push the plate to the front of the stove
+libero_goal,6,verb,0,put,place,put the cream cheese in the bowl,place the cream cheese in the bowl
+libero_goal,6,function,1,the,a,put the cream cheese in the bowl,put a cream cheese in the bowl
+libero_goal,6,preposition,4,in,inside,put the cream cheese in the bowl,put the cream cheese inside the bowl
+libero_goal,6,function,5,the,a,put the cream cheese in the bowl,put the cream cheese in a bowl
+libero_goal,6,noun,6,bowl,dish,put the cream cheese in the bowl,put the cream cheese in the dish
+libero_goal,6,insertion,0,,please,put the cream cheese in the bowl,please put the cream cheese in the bowl
+libero_goal,7,verb,0,turn,switch,turn on the stove,switch on the stove
+libero_goal,7,function,2,the,a,turn on the stove,turn on a stove
+libero_goal,7,noun,3,stove,cooktop,turn on the stove,turn on the cooktop
+libero_goal,7,insertion,0,,please,turn on the stove,please turn on the stove
+libero_goal,8,verb,0,put,place,put the bowl on the plate,place the bowl on the plate
+libero_goal,8,function,1,the,a,put the bowl on the plate,put a bowl on the plate
+libero_goal,8,noun,2,bowl,dish,put the bowl on the plate,put the dish on the plate
+libero_goal,8,preposition,3,on,upon,put the bowl on the plate,put the bowl upon the plate
+libero_goal,8,function,4,the,a,put the bowl on the plate,put the bowl on a plate
+libero_goal,8,noun,5,plate,platter,put the bowl on the plate,put the bowl on the platter
+libero_goal,8,insertion,0,,please,put the bowl on the plate,please put the bowl on the plate
+libero_goal,9,verb,0,put,place,put the wine bottle on the rack,place the wine bottle on the rack
+libero_goal,9,function,1,the,a,put the wine bottle on the rack,put a wine bottle on the rack
+libero_goal,9,noun,3,bottle,flask,put the wine bottle on the rack,put the wine flask on the rack
+libero_goal,9,preposition,4,on,upon,put the wine bottle on the rack,put the wine bottle upon the rack
+libero_goal,9,function,5,the,a,put the wine bottle on the rack,put the wine bottle on a rack
+libero_goal,9,noun,6,rack,shelf,put the wine bottle on the rack,put the wine bottle on the shelf
+libero_goal,9,insertion,0,,please,put the wine bottle on the rack,please put the wine bottle on the rack
+libero_spatial,0,verb,0,pick,lift,pick up the black bowl between the plate and the ramekin and place it on the plate,lift up the black bowl between the plate and the ramekin and place it on the plate
+libero_spatial,0,function,2,the,a,pick up the black bowl between the plate and the ramekin and place it on the plate,pick up a black bowl between the plate and the ramekin and place it on the plate
+libero_spatial,0,adjective,3,black,dark,pick up the black bowl between the plate and the ramekin and place it on the plate,pick up the dark bowl between the plate and the ramekin and place it on the plate
+libero_spatial,0,noun,4,bowl,dish,pick up the black bowl between the plate and the ramekin and place it on the plate,pick up the black dish between the plate and the ramekin and place it on the plate
+libero_spatial,0,function,6,the,a,pick up the black bowl between the plate and the ramekin and place it on the plate,pick up the black bowl between a plate and the ramekin and place it on the plate
+libero_spatial,0,noun,7,plate,platter,pick up the black bowl between the plate and the ramekin and place it on the plate,pick up the black bowl between the platter and the ramekin and place it on the plate
+libero_spatial,0,function,9,the,a,pick up the black bowl between the plate and the ramekin and place it on the plate,pick up the black bowl between the plate and a ramekin and place it on the plate
+libero_spatial,0,noun,10,ramekin,cup,pick up the black bowl between the plate and the ramekin and place it on the plate,pick up the black bowl between the plate and the cup and place it on the plate
+libero_spatial,0,function,11,and,then,pick up the black bowl between the plate and the ramekin and place it on the plate,pick up the black bowl between the plate and the ramekin then place it on the plate
+libero_spatial,0,verb,12,place,put,pick up the black bowl between the plate and the ramekin and place it on the plate,pick up the black bowl between the plate and the ramekin and put it on the plate
+libero_spatial,0,preposition,14,on,upon,pick up the black bowl between the plate and the ramekin and place it on the plate,pick up the black bowl between the plate and the ramekin and place it upon the plate
+libero_spatial,0,function,15,the,a,pick up the black bowl between the plate and the ramekin and place it on the plate,pick up the black bowl between the plate and the ramekin and place it on a plate
+libero_spatial,0,noun,16,plate,platter,pick up the black bowl between the plate and the ramekin and place it on the plate,pick up the black bowl between the plate and the ramekin and place it on the platter
+libero_spatial,0,insertion,0,,please,pick up the black bowl between the plate and the ramekin and place it on the plate,please pick up the black bowl between the plate and the ramekin and place it on the plate
+libero_spatial,1,verb,0,pick,lift,pick up the black bowl next to the ramekin and place it on the plate,lift up the black bowl next to the ramekin and place it on the plate
+libero_spatial,1,function,2,the,a,pick up the black bowl next to the ramekin and place it on the plate,pick up a black bowl next to the ramekin and place it on the plate
+libero_spatial,1,adjective,3,black,dark,pick up the black bowl next to the ramekin and place it on the plate,pick up the dark bowl next to the ramekin and place it on the plate
+libero_spatial,1,noun,4,bowl,dish,pick up the black bowl next to the ramekin and place it on the plate,pick up the black dish next to the ramekin and place it on the plate
+libero_spatial,1,preposition,5,next,close,pick up the black bowl next to the ramekin and place it on the plate,pick up the black bowl close to the ramekin and place it on the plate
+libero_spatial,1,function,7,the,a,pick up the black bowl next to the ramekin and place it on the plate,pick up the black bowl next to a ramekin and place it on the plate
+libero_spatial,1,noun,8,ramekin,cup,pick up the black bowl next to the ramekin and place it on the plate,pick up the black bowl next to the cup and place it on the plate
+libero_spatial,1,function,9,and,then,pick up the black bowl next to the ramekin and place it on the plate,pick up the black bowl next to the ramekin then place it on the plate
+libero_spatial,1,verb,10,place,put,pick up the black bowl next to the ramekin and place it on the plate,pick up the black bowl next to the ramekin and put it on the plate
+libero_spatial,1,preposition,12,on,upon,pick up the black bowl next to the ramekin and place it on the plate,pick up the black bowl next to the ramekin and place it upon the plate
+libero_spatial,1,function,13,the,a,pick up the black bowl next to the ramekin and place it on the plate,pick up the black bowl next to the ramekin and place it on a plate
+libero_spatial,1,noun,14,plate,platter,pick up the black bowl next to the ramekin and place it on the plate,pick up the black bowl next to the ramekin and place it on the platter
+libero_spatial,1,insertion,0,,please,pick up the black bowl next to the ramekin and place it on the plate,please pick up the black bowl next to the ramekin and place it on the plate
+libero_spatial,2,verb,0,pick,lift,pick up the black bowl from table center and place it on the plate,lift up the black bowl from table center and place it on the plate
+libero_spatial,2,function,2,the,a,pick up the black bowl from table center and place it on the plate,pick up a black bowl from table center and place it on the plate
+libero_spatial,2,adjective,3,black,dark,pick up the black bowl from table center and place it on the plate,pick up the dark bowl from table center and place it on the plate
+libero_spatial,2,noun,4,bowl,dish,pick up the black bowl from table center and place it on the plate,pick up the black dish from table center and place it on the plate
+libero_spatial,2,preposition,5,from,off,pick up the black bowl from table center and place it on the plate,pick up the black bowl off table center and place it on the plate
+libero_spatial,2,noun,6,table,desk,pick up the black bowl from table center and place it on the plate,pick up the black bowl from desk center and place it on the plate
+libero_spatial,2,noun,7,center,middle,pick up the black bowl from table center and place it on the plate,pick up the black bowl from table middle and place it on the plate
+libero_spatial,2,function,8,and,then,pick up the black bowl from table center and place it on the plate,pick up the black bowl from table center then place it on the plate
+libero_spatial,2,verb,9,place,put,pick up the black bowl from table center and place it on the plate,pick up the black bowl from table center and put it on the plate
+libero_spatial,2,preposition,11,on,upon,pick up the black bowl from table center and place it on the plate,pick up the black bowl from table center and place it upon the plate
+libero_spatial,2,function,12,the,a,pick up the black bowl from table center and place it on the plate,pick up the black bowl from table center and place it on a plate
+libero_spatial,2,noun,13,plate,platter,pick up the black bowl from table center and place it on the plate,pick up the black bowl from table center and place it on the platter
+libero_spatial,2,insertion,0,,please,pick up the black bowl from table center and place it on the plate,please pick up the black bowl from table center and place it on the plate
+libero_spatial,3,verb,0,pick,lift,pick up the black bowl on the cookie box and place it on the plate,lift up the black bowl on the cookie box and place it on the plate
+libero_spatial,3,function,2,the,a,pick up the black bowl on the cookie box and place it on the plate,pick up a black bowl on the cookie box and place it on the plate
+libero_spatial,3,adjective,3,black,dark,pick up the black bowl on the cookie box and place it on the plate,pick up the dark bowl on the cookie box and place it on the plate
+libero_spatial,3,noun,4,bowl,dish,pick up the black bowl on the cookie box and place it on the plate,pick up the black dish on the cookie box and place it on the plate
+libero_spatial,3,preposition,5,on,upon,pick up the black bowl on the cookie box and place it on the plate,pick up the black bowl upon the cookie box and place it on the plate
+libero_spatial,3,function,6,the,a,pick up the black bowl on the cookie box and place it on the plate,pick up the black bowl on a cookie box and place it on the plate
+libero_spatial,3,noun,7,cookie,biscuit,pick up the black bowl on the cookie box and place it on the plate,pick up the black bowl on the biscuit box and place it on the plate
+libero_spatial,3,noun,8,box,tin,pick up the black bowl on the cookie box and place it on the plate,pick up the black bowl on the cookie tin and place it on the plate
+libero_spatial,3,function,9,and,then,pick up the black bowl on the cookie box and place it on the plate,pick up the black bowl on the cookie box then place it on the plate
+libero_spatial,3,verb,10,place,put,pick up the black bowl on the cookie box and place it on the plate,pick up the black bowl on the cookie box and put it on the plate
+libero_spatial,3,preposition,12,on,upon,pick up the black bowl on the cookie box and place it on the plate,pick up the black bowl on the cookie box and place it upon the plate
+libero_spatial,3,function,13,the,a,pick up the black bowl on the cookie box and place it on the plate,pick up the black bowl on the cookie box and place it on a plate
+libero_spatial,3,noun,14,plate,platter,pick up the black bowl on the cookie box and place it on the plate,pick up the black bowl on the cookie box and place it on the platter
+libero_spatial,3,insertion,0,,please,pick up the black bowl on the cookie box and place it on the plate,please pick up the black bowl on the cookie box and place it on the plate
+libero_spatial,4,verb,0,pick,lift,pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate,lift up the black bowl in the top drawer of the wooden cabinet and place it on the plate
+libero_spatial,4,function,2,the,a,pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate,pick up a black bowl in the top drawer of the wooden cabinet and place it on the plate
+libero_spatial,4,adjective,3,black,dark,pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate,pick up the dark bowl in the top drawer of the wooden cabinet and place it on the plate
+libero_spatial,4,noun,4,bowl,dish,pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate,pick up the black dish in the top drawer of the wooden cabinet and place it on the plate
+libero_spatial,4,preposition,5,in,inside,pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate,pick up the black bowl inside the top drawer of the wooden cabinet and place it on the plate
+libero_spatial,4,function,6,the,a,pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate,pick up the black bowl in a top drawer of the wooden cabinet and place it on the plate
+libero_spatial,4,adjective,7,top,upper,pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate,pick up the black bowl in the upper drawer of the wooden cabinet and place it on the plate
+libero_spatial,4,noun,8,drawer,compartment,pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate,pick up the black bowl in the top compartment of the wooden cabinet and place it on the plate
+libero_spatial,4,function,10,the,a,pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate,pick up the black bowl in the top drawer of a wooden cabinet and place it on the plate
+libero_spatial,4,adjective,11,wooden,wood,pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate,pick up the black bowl in the top drawer of the wood cabinet and place it on the plate
+libero_spatial,4,noun,12,cabinet,cupboard,pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate,pick up the black bowl in the top drawer of the wooden cupboard and place it on the plate
+libero_spatial,4,function,13,and,then,pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate,pick up the black bowl in the top drawer of the wooden cabinet then place it on the plate
+libero_spatial,4,verb,14,place,put,pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate,pick up the black bowl in the top drawer of the wooden cabinet and put it on the plate
+libero_spatial,4,preposition,16,on,upon,pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate,pick up the black bowl in the top drawer of the wooden cabinet and place it upon the plate
+libero_spatial,4,function,17,the,a,pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate,pick up the black bowl in the top drawer of the wooden cabinet and place it on a plate
+libero_spatial,4,noun,18,plate,platter,pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate,pick up the black bowl in the top drawer of the wooden cabinet and place it on the platter
+libero_spatial,4,insertion,0,,please,pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate,please pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate
+libero_spatial,5,verb,0,pick,lift,pick up the black bowl on the ramekin and place it on the plate,lift up the black bowl on the ramekin and place it on the plate
+libero_spatial,5,function,2,the,a,pick up the black bowl on the ramekin and place it on the plate,pick up a black bowl on the ramekin and place it on the plate
+libero_spatial,5,adjective,3,black,dark,pick up the black bowl on the ramekin and place it on the plate,pick up the dark bowl on the ramekin and place it on the plate
+libero_spatial,5,noun,4,bowl,dish,pick up the black bowl on the ramekin and place it on the plate,pick up the black dish on the ramekin and place it on the plate
+libero_spatial,5,preposition,5,on,upon,pick up the black bowl on the ramekin and place it on the plate,pick up the black bowl upon the ramekin and place it on the plate
+libero_spatial,5,function,6,the,a,pick up the black bowl on the ramekin and place it on the plate,pick up the black bowl on a ramekin and place it on the plate
+libero_spatial,5,noun,7,ramekin,cup,pick up the black bowl on the ramekin and place it on the plate,pick up the black bowl on the cup and place it on the plate
+libero_spatial,5,function,8,and,then,pick up the black bowl on the ramekin and place it on the plate,pick up the black bowl on the ramekin then place it on the plate
+libero_spatial,5,verb,9,place,put,pick up the black bowl on the ramekin and place it on the plate,pick up the black bowl on the ramekin and put it on the plate
+libero_spatial,5,preposition,11,on,upon,pick up the black bowl on the ramekin and place it on the plate,pick up the black bowl on the ramekin and place it upon the plate
+libero_spatial,5,function,12,the,a,pick up the black bowl on the ramekin and place it on the plate,pick up the black bowl on the ramekin and place it on a plate
+libero_spatial,5,noun,13,plate,platter,pick up the black bowl on the ramekin and place it on the plate,pick up the black bowl on the ramekin and place it on the platter
+libero_spatial,5,insertion,0,,please,pick up the black bowl on the ramekin and place it on the plate,please pick up the black bowl on the ramekin and place it on the plate
+libero_spatial,6,verb,0,pick,lift,pick up the black bowl next to the cookie box and place it on the plate,lift up the black bowl next to the cookie box and place it on the plate
+libero_spatial,6,function,2,the,a,pick up the black bowl next to the cookie box and place it on the plate,pick up a black bowl next to the cookie box and place it on the plate
+libero_spatial,6,adjective,3,black,dark,pick up the black bowl next to the cookie box and place it on the plate,pick up the dark bowl next to the cookie box and place it on the plate
+libero_spatial,6,noun,4,bowl,dish,pick up the black bowl next to the cookie box and place it on the plate,pick up the black dish next to the cookie box and place it on the plate
+libero_spatial,6,preposition,5,next,close,pick up the black bowl next to the cookie box and place it on the plate,pick up the black bowl close to the cookie box and place it on the plate
+libero_spatial,6,function,7,the,a,pick up the black bowl next to the cookie box and place it on the plate,pick up the black bowl next to a cookie box and place it on the plate
+libero_spatial,6,noun,8,cookie,biscuit,pick up the black bowl next to the cookie box and place it on the plate,pick up the black bowl next to the biscuit box and place it on the plate
+libero_spatial,6,noun,9,box,tin,pick up the black bowl next to the cookie box and place it on the plate,pick up the black bowl next to the cookie tin and place it on the plate
+libero_spatial,6,function,10,and,then,pick up the black bowl next to the cookie box and place it on the plate,pick up the black bowl next to the cookie box then place it on the plate
+libero_spatial,6,verb,11,place,put,pick up the black bowl next to the cookie box and place it on the plate,pick up the black bowl next to the cookie box and put it on the plate
+libero_spatial,6,preposition,13,on,upon,pick up the black bowl next to the cookie box and place it on the plate,pick up the black bowl next to the cookie box and place it upon the plate
+libero_spatial,6,function,14,the,a,pick up the black bowl next to the cookie box and place it on the plate,pick up the black bowl next to the cookie box and place it on a plate
+libero_spatial,6,noun,15,plate,platter,pick up the black bowl next to the cookie box and place it on the plate,pick up the black bowl next to the cookie box and place it on the platter
+libero_spatial,6,insertion,0,,please,pick up the black bowl next to the cookie box and place it on the plate,please pick up the black bowl next to the cookie box and place it on the plate
+libero_spatial,7,verb,0,pick,lift,pick up the black bowl on the stove and place it on the plate,lift up the black bowl on the stove and place it on the plate
+libero_spatial,7,function,2,the,a,pick up the black bowl on the stove and place it on the plate,pick up a black bowl on the stove and place it on the plate
+libero_spatial,7,adjective,3,black,dark,pick up the black bowl on the stove and place it on the plate,pick up the dark bowl on the stove and place it on the plate
+libero_spatial,7,noun,4,bowl,dish,pick up the black bowl on the stove and place it on the plate,pick up the black dish on the stove and place it on the plate
+libero_spatial,7,preposition,5,on,upon,pick up the black bowl on the stove and place it on the plate,pick up the black bowl upon the stove and place it on the plate
+libero_spatial,7,function,6,the,a,pick up the black bowl on the stove and place it on the plate,pick up the black bowl on a stove and place it on the plate
+libero_spatial,7,noun,7,stove,cooktop,pick up the black bowl on the stove and place it on the plate,pick up the black bowl on the cooktop and place it on the plate
+libero_spatial,7,function,8,and,then,pick up the black bowl on the stove and place it on the plate,pick up the black bowl on the stove then place it on the plate
+libero_spatial,7,verb,9,place,put,pick up the black bowl on the stove and place it on the plate,pick up the black bowl on the stove and put it on the plate
+libero_spatial,7,preposition,11,on,upon,pick up the black bowl on the stove and place it on the plate,pick up the black bowl on the stove and place it upon the plate
+libero_spatial,7,function,12,the,a,pick up the black bowl on the stove and place it on the plate,pick up the black bowl on the stove and place it on a plate
+libero_spatial,7,noun,13,plate,platter,pick up the black bowl on the stove and place it on the plate,pick up the black bowl on the stove and place it on the platter
+libero_spatial,7,insertion,0,,please,pick up the black bowl on the stove and place it on the plate,please pick up the black bowl on the stove and place it on the plate
+libero_spatial,8,verb,0,pick,lift,pick up the black bowl next to the plate and place it on the plate,lift up the black bowl next to the plate and place it on the plate
+libero_spatial,8,function,2,the,a,pick up the black bowl next to the plate and place it on the plate,pick up a black bowl next to the plate and place it on the plate
+libero_spatial,8,adjective,3,black,dark,pick up the black bowl next to the plate and place it on the plate,pick up the dark bowl next to the plate and place it on the plate
+libero_spatial,8,noun,4,bowl,dish,pick up the black bowl next to the plate and place it on the plate,pick up the black dish next to the plate and place it on the plate
+libero_spatial,8,preposition,5,next,close,pick up the black bowl next to the plate and place it on the plate,pick up the black bowl close to the plate and place it on the plate
+libero_spatial,8,function,7,the,a,pick up the black bowl next to the plate and place it on the plate,pick up the black bowl next to a plate and place it on the plate
+libero_spatial,8,noun,8,plate,platter,pick up the black bowl next to the plate and place it on the plate,pick up the black bowl next to the platter and place it on the plate
+libero_spatial,8,function,9,and,then,pick up the black bowl next to the plate and place it on the plate,pick up the black bowl next to the plate then place it on the plate
+libero_spatial,8,verb,10,place,put,pick up the black bowl next to the plate and place it on the plate,pick up the black bowl next to the plate and put it on the plate
+libero_spatial,8,preposition,12,on,upon,pick up the black bowl next to the plate and place it on the plate,pick up the black bowl next to the plate and place it upon the plate
+libero_spatial,8,function,13,the,a,pick up the black bowl next to the plate and place it on the plate,pick up the black bowl next to the plate and place it on a plate
+libero_spatial,8,noun,14,plate,platter,pick up the black bowl next to the plate and place it on the plate,pick up the black bowl next to the plate and place it on the platter
+libero_spatial,8,insertion,0,,please,pick up the black bowl next to the plate and place it on the plate,please pick up the black bowl next to the plate and place it on the plate
+libero_spatial,9,verb,0,pick,lift,pick up the black bowl on the wooden cabinet and place it on the plate,lift up the black bowl on the wooden cabinet and place it on the plate
+libero_spatial,9,function,2,the,a,pick up the black bowl on the wooden cabinet and place it on the plate,pick up a black bowl on the wooden cabinet and place it on the plate
+libero_spatial,9,adjective,3,black,dark,pick up the black bowl on the wooden cabinet and place it on the plate,pick up the dark bowl on the wooden cabinet and place it on the plate
+libero_spatial,9,noun,4,bowl,dish,pick up the black bowl on the wooden cabinet and place it on the plate,pick up the black dish on the wooden cabinet and place it on the plate
+libero_spatial,9,preposition,5,on,upon,pick up the black bowl on the wooden cabinet and place it on the plate,pick up the black bowl upon the wooden cabinet and place it on the plate
+libero_spatial,9,function,6,the,a,pick up the black bowl on the wooden cabinet and place it on the plate,pick up the black bowl on a wooden cabinet and place it on the plate
+libero_spatial,9,adjective,7,wooden,wood,pick up the black bowl on the wooden cabinet and place it on the plate,pick up the black bowl on the wood cabinet and place it on the plate
+libero_spatial,9,noun,8,cabinet,cupboard,pick up the black bowl on the wooden cabinet and place it on the plate,pick up the black bowl on the wooden cupboard and place it on the plate
+libero_spatial,9,function,9,and,then,pick up the black bowl on the wooden cabinet and place it on the plate,pick up the black bowl on the wooden cabinet then place it on the plate
+libero_spatial,9,verb,10,place,put,pick up the black bowl on the wooden cabinet and place it on the plate,pick up the black bowl on the wooden cabinet and put it on the plate
+libero_spatial,9,preposition,12,on,upon,pick up the black bowl on the wooden cabinet and place it on the plate,pick up the black bowl on the wooden cabinet and place it upon the plate
+libero_spatial,9,function,13,the,a,pick up the black bowl on the wooden cabinet and place it on the plate,pick up the black bowl on the wooden cabinet and place it on a plate
+libero_spatial,9,noun,14,plate,platter,pick up the black bowl on the wooden cabinet and place it on the plate,pick up the black bowl on the wooden cabinet and place it on the platter
+libero_spatial,9,insertion,0,,please,pick up the black bowl on the wooden cabinet and place it on the plate,please pick up the black bowl on the wooden cabinet and place it on the plate
