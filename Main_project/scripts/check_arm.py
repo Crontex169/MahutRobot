@@ -41,7 +41,7 @@ def main():
         (
             "URDF, kütleler ve kendi kendine çarpışma",
             ["check_urdf.py"],
-            f"URDF; yalnız dinlenme duruşu çarpışıyorsa REST_TCP_POS ve REST_TILT_DEG ({TASK})",
+            "URDF; yalnız dinlenme duruşu çarpışıyorsa REST_TCP_POS ve REST_TILT_DEG (robots/kinematics.py)",
         ),
         (
             "Servo cevabı, kavrama ve bırakma eşiği",

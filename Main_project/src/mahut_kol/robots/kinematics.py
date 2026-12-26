@@ -453,3 +453,23 @@ def solve_grasp_ik(
         height = (K.grasp_depth - K.contact_depth) * up[0]  # kavrama noktasının temas yerinden yüksekliği
         q, ok, _ = K.ik(grasp_point, q, tilt, roll, tool=np.array([K.contact_depth, side, 0.0]) + height * up)
     return q, ok and abs(q[-1] - roll) < 1e-6 and finger_min_z(K, q) > TABLE_CLEARANCE
+
+
+# ---------------------------------------------------------------------------
+# Dinlenme duruşu: simülasyonda bölüm başı, gerçek kolda sürücünün start() hedefi
+# ---------------------------------------------------------------------------
+
+# TCP'nin yeri (m) ve kıskacın düşeyden eğimi; eklem değerleri kola göre IK ile bulunur.
+REST_TCP_POS = (0.17, 0.0, 0.12)
+REST_TILT_DEG = 25.0
+
+
+def rest_posture(K: Optional[MahutKinematics] = None) -> List[float]:
+    """Kol eklemlerinin dinlenme açıları (rad); bilek roll'u 0."""
+    q, ok, _ = (K or get_kinematics()).ik_multi_start(REST_TCP_POS, tilt=np.radians(REST_TILT_DEG))
+    if not ok:
+        raise RuntimeError(
+            f"Dinlenme duruşu bu kolla ulaşılamıyor: REST_TCP_POS {REST_TCP_POS}, REST_TILT_DEG {REST_TILT_DEG}. "
+            "robots/kinematics.py içinde kolun ulaşabileceği bir duruş seçin."
+        )
+    return (np.round(q, 2) + 0.0).tolist()  # + 0.0: yuvarlamadan kalan -0.0'ı siler

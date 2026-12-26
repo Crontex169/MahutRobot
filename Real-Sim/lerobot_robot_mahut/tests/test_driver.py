@@ -13,6 +13,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
+import numpy as np
 import pytest
 
 pytest.importorskip("lerobot")
@@ -20,6 +21,7 @@ pytest.importorskip("serial")
 
 from lerobot_robot_mahut import MahutKolConfig  # noqa: E402
 from lerobot_robot_mahut import mahut_kol as driver  # noqa: E402
+from mahut_kol.robots.kinematics import finger_min_z  # noqa: E402
 
 FIRMWARE = Path(__file__).parents[2] / "firmware" / "main.py"
 JOINTS = driver.JOINTS
@@ -95,6 +97,7 @@ def board(monkeypatch):
 
     monkeypatch.setattr(driver.serial, "Serial", open_port)
     monkeypatch.setattr(driver.time, "sleep", lambda s: None)
+    monkeypatch.setattr("builtins.input", lambda *a: "")  # onay istenince ENTER
     return fake
 
 
@@ -135,7 +138,7 @@ def test_commands_stop_at_joint_limits(robot, board, joint, target):
 
 def test_step_is_limited_and_written_value_is_returned(robot, board):
     robot.connect()
-    robot.send_action(ZERO)
+    drive(robot, ZERO, 10)
     written = robot.send_action({**ZERO, "joint1": 1.0})
     assert written["joint1"] == pytest.approx(0.2, abs=2e-3)
     assert robot.get_observation()["joint1"] == pytest.approx(written["joint1"], abs=2e-3)
@@ -153,18 +156,68 @@ def test_non_finite_action_writes_nothing(board, tmp_path, value, max_step):
     assert board.pulses == before
 
 
-def test_pot_is_ignored_until_the_first_command(robot, board, caplog):
+def test_connect_goes_to_the_start_pose_and_first_observation_is_usable(robot, caplog):
     robot.connect()
-    assert "sıfır duruşu" in caplog.text
+    obs = robot.get_observation()
+    assert obs == pytest.approx(driver.START_POSE, abs=2e-3)
+    assert robot.send_action(obs) == pytest.approx(driver.START_POSE, abs=2e-3)
+    assert not caplog.records
+
+
+def test_nothing_moves_before_the_operator_approves(robot, board, monkeypatch, capsys):
+    def refuse(*_):
+        assert "TAM HIZLA" in capsys.readouterr().out
+        assert not board.pulses
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr("builtins.input", refuse)
+    with pytest.raises(KeyboardInterrupt):
+        robot.connect()
+    assert not board.pulses and not board.is_open
+
+
+def test_start_goes_to_zero_then_slowly_to_the_start_pose(robot, monkeypatch):
+    poses = []
+    write = robot._write_us
+
+    def record(us):
+        poses.append(list(robot._us_to_rad(us).values()))
+        write(us)
+
+    monkeypatch.setattr(robot, "_write_us", record)
+    robot.connect()
+    assert poses[0] == pytest.approx([0.0] * len(JOINTS), abs=1e-3)
+    assert poses[-1] == pytest.approx(list(driver.START_POSE.values()), abs=1e-3)
+    fastest = np.abs(np.diff(poses, axis=0)).max() / driver.START_DT
+    assert fastest <= driver.START_SPEED * 1.1  # pay: darbe tam mikrosaniyeye yuvarlanır
+    assert all(finger_min_z(driver.ARM, pose[:-1]) > 0 for pose in poses)  # parmaklar masaya girmiyor
+
+    robot.send_action(driver.START_POSE)
+    poses.clear()
+    robot.start()  # konum biliniyor: sıfır duruşuna uğramadan
+    assert np.abs(np.subtract(poses, list(driver.START_POSE.values()))).max(initial=0) < 2e-3
+
+
+def test_without_start_the_arm_can_only_be_read(board, tmp_path):
+    robot = make_robot(tmp_path, start_on_connect=False)
+    robot.connect()
     assert all(math.isnan(v) for v in robot.get_observation().values())
-    assert robot.send_action(ZERO) == pytest.approx(ZERO, abs=1e-3)
-    assert board.us("joint0") == 1500
-    assert robot.get_observation() == pytest.approx(ZERO, abs=2e-3)
+    with pytest.raises(RuntimeError, match="start()"):
+        robot.send_action(ZERO)
+    assert not board.pulses
+    robot.start()
+    assert robot.get_observation() == pytest.approx(driver.START_POSE, abs=2e-3)
+
+
+def test_start_reports_joints_without_a_measurement(robot, board, caplog):
+    board.pots.remove("joint2")
+    robot.connect()
+    assert "(joint2)" in caplog.text
 
 
 def test_pot_reading_outside_joint_limits_is_not_a_measurement(robot, board):
     robot.connect()
-    robot.send_action(ZERO)
+    drive(robot, ZERO, 10)
     board.firmware["read_pot"] = lambda joint: UNPOWERED_MV  # besleme koptu
     assert math.isnan(robot.get_observation()["joint0"])
     assert robot.send_action(ZERO)["joint0"] == pytest.approx(0.0, abs=1e-3)
@@ -173,6 +226,7 @@ def test_pot_reading_outside_joint_limits_is_not_a_measurement(robot, board):
 def test_joint_without_pot_follows_the_last_command(robot, board):
     board.pots.remove("joint2")
     robot.connect()
+    drive(robot, ZERO, 10)
     assert drive(robot, {**ZERO, "joint2": 0.5}, 2)["joint2"] == pytest.approx(0.4, abs=2e-3)
     assert math.isnan(robot.get_observation()["joint2"])
 
@@ -216,12 +270,12 @@ def test_firmware_rejects_wrong_number_of_pulses(board):
     assert board.firmware["handle"]("W" + " 1500" * n) == "OK"
 
 
-def test_calibration_recovers_the_pot_line(board, tmp_path, monkeypatch):
-    monkeypatch.setattr("builtins.input", lambda *a: "")
+def test_calibration_recovers_the_pot_line(board, tmp_path):
     robot = make_robot(tmp_path, calibrated=False)
     robot.connect()
     for joint in JOINTS:
         assert robot.calibration[joint]["mv_per_rad"] == pytest.approx(MV_PER_RAD, rel=0.01)
+    drive(robot, ZERO, 10)
     assert drive(robot, {**ZERO, "joint3": 0.3}, 3)["joint3"] == pytest.approx(0.3, abs=2e-3)
     assert robot.get_observation()["joint3"] == pytest.approx(0.3, abs=5e-3)
 

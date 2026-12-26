@@ -18,7 +18,7 @@ from lerobot.robots import Robot
 from .config_mahut_kol import MahutKolConfig
 
 try:
-    from mahut_kol.robots.kinematics import get_kinematics
+    from mahut_kol.robots.kinematics import get_kinematics, rest_posture
 except ImportError as e:
     raise ImportError(
         "Sürücü kol tanımını mahut_kol paketinden okur. Depo kökünde kurun (simülatör paketleri gerekmez): "
@@ -35,6 +35,12 @@ US_PER_RAD = 2000 / math.pi  # 500-2500 us = 180 derece varsayımı
 DEFAULT_US_ZERO = {j: 1500 for j in JOINTS} | {"gripper": 500}
 # Eklem limitini bundan fazla aşan pot değeri ölçüm sayılmaz (ölçülen en büyük pot hatası 0.05 rad)
 POT_MARGIN_RAD = 0.15
+
+# start(): simülasyondaki bölüm başı duruşu, kıskaç açık; politikalar bu duruştan başlayan veriyle eğitilir
+START_POSE = dict(zip(JOINTS, (*rest_posture(), LOWER["gripper"])))  # rad
+START_SPEED = 0.5  # rad/s, en çok yol alan eklem
+START_DT = 0.05  # s, ardışık başlangıç komutları arası
+SERVO_SETTLE_S = 1.0  # tam hızla (5.45 rad/s) en uzun yol (180°) 0.6 s sürer
 
 logger = logging.getLogger(__name__)
 
@@ -148,13 +154,40 @@ class MahutKol(Robot):
             for cam in self.cameras.values():
                 cam.connect()
             self.configure()
-        except BaseException:  # kalibrasyonda Ctrl+C dahil: port açık kalmasın
+            if self.config.start_on_connect:
+                self.start()
+        except BaseException:  # onay beklerken Ctrl+C dahil: port açık kalmasın
             self._close()
             raise
+
+    def start(self) -> None:
+        """Haber verip onay bekler, sonra kolu START_POSE'a götürür. Bundan önce send_action hata verir.
+
+        Servolar PWM almadan nerede oldukları okunamaz; bu yüzden oturumun ilk hareketi kaçınılmaz olarak tam
+        hızlıdır ve sıfır duruşunadır. Sonrası START_SPEED ile yavaş gider.
+        """
+        if self.ser is None:
+            raise RuntimeError(f"{self} bağlı değil")
+        print("\nKol hareket edecek: çevresinde engel ve el olmasın.")
         if self._us is None:
+            print("Önce bütün eklemler TAM HIZLA sıfır duruşuna gider; kolu ona yakın bırakın.")
+        print("Sonra yavaşça başlangıç duruşuna gider.")
+        input("Hazır olunca ENTER, vazgeçmek için Ctrl+C...")
+        if self._us is None:
+            self._write_us(self._last_us())
+            time.sleep(SERVO_SETTLE_S)
+        origin = self._us_to_rad(self._us)
+        distance = max(abs(START_POSE[j] - origin[j]) for j in JOINTS)
+        for s in np.linspace(0, 1, math.ceil(distance / (START_SPEED * START_DT)) + 1)[1:]:
+            self._write_us([self._rad_to_us(j, origin[j] + s * (START_POSE[j] - origin[j])) for j in JOINTS])
+            time.sleep(START_DT)
+        time.sleep(SERVO_SETTLE_S)
+        unmeasured = [j for j, rad in self._read_rad().items() if math.isnan(rad)]
+        if unmeasured:
             logger.warning(
-                "Servoların şu anki konumu bilinmiyor: ilk komutta bütün eklemler sıfır duruşunun çevresine tam "
-                "hızla gider. Kolu elle sıfır duruşuna yakın bırakın, çevresinde engel olmasın."
+                "Açısı okunamayan eklemler gözlemde nan döner (%s): kol bu hâliyle politikayla sürülemez. "
+                "Pot bağlantısını ve kalibrasyonu kontrol edin.",
+                ", ".join(unmeasured),
             )
 
     def configure(self) -> None:
@@ -243,6 +276,8 @@ class MahutKol(Robot):
         bad = [j for j in JOINTS if not math.isfinite(goal[j])]
         if bad:
             raise ValueError(f"Eylemde sonlu olmayan değer var ({', '.join(bad)}); hiçbir şey yazılmadı")
+        if self._us is None:
+            raise RuntimeError("Kol henüz başlangıç duruşunda değil: önce start() çağrılmalı; hiçbir şey yazılmadı")
         lim = self.config.max_relative_target
         if lim is not None:
             pot = self._read_rad()

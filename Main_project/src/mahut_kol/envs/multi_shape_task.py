@@ -39,7 +39,7 @@ from mani_skill.utils.structs import Pose
 from mani_skill.utils.structs.actor import Actor
 from mani_skill.utils.structs.types import SceneConfig, SimConfig
 
-from mahut_kol.robots.kinematics import ROBOT_BASE_POS, get_kinematics
+from mahut_kol.robots.kinematics import ROBOT_BASE_POS, rest_posture
 from mahut_kol.robots.mahut_robot import robot_state
 from mahut_kol.envs.shape_objects import (
     DEFAULT_PARKING_Z,
@@ -100,23 +100,8 @@ WORKSPACE_X_MAX = 0.22
 WORKSPACE_Y_MIN = -0.14
 WORKSPACE_Y_MAX = 0.14
 
-# Bölüm başında TCP'nin yeri ve kıskacın düşeyden eğimi; eklem değerleri kola göre IK ile bulunur.
-REST_TCP_POS = (0.17, 0.0, 0.12)
-REST_TILT_DEG = 25.0
-
-
-def _rest_qpos() -> List[float]:
-    """Dinlenme duruşu (robot qpos: kol eklemleri + iki parmak): roll 0, kıskaç tam açık (parmaklar 0 m)."""
-    q, ok, _ = get_kinematics().ik_multi_start(REST_TCP_POS, tilt=np.radians(REST_TILT_DEG))
-    if not ok:
-        raise RuntimeError(
-            f"Dinlenme duruşu bu kolla ulaşılamıyor: REST_TCP_POS {REST_TCP_POS}, REST_TILT_DEG {REST_TILT_DEG}. "
-            "envs/multi_shape_task.py içinde kolun ulaşabileceği bir duruş seçin."
-        )
-    return [*(np.round(q, 2) + 0.0).tolist(), 0.0, 0.0]  # + 0.0: yuvarlamadan kalan -0.0'ı siler
-
-
-ROBOT_REST_QPOS = _rest_qpos()
+# Bölüm başı: gerçek kolun başlangıç duruşuyla aynı, kıskaç tam açık (parmaklar 0 m)
+ROBOT_REST_QPOS = [*rest_posture(), 0.0, 0.0]
 
 # Nesnelerin başlangıç yaw'ı: kavranabilir yönelim + gürültü. Küp 90°, prizma 120° simetrik;
 # kolun o noktadaki yönüne hizalanır (parmak ekseni kol düzlemine diktir). Silindir serbest.

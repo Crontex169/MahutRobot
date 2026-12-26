@@ -50,10 +50,14 @@ Hepsi gerçek `firmware/main.py` ve sahte seri portla sınandı, **donanımda he
   gerekir; simülatör paketleri gerekmez: depo kökünde `pip install --no-deps -e Main_project`.
 - `send_action` hedefi adım sınırına ve eklem limitlerine kırpar, servoya gerçekten yazılan açıları döner.
   NaN ya da sonsuz değer içeren eylemde hiçbir şey yazmadan hata verir; servolar son konumunu tutar.
-- **İlk komutta kol sıçrar:** PWM servonun konumu komuttan önce bilinmez. İlk hedef sıfır duruşunun çevresindedir ve
-  sürücü bağlanınca uyarır. Kolu elle sıfır duruşuna yakın bırakın.
-- Servo PWM almadan potunu beslemediği için (0.02 V) ilk komuttan önce bütün eklemler gözlemde `nan` döner. Politikayla
-  sürerken önce bir başlangıç komutu gönderilmeli, yoksa politikanın ilk girdisi `nan` olur.
+- **Kol habersiz oynamaz:** `connect()` sonunda `start()` çağrılır. Ne olacağını yazar ve ENTER bekler; Ctrl+C ile
+  vazgeçilirse hiçbir darbe yazılmaz ve port kapanır. Onaydan sonra kol başlangıç duruşuna gider (simülasyondaki
+  bölüm başı, kıskaç açık; `robots/kinematics.py` içindeki `REST_TCP_POS`). `start()` bölüm arasında da çağrılabilir.
+- **İlk hareket tam hızlıdır:** servonun konumu PWM almadan bilinmez. Bu yüzden oturum başında kol önce sıfır
+  duruşuna sıçrar, sonra 0.5 rad/s ile başlangıç duruşuna gider. Kolu elle sıfır duruşuna yakın bırakın.
+- Servo PWM almadan potunu beslemediği için (0.02 V) `start()`tan önce bütün eklemler `nan` döner; sonrasında ilk
+  gözlem geçerlidir. Potu okunamayan eklem kalırsa `start()` adını yazarak uyarır: kol o hâliyle politikayla sürülemez.
+- `start_on_connect=False` ile bağlanınca kol oynamaz, yalnızca okunur; `start()` çağrılana kadar `send_action` hata verir.
 - Eklem limitini 0.15 rad'dan fazla aşan pot değeri ölçüm sayılmaz (`nan`), adım sınırı son komuta göre uygulanır.
 - Eklem sayısı değişince firmware'de yalnız `SERVO_PINS` ve `POT_MAP` güncellenir. Kanal sayısı kolla uyuşmuyorsa
   sürücü hareket etmeden hata verir. Karttaki eski firmware 6 kanallı kolla çalışmaya devam eder.
