@@ -20,7 +20,7 @@ Robotun 5 kol eklemi ve paralel kıskaç mekanizmasında yüksek torklu **Feetec
 * **Geri Bildirim / Kontrol:** Standart 50Hz PWM veya Seri Bus (model varyantına göre)
 
 ### Simülasyondaki Karşılığı:
-Kol eklemleri (`joint0` – `joint4`) için `configs/robot/mahut_kol.yaml` ve `src/mahut_kol/robots/mahut_robot.py` dosyalarında `force_limit` değeri doğrudan motorun stall torku olan **`3.432 Nm`** olarak yapılandırılmıştır.
+Tork ve hız sınırları URDF'teki `<limit effort velocity>` değerleridir (`3.43 Nm`, `5.45 rad/s`; `scripts/mjcf_to_urdf.py` başındaki `ARM_EFFORT` ve `ARM_VELOCITY`). Simülasyon bunları `src/mahut_kol/robots/kinematics.py` üzerinden okur.
 
 ---
 
@@ -38,36 +38,19 @@ Robotun tüm eklem yörünge kontrolü, ters kinematik çözümleri ve teleopera
 
 ---
 
-## 3. 🦀 Kıskaç Mekaniği (Gripper-v2): Kramayer ve Pinyon Hesabı
+## 3. 🦀 Kıskaç Mekaniği: Tek Servo + 4-Çubuk
 
-Kıskaç, servonun dairesel dönüşünü lineer çift yönlü harekete çeviren pinyon dişli ve çift kramayer mekanizmasına sahiptir.
+Tek servo (MJCF'te j6, 0–120°) bir diski çevirir; disk 4-çubukla iki parmağı **birlikte** ve simetrik olarak 0–30,1 mm sürer. Açıkken pedler arası 60 mm, parmak uçları arası 27 mm'dir. Servo açısı ile parmak kayması doğrusal değildir; ölçülen tablo `src/mahut_kol/assets/urdf/mahut_kol.json` içindedir.
 
-### Dişli Parametreleri:
-* **Dişli Modülü:** $m = 0.8\text{ mm}$
-* **Diş Sayısı:** $z = 18$
-* **Bölüm Dairesi Çapı:** $D = m \times z = 0.8 \times 18 = 14.4\text{ mm}$
-* **Dişli Yarıçapı:** $r = 7.2\text{ mm} = 0.0072\text{ m}$
-
-### Teorik vs. Gerçek Kavrama Kuvveti:
-1. **Teorik Stall Kuvveti:**
-   Motor sonuna kadar kilitlendiğinde kramayer dişliye aktarılacak teorik itme kuvveti:
-   $$F_{\text{teorik}} = \frac{\tau}{r} = \frac{3.432\text{ N}\cdot\text{m}}{0.0072\text{ m}} \approx \mathbf{476.7\text{ N}} \quad (\approx 48.6\text{ kgf})$$
-
-2. **Gerçek Dünyadaki Çalışma Koşulu (Neden 477N Uygulanmaz?):**
-   * **3D Baskı Dayanımı:** 48 kg'lık baskı, 3D baskı PLA/PETG dişlileri sıyırır ve parmakları kırar.
-   * **Aşırı Akım / Stall Koruması:** Motor stall akımına girdiğinde 3.5A çeker. Bu durum bataryayı hızla tüketir ve motor sargılarını yakar.
-   * **Hassas Tutuş:** Masadaki 15-50 gramlık bir küpü kavramak için gereken gerçek kuvvet **$2\text{ N} - 8\text{ N}$** arasındadır.
-   * **Yazılımsal Tork Sınırı:** ESP32 yazılımında kıskaç için akım sınırlaması veya pozisyon eşiği uygulanır.
-
-3. **Sim-to-Real Dengelemesi:**
-   Simülatörde parçaların sonsuz rijit (sıfır esneklik) olmasından kaynaklanan "fırlama ve sarsıntı" etkilerini engellemek ve donanım esnekliğini temsil etmek için:
-   * Kıskaç `force_limit`: **`15.0 N`** ($\approx 1.5\text{ kgf}$ emniyetli sıkıştırma)
-   * Kıskaç `stiffness`: **`150.0`** (Plastik esnekliğini yansıtan yumuşak yay katsayısı)
-   * Kıskaç `damping`: **`15.0`**
+### Simülasyondaki Karşılığı:
+* URDF'te iki parmak ayrı prizmatik eklemdir. `GripperServoController` onları her adımda ortak bir konuma bağlar; taşırken aradaki fark 1 mm'nin altında kalır.
+* Parmak başına kuvvet sınırı **10 N** (`scripts/mjcf_to_urdf.py` içinde `FINGER_EFFORT`). MJCF'teki 0,1146 Nm servo sınırı kaldıraçla parmakta ~3–7 N eder; gerçek kıskaçta ölçülmedi.
+* Sertlik `10000 N/m`, sönüm `35 N·s/m`.
+* Bir parmağın iki dişi, ötekinin tek dişi vardır. Üçgen prizma bu yüzden bir yüzünden ve karşı köşesinden tutulur; köşe iki dişin arasına oturur.
 
 ---
 
 ## 4. 📐 Fiziksel Montaj ve Koordinat Referansı
 
 * **Masaüstü Montajı:** Robotun taban flanşı masanın üzerine oturtulduğunda, motor gövdesinin alt kısmı tabla flanş yüksekliği kadar zeminden yukarıda kalır.
-* **Simülasyon Z Kotu:** Robot simülasyonda masanın sıfır seviyesine gömülmemeli, MuJoCo modelinde olduğu gibi montaj flanşı kalınlığı kadar ($z \approx 0.0558\text{ m}$) yukarıda başlatılmalıdır.
+* **Simülasyon Z Kotu:** Taban masa üstündedir (z = 0) ve `joint0` ekseni orijindedir (`ROBOT_BASE_POS`, `src/mahut_kol/robots/kinematics.py`).

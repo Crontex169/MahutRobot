@@ -53,8 +53,9 @@ def test_build_argv_smolvla_has_rename_and_empty_cameras():
 
 
 def test_build_argv_resume_only_overrides_steps():
-    a = te.build_argv(_cfg(), Path("/d"), Path("/o"), "r", Path("/x/train_config.json"))
-    assert a[:2] == ["--config_path=/x/train_config.json", "--resume=true"] and "--steps=10" in a
+    resume_cfg = Path("/x/train_config.json")
+    a = te.build_argv(_cfg(), Path("/d"), Path("/o"), "r", resume_cfg)
+    assert a[:2] == [f"--config_path={resume_cfg}", "--resume=true"] and "--steps=10" in a
     assert not any(x.startswith("--dataset") for x in a)
 
 

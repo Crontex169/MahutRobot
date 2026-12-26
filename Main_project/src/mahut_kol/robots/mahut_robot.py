@@ -1,10 +1,13 @@
 """
 MahutRobot: yeni MahutKol (5-DOF + tek servolu paralel kıskaç) için ManiSkill 3 BaseAgent.
 
+Eklem adları ve sayısı, limitler, servo sınırları ve kıskaç tablosu `robots/kinematics.py` üzerinden
+URDF ve yanındaki JSON'dan okunur; aşağıdaki sayılar bugünkü kolu anlatır.
+
 - Kol: joint0 (taban yaw), joint1-3 (paralel pitch), joint4 (bilek roll = yaklaşma ekseni).
   Hepsi Feetech FT5330M, ±90°, 3.4 Nm.
 - Kıskaç: tek servo (gerçekte j6, 0 = açık, 2.094 rad = 120° = kapalı) 4-çubukla iki taşıyıcıyı
-  0..0.0301 m sürer (doğrusal değil: GRIPPER_MAP); açıkken pedler arası 60 mm, parmak uçları
+  0..0.0301 m sürer (doğrusal değil: GRIPPER_MAP_*); açıkken pedler arası 60 mm, parmak uçları
   arası 27 mm (25 mm nesneler için). Kıskacın 90° döndürülmüş montajı CAD'den bilinçli sapmadır
   (bkz. scripts/mjcf_to_urdf.py). URDF'te servo eklemi yok; eylemdeki
   servo açısı kontrolcüde iki parmak hedefine çevrilir. Temas anında parmak durur, servo da
@@ -13,9 +16,8 @@ MahutRobot: yeni MahutKol (5-DOF + tek servolu paralel kıskaç) için ManiSkill
   Robot qpos (7): [joint0..4, finger_left, finger_right (m)]. Dönüşüm: robot_state().
 """
 
-import os
 from dataclasses import dataclass
-from typing import Dict, List
+from typing import Dict, List, Sequence
 
 import numpy as np
 import sapien
@@ -31,24 +33,19 @@ from mani_skill.agents.registration import register_agent
 from mani_skill.utils.structs.actor import Actor
 from gymnasium import spaces
 
-_DEFAULT_URDF_PATH = os.path.abspath(
-    os.path.join(os.path.dirname(os.path.abspath(__file__)), "../assets/urdf/mahut_kol.urdf")
-)
+from mahut_kol.robots.kinematics import TCP_LINK, get_kinematics
 
-ARM_DOF = 5
-GRIPPER_OPEN = 0.0                        # rad
-GRIPPER_CLOSED = 2.0944                   # rad (MJCF j6 aralığı, 120°)
-# j6 -> taşıyıcı kayması (m), MuJoCo'da 4-çubukla ölçüldü (scripts/mjcf_to_urdf.py çıktısı)
-GRIPPER_MAP_RAD = np.linspace(0.0, GRIPPER_CLOSED, 13)
-GRIPPER_MAP_M = np.array([0.0, 2.32626e-03, 5.10349e-03, 8.17795e-03, 1.14320e-02, 1.46792e-02, 1.78310e-02,
-                          2.07396e-02, 2.33400e-02, 2.55797e-02, 2.74702e-02, 2.89849e-02, 3.01377e-02])
-FINGER_TRAVEL = float(GRIPPER_MAP_M[-1])  # m, parmak başına (URDF limiti)
-ARM_LIMIT = 1.5708                        # FT5330M ±90°
-# FT5330M satıcı verisi, 7.4 V besleme (gerçek kol; 6 V: 2.82 Nm, 4.4 rad/s)
-ARM_STALL_TORQUE = 3.43                   # Nm (35 kg·cm @ 7.4 V)
-ARM_MAX_VEL = 5.45                        # rad/s (0.192 s/60° @ 7.4 V)
+ARM = get_kinematics()
+ARM_DOF = len(ARM.arm_joints)
+ARM_LOWER, ARM_UPPER = ARM.q_min, ARM.q_max  # rad, eklem başına
+ARM_MAX_VEL = ARM.max_velocity  # rad/s, eklem başına
+GRIPPER_MAP_RAD = ARM.gripper_servo_rad  # kıskaç servo açısı -> parmak kayması tablosu
+GRIPPER_MAP_M = ARM.gripper_finger_m
+GRIPPER_OPEN = float(GRIPPER_MAP_RAD[0])  # rad
+GRIPPER_CLOSED = float(GRIPPER_MAP_RAD[-1])  # rad
+FINGER_TRAVEL = float(GRIPPER_MAP_M[-1])  # m, parmak başına
 ACTION_DIM = ARM_DOF + 1
-STATE_NAMES = ["joint0", "joint1", "joint2", "joint3", "joint4", "gripper"]
+STATE_NAMES = [*ARM.arm_joints, "gripper"]
 
 
 def _interp(x, xp, fp):
@@ -68,7 +65,7 @@ def finger_to_gripper(finger):
 
 
 def robot_state(qpos):
-    """Robot qpos (..., 7) -> kayıt/eylem şeması (..., 6): 5 kol + kıskaç servo açısı (rad)."""
+    """Robot qpos (kol eklemleri + 2 parmak) -> kayıt/eylem şeması (kol eklemleri + kıskaç servo açısı, rad)."""
     if isinstance(qpos, torch.Tensor):
         return torch.cat([qpos[..., :ARM_DOF], finger_to_gripper(qpos[..., ARM_DOF:ARM_DOF + 2].mean(-1, keepdim=True))], -1)
     q = np.asarray(qpos)
@@ -76,7 +73,12 @@ def robot_state(qpos):
 
 
 class GripperServoController(PDJointPosController):
-    """Tek eylem (servo açısı, rad) -> iki parmağın ortak konum hedefi (m)."""
+    """Tek eylem (servo açısı, rad) -> birlikte hareket eden iki parmağın ortak konum hedefi (m).
+
+    Gerçek kıskaçta tek servo iki parmağı 4-çubukla birlikte sürer. Burada iki ayrı eklem olduklarından her
+    sim adımında hedef, parmakların ortak konumundan en çok sürücünün doyduğu mesafe (kuvvet sınırı / sertlik)
+    kadar ötede tutulur: sıkma kuvveti sınırda kalır, ortak konumdan ayrılan parmak tam sertlikle geri çekilir.
+    """
 
     def _initialize_action_space(self):
         self.single_action_space = spaces.Box(
@@ -85,6 +87,12 @@ class GripperServoController(PDJointPosController):
 
     def _preprocess_action(self, action):
         return gripper_to_finger(super()._preprocess_action(action))
+
+    def before_simulation_step(self):
+        super().before_simulation_step()
+        common = self.qpos.mean(-1, keepdim=True)
+        reach = self.config.force_limit / self.config.stiffness
+        self.set_drive_targets(common + torch.clamp(self._target_qpos - common, -reach, reach))
 
 
 class GripperServoControllerConfig(PDJointPosControllerConfig):
@@ -97,7 +105,7 @@ class ServoArmController(PDJointPosController):
     def set_action(self, action):
         prev = self._target_qpos.clone()
         super().set_action(action)
-        step = self.config.max_vel / self._control_freq
+        step = prev.new_tensor(np.asarray(self.config.max_vel) / self._control_freq)
         self._target_qpos = torch.clamp(self._target_qpos, prev - step, prev + step)
         if self.config.interpolate:
             self._step_size = (self._target_qpos - self._start_qpos) / self._sim_steps
@@ -107,43 +115,41 @@ class ServoArmController(PDJointPosController):
 
 @dataclass
 class ServoArmControllerConfig(PDJointPosControllerConfig):
-    max_vel: float = ARM_MAX_VEL
+    max_vel: Sequence[float] = tuple(ARM_MAX_VEL)
     controller_cls = ServoArmController
 
 
 @register_agent()
 class MahutRobot(BaseAgent):
     uid = "mahut_kol"
-    urdf_path = _DEFAULT_URDF_PATH
+    urdf_path = ARM.urdf_path
     disable_self_collisions: bool = True
 
     urdf_config = dict(
         _materials=dict(gripper=dict(static_friction=2.0, dynamic_friction=2.0, restitution=0.0)),
-        link=dict(
-            finger_left_link=dict(material="gripper", patch_radius=0.05, min_patch_radius=0.02),
-            finger_right_link=dict(material="gripper", patch_radius=0.05, min_patch_radius=0.02),
-        ),
+        link={j.child: dict(material="gripper", patch_radius=0.05, min_patch_radius=0.02) for j in ARM.fingers},
     )
 
     keyframes = dict(
-        zero=Keyframe(qpos=np.zeros(7, dtype=np.float32), pose=sapien.Pose(p=[0, 0, 0])),
+        zero=Keyframe(qpos=np.zeros(ARM_DOF + 2, dtype=np.float32), pose=sapien.Pose(p=[0, 0, 0])),
     )
 
-    arm_joint_names: List[str] = ["joint0", "joint1", "joint2", "joint3", "joint4"]
-    gripper_joint_names: List[str] = ["finger_left", "finger_right"]
-    ee_link_name: str = "link_gripper_center"
+    arm_joint_names: List[str] = list(ARM.arm_joints)
+    gripper_joint_names: List[str] = [j.name for j in ARM.fingers]
+    ee_link_name: str = TCP_LINK
 
     # Kol: FT5330M stall tork sınırı + hız sınırı (ServoArmController); yüksek kazanç gerçek servonun
-    # sert konum döngüsünü taklit eder; yerçekimi açık (bkz. _controller_configs). Parmak: parmak başına 10 N
-    # sınırı (MJCF'teki 0.1146 Nm servo sınırı 4-çubuk kaldıracıyla parmakta ~3-7 N; doğrulanmadı).
+    # sert konum döngüsünü taklit eder; yerçekimi açık (bkz. _controller_configs). Tork, hız ve parmak
+    # kuvveti sınırları URDF'ten gelir.
     ARM_STIFFNESS = 400.0
     # 20 idi: yerçekimi açıkken PhysX TGS durağan kolda ~0.1 rad/s hayalet hız raporluyor, yüksek
     # sönüm buna karşı çalışıp 0.4-1.4° sarkma yaratıyordu. 5'te sarkma 0.1°, adım cevabında aşım yok.
     ARM_DAMPING = 5.0
-    ARM_FORCE = ARM_STALL_TORQUE
-    FINGER_STIFFNESS = 1000.0
-    FINGER_DAMPING = 10.0
-    FINGER_FORCE = 10.0
+    ARM_FORCE = ARM.max_torque
+    # Taşırken iki parmak arasındaki farkı 1 mm altında tutan sertlik ve ona göre kritik sönüm
+    FINGER_STIFFNESS = 10000.0
+    FINGER_DAMPING = 35.0
+    FINGER_FORCE = ARM.fingers[0].effort
 
     @property
     def _controller_configs(self) -> Dict:
@@ -172,8 +178,7 @@ class MahutRobot(BaseAgent):
 
     def _after_loading_articulation(self):
         super()._after_loading_articulation()
-        self.finger1_link = self.robot.links_map["finger_left_link"]
-        self.finger2_link = self.robot.links_map["finger_right_link"]
+        self.finger1_link, self.finger2_link = (self.robot.links_map[j.child] for j in ARM.fingers)
         self.tcp = self.robot.links_map[self.ee_link_name]
 
     @property

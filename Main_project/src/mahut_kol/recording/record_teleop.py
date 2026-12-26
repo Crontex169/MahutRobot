@@ -73,6 +73,7 @@ def parse_args(argv=None):
     ap.add_argument("--control-frame", choices=["wrist", "world"], default="wrist",
                     help="telefon hareketi hangi kameraya göre: wrist = kıskaç kamerası, world = front kamera")
     ap.add_argument("--no-paraphrase", action="store_true", help="hep kanonik talimat")
+    ap.add_argument("--render-backend", default=None, help="ör. 'cpu' (varsayılan: ManiSkill seçimi)")
     return ap.parse_args(argv)
 
 
@@ -109,7 +110,7 @@ def main(argv=None):
             model_size=args.whisper_model,
         )
 
-    env = make_env(args.max_steps)
+    env = make_env(args.max_steps, render_backend=args.render_backend)
     actions = make_action_source(args)
     control_camera = None
     if args.device == "phone":

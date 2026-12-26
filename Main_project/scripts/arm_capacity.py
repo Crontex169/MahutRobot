@@ -6,7 +6,7 @@ Kolun mekanik/dinamik kapasitesi ve bilek kamerası (XIAO ESP32S3 Sense) yükü.
    görev pozlarında ve tüm eklem uzayında; kamera ve nesne nokta yük olarak eklenir.
    TCP'de taşınabilecek en büyük kütle (sürekli / stall tork sınırına göre).
 2) Dinamik (--dyn): ManiSkill robot linklerinde yerçekimini kapatır (balance_passive_force).
-   Burada AÇIK: servolar kolun ağırlığını da taşır. Kamera kütlesi link4'e eklenir. Scripted
+   Burada AÇIK: servolar kolun ağırlığını da taşır. Kamera kütlesi bilek linkine eklenir. Scripted
    bölümlerde her fizik adımında sürücü torku (PD yasası, kuvvet sınırlı), izleme hatası, hız.
 
 Kullanım:
@@ -16,6 +16,7 @@ Kullanım:
 from __future__ import annotations
 
 import argparse
+import itertools
 import os
 import re
 import tempfile
@@ -24,7 +25,7 @@ import xml.etree.ElementTree as ET
 import numpy as np
 
 from mahut_kol.robots.kinematics import (
-    DEFAULT_IK_SEEDS, _DEFAULT_URDF, _axis_angle, _parse_urdf, get_kinematics, solve_grasp_ik,
+    TCP_LINK, _axis_angle, _parse_urdf, get_kinematics, solve_grasp_ik,
 )
 
 G = 9.81
@@ -37,7 +38,7 @@ CAM_MASSES = (0.0, 0.010, 0.025, 0.050, 0.100)  # kg; XIAO kartı ~5 g + kamera/
 
 
 # ---------------------------------------------------------------- statik
-def _links(urdf=_DEFAULT_URDF):
+def _links(urdf):
     root = ET.parse(urdf).getroot()
     out = {}
     for l in root.findall("link"):
@@ -48,15 +49,17 @@ def _links(urdf=_DEFAULT_URDF):
     return out
 
 
-JOINTS = _parse_urdf(_DEFAULT_URDF)
-LINKS = _links()
-ARM = ("joint0", "joint1", "joint2", "joint3", "joint4")
+K = get_kinematics()
+JOINTS = _parse_urdf(K.urdf_path)
+LINKS = _links(K.urdf_path)
+ARM = K.arm_joints
+TIP = K.chain[-1].parent  # kıskacın ve kameranın bağlı olduğu link
 
 
 def link_frames(q):
     """Tüm link dünya pozları + kol eklemlerinin (eksen, konum)u. Parmaklar 0'da."""
     qd = dict(zip(ARM, q))
-    T = {"base_link": (np.eye(3), np.zeros(3))}
+    T = {K.chain[0].parent: (np.eye(3), np.zeros(3))}
     ax = {}
     pending = list(JOINTS)
     while pending:
@@ -66,7 +69,7 @@ def link_frames(q):
             R, p = T[j.parent]
             p2, R2 = p + R @ j.origin_p, R @ j.origin_R
             if j.name in qd:
-                ax[j.name] = (R2 @ (j.axis / np.linalg.norm(j.axis)), p2)
+                ax[j.name] = (R2 @ j.axis, p2)
                 R2 = R2 @ _axis_angle(j.axis, qd[j.name])
             T[j.child] = (R2, p2)
             pending.remove(j)
@@ -90,9 +93,9 @@ def grav_torque(q, cam=0.0, obj=0.0):
     """Pozu tutmak için gereken eklem torkları (Nm), kol + kamera + TCP'deki nesne."""
     T, ax = link_frames(q)
     pts = [(m, T[l][1] + T[l][0] @ c, l) for l, (m, c) in LINKS.items()]
-    Rt, pt = T["link_gripper_center"]
-    pts += [(cam, pt + Rt @ CAM_LOCAL, "link4"), (obj, pt, "link4")]
-    tau = np.zeros(5)
+    Rt, pt = T[TCP_LINK]
+    pts += [(cam, pt + Rt @ CAM_LOCAL, TIP), (obj, pt, TIP)]
+    tau = np.zeros(len(ARM))
     for i, jn in enumerate(ARM):
         a, o = ax[jn]
         for m, c, l in pts:
@@ -104,7 +107,7 @@ def grav_torque(q, cam=0.0, obj=0.0):
 def unit_load(q, local=np.zeros(3)):
     """TCP çerçevesinde `local` noktasındaki 1 kg'ın eklem torkları."""
     T, ax = link_frames(q)
-    Rt, pt = T["link_gripper_center"]
+    Rt, pt = T[TCP_LINK]
     c = pt + Rt @ local
     return np.array([np.cross(ax[j][0], c - ax[j][1]) @ np.array([0, 0, G]) for j in ARM])
 
@@ -118,9 +121,9 @@ def check_against_sapien():
     rng = np.random.default_rng(1)
     worst = 0.0
     for _ in range(20):
-        q = rng.uniform(-1.4, 1.4, 5)
+        q = rng.uniform(-1.4, 1.4, len(ARM))
         a.set_qpos(np.r_[q, 0, 0].astype(np.float32))
-        ref = a.compute_passive_force(gravity=True, coriolis_and_centrifugal=False)[:5]
+        ref = a.compute_passive_force(gravity=True, coriolis_and_centrifugal=False)[:len(ARM)]
         worst = max(worst, np.abs(ref - grav_torque(q)).max())
     env.close()
     print(f"Doğrulama: numpy yerçekimi torku – SAPIEN farkı en çok {worst * 1000:.2f} mNm (20 rastgele poz)")
@@ -129,13 +132,12 @@ def check_against_sapien():
 
 def task_poses():
     """Görev pozları: eğim 0-50°, r 0.06-0.40, alma ve taşıma yüksekliği (erişilebilenler)."""
-    K, seeds = get_kinematics(), DEFAULT_IK_SEEDS[::8]
     out = []
     for t in range(0, 51, 10):
         q = None
         for r in np.arange(0.06, 0.401, 0.02):
             for z in (0.017, 0.085):
-                qq, ok = solve_grasp_ik(np.array([r, 0, z]), np.radians(t), q_init=q, K=K, seeds=seeds)
+                qq, ok = solve_grasp_ik(np.array([r, 0, z]), np.radians(t), q_init=q, K=K)
                 if ok:
                     out.append((t, r, z, qq))
                     q = qq
@@ -147,15 +149,17 @@ def static_report():
     poses = task_poses()
     print(f"\nGörev pozları: {len(poses)} (eğim 0-50°, r 0.06-0.40, z alma/taşıma)")
     grid = np.radians(np.arange(-90, 91, 10))
-    allq = [np.array([0, a, b, c, 0]) for a in grid for b in grid for c in grid]
+    allq = [np.array([0, *middle, 0]) for middle in itertools.product(grid, repeat=len(ARM) - 2)]
 
-    print("\nTutma torku, en kötü poz |τ| (Nm): j1 omuz, j2 dirsek, j3 bilek pitch. Sınır: sürekli 1.16, stall 3.43")
-    print(f"{'yük':<28}{'görev j1':>9}{'j2':>7}{'j3':>7}{'  | tüm uzay j1':>15}{'j2':>7}{'j3':>7}")
+    pitch = ARM[1:-1]  # yerçekimini taşıyan eklemler: taban yaw'ı ile bilek roll'u arasındakiler
+    row = lambda values: " ".join(f"{v:7.2f}" for v in values)  # noqa: E731
+    print(f"\nTutma torku, en kötü poz |τ| (Nm), sırasıyla {', '.join(pitch)}. Sınır: sürekli 1.16, stall 3.43")
+    print(f"{'yük':<28}{'görev pozları':<{8 * len(pitch)}} | tüm eklem uzayı")
     for name, cam, obj in [("yalnız kol", 0, 0), ("+ nesne 35 g", 0, OBJ_MASS)] + \
             [(f"+ nesne + kamera {int(c * 1000)} g", c, OBJ_MASS) for c in CAM_MASSES[1:]]:
         tt = np.abs([grav_torque(q, cam, obj) for _, _, _, q in poses]).max(0)
         ta = np.abs([grav_torque(q, cam, obj) for q in allq]).max(0)
-        print(f"{name:<28}{tt[1]:9.2f}{tt[2]:7.2f}{tt[3]:7.2f}{'':>4}{ta[1]:11.2f}{ta[2]:7.2f}{ta[3]:7.2f}")
+        print(f"{name:<28}{row(tt[1:-1])}  | {row(ta[1:-1])}")
 
     print("\nTCP'de taşınabilecek en büyük kütle (kamera 25 g takılıyken), en kötü poz:")
     for lim_name, lim in (("sürekli 1.16 Nm", TAU_CONT), ("stall×0.5 = 1.72 Nm", TAU_STALL / 2),
@@ -164,33 +168,32 @@ def static_report():
         for qs in ([q for *_, q in poses], allq):
             m = np.inf
             for q in qs:
-                base = grav_torque(q, 0.025, 0.0)[1:4]
-                u = unit_load(q)[1:4]
+                base = grav_torque(q, 0.025, 0.0)[1:-1]
+                u = unit_load(q)[1:-1]
                 with np.errstate(divide="ignore", invalid="ignore"):
                     mm = np.where(np.abs(u) > 1e-9, (lim - np.abs(base)) / np.abs(u), np.inf)
                 m = min(m, mm.min())
             res.append(m)
         print(f"  {lim_name:<22} görev pozları: {res[0] * 1000:6.0f} g   tüm uzay (kol yatay uzanmış): {res[1] * 1000:6.0f} g")
 
-    u_cam = np.abs([unit_load(q, CAM_LOCAL)[1:4] for _, _, _, q in poses]).max(0)
-    print(f"\nKameranın her 10 g'ı görev pozlarında en çok: j1 {u_cam[0] * 0.01:.3f}, j2 {u_cam[1] * 0.01:.3f}, "
-          f"j3 {u_cam[2] * 0.01:.3f} Nm ekler")
+    u_cam = np.abs([unit_load(q, CAM_LOCAL)[1:-1] for _, _, _, q in poses]).max(0)
+    added = ", ".join(f"{name} {u * 0.01:.3f}" for name, u in zip(pitch, u_cam))
+    print(f"\nKameranın her 10 g'ı görev pozlarında en çok: {added} Nm ekler")
     worst = max(poses, key=lambda p: abs(grav_torque(p[3], 0.025, OBJ_MASS)[1]))
     print(f"Görevde omuz için en zor poz: eğim {worst[0]}°, r {worst[1]:.2f}, z {worst[2]:.3f}")
 
 
 # ---------------------------------------------------------------- dinamik
 def cam_urdf(cam):
-    """link4'e kamera nokta kütlesi eklenmiş URDF (mesh yolları mutlak)."""
-    src = open(_DEFAULT_URDF).read()
-    d = os.path.dirname(_DEFAULT_URDF)
+    """Kıskacın bağlı olduğu linke kamera nokta kütlesi eklenmiş URDF (mesh yolları mutlak)."""
+    src = open(K.urdf_path, encoding="utf-8").read()
+    d = os.path.dirname(K.urdf_path)
     src = re.sub(r'filename="([^"]+)"', lambda m: f'filename="{os.path.normpath(os.path.join(d, m.group(1)))}"', src)
     root = ET.fromstring(src)
     if cam:
-        T, _ = link_frames(np.zeros(5))
-        j = [j for j in JOINTS if j.name == "joint_gripper_center"][0]
-        c_cam = j.origin_p + CAM_LOCAL  # link4 çerçevesinde (TCP aynı yönelimde)
-        ine = root.find("link[@name='link4']/inertial")
+        tcp = K.chain[-1]
+        c_cam = tcp.origin_p + tcp.origin_R @ CAM_LOCAL  # TIP çerçevesinde
+        ine = root.find(f"link[@name='{TIP}']/inertial")
         m0 = float(ine.find("mass").get("value"))
         c0 = np.array([float(v) for v in ine.find("origin").get("xyz").split()])
         m = m0 + cam
@@ -235,7 +238,7 @@ def dyn_run(cam, n_eps, gravity=True):
     env = gym.make("MahutKol-MultiShapeRelational-v1", obs_mode="state_dict", control_mode="pd_joint_pos",
                    robot_uids=uid)
     u = env.unwrapped
-    K, D, F = MahutRobot.ARM_STIFFNESS, MahutRobot.ARM_DAMPING, MahutRobot.ARM_FORCE
+    P, D, F = MahutRobot.ARM_STIFFNESS, MahutRobot.ARM_DAMPING, MahutRobot.ARM_FORCE
     log, rec = [], [False]
     orig = u._after_simulation_step
 
@@ -244,8 +247,8 @@ def dyn_run(cam, n_eps, gravity=True):
         if not rec[0]:  # reset sonrası ilk adımlar (sürücü hedefi sıçraması) ölçülmez
             return
         r = u.agent.robot
-        q, v, t = (x[0, :5].cpu().numpy() for x in (r.get_qpos(), r.get_qvel(), r.get_drive_targets()))
-        log.append((np.clip(K * (t - q) - D * v, -F, F), t - q, v))
+        q, v, t = (x[0, :len(ARM)].cpu().numpy() for x in (r.get_qpos(), r.get_qvel(), r.get_drive_targets()))
+        log.append((np.clip(P * (t - q) - D * v, -F, F), t - q, v))
 
     u._after_simulation_step = hook
     succ = ran = 0
@@ -274,8 +277,9 @@ def dyn_run(cam, n_eps, gravity=True):
 def dyn_report(n):
     from mahut_kol.robots.mahut_robot import MahutRobot
 
-    print(f"\nDinamik: {n} scripted bölüm (2 distractor), 100 Hz fizik, sim tork sınırı {MahutRobot.ARM_FORCE} Nm")
-    print("Kol yerçekimi AÇIK (ManiSkill varsayılanı kapalı). Değerler j0..j4.")
+    torque = MahutRobot.ARM_FORCE.max()
+    print(f"\nDinamik: {n} scripted bölüm (2 distractor), 100 Hz fizik, sim tork sınırı {torque} Nm")
+    print(f"Kol yerçekimi AÇIK (ManiSkill varsayılanı kapalı). Değerler {ARM[0]}..{ARM[-1]}.")
     for cam, grav in [(0.0, False)] + [(c, True) for c in (0.0, 0.025, 0.100)]:
         r = dyn_run(cam, n, grav)
         f = lambda a, d=2: " ".join(f"{x:5.{d}f}" for x in a)

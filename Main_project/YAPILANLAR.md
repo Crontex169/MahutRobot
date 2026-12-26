@@ -385,3 +385,25 @@ Erişim benchmark'ı (`scripts/reach_benchmark.py`, `scripts/grasp_benchmark.py`
 * **7,4 V (kullanıcı):** servolar gerçekte 7,4 V ile besleniyor; `ARM_STALL_TORQUE` 3,43 Nm, `ARM_MAX_VEL` 5,45 rad/s yapıldı. G6 bu ayarla 56/60 = %93,3 (4 hatanın hepsi prizma placement_miss, xy 12–24 mm; kapı ≥%95'in bir bölüm altında). Prizma bırakma ayrı iş.
 * **Not:** bundan önce kaydedilen veriler yerçekimsiz, hız sınırsız simle üretildi; yeni veriyle karıştırılmamalı. 
 
+## 2026-12-26: Kol tek kaynaktan okunuyor, hızlı IK, bağlı parmaklar, sürücü güvenliği
+Kol tasarımı üç kez değişti ve yine değişebilir. Bu turda kola ait değerler koddan çıkarıldı; bu sırada bulunan hatalar düzeltildi.
+
+* **Tek kaynak:** kolun tanımı `assets/urdf/mahut_kol.urdf` + yanındaki `mahut_kol.json` (kıskaç tablosu, kavrama derinliği). İkisini de `mjcf_to_urdf.py` yazar; ortam, politika, teleop, kayıt ve gerçek kol sürücüsü `robots/kinematics.py` üzerinden okur. Eklem adları, sayısı, limitler, servo sınırları ve dinlenme duruşu buradan türer. Bugünkü kolda bütün sabitler eskisiyle birebir aynı. `MAHUT_URDF` ortam değişkeni başka bir tasarımı dener.
+* **Yeni kol denetimi:** `scripts/check_arm.py` var olan denetimleri tek komutta çalıştırır, kalan denetimde hangi sabitin değişeceğini yazar. Bugünkü kolda ve 6 kol eklemli, başka ölçülü sentetik bir kolda geçti; sentetik kol kod değişmeden al-bırak yapıyor (`tests/test_other_arm.py`). Adımlar: `PROJE_REHBERI.md` §6.
+* **IK:** bütün başlangıç duruşları tek numpy yığınında çözülüyor. 24 sahnenin planı 1056 s → 15 s, 200 sahnelik spawn kontrolü 118 s (200/200). Seçilen eğimler 24/24 aynı.
+* **Parmak bağlaşımı:** simülasyonda iki parmak birbirinden bağımsızdı; taşırken biri kapanıp öteki açılabiliyordu (fark ortanca küpte 2,4 mm, prizmada 11,8 mm). Gerçekte tek servo ikisini birlikte sürer. `GripperServoController` artık parmakları ortak konuma bağlıyor: fark en çok 0,82 mm, parmak başına temas kuvveti 9,1–9,9 N (önce 10 N). `FINGER_STIFFNESS` 10000, `FINGER_DAMPING` 35.
+* **Çözücü yinelemesi 15 → 50:** parmaklar bağlanınca küp elde yavaşça dönüp düşmeye başladı. Neden fizik değil: PhysX 15 yinelemede sürtünmeyi yakınsatamıyor. Bir parmağın "tam açık" durdurucusuna dayanması bunu gizliyordu. Adım süresi 2,7 → 3,5 ms.
+* **Prizma kavraması:** parmaklar taban kenarına paralel kapanmak yerine bir yüze ve karşı köşeye basıyor; köşe iki dişli parmağa geliyor. Bağlı parmaklarla iki kavrama da hatasız koşulda yeterli (180/180 ve 179/180). Fark zor koşulda: ±0,007 rad eklem hatasıyla 180/180'e karşı 164/180, ayrıca sürtünme 2,0 yerine 0,5 olunca 179/180'e karşı 60/180.
+* **Al-bırak (şekil başına 60 sahne × 3 yürütme, 2 distractor):**
+
+| | Küp | Silindir | Prizma |
+|---|---|---|---|
+| Önce | 180/180 | 176/180 | 163/180 |
+| Şimdi | 180/180 | 177/180 | 180/180 |
+| Şimdi, sürtünme 0,5 ve ±0,007 rad hata | 180/180 | 179/180 | 179/180 |
+
+* **Gerçek kol sürücüsü:** kıskaç mekanik sınırın ötesine sürülebiliyordu, NaN eylem kolu yürütüyordu, yeni oturumun ilk komutu joint0'ı +90°'ye gönderebiliyordu (servo PWM almadan pot 0,02 V okuyor), hatalı bağlantıda port açık kalıyordu. Hepsi düzeltildi; kurallar `Real-Sim/HATIRLATICI.md`'de. Karttaki firmware'le uyumlu.
+* **Diğer düzeltmeler:** `mahut-eval` eğitilmiş modelde ilk adımda çöküyordu (7 boyutlu dizi, 6 boyutlu eylem). Veri kümesinin her bölümüne kolun parmak izi yazılıyor, başka kolun kümesine ekleme reddediliyor. Scripted üretimde devrilen nesne ayrı neden (`toppled`). `mahut-record` ve `mahut-eval` `--render-backend` alıyor. `grasp_benchmark.py` ve `check_robot_control.py` kolu ışınladıktan sonra servo hedefini sıfırlıyor (hız sınırı eklendiğinden beri `grasp_benchmark` yanlış düşük sonuç veriyordu).
+* **Testler:** `tests/` 224, `Real-Sim` sürücü testleri 31; hepsi geçti (lerobot 0.4.4, dosya başına ayrı süreç).
+* **Doğrulanmadı:** sürücü ve firmware değişiklikleri donanımda denenmedi. Prizma kavraması ve parmak bağlaşımının sertliği gerçek kıskaçta ölçülmedi. Bırakırken prizma köşesi dişlerin arasında birkaç mm sürükleniyor; gerçekte sıkışıp sıkışmadığına bakılmalı. Silindir seyrek de olsa (3/180) elde dönüp düşüyor.
+* **Not:** parmak bağlaşımı ve çözücü ayarı simülasyonun davranışını değiştirir. Bundan önce kaydedilen veriyle karıştırılmamalı; eski bölümlerde kol parmak izi olmadığı için kayıt betiği yalnızca uyarır.

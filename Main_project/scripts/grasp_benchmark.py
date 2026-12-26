@@ -9,10 +9,8 @@ import mahut_kol.envs  # noqa: F401
 from mahut_kol.envs.multi_shape_task import TABLETOP_HALF_HEIGHT, arm_heading
 from functools import lru_cache
 
-from mahut_kol.robots.kinematics import DEFAULT_IK_SEEDS, solve_grasp_ik
+from mahut_kol.robots.kinematics import solve_grasp_ik
 from mahut_kol.robots.mahut_robot import GRIPPER_CLOSED
-
-SEEDS = DEFAULT_IK_SEEDS[::8]
 
 TILTS = range(0, 61, 10)
 RS = np.round(np.arange(0.08, 0.321, 0.04), 2)
@@ -29,11 +27,11 @@ def setpose(obj, xyz, yaw):
 def plan(x, y, tilt_deg, roll):
     G = np.array([x, y, TABLETOP_HALF_HEIGHT + 0.0045])
     for dz in np.arange(0.0, 0.0101, 0.002):  # scripted gibi: parmak masaya değiyorsa kavrama noktasını yükselt
-        q, ok = solve_grasp_ik(G + [0, 0, dz], np.radians(tilt_deg), roll=roll, seeds=SEEDS)
+        q, ok = solve_grasp_ik(G + [0, 0, dz], np.radians(tilt_deg), roll=roll)
         if ok:
             G = G + [0, 0, dz]
             break
-    q_up, ok2 = solve_grasp_ik(G + [0, 0, 0.06], np.radians(tilt_deg), q_init=q, roll=roll, seeds=SEEDS)
+    q_up, ok2 = solve_grasp_ik(G + [0, 0, 0.06], np.radians(tilt_deg), q_init=q, roll=roll)
     return (q, q_up) if ok and ok2 else (None, None)
 
 
@@ -48,6 +46,7 @@ def trial(env, shape, x, y, tilt_deg, roll):
         return None
     setpose(obj, (x, y, TABLETOP_HALF_HEIGHT), arm_heading(x, y) + roll)
     u.agent.robot.set_qpos(torch.tensor([list(q) + [0.0, 0.0]], dtype=torch.float32))
+    u.agent.controller.reset()  # servo iç hedefi de yeni duruştan başlasın, yoksa kolu geri çeker
     for _ in range(5):
         env.step(torch.as_tensor(np.r_[q, 0.0], dtype=torch.float32))
     for _ in range(15):

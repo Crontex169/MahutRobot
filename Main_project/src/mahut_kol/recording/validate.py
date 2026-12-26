@@ -136,6 +136,11 @@ def validate(root: Path, repo_id: str, video_check: str, video_samples: int, all
     rep.info["sidecar_rows"] = len(rows)
     if len(rows) != n_eps:
         rep.err(f"sidecar satırı {len(rows)} != bölüm {n_eps}")
+    arms = {r.get("arm") for r in rows}
+    if len(arms - {None}) > 1:
+        rep.err(f"birden çok kolun verisi karışmış: {sorted(arms - {None})}")
+    elif len(arms) > 1:
+        rep.warn("bazı bölümlerde kol bilgisi yok")
     tasks = _read_parquets(str(root / "meta" / "tasks.parquet"))
     slots_by_ep = {}
     if SLOTS_KEY in data.columns:

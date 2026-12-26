@@ -16,7 +16,6 @@ import numpy as np
 import torch
 
 import mahut_kol.envs  # noqa: F401
-import mahut_kol.robots  # noqa: F401
 from mahut_kol.envs.multi_shape_task import (
     CAMERA_HEIGHT,
     CAMERA_WIDTH,

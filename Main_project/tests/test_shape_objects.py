@@ -23,6 +23,7 @@ import numpy as np
 import sapien
 import sapien.physx as physx
 import sapien.render as render
+from mani_skill.envs.utils.system.backend import parse_sim_and_render_backend
 
 
 import mahut_kol.envs.shape_objects as so
@@ -46,11 +47,21 @@ from mahut_kol.envs.shape_objects import (
 )
 
 
+def make_scene() -> sapien.Scene:
+    """Görev ortamıyla aynı görüntü aygıtında ham SAPIEN sahnesi.
+
+    SAPIEN bir süreçte tek görüntü aygıtı açabilir. `sapien.Scene()` ManiSkill'den başka bir aygıt seçerse
+    aynı süreçte sonra açılan ortam "single-GPU rendering" hatası verir.
+    """
+    device = parse_sim_and_render_backend("cpu", "gpu").render_device
+    return sapien.Scene([physx.PhysxCpuSystem(), render.RenderSystem(device)])
+
+
 class TestShapeObjectsFactory(unittest.TestCase):
     """Unit tests for shape_objects factory module."""
 
     def setUp(self):
-        self.scene = sapien.Scene()
+        self.scene = make_scene()
         self.objects = build_manipulation_objects(self.scene)
 
     def test_factory_keys_and_naming(self):
@@ -170,7 +181,7 @@ class TestShapeObjectsFactory(unittest.TestCase):
             self.assertEqual(cg[1], 0, f"Collision group 1 not isolated for {key}")
 
         # Objects built with pre_disable_collisions=False have default groups [1, 1, 0, 0]
-        test_scene = sapien.Scene()
+        test_scene = make_scene()
         active_cube = build_cube(
             test_scene,
             color=[0.85, 0.15, 0.15, 1.0],
@@ -199,7 +210,7 @@ class TestShapeObjectsFactory(unittest.TestCase):
 
     def test_individual_shape_builders(self):
         """Verify individual helper builders (build_cube, build_cylinder, build_triangular_prism)."""
-        scene = sapien.Scene()
+        scene = make_scene()
 
         cube = build_cube(scene, [0.85, 0.15, 0.15, 1.0], "my_cube", initial_parking_z=-5.0)
         cyl = build_cylinder(scene, [0.15, 0.80, 0.20, 1.0], "my_cyl", initial_parking_z=-5.0)
@@ -243,7 +254,7 @@ class TestShapeObjectsFactory(unittest.TestCase):
 
     def test_dynamic_simulation_drop_stability(self):
         """Verify dynamic settling onto ground plane: no NaNs, stable velocities and heights."""
-        scene = sapien.Scene()
+        scene = make_scene()
         scene.set_timestep(1.0 / 60.0)
 
         # Ground plane facing +Z

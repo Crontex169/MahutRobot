@@ -8,9 +8,9 @@ Yöntem:
    düşeyle açısı) bandına göre işaretlenir.
 2. İnce doğrulama (IK): her (x, y) hücresi ve her eğim için üç yüksekliğin üçü de
    IK ile çözülebiliyor mu?
-     - kavrama: G_z = 0.022 (35 mm nesnenin merkezinin biraz üstü)
-     - TOP bırakma: G_z + 0.038 (referansın üstüne yerleştirme)
-     - taşıma: G_z + 0.065 (diğer nesnelerin üstünden geçiş)
+     - kavrama: G_z = GZ (nesne merkezinin biraz üstü)
+     - TOP bırakma: referansın üstüne yerleştirme
+     - taşıma: diğer nesnelerin üstünden geçiş
    Ayrıca IK çözümünde parmakların masaya girmediği (en alçak parmak noktası > 0) kontrol edilir.
 3. Aday dikdörtgenin her hücresinin en az bir eğimle erişilebilir olduğu doğrulanır.
 
@@ -27,12 +27,7 @@ import sys
 import numpy as np
 
 
-from mahut_kol.robots.kinematics import (
-    GRASP_DEPTH,
-    GRASP_TILTS_DEG,
-    get_kinematics,
-    solve_grasp_ik,
-)
+from mahut_kol.robots.kinematics import GRASP_TILTS_DEG, get_kinematics, solve_grasp_ik
 
 from mahut_kol.envs.multi_shape_task import DEFAULT_OBJECT_HEIGHT, TABLETOP_HALF_HEIGHT  # noqa: E402
 
@@ -47,10 +42,10 @@ def fk_scan(n: int, tilts, step: float, xs, ys):
     chunk = 500_000
     per_t = {t: [np.zeros((len(xs), len(ys)), bool) for _ in HEIGHTS] for t in tilts}
     for start in range(0, n, chunk):
-        Q = rng.uniform(K.q_min, K.q_max, size=(min(chunk, n - start), 5))
-        Q[:, 4] = 0.0
+        Q = rng.uniform(K.q_min, K.q_max, size=(min(chunk, n - start), len(K.q_min)))
+        Q[:, -1] = 0.0
         P, A = K.fk_batch(Q)
-        G = P + GRASP_DEPTH * A
+        G = P + K.grasp_depth * A
         tilt = np.degrees(np.arccos(np.clip(-A[:, 2], -1, 1)))
         for t in tilts:
             mt = np.abs(tilt - t) < 3.0
@@ -66,10 +61,7 @@ def fk_scan(n: int, tilts, step: float, xs, ys):
 
 
 def ik_grid(tilts, xs, ys):
-    """Her hücre için üç yükseklikte IK; komşu hücrenin çözümüyle ısıtılmış başlangıç + az tohum."""
-    from mahut_kol.robots.kinematics import DEFAULT_IK_SEEDS
-
-    seeds = DEFAULT_IK_SEEDS[::4]
+    """Her hücre için üç yükseklikte IK; komşu hücrenin çözümüyle ısıtılmış başlangıç."""
     grids = {t: np.zeros((len(xs), len(ys)), bool) for t in tilts}
     for t in tilts:
         for i, x in enumerate(xs):
@@ -78,7 +70,7 @@ def ik_grid(tilts, xs, ys):
                 q = warm
                 ok = True
                 for hi, h in enumerate(HEIGHTS):
-                    q, o = solve_grasp_ik(np.array([x, y, h]), np.radians(t), q_init=q, seeds=seeds)
+                    q, o = solve_grasp_ik(np.array([x, y, h]), np.radians(t), q_init=q)
                     if not o:
                         ok = False
                         break
@@ -141,7 +133,8 @@ def main():
     ys = np.round(np.arange(-0.30, 0.30 + 1e-9, args.step), 4)
     tilts = tuple(args.tilts) if args.tilts else GRASP_TILTS_DEG
 
-    print(f"1) FK taraması: {args.fk_samples} rastgele konfigürasyon, kavrama derinliği D={GRASP_DEPTH} m")
+    depth = get_kinematics().grasp_depth
+    print(f"1) FK taraması: {args.fk_samples} rastgele konfigürasyon, kavrama derinliği D={depth} m")
     fk = fk_scan(args.fk_samples, tilts, args.step, xs, ys)
     for t in tilts:
         print_grid(f"   FK eğim {t}°", fk[t], xs, ys)

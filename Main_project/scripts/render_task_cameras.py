@@ -23,7 +23,6 @@ from PIL import Image, ImageDraw
 
 
 import mahut_kol.envs  # noqa: F401,E402
-import mahut_kol.robots  # noqa: F401,E402
 from mahut_kol.envs.multi_shape_task import (
     RELATIONS,
     TABLETOP_HALF_HEIGHT,

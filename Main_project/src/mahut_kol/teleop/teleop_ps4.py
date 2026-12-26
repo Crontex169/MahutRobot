@@ -70,8 +70,7 @@ class MahutPS4Controller:
         j3 = float(rx_filt * self.arm_scale)
         j4 = float(droll_filt * self.arm_scale)
 
-        # Tutucu (Prismatic):
-        # URDF sınırları: lower=0.0 (açık), upper=0.042 (kapalı).
+        # Kıskaç: 0 = açık, büyüdükçe kapanır.
         # R2 tetiği basıldıkça kapatır (+delta).
         # L2 tetiği basıldıkça açar (-delta).
         val_r2 = float(r2) if float(r2) > 0.05 else 0.0

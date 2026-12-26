@@ -1,5 +1,6 @@
 """Açı (eğim) bazlı radyal erişim benchmark'ı + kol tasarım varyantları.
 
+make_K ve VARIANTS bugünkü kola özgüdür: joint2, joint3 ve joint4 ofsetlerini üst kol, önkol ve bilek sayar.
 Kol düzlemi taban ekseninden geçtiği için (joint1 y=-0.025, joint4 y=+0.025 birbirini götürür)
 erişim yalnız yarıçapa (r) bağlı; x ekseni boyunca r taranır.
 Bir (r, eğim) "görev için kullanılabilir" sayılır ise aynı eğimde hepsi çözülür:
@@ -12,11 +13,10 @@ from multiprocessing import Pool
 
 import numpy as np
 
-from mahut_kol.robots.kinematics import DEFAULT_IK_SEEDS, finger_min_z, get_kinematics, solve_grasp_ik, TABLE_CLEARANCE
+from mahut_kol.robots.kinematics import finger_min_z, get_kinematics, solve_grasp_ik, TABLE_CLEARANCE
 
 TILTS = list(range(0, 91, 10))
 RS = np.round(np.arange(0.04, 0.505, 0.01), 3)
-SEEDS = DEFAULT_IK_SEEDS[::8]
 Z_PICK, Z_TOP, Z_CARRY, Z_UP = 0.017, 0.046, 0.085, 0.091
 
 
@@ -46,32 +46,31 @@ def ok_at(K, r, t, q):
     qp = None
     for dz in PICK_RAISE:
         G = np.array([r, 0.0, Z_PICK + dz])
-        qq, ok = solve_grasp_ik(G, tr, q_init=q, K=K, seeds=SEEDS)
+        qq, ok = solve_grasp_ik(G, tr, q_init=q, K=K)
         if not ok and finger_min_z(K, qq) > TABLE_CLEARANCE:
             break  # IK erişemiyor (parmaklar masada değil): yükseltmek çözmez
-        if ok and all(finger_min_z(K, np.r_[qq[:4], rl]) > TABLE_CLEARANCE for rl in (np.pi / 4, np.pi / 2)):
+        if ok and all(finger_min_z(K, np.r_[qq[:-1], rl]) > TABLE_CLEARANCE for rl in (np.pi / 4, np.pi / 2)):
             qp = qq
             break
     if qp is not None:
         res[0] = True
         a = K.approach_of(K.fk(qp)[1])
-        res[1] = solve_grasp_ik(G - 0.055 * a + [0, 0, 0.02], tr, q_init=qp, K=K, seeds=SEEDS)[1]
+        res[1] = solve_grasp_ik(G - 0.055 * a + [0, 0, 0.02], tr, q_init=qp, K=K)[1]
         q = qp
     for i, z in ((2, Z_TOP), (3, Z_CARRY), (4, Z_UP)):
-        res[i] = solve_grasp_ik(np.array([r, 0, z]), tr, q_init=q, K=K, seeds=SEEDS)[1]
+        res[i] = solve_grasp_ik(np.array([r, 0, z]), tr, q_init=q, K=K)[1]
     return res, (qp if qp is not None else q)
 
 
 def candidates(K, n=3_000_000):
     """FK örneklemesi: (tür, eğim, r) hücresine bir çözüm düşüyor mu (±1 hücre genişletilmiş)."""
-    from mahut_kol.robots.kinematics import GRASP_DEPTH
     rng = np.random.default_rng(0)
     hit = {t: np.zeros(len(RS), bool) for t in TILTS}
     zlo, zhi = Z_PICK - 0.006, Z_UP + 0.006
     for _ in range(n // 500_000):
-        Q = rng.uniform(K.q_min, K.q_max, size=(500_000, 5)); Q[:, 4] = 0
+        Q = rng.uniform(K.q_min, K.q_max, size=(500_000, len(K.q_min))); Q[:, -1] = 0
         P, A = K.fk_batch(Q)
-        G = P + GRASP_DEPTH * A
+        G = P + K.grasp_depth * A
         tl = np.degrees(np.arccos(np.clip(-A[:, 2], -1, 1)))
         ir = np.round((np.hypot(G[:, 0], G[:, 1]) - RS[0]) / 0.01).astype(int)
         m0 = (ir >= 0) & (ir < len(RS)) & (G[:, 0] > 0) & (G[:, 2] > zlo) & (G[:, 2] < zhi)

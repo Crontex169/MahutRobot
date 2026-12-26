@@ -46,7 +46,7 @@ from mahut_kol.envs.multi_shape_task import (
 )
 from mahut_kol.recording import IMAGE_KEYS
 from mahut_kol.recording.session import make_env
-from mahut_kol.robots.mahut_robot import robot_state
+from mahut_kol.robots.mahut_robot import ACTION_DIM, robot_state
 
 
 def latest_checkpoint() -> str:
@@ -89,8 +89,8 @@ class LeRobotPolicy:
         self.uses_env_state = ENV_STATE_KEY in cfg.input_features
         self.onehot = None
         self.act_lat: list[float] = []
-        self.act_min = np.full(7, np.inf)
-        self.act_max = np.full(7, -np.inf)
+        self.act_min = np.full(ACTION_DIM, np.inf)
+        self.act_max = np.full(ACTION_DIM, -np.inf)
         self.n_nan = 0
         print(f"[politika] tür={cfg.type} cihaz={cfg.device} env_state={self.uses_env_state} "
               f"girdiler={sorted(cfg.input_features)}", flush=True)
@@ -239,6 +239,7 @@ def main(argv=None):
     ap.add_argument("--num-distractors", type=int, default=DEFAULT_NUM_DISTRACTORS)
     ap.add_argument("--paraphrase", action="store_true", help="kanonik yerine seed'li paraphrase talimat")
     ap.add_argument("--seed", type=int, default=12345, help="değerlendirme tohumu (kayıt tohumlarından farklı)")
+    ap.add_argument("--render-backend", default=None, help="ör. 'cpu' (varsayılan: ManiSkill seçimi)")
     ap.add_argument("--out", default=None, help="JSON rapor yolu (varsayılan: eval_results/<adım>_<zaman>.json)")
     args = ap.parse_args(argv)
 
@@ -253,7 +254,7 @@ def main(argv=None):
         policy = ScriptedOraclePolicy()
         tag = "scripted_oracle"
 
-    env = make_env(args.max_steps)
+    env = make_env(args.max_steps, render_backend=args.render_backend)
     rng = np.random.default_rng(args.seed)
     results = {"train": [], "heldout": [], "language": []}
     t0 = time.time()

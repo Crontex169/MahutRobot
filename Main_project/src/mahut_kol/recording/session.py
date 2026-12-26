@@ -21,7 +21,6 @@ def make_env(max_episode_steps: int = DEFAULT_MAX_EPISODE_STEPS, render_backend:
     import gymnasium as gym
 
     import mahut_kol.envs  # noqa: F401
-    import mahut_kol.robots  # noqa: F401
 
     kwargs = dict(
         obs_mode="rgb",

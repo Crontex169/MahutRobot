@@ -13,6 +13,8 @@ import sys
 import numpy as np
 import sapien
 
+from mahut_kol.robots.kinematics import DEFAULT_URDF, TCP_LINK
+
 
 def self_collisions(robot, scene, qpos):
     """Bitişik olmayan link çiftleri arasındaki penetrasyonlar [(a, b, derinlik_m)]."""
@@ -35,8 +37,8 @@ def self_collisions(robot, scene, qpos):
 
 def main():
     ap = argparse.ArgumentParser(description="URDF Doğrulama Aracı")
-    ap.add_argument("--urdf", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "../src/mahut_kol/assets/urdf/mahut_kol.urdf"))
-    ap.add_argument("--qpos", type=float, nargs="*", help="Kontrol edilecek duruş (7 değer)")
+    ap.add_argument("--urdf", default=DEFAULT_URDF)
+    ap.add_argument("--qpos", type=float, nargs="*", help="Kontrol edilecek duruş (kol eklemleri + 2 parmak)")
     args = ap.parse_args()
 
     scene = sapien.Scene()
@@ -51,7 +53,7 @@ def main():
         n = len(lk.get_collision_shapes())
         total += lk.mass
         print(f"  {lk.name:<20} {lk.mass:7.4f} | {np.array2string(np.asarray(lk.inertia), precision=7)} | {n}")
-        if lk.name != "link_gripper_center" and (n == 0 or lk.mass <= 0 or min(lk.inertia) <= 0):
+        if lk.name != TCP_LINK and (n == 0 or lk.mass <= 0 or min(lk.inertia) <= 0):
             print("    ! çarpışma şekli/kütle/atalet eksik")
             ok = False
     print(f"  toplam {total:.3f} kg")

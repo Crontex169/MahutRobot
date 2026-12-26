@@ -5,7 +5,7 @@ Tüm sabitler bu dosyanın başındadır; burada yazan değerler onların açık
 
 ## Koordinatlar ve yönler
 
-- Dünya çerçevesi: masa üstü z = 0, robot tabanı orijinde (z = 0.0558), robot **+x**'e bakar.
+- Dünya çerçevesi: masa üstü z = 0, robot tabanı orijinde (z = 0), robot **+x**'e bakar.
 - Sabit kamera (`front`) **operatör tarafındadır**: x > 0'da durur, robota (−x yönüne) bakar.
   Bu yüzden **görüntünün sağı = +y**, görüntünün üstü = robota doğru (−x).
 
@@ -36,13 +36,12 @@ RIGHT'ın görüntüde LEFT'in sağında, FRONT'un BACK'in üstünde olduğunu d
 
 ## Sahne yerleşimi
 
-- Çalışma alanı (nesne merkezleri ve hedefler): x ∈ [0.10, 0.22], y ∈ [−0.16, 0.12] m.
+- Çalışma alanı (nesne merkezleri ve hedefler): x ∈ [0.10, 0.22], y ∈ [−0.14, 0.14] m.
   `scripts/compute_workspace.py` ile FK örnekleme + IK doğrulamasıyla hesaplandı
-  (çıktı: `docs/workspace_map.txt`). MahutKol tam aşağı bakarak yalnızca tabana çok yakın
-  erişebildiğinden kavrama düşeyden 45–55° eğik yapılır. Kol düzlemi tabandan yanal ≈ −4.4 cm
-  kaçık olduğu için alan y'de simetrik değildir.
+  (çıktı: `docs/workspace_map.txt`). Kavrama düşeyden 0–30° eğik yapılır. Kol değişince alanın
+  hâlâ geçerli olup olmadığını `scripts/check_arm.py` söyler.
 - Kayıtta 2 distractor (toplam 4 aktif nesne). Aktif olmayanlar z = −10'da park.
-- Nesne merkezleri arası ≥ 0.065 m (açık parmaklar nesne merkezinden ~0.058 m'ye uzanır).
+- Nesne merkezleri arası ≥ 0.065 m (açık kıskacın pedleri nesne merkezinden ~0.035 m'ye uzanır).
 - **Hedef boş:** manipüle nesne ve distractor'lar hedef noktasından da ≥ 0.065 m uzakta;
   olmazsa yeniden örneklenir. Referans, hedef çalışma alanında kalacak bölgeden seçilir.
 - Başlangıç yaw'ı kavranabilir yönelimde: küp 90°, prizma 120° simetrisiyle tabana göre
@@ -65,7 +64,7 @@ diliminde başarılı sayılır.
 
 | Ad | Konum | Çözünürlük | FOV |
 |---|---|---|---|
-| `front` | göz (0.46, −0.03, 0.36) → hedef (0.15, −0.03, 0.02) | 224 × 224 | 52° |
+| `front` | göz (0.62, 0, 0.56) → hedef (0.14, 0, 0.10) | 224 × 224 | 55° |
 | `wrist` | `link_gripper_center`'a monte, TCP çerçevesinde (−0.02, 0, 0.045), 35° aşağı eğik | 224 × 224 | 80° |
 
 Değerler `multi_shape_task.py` başındaki `CAMERA_*`, `FRONT_CAMERA_*`, `WRIST_CAMERA_*`

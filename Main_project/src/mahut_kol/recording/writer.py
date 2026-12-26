@@ -5,6 +5,7 @@ Kurallar:
 - Var olan veri kümesi her zaman AÇILIR ve sonuna eklenir; hiçbir dosya silinmez ya da
   üzerine yazılmaz (`shutil.rmtree` yok). Şema/fps uyuşmazlığında hata verilir, dokunulmaz.
 - Kök dizin var ama LeRobot veri kümesi değilse (meta/info.json yok) ve boş değilse hata.
+- Sidecar'daki her satır kolun parmak izini (`arm`) taşır; başka kolla toplanmış kümeye eklenmez.
 - Her bölüm `save_episode()` başarılı olduktan SONRA sidecar'a (<root>/mahut_episodes.jsonl)
   bir satır eklenir; satırdaki `episode_index` LeRobot bölüm indeksiyle aynıdır.
 - `close()` (ya da `with`) LeRobot `finalize()` çağırır; parquet yazıcıları kapanmadan
@@ -31,7 +32,7 @@ from mahut_kol.envs.multi_shape_task import (
     FRONT_CAMERA_NAME,
     WRIST_CAMERA_NAME,
 )
-from mahut_kol.robots.mahut_robot import ACTION_DIM, STATE_NAMES, robot_state
+from mahut_kol.robots.mahut_robot import ACTION_DIM, ARM, STATE_NAMES, robot_state
 
 FPS = 20
 ROBOT_TYPE = "mahut_kol"
@@ -119,6 +120,7 @@ class VLADatasetWriter:
         self.root = Path(root).expanduser()
         self.repo_id = repo_id
         self.sidecar_path = self.root / SIDECAR_NAME
+        self._check_arm()
         info = self.root / "meta" / "info.json"
         if info.exists():
             meta = json.loads(info.read_text(encoding="utf-8"))
@@ -149,6 +151,19 @@ class VLADatasetWriter:
             self.ds.start_image_writer(num_processes=0, num_threads=image_writer_threads)
         self._check_sidecar_consistency()
         self._closed = False
+
+    def _check_arm(self) -> None:
+        """Aynı şemalı başka bir kolun verisine ekleme yapılmaz: aynı eklem değerleri başka duruşlar demektir."""
+        rows = read_sidecar(self.sidecar_path)
+        others = sorted({r["arm"] for r in rows if "arm" in r} - {ARM.fingerprint})
+        if others:
+            raise ValueError(
+                f"Veri kümesi başka bir kolla toplanmış ({self.root}: {', '.join(others)}, şimdiki kol "
+                f"{ARM.fingerprint}); dokunulmadı. Bu kol için yeni bir kök verin (--root)."
+            )
+        unknown = sum("arm" not in r for r in rows)
+        if unknown:
+            print(f"⚠️  {unknown} bölümde kol bilgisi yok: {self.sidecar_path}. Aynı kolla toplandığından emin olun.")
 
     def _has_payload(self) -> bool:
         """data/ ya da videos/ altında herhangi bir dosya var mı?"""
@@ -209,7 +224,7 @@ class VLADatasetWriter:
         if n == 0:
             raise ValueError("Boş bölüm kaydedilemez")
         self.ds.save_episode()
-        row = {"episode_index": episode_index, "num_frames": n, **meta}
+        row = {"episode_index": episode_index, "num_frames": n, "arm": ARM.fingerprint, **meta}
         row.setdefault("recorded_at", time.strftime("%Y-%m-%dT%H:%M:%S"))
         with open(self.sidecar_path, "a", encoding="utf-8") as fh:
             fh.write(json.dumps(row, ensure_ascii=False) + "\n")

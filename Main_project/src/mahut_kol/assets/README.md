@@ -1,51 +1,27 @@
-# CAD ➔ URDF Dönüştürme ve Hazırlık Kılavuzu
-
-Kendi tasarladığınız robotik kolu **ManiSkill** (SAPIEN / PhysX) ortamında stabil ve hatasız çalıştırmak için aşağıdaki adımları ve kuralları izleyin.
-
----
-
-## 1. Klasör Düzeni
+# Kol ve nesne dosyaları
 
 ```text
 assets/
-├── urdf/
-│   └── mahut_kol.urdf            # Ana URDF dosyanız
-└── meshes/
-    ├── visual/                   # Görsel amaçlı yüksek poligonlu mesh'ler (OBJ/DAE/STL)
-    │   ├── base_link.obj
-    │   ├── link1.obj
-    │   └── ...
-    └── collision/                # Fizik motoru için sadeleştirilmiş konveks mesh'ler
-        ├── base_link_collision.obj
-        ├── link1_collision.obj
-        └── ...
+├── urdf/mahut_kol.urdf   # kol: eklemler, limitler, servo tork/hızı, kütleler, çarpışma şekilleri, TCP
+├── urdf/mahut_kol.json   # URDF'in anlatamadığı kıskaç verisi
+├── meshes/*.stl          # kolun parçaları
+└── objects/              # görev nesneleri (python -m mahut_kol.envs.prism_mesh)
 ```
 
----
+URDF, JSON ve mesh'leri `scripts/mjcf_to_urdf.py` birlikte yazar; elle düzenlenmez ve birbirinden ayrı
+güncellenmez (mesh'lerin yerel eksenleri URDF'teki yerleşimle eşleşir). Kolu bilen bütün kod bu iki dosyayı
+`mahut_kol.robots.kinematics` üzerinden okur.
 
-## 2. Altın Kurallar (Simülasyon Hatalarını Önleme)
+`mahut_kol.json`:
+- `gripper.servo_rad`, `gripper.finger_m`: servo açısı (rad) → parmak kayması (m) tablosu. İkisi de artan;
+  uçları URDF'teki parmak limitleriyle aynı.
+- `gripper.grasp_depth_m`: kavranan nesnenin merkezinin TCP'den yaklaşma yönünde uzaklığı.
 
-### A. Görsel vs. Çarpışma Mesh'leri (Visual vs Collision)
-- **Visual Mesh:** CAD'den çıktığı gibi detaylı olabilir. OBJ veya DAE formatı renk ve doku için önerilir.
-- **Collision Mesh:** **ASLA** doğrudan yüksek poligonlu ham CAD mesh'ini collision olarak tanımlamayın! PhysX çöker veya simülasyon aşırı yavaşlar.
-- **CoACD ile Konveks Ayrıştırma (Tavsiye):**
-  ```bash
-  # CoACD CLI ile collision mesh üretme
-  coacd -i meshes/visual/link1.obj -o meshes/collision/link1_collision.obj -t 0.05
-  ```
+## Başka bir kaynaktan gelen URDF
 
-### B. Atalet Matrisleri (Inertia Moments)
-- URDF içindeki `<inertial>` etiketlerinin eksik veya sıfır olması SAPIEN/PhysX tarafında robotun patlamasına (NaN değerler) yol açar.
-- CAD programınızdan veya `trimesh` kullanarak linklerin kütle (`mass`), kütle merkezi (`origin xyz`) ve atalet değerlerini (`ixx, iyy, izz, ixy, ixz, iyz`) mutlaka doldurun.
+Kolun uyması gereken sözleşme `robots/kinematics.py` başında yazar. Ayrıca SAPIEN için:
+- Her link'in kütlesi, ataleti ve çarpışma şekli olmalı; eksik ya da sıfır atalet simülasyonu bozar.
+- Çarpışma mesh'lerinin dışbükey zarfı alınır. İçbükey parçayı (ör. parmak) kutulara bölün.
+- `<limit effort velocity>` motorun gerçek tork ve hız sınırı olmalı; simülasyon bunları kullanır.
 
-### C. Eklem Sınırları ve Tipleri (Joint Limits)
-- Dönen eklemler için `type="revolute"` (limitli) veya `type="continuous"` (limitsiz).
-- `<limit lower="..." upper="..." effort="..." velocity="..."/>` alanlarını motorlarınızın fiziksel tork (`effort`) ve hız sınırlarına uygun girin.
-
----
-
-## 3. URDF Doğrulama
-URDF dosyanızı `mahut_kol/assets/urdf/mahut_kol.urdf` konumuna kaydettikten sonra, kök dizindeki doğrulama betiğini çalıştırın:
-```bash
-python scripts/check_urdf.py
-```
+Yeni kolu devreye alma adımları: `PROJE_REHBERI.md` §6, "Yeni ya da değişmiş kol".

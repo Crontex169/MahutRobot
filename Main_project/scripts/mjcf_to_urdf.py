@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """
-Yeni kolun Fusion MJCF'inden (Yeni_model/arm_mujoco.xml) ManiSkill URDF'i üretir.
+Yeni kolun Fusion MJCF'inden (Yeni_model/arm_mujoco.xml) ManiSkill URDF'ini ve yanındaki kıskaç
+verisini (aynı adlı .json) üretir. İkisi birlikte kolun tek tanımıdır (robots/kinematics.py okur);
+tasarıma özgü seçimler bu dosyanın başındaki sabitlerdedir.
 
 MuJoCo modeli derler, q = 0'da her gövdenin dünya pozunu alır ve gövdeleri hareketli
 eklemlere göre URDF link'lerinde toplar. Mesh'ler MuJoCo'nun derlediği (metre, gövde
@@ -11,7 +13,7 @@ Dönüşümler:
 - j1..j5 -> joint0..joint4 (link0..link4). j6 (kıskaç servosu) ve 4-çubuk mekanizması URDF'te
   eklem değil: servo6/horn6/disk/kıskaç gövdesi link4'e sabit; taşıyıcılar (g_carriage_l/r +
   parmak + bağlantı kolu) iki prismatik parmak eklemi. Servo açısı -> kayma eşlemesi MuJoCo'da
-  (equality kısıtlı 4-çubuk) ölçülüp yazdırılır; robots/mahut_robot.py GRIPPER_MAP'e kopyalanır.
+  (equality kısıtlı 4-çubuk) ölçülüp .json'a yazılır.
   shortcut: bağlantı kolları (g_link) taşıyıcıya sabit, q = 0 açısında görünür; görsel, fizik etkisi yok.
 - link4 ve TCP çerçevesi: x = yaklaşma (= joint4 ekseni), y = parmak açılma doğrultusu.
 - Kol mesh'leri çarpışma olarak da eklenir (SAPIEN dışbükey zarf alır; MJCF'te kapalıydı).
@@ -28,6 +30,7 @@ Kullanım: python3 scripts/mjcf_to_urdf.py [--mjcf Yeni_model/arm_mujoco.xml]
 
 import argparse
 import hashlib
+import json
 from pathlib import Path
 
 import mujoco
@@ -35,26 +38,44 @@ import numpy as np
 import trimesh
 
 ROOT = Path(__file__).resolve().parents[1]
-ARM = {"j1": 0, "j2": 1, "j3": 2, "j4": 3, "j5": 4}
-GRIPPER_ROLL_DEG = 90.0
+# MJCF'teki adlar: tasarım yeniden dışa aktarılınca buradan güncellenir
+ARM = {"j1": 0, "j2": 1, "j3": 2, "j4": 3, "j5": 4}  # MJCF eklemi -> joint{i}/link{i}; sonuncu bilek roll
 FINGERS = {"g_carriage_l": "finger_left", "g_carriage_r": "finger_right"}  # MJCF gövdesi -> URDF eklemi
+GRIPPER_SERVO_BODY = "servo6"  # kıskaç alt ağacının kökü
+GRIPPER_SERVO_JOINT = "j6"
+GRIPPER_SERVO_ACTUATOR = "j6_gripper"
+GRIPPER_SLIDE = "g_slide_l"
+WRIST = list(ARM)[-1]
+TIP_LINK = f"link{ARM[WRIST]}"  # kıskacın bağlandığı kol linki
+
+GRIPPER_ROLL_DEG = 90.0
+GRASP_DEPTH = -0.004  # m: kavranan nesnenin merkezi TCP'nin 4 mm gerisinde, parmak ucu masadan ~5.6 mm yukarıda
+# FT5330M satıcı verisi, 7.4 V besleme (6 V: 2.82 Nm, 4.4 rad/s)
+ARM_EFFORT = 3.43  # Nm (35 kg·cm)
+ARM_VELOCITY = 5.45  # rad/s (0.192 s/60°)
+# Parmak başına kuvvet sınırı. MJCF'teki 0.1146 Nm servo sınırı 4-çubuk kaldıracıyla ~3-7 N eder; doğrulanmadı.
+FINGER_EFFORT = 10.0  # N
+FINGER_VELOCITY = 0.2  # m/s
 
 
 def gripper_map(m, n=13):
-    """j6 (servo, rad) -> taşıyıcı kayması (m): kolu sabit tutup 4-çubuğu MuJoCo'da oturtur."""
+    """Kıskaç servosu (rad) -> taşıyıcı kayması (m): kolu sabit tutup 4-çubuğu MuJoCo'da oturtur."""
     d = mujoco.MjData(m)
-    j6 = m.joint("j6").id
-    sl = m.jnt_qposadr[m.joint("g_slide_l").id]
-    out = []
-    for a in np.linspace(*m.jnt_range[j6], n):
+    arm = [m.joint(name).id for name in ARM]
+    slide = m.joint(GRIPPER_SLIDE).id
+    servo_rad = np.linspace(*m.jnt_range[m.joint(GRIPPER_SERVO_JOINT).id], n)
+    finger_m = []
+    for a in servo_rad:
         mujoco.mj_resetData(m, d)
-        d.ctrl[m.actuator("j6_gripper").id] = a
+        d.ctrl[m.actuator(GRIPPER_SERVO_ACTUATOR).id] = a
         for _ in range(3000):
-            d.qpos[:5] = 0
-            d.qvel[:5] = 0
+            d.qpos[m.jnt_qposadr[arm]] = 0
+            d.qvel[m.jnt_dofadr[arm]] = 0
             mujoco.mj_step(m, d)
-        out.append((a, d.qpos[sl]))
-    return np.array(out)
+        finger_m.append(float(f"{d.qpos[m.jnt_qposadr[slide]]:.5e}"))
+    # Uçlar tanım gereği eklem limitleridir; çözücü orada ~1 µm artık bırakır.
+    finger_m[0], finger_m[-1] = m.jnt_range[slide]
+    return servo_rad, finger_m
 
 
 def rpy(R):
@@ -88,13 +109,13 @@ def main():
     Rw = lambda R: W @ np.asarray(R).reshape(3, 3)
 
     # Kıskaç alt ağacı (gripper, parmaklar, TCP) j5 ekseni etrafında GRIPPER_ROLL_DEG döndürülür
-    a4 = W @ d.xaxis[m.joint("j5").id]
-    o4 = P(d.xanchor[m.joint("j5").id])
+    a4 = W @ d.xaxis[m.joint(WRIST).id]
+    o4 = P(d.xanchor[m.joint(WRIST).id])
     k = np.array([[0, -a4[2], a4[1]], [a4[2], 0, -a4[0]], [-a4[1], a4[0], 0]])
     th = np.radians(GRIPPER_ROLL_DEG)
     Rg = np.eye(3) + np.sin(th) * k + (1 - np.cos(th)) * k @ k
     g = m.body("gripper").id
-    s6 = m.body("servo6").id
+    s6 = m.body(GRIPPER_SERVO_BODY).id
 
     def under(b, root):
         while b > 0 and b != root:
@@ -113,7 +134,7 @@ def main():
     R4 = np.stack([a4, f4, np.cross(a4, f4)], axis=1)
     frames = {"base_link": (np.zeros(3), np.eye(3))}
     for jn, i in ARM.items():
-        frames[f"link{i}"] = (P(d.xanchor[m.joint(jn).id]), R4 if i == 4 else np.eye(3))
+        frames[f"link{i}"] = (P(d.xanchor[m.joint(jn).id]), R4 if jn == WRIST else np.eye(3))
     gx = R_body(g, d.xmat[g])
     for b, name in FINGERS.items():
         frames[f"{name}_link"] = (P_body(m.body(b).id, d.xpos[m.body(b).id]), R4)
@@ -123,14 +144,14 @@ def main():
             name = m.body(b).name
             if name in FINGERS:
                 return f"{FINGERS[name]}_link"
-            if name == "servo6":
-                return "link4"
+            if name == GRIPPER_SERVO_BODY:
+                return TIP_LINK
             for k in range(m.body_jntnum[b]):
                 jn = m.joint(m.body_jntadr[b] + k).name
                 if jn in ARM:
                     return f"link{ARM[jn]}"
-                if jn == "j6":
-                    return "link4"
+                if jn == GRIPPER_SERVO_JOINT:
+                    return TIP_LINK
             b = m.body_parentid[b]
         return "base_link"
 
@@ -195,7 +216,7 @@ def main():
                 parts.append(f"    <collision>{origin(pg, Rgeo)}<geometry>{geo}</geometry></collision>")
         links_xml.append(f'  <link name="{link}">\n' + "\n".join(parts) + "\n  </link>")
 
-    def joint(name, jtype, parent, child, axis=None, lo=None, hi=None, effort=3.4, vel=3.0):
+    def joint(name, jtype, parent, child, axis=None, lo=None, hi=None, effort=ARM_EFFORT, vel=ARM_VELOCITY):
         po, pR = frames[parent]
         co, cR = frames[child]
         s = f'  <joint name="{name}" type="{jtype}"><parent link="{parent}"/><child link="{child}"/>'
@@ -216,11 +237,14 @@ def main():
     for b, name in FINGERS.items():
         jid = m.body_jntadr[m.body(b).id]
         lo, hi = m.jnt_range[jid]
-        joints_xml.append(joint(name, "prismatic", "link4", f"{name}_link", gx @ m.jnt_axis[jid], lo, hi, effort=20.0, vel=0.2))
+        axis = gx @ m.jnt_axis[jid]
+        joints_xml.append(
+            joint(name, "prismatic", TIP_LINK, f"{name}_link", axis, lo, hi, FINGER_EFFORT, FINGER_VELOCITY)
+        )
     tcp = P_body(g, d.site_xpos[m.site("tcp").id])
     frames["link_gripper_center"] = (tcp, R4)
     links_xml.append('  <link name="link_gripper_center"/>')
-    joints_xml.append(joint("joint_gripper_center", "fixed", "link4", "link_gripper_center"))
+    joints_xml.append(joint("joint_gripper_center", "fixed", TIP_LINK, "link_gripper_center"))
 
     mats = "\n".join(
         f'  <material name="{n}"><color rgba="{" ".join(map(str, c))}"/></material>' for c, n in colors.items()
@@ -230,14 +254,15 @@ def main():
         "<!-- Üretildi: scripts/mjcf_to_urdf.py (Yeni_model/arm_mujoco.xml). Elle düzenleme. -->\n"
         f'<robot name="mahut_kol">\n{mats}\n' + "\n".join(links_xml) + "\n" + "\n".join(joints_xml) + "\n</robot>\n"
     )
-    Path(args.out).write_text(xml)
+    Path(args.out).write_text(xml, encoding="utf-8", newline="\n")
     print(f"{args.out}: {len(frames)} link, {len(joints_xml)} eklem, {len(written)} mesh -> {mesh_dir}")
     print(f"TCP (q=0): {np.round(tcp, 4)}, yaklaşma: {np.round(a4, 3)}, toplam kütle: "
           f"{sum(m.body_mass[b] for v in bodies.values() for b in v):.3f} kg")
-    gm = gripper_map(m)
-    print("GRIPPER_MAP (robots/mahut_robot.py'ye kopyala):")
-    print("  j6 (rad)  :", np.array2string(gm[:, 0], precision=4, separator=", ", max_line_width=200))
-    print("  kayma (m) :", np.array2string(gm[:, 1], precision=5, separator=", ", max_line_width=200))
+    servo_rad, finger_m = gripper_map(m)
+    gripper = dict(servo_rad=servo_rad.tolist(), finger_m=finger_m, grasp_depth_m=GRASP_DEPTH)
+    json_path = Path(args.out).with_suffix(".json")
+    json_path.write_text(json.dumps(dict(gripper=gripper), indent=2) + "\n", encoding="utf-8", newline="\n")
+    print(f"{json_path}: kıskaç 0..{servo_rad[-1]:.4f} rad -> 0..{finger_m[-1] * 1000:.2f} mm")
 
 
 if __name__ == "__main__":
