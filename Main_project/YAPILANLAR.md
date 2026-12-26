@@ -421,8 +421,8 @@ Kol tasarımı üç kez değişti ve yine değişebilir. Bu turda kola ait değe
 | Şimdi | 180/180 | 180/180 | 180/180 |
 | Şimdi, sürtünme 0,5 ve ±0,007 rad hata | 180/180 | 180/180 | 180/180 |
 
-* Aynı sahnenin yürütmeleri neredeyse aynı olduğundan ayrıca 120 başka sahne ölçüldü. Zor koşulda önceki kodda silindir 117/120, düzeltmenin ilk hâlinde 120/120; küp ve prizma ikisinde de 120/120. Silindirin elde en büyük dönmesi normal koşulda 48° → 9°.
-* **Kalan zayıf nokta:** ±0,007 rad eklem hatasıyla silindir hâlâ 29°'ye kadar dönebiliyor (düşmüyor). Neden sürtünme değil: sürtünme 0,5 tek başına dönmeyi artırmıyor. Birkaç mm'lik hatada yine tek diş değiyor; kavrama yüksekliğini değiştirmek işe yaramadı.
+* Aynı sahnenin yürütmeleri neredeyse aynı olduğundan başka sahneler de ölçüldü. Zor koşulda silindir önceki kodda 117/120, şimdi 180/180; normal koşulda silindir ve prizma 120/120. Silindirin elde en büyük dönmesi normal koşulda 48° → 12°.
+* **Kalan zayıf nokta:** ±0,007 rad eklem hatasıyla silindir hâlâ 37°'ye kadar dönebiliyor (düşmüyor). Neden sürtünme değil: sürtünme 0,5 tek başına dönmeyi artırmıyor. Birkaç mm'lik hatada yine tek diş değiyor; kavrama yüksekliğini değiştirmek işe yaramadı.
 * **Sürücü `start()`:** `connect()` ne olacağını yazar, ENTER bekler, kolu simülasyondaki bölüm başı duruşuna götürür; onaydan önce darbe yazılmaz. İlk gözlem artık geçerli, politika ilk adımda `nan` görmez. `start_on_connect=False` yalnız okuma içindir. Dinlenme duruşu (`REST_TCP_POS`, `rest_posture`) sürücü de okuyabilsin diye `robots/kinematics.py`'ye taşındı. Ayrıntı: `Real-Sim/HATIRLATICI.md`.
 * **Testler:** `tests/` dosya başına ayrı süreçte, sürücü testleri 35/35; `test_stt_engine` içindeki 2 test huggingface.co erişimi olmadığı için çalıştırılamadı. `check_arm.py` bugünkü kolda ve 6 eklemli sentetik kolda geçti.
 * **Doğrulanmadı:** `start()` ve yeni kavrama gerçek kolda denenmedi.
