@@ -41,11 +41,7 @@ from mahut_kol.envs import scripted_policy as sp  # noqa: E402
 from mahut_kol.envs.scripted_policy import MultiShapeScriptedPolicy  # noqa: E402
 from mahut_kol.recording import FPS, VLADatasetWriter, build_frame, episode_meta  # noqa: E402
 from mahut_kol.recording.session import make_env, run_episode  # noqa: E402
-from mahut_kol.robots import kinematics  # noqa: E402
 from mahut_kol.robots.mahut_robot import robot_state  # noqa: E402
-
-# 65 yerine 5 IK tohumu: 23 sahnede aynı eğim ve tam plan, 5-15 kat hızlı.
-kinematics.DEFAULT_IK_SEEDS = kinematics.DEFAULT_IK_SEEDS[:1] + kinematics.DEFAULT_IK_SEEDS[9:65:14]
 
 BURASI = Path(__file__).resolve().parent
 CUMLELER = json.loads((BURASI / "gorevler.json").read_text(encoding="utf-8"))

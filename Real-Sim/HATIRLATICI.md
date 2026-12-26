@@ -42,6 +42,23 @@ Gerçek kol ↔ simülasyon bağlantısı için notlar. Bu klasöre yazmaya deva
   joint0 sonucu: -873 mV/rad, sıfırda 1650 mV, en büyük hata 1.4°; komut→pot farkı < 1°.
 - Varsayım: 500-2500 us = 180°, kıskaç 0 rad = 500 us. `max_relative_target` varsayılan 0.2 rad/adım.
 
+## Sürücü kuralları (2026-12-26)
+
+Hepsi gerçek `firmware/main.py` ve sahte seri portla sınandı, **donanımda henüz denenmedi**.
+
+- Eklem adları, limitler ve kıskaç aralığı simülasyonla aynı kol tanımından okunur. Bunun için `mahut_kol` paketi
+  gerekir; simülatör paketleri gerekmez: depo kökünde `pip install --no-deps -e Main_project`.
+- `send_action` hedefi adım sınırına ve eklem limitlerine kırpar, servoya gerçekten yazılan açıları döner.
+  NaN ya da sonsuz değer içeren eylemde hiçbir şey yazmadan hata verir; servolar son konumunu tutar.
+- **İlk komutta kol sıçrar:** PWM servonun konumu komuttan önce bilinmez. İlk hedef sıfır duruşunun çevresindedir ve
+  sürücü bağlanınca uyarır. Kolu elle sıfır duruşuna yakın bırakın.
+- Servo PWM almadan potunu beslemediği için (0.02 V) ilk komuttan önce bütün eklemler gözlemde `nan` döner. Politikayla
+  sürerken önce bir başlangıç komutu gönderilmeli, yoksa politikanın ilk girdisi `nan` olur.
+- Eklem limitini 0.15 rad'dan fazla aşan pot değeri ölçüm sayılmaz (`nan`), adım sınırı son komuta göre uygulanır.
+- Eklem sayısı değişince firmware'de yalnız `SERVO_PINS` ve `POT_MAP` güncellenir. Kanal sayısı kolla uyuşmuyorsa
+  sürücü hareket etmeden hata verir. Karttaki eski firmware 6 kanallı kolla çalışmaya devam eder.
+- Test: `lerobot_robot_mahut/tests/test_driver.py` (çalıştırma komutu dosyanın başında).
+
 ## Komutlar
 
 ```bash

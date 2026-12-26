@@ -17,6 +17,7 @@ from mahut_kol.recording import (
     read_sidecar,
     vla_features,
 )
+from mahut_kol.robots.mahut_robot import ARM
 
 CMD = Command("blue_cube", "red_cylinder", "RIGHT")
 
@@ -54,6 +55,7 @@ class TestWriter(unittest.TestCase):
             self.assertEqual([r["episode_index"] for r in rows], [0, 1, 2])
             self.assertEqual([r["num_frames"] for r in rows], [10, 11, 7])
             self.assertEqual(rows[2]["source"], "scripted")
+            self.assertEqual({r["arm"] for r in rows}, {ARM.fingerprint})
             from lerobot.datasets.lerobot_dataset import LeRobotDataset
 
             ds = LeRobotDataset("local/x", root=root, video_backend="pyav")
@@ -89,6 +91,24 @@ class TestWriter(unittest.TestCase):
                 VLADatasetWriter(root, image_writer_threads=0)
             self.assertIn("observation.state", str(ctx.exception))
             self.assertEqual(before, snapshot(root))
+
+    def test_dataset_of_another_arm_is_untouched(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d) / "ds"
+            with VLADatasetWriter(root, image_writer_threads=0) as w:
+                w.add_episode(fake_frames(5), episode_meta(CMD, "x", 0, "teleop", False, True, 1.0))
+            sidecar = root / SIDECAR_NAME
+            row = json.loads(sidecar.read_text(encoding="utf-8"))
+            sidecar.write_text(json.dumps({**row, "arm": "baska-kol"}) + "\n", encoding="utf-8")
+            before = snapshot(root)
+            with self.assertRaisesRegex(ValueError, "baska-kol"):
+                VLADatasetWriter(root, image_writer_threads=0)
+            self.assertEqual(before, snapshot(root))
+            del row["arm"]  # kol bilgisi yazılmadan önce toplanmış bölüm: uyarıyla eklenir
+            sidecar.write_text(json.dumps(row) + "\n", encoding="utf-8")
+            with VLADatasetWriter(root, image_writer_threads=0) as w:
+                w.add_episode(fake_frames(5), episode_meta(CMD, "x", 1, "teleop", False, True, 1.0))
+            self.assertEqual([r.get("arm") for r in read_sidecar(sidecar)], [None, ARM.fingerprint])
 
     def test_non_dataset_dir_untouched(self):
         with tempfile.TemporaryDirectory() as d:

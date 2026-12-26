@@ -5,7 +5,7 @@ Tüm sabitler bu dosyanın başındadır; burada yazan değerler onların açık
 
 ## Koordinatlar ve yönler
 
-- Dünya çerçevesi: masa üstü z = 0, robot tabanı orijinde (z = 0.0558), robot **+x**'e bakar.
+- Dünya çerçevesi: masa üstü z = 0, robot tabanı orijinde (z = 0), robot **+x**'e bakar.
 - Sabit kamera (`front`) **operatör tarafındadır**: x > 0'da durur, robota (−x yönüne) bakar.
   Bu yüzden **görüntünün sağı = +y**, görüntünün üstü = robota doğru (−x).
 
@@ -39,9 +39,10 @@ RIGHT'ın görüntüde LEFT'in sağında, FRONT'un BACK'in üstünde olduğunu d
 - Çalışma alanı (nesne merkezleri ve hedefler): x ∈ [0.10, 0.22], y ∈ [−0.14, 0.14] m.
   `scripts/compute_workspace.py` ile FK örnekleme + IK doğrulamasıyla hesaplandı
   (çıktı: `docs/workspace_map.txt`). Kavrama düşeyden 0–30° eğik yapılır
-  (`GRASP_TILTS_DEG`); kol düzlemi taban ekseninden geçtiği için alan y'de simetriktir.
+  (`GRASP_TILTS_DEG`). Kol değişince alanın
+  hâlâ geçerli olup olmadığını `scripts/check_arm.py` söyler.
 - Kayıtta 2 distractor (toplam 4 aktif nesne). Aktif olmayanlar z = −10'da park.
-- Nesne merkezleri arası ≥ 0.065 m (açık parmaklar nesne merkezinden ~0.058 m'ye uzanır).
+- Nesne merkezleri arası ≥ 0.065 m (açık kıskacın pedleri nesne merkezinden ~0.035 m'ye uzanır).
 - **Hedef boş:** manipüle nesne ve distractor'lar hedef noktasından da ≥ 0.065 m uzakta;
   olmazsa yeniden örneklenir. Referans, hedef çalışma alanında kalacak bölgeden seçilir.
 - Başlangıç yaw'ı kavranabilir yönelimde: küp 90°, prizma 120° simetrisiyle tabana göre

@@ -13,7 +13,7 @@ import sys
 import numpy as np
 import sapien
 
-from mahut_kol.robots.kinematics import _DEFAULT_URDF, TCP_LINK
+from mahut_kol.robots.kinematics import DEFAULT_URDF, TCP_LINK
 
 MIN_PENETRATION = 1e-4  # bundan sığ temaslar çarpışma sayılmaz (m)
 
@@ -55,8 +55,8 @@ def check_links(robot) -> bool:
 
 def main():
     ap = argparse.ArgumentParser(description="URDF Doğrulama Aracı")
-    ap.add_argument("--urdf", default=_DEFAULT_URDF)
-    ap.add_argument("--qpos", type=float, nargs="*", help="Kontrol edilecek duruş (7 değer)")
+    ap.add_argument("--urdf", default=DEFAULT_URDF)
+    ap.add_argument("--qpos", type=float, nargs="*", help="Kontrol edilecek duruş (kol eklemleri + 2 parmak)")
     args = ap.parse_args()
 
     scene = sapien.Scene()

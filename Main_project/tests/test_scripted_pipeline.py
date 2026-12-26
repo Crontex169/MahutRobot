@@ -8,16 +8,20 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 import numpy as np
 import torch
+from synthetic_arm import write_arm
 
 import mahut_kol.envs  # noqa: F401
 from mahut_kol.commands import Command
+from mahut_kol.envs.prism_mesh import prism_vertices
 from mahut_kol.envs.scripted_policy import MultiShapeScriptedPolicy
 from mahut_kol.recording import SIDECAR_NAME, read_sidecar
 from mahut_kol.recording.session import make_env
+from mahut_kol.robots.kinematics import MahutKinematics
 
 
 class ScriptedPolicyActionSource:
@@ -48,6 +52,33 @@ class ScriptedPolicyActionSource:
         pass
 
 
+class TestPrismGrasp(unittest.TestCase):
+    """Parmak yönü, prizmanın yaw'ına ve URDF'teki parmak genişliklerine göre seçilir (sahne gerekmez)."""
+
+    def _corners_between_fingers(self, finger_widths, prism_yaw):
+        """Kavramada prizma köşelerinin parmakların ortasına göre TCP +y boyunca yeri (m) ve seçilen roll."""
+        with tempfile.TemporaryDirectory() as d:
+            K = MahutKinematics(write_arm(Path(d) / "arm.urdf", finger_widths=finger_widths))
+            policy = MultiShapeScriptedPolicy(SimpleNamespace(control_freq=20), kin=K)
+            q, ok, _ = K.ik_multi_start([0.15, 0.05, 0.06], tilt=np.radians(10))
+            self.assertTrue(ok)
+            roll, side = policy._finger_alignment("triangular_prism", prism_yaw, q)
+        _, R = K.fk(np.r_[q[:-1], roll])
+        opening = R[:2, 1] / np.linalg.norm(R[:2, 1])
+        c, s = np.cos(prism_yaw), np.sin(prism_yaw)
+        corners = prism_vertices()[:3, :2] @ np.array([[c, s], [-s, c]])
+        return corners @ opening + side, roll
+
+    def test_one_corner_faces_the_wide_finger_and_prism_is_centered(self):
+        for widths, corner_sides in (((0.02, 0.01), (1,)), ((0.01, 0.02), (-1,)), ((0.01, 0.01), (1, -1))):
+            for yaw in np.radians(np.arange(0, 360, 25)):
+                corners, roll = self._corners_between_fingers(widths, yaw)
+                self.assertAlmostEqual(corners.max(), -corners.min(), places=5)
+                corner_side = 1 if (corners > 0).sum() == 1 else -1
+                self.assertIn(corner_side, corner_sides)
+                self.assertLess(abs(roll), np.radians(65))
+
+
 class TestScriptedPolicy(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -63,8 +94,12 @@ class TestScriptedPolicy(unittest.TestCase):
         pol = MultiShapeScriptedPolicy(u)
         pol.reset(u.agent.robot.get_qpos()[0].numpy())
         self.assertIsNone(pol.plan_error)
-        for _ in range(len(pol)):
+        carrying = range(pol.phase_end("close"), pol.phase_end("descend_place"))
+        for i in range(len(pol)):
             _, _, _, _, info = self.env.step(torch.as_tensor(pol.act(u.agent.robot.get_qpos()[0].numpy())))
+            if i in carrying:  # tek servo: nesneyi tutarken de iki parmak birlikte hareket etmeli
+                left, right = u.agent.robot.get_qpos()[0, -2:].tolist()
+                self.assertLess(abs(left - right), 1e-3, f"{cmd.key}, adım {i}")
             if info["success"].item():
                 return True
         return False

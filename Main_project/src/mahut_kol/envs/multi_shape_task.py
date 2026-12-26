@@ -37,8 +37,9 @@ from mani_skill.utils.registration import register_env
 from mani_skill.utils.scene_builder.table import TableSceneBuilder
 from mani_skill.utils.structs import Pose
 from mani_skill.utils.structs.actor import Actor
+from mani_skill.utils.structs.types import SceneConfig, SimConfig
 
-from mahut_kol.robots.kinematics import ROBOT_BASE_POS
+from mahut_kol.robots.kinematics import ROBOT_BASE_POS, get_kinematics
 from mahut_kol.robots.mahut_robot import robot_state
 from mahut_kol.envs.shape_objects import (
     DEFAULT_PARKING_Z,
@@ -90,22 +91,32 @@ SETTLE_STEPS = 3
 # olabilir; distractor hedefle referans arasına giremez.
 MIN_PAIRWISE_DISTANCE = 0.065     # metre
 
-# MahutKol çalışma alanı (nesne merkezleri ve hedefler için, metre).
-# FK/IK ile örneklenerek hesaplandı (scripts/compute_workspace.py): kıskaç düşeyden
-# 40/45/50/55° eğik, parmaklar yatay (joint4 = 0) yaklaşırken nesne kavrama (z=0.022),
-# referans üstüne bırakma (+0.038) ve taşıma (+0.065) yüksekliklerinin üçü de IK ile
-# çözülebilen ve parmakların masaya girmediği hücrelerden güvenli bir dikdörtgen seçildi.
-# Bilek (joint4 -> TCP) 18.5 cm: masada dikey kavrama yok, eğik kavrama kullanılır. Kol
-# düzlemi joint0 ekseninden geçer, alan y'de simetrik. Taban yarıçapı ~7.4 cm.
+# Çalışma alanı (nesne merkezleri ve hedefler için, metre). GRASP_TILTS_DEG eğimlerinden en az biriyle
+# kavrama, referans üstüne bırakma ve taşıma yüksekliklerinin üçünün de çözüldüğü, parmakların masaya
+# girmediği hücrelerden seçilen dikdörtgen (scripts/compute_workspace.py). Görev tanımıdır ama kolun
+# erişimine bağlıdır: yeni kolda hâlâ geçerli olup olmadığını scripts/check_arm.py söyler.
 WORKSPACE_X_MIN = 0.10
 WORKSPACE_X_MAX = 0.22
 WORKSPACE_Y_MIN = -0.14
 WORKSPACE_Y_MAX = 0.14
 
-# Bölüm başında kol (robot qpos: joint0..4, finger_left, finger_right): TCP ≈ (0.17, 0, 0.12),
-# kıskaç düşeyden 25° eğik, parmaklar yatay (joint4 = 0) ve tam açık (parmak 0 m = açık,
-# 0.0301 m = kapalı). IK ile hesaplanıp yuvarlandı.
-ROBOT_REST_QPOS = [0.0, 0.19, -0.59, -0.69, 0.0, 0.0, 0.0]
+# Bölüm başında TCP'nin yeri ve kıskacın düşeyden eğimi; eklem değerleri kola göre IK ile bulunur.
+REST_TCP_POS = (0.17, 0.0, 0.12)
+REST_TILT_DEG = 25.0
+
+
+def _rest_qpos() -> List[float]:
+    """Dinlenme duruşu (robot qpos: kol eklemleri + iki parmak): roll 0, kıskaç tam açık (parmaklar 0 m)."""
+    q, ok, _ = get_kinematics().ik_multi_start(REST_TCP_POS, tilt=np.radians(REST_TILT_DEG))
+    if not ok:
+        raise RuntimeError(
+            f"Dinlenme duruşu bu kolla ulaşılamıyor: REST_TCP_POS {REST_TCP_POS}, REST_TILT_DEG {REST_TILT_DEG}. "
+            "envs/multi_shape_task.py içinde kolun ulaşabileceği bir duruş seçin."
+        )
+    return [*(np.round(q, 2) + 0.0).tolist(), 0.0, 0.0]  # + 0.0: yuvarlamadan kalan -0.0'ı siler
+
+
+ROBOT_REST_QPOS = _rest_qpos()
 
 # Nesnelerin başlangıç yaw'ı: kavranabilir yönelim + gürültü. Küp 90°, prizma 120° simetrik;
 # kolun o noktadaki yönüne hizalanır (parmak ekseni kol düzlemine diktir). Silindir serbest.
@@ -115,6 +126,10 @@ LAYOUT_TOLERANCE = 1e-6  # metre; hazır sahne (object_poses) denetiminde yuvarl
 
 # Bölüm uzunluğu (20 Hz'de 30 sn). gym.make(..., max_episode_steps=N) ile değiştirilebilir.
 DEFAULT_MAX_EPISODE_STEPS = 600
+
+# PhysX konum yinelemesi. ManiSkill varsayılanı (15) sürtünmeyi yakınsatmaya yetmiyor: kıskaçtaki nesne taşınırken
+# yavaşça kayıp dönüyor (küpte 50°'ye varan dönme). 50'de dönme birkaç derece, adım süresi ~1 ms fazla.
+SOLVER_POSITION_ITERATIONS = 50
 
 # ---------------------------------------------------------------------------
 # Kameralar (geçici; donanım netleşince güncellenecek) - tek yerden ayarlanır
@@ -289,6 +304,10 @@ class MultiShapeRelationalTask(BaseEnv):
         self.current_relation: str = "FRONT"
         self._static_steps: Optional[torch.Tensor] = None
         super().__init__(*args, robot_uids=robot_uids, **kwargs)
+
+    @property
+    def _default_sim_config(self) -> SimConfig:
+        return SimConfig(scene_config=SceneConfig(solver_position_iterations=SOLVER_POSITION_ITERATIONS))
 
     # ------------------------------------------------------------------
     # Kameralar
@@ -621,6 +640,7 @@ class MultiShapeRelationalTask(BaseEnv):
         return {
             "success": is_placed & is_released & is_static,
             "is_placed": is_placed,
+            "is_upright": upright,
             "is_released": is_released,
             "is_grasped": is_grasped,
             "is_static": is_static,

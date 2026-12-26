@@ -336,6 +336,7 @@ def parse_args(argv=None):
     ap.add_argument("--num-distractors", type=int, default=DEFAULT_NUM_DISTRACTORS)
     ap.add_argument("--paraphrase", action="store_true", help="kanonik yerine seed'li paraphrase talimat")
     ap.add_argument("--seed", type=int, default=12345, help="değerlendirme tohumu (kayıt tohumlarından farklı)")
+    ap.add_argument("--render-backend", default=None, help="ör. 'cpu' (varsayılan: ManiSkill seçimi)")
     ap.add_argument("--out", default=None, help="JSON rapor yolu (varsayılan: eval_results/<adım>_<zaman>.json)")
     args = ap.parse_args(argv)
     if args.policy == "lerobot" and not args.checkpoint:
@@ -356,7 +357,7 @@ def load_policy(args):
 def main(argv=None):
     args = parse_args(argv)
     policy, policy_name = load_policy(args)
-    env = make_env(args.max_steps)
+    env = make_env(args.max_steps, render_backend=args.render_backend)
     started = time.time()
 
     train_commands = BalancedCommandQueue(seed=args.seed).take(args.episodes)

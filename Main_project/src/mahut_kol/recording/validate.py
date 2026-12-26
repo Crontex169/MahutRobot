@@ -128,6 +128,16 @@ def _slots_by_episode(data, rep: Report) -> dict:
     return slots_by_ep
 
 
+def _check_arm(rows, rep: Report) -> None:
+    """Kümenin tamamı aynı kolla mı toplanmış (parmak izi yalnız yeni bölümlerde var)."""
+    arms = {row.get("arm") for row in rows}
+    known = sorted(arms - {None})
+    if len(known) > 1:
+        rep.err(f"birden çok kolun verisi karışmış: {known}")
+    elif len(arms) > 1:
+        rep.warn("bazı bölümlerde kol bilgisi yok")
+
+
 def _check_sidecar(rows, episodes, data, rep: Report) -> None:
     """Her sidecar satırı kendi bölümünün komutu, talimatı, slotları ve uzunluğuyla aynı mı."""
     n_eps = len(episodes)
@@ -250,6 +260,7 @@ def validate(root: Path, repo_id: str, video_check: str, video_samples: int, all
     rows = read_sidecar(root / SIDECAR_NAME)
     rep.info["sidecar_rows"] = len(rows)
     _check_sidecar(rows, episodes, data, rep)
+    _check_arm(rows, rep)
     tasks = _read_parquets(str(root / "meta" / "tasks.parquet"))
     if tasks is not None:
         rep.info["unique_instructions"] = int(len(tasks))

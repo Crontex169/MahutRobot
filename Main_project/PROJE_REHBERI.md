@@ -20,7 +20,9 @@ Projenin temel hedefi:
 Projede kullanılan robot kolu (yeni kol, 2026-12 sürümü: üst kol ve önkol 13 cm, gerçek 4-çubuk kıskaç), 3D baskı parçalar ve 6 adet **Feetech FT5330M**
 (PWM 500–2500 µs, ±90°, ölü bant ~0.4°, mekanik durdurucu yok; 7,4 V besleme; simde stall 3,43 Nm, 5,45 rad/s, kol yerçekimi açık) servo ile çalışan 5-DOF kol ve tek
 servolu çift parmak paralel kıskaçtan oluşur. Model kaynağı `Yeni_model/arm_mujoco.xml` (Fusion
-MJCF, git'te izlenmez); URDF `scripts/mjcf_to_urdf.py` ile üretilir.
+MJCF, git'te izlenmez); URDF ve yanındaki kıskaç verisi (`mahut_kol.json`) `scripts/mjcf_to_urdf.py` ile
+üretilir ve kolun **tek tanımıdır**: eklem adları, limitler, servo ve kıskaç değerleri kodda ayrıca yazılmaz.
+Kol değişince: §6, "Yeni ya da değişmiş kol".
 
 | Eklem | Ad (MJCF) | Hareket | Aralık |
 | :---: | :--- | :--- | :--- |
@@ -80,7 +82,8 @@ Main_project/
 │   ├── workspace_map.txt     # Çalışma alanı FK/IK örnekleme çıktısı
 │   └── yeni_kol/             # Kamera görüntüleri (render_task_cameras.py)
 ├── scripts/                  # Depo içi bağımsız araçlar (pip paketine girmez); ana komutlar mahut-* (bkz. §6)
-│   ├── mjcf_to_urdf.py       # Yeni kol MJCF -> URDF + mesh (kıskaç döndürme/açıklık sapmaları)
+│   ├── mjcf_to_urdf.py       # Kol MJCF -> URDF + kıskaç verisi (JSON) + mesh
+│   ├── check_arm.py          # Yeni kol için tek komutluk denetim (aşağıdaki üç betiği çağırır)
 │   ├── check_urdf.py         # URDF doğrulama aracı
 │   ├── check_robot_control.py # Eklem adım cevabı + kavrama doğrulaması
 │   ├── view_multi_shape.py   # Görev sahnesi görüntüleyici
@@ -91,8 +94,8 @@ Main_project/
 │   ├── make_heldout_split.py # Held-out komut listesini (bir kez) üretir
 │   └── open_loop_check.py    # Açık çevrim (ezber) hata ölçümü
 ├── src/mahut_kol/
-│   ├── assets/               # URDF + STL (mjcf_to_urdf.py üretir) ve prizma OBJ; pakete dahil
-│   ├── robots/               # MahutRobot (BaseAgent) + kinematics.py (URDF FK/IK)
+│   ├── assets/               # URDF + JSON + STL (mjcf_to_urdf.py üretir) ve prizma OBJ; pakete dahil
+│   ├── robots/               # kinematics.py (kolun tek tanımı, FK/IK) + MahutRobot (BaseAgent)
 │   ├── envs/                 # multi_shape_task.py, scripted_policy.py, shape_objects.py, prism_mesh.py
 │   ├── commands/             # Komut şeması, İngilizce talimat, slotlar, dengeli kuyruk, held-out
 │   ├── recording/            # writer.py (yazıcı, sidecar), session.py (döngü), ui.py (arayüz),
@@ -141,10 +144,25 @@ Telefonun 6-DoF pozu IK ile kola haritalanır; adım adım kurulum §8 "Telefonl
 python scripts/view_multi_shape.py
 ```
 
-### 2. Yeni kol URDF'ini MJCF'ten yeniden üretme:
-```bash
-python scripts/mjcf_to_urdf.py   # Yeni_model/arm_mujoco.xml -> src/mahut_kol/assets/urdf + src/mahut_kol/assets/meshes
-```
+### 2. Yeni ya da değişmiş kol:
+1. MJCF'i `Yeni_model/arm_mujoco.xml` olarak kaydedin. `scripts/mjcf_to_urdf.py` başındaki tabloyu tasarıma
+   uydurun (eklem ve gövde adları, servo tork/hızı, kavrama derinliği) ve çalıştırın. URDF, JSON ve mesh'ler
+   birlikte üretilir; yalnız birini almayın. Başka bir CAD'den URDF geliyorsa JSON'u elle yazın
+   (`src/mahut_kol/assets/README.md`).
+   ```bash
+   python scripts/mjcf_to_urdf.py
+   ```
+2. Tek komutla denetleyin. Kalan denetimin yanında değişmesi gereken sabit yazar (~2 dk).
+   ```bash
+   python scripts/check_arm.py
+   MAHUT_URDF=/yol/deneme.urdf python scripts/check_arm.py   # bugünkü kolu ezmeden denemek için
+   ```
+3. Kameraları gözden geçirin (`python scripts/render_task_cameras.py`): bilek kamerasının yeri kola bağlıdır.
+4. Yeni bir veri kümesi kökü açın (`--root`). Başka kolla toplanmış kümeye ekleme reddedilir.
+5. Gerçek kolda: eklem sayısı değiştiyse `Real-Sim/firmware/main.py` içindeki `SERVO_PINS` ve `POT_MAP`'i
+   güncelleyip karta yükleyin, sonra kolu yeniden kalibre edin. Sürücü adları ve limitleri kendisi okur.
+
+Eklem sayısı serbesttir (roll'dan önce en az 4). Sözleşme: `src/mahut_kol/robots/kinematics.py` başı.
 
 ### 3. Robot kontrolcüsü doğrulaması (adım cevabı + kavrama):
 ```bash
@@ -158,7 +176,7 @@ python scripts/check_urdf.py
 
 ### 5. Eğitim İçin Gösterim (Demonstration) Toplama:
 ```bash
-python scripts/collect_demos.py 50
+mahut-generate --num-episodes 50
 ```
 
 ### 6. Modal'da SmolVLA / ACT Eğitimi:
@@ -215,14 +233,15 @@ Değerler `src/mahut_kol/envs/multi_shape_task.py` başındaki `CAMERA_*` sabitl
 |---|---|---|
 | `observation.images.front`, `observation.images.wrist` | video | 224×224×3 |
 | `observation.state` | float32 | 6 (joint0-4, kıskaç servo açısı rad; `robot_state(qpos)`) |
-| `action` | float32 | 6 (mutlak `pd_joint_pos` hedefi: joint0-4 + kıskaç 0..π rad) |
+| `action` | float32 | 6 (mutlak `pd_joint_pos` hedefi: joint0-4 + kıskaç 0..2.094 rad) |
 | `command.slots` | int64 | 5 |
 | `task` | metin | İngilizce talimat |
 
 Varsayılan kök `~/vla_data/mahut_multishape`, repo_id `local/mahut_multishape` (`--root`, `--repo-id`).
 Var olan veri kümesi her zaman açılıp sonuna eklenir; hiçbir şey silinmez; şema uyuşmazsa hata.
-Sidecar `<root>/mahut_episodes.jsonl`: bölüm indeksi, seed, komut JSON'u, talimat, slotlar,
-held-out bayrağı, `source: teleop|scripted`, başarı, süre.
+Sidecar `<root>/mahut_episodes.jsonl`: bölüm indeksi, kolun parmak izi (`arm`), seed, komut JSON'u,
+talimat, slotlar, held-out bayrağı, `source: teleop|scripted`, başarı, süre. Parmak izi şimdiki koldan
+farklıysa kümeye ekleme yapılmaz.
 
 ### Komutlar
 ```bash
@@ -239,6 +258,9 @@ mahut-generate --num-episodes 2000
 # Doğrulama + kapsama raporu
 mahut-validate --video-check sample
 ```
+NVIDIA GPU'lu Windows'ta görüntü alınırken süreç çöküyorsa `mahut-record`, `mahut-generate` ve `mahut-eval`
+komutlarına `--render-backend cpu` ekleyin.
+
 Kayıt penceresinde: **Enter** kaydet (başarı otomatik algılandıktan sonra), **R** at ve yeniden
 dene, **Q** çık. Held-out komutlar kayıtta atlanır (`--include-heldout` ile açılır).
 
@@ -283,6 +305,10 @@ x ∈ [0.10, 0.22], y ∈ [−0.14, 0.14] m (`scripts/compute_workspace.py`, spa
 `--spawn-check`). Kinematik `src/mahut_kol/robots/kinematics.py`: URDF'ten saf numpy
 FK (SAPIEN TCP pozuyla birebir), eğim kısıtlı DLS IK; telefon teleopu ve scripted demolar aynı
 çözücüyü kullanır.
+
+Scripted politika prizmayı bir yüzünden ve karşı köşesinden tutar; köşe iki dişli parmağa gelir. Kıskacın iki
+parmağı gerçekte tek servoya bağlı olduğu için simülasyonda da birlikte hareket eder. Fizik çözücüsü 50
+yinelemeyle çalışır (`SOLVER_POSITION_ITERATIONS`): ManiSkill varsayılanı 15'te kavranan nesne elde yavaşça dönüyordu.
 
 ---
 

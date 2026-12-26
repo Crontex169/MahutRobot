@@ -1,10 +1,12 @@
-# MahutKol ESP32-S3 firmware (MicroPython): 6 servo PWM sürer, 6 potu okur, USB seri üzerinden metin protokolü.
+# MahutKol ESP32-S3 firmware (MicroPython): servo PWM'lerini sürer, potları okur, USB seri üzerinden metin protokolü.
 #
+# Kanal sayısı n = len(SERVO_PINS): kol eklemleri sırayla, en sonda kıskaç. Eklem sayısı değişince
+# SERVO_PINS ve POT_MAP birlikte güncellenir.
 # Protokol (her komut bir satır, her cevap bir satır):
-#   W u0 u1 u2 u3 u4 u5   -> servolara darbe genişliği (us) yaz. Cevap: "OK"
-#   R                     -> potları oku. Cevap: "S m0 m1 m2 m3 m4 m5" (mV, okunamayan kanal -1)
-#   D                     -> PWM sinyallerini kes (servolar serbest). Cevap: "OK"
-#   I                     -> kimlik. Cevap: "MAHUT 1"
+#   W u0 .. u(n-1)   -> servolara darbe genişliği (us) yaz. Cevap: "OK"
+#   R                -> potları oku. Cevap: "S m0 .. m(n-1)" (mV, okunamayan kanal -1)
+#   D                -> PWM sinyallerini kes (servolar serbest). Cevap: "OK"
+#   I                -> kimlik. Cevap: "MAHUT 1"
 # Hatalı komut: "ERR <açıklama>"
 #
 # Karta yükleme:  ~/.venvs/pio/bin/mpremote cp firmware/main.py :main.py + reset
@@ -36,7 +38,7 @@ for src in POT_MAP:
     if src and src[0] == "gpio":
         adcs[src[1]] = ADC(Pin(src[1]), atten=ADC.ATTN_11DB)
 
-servos = [None] * 6  # ilk W gelene kadar sinyal yok: açılışta kol sıçramasın
+servos = [None] * len(SERVO_PINS)  # ilk W gelene kadar sinyal yok: açılışta kol sıçramasın
 
 
 def read_ads(addr, ch):
@@ -72,8 +74,8 @@ def handle(line):
     if c == "R":
         return "S " + " ".join(str(read_pot(s)) for s in POT_MAP)
     if c == "W":
-        if len(p) != 7:
-            return "ERR W 6 deger ister"
+        if len(p) != 1 + len(SERVO_PINS):
+            return "ERR W %d deger ister" % len(SERVO_PINS)
         us = [int(x) for x in p[1:]]
         for i, u in enumerate(us):
             u = min(max(u, US_LIMITS[0]), US_LIMITS[1])

@@ -8,9 +8,9 @@ Yöntem:
    düşeyle açısı) bandına göre işaretlenir.
 2. İnce doğrulama (IK): her (x, y) hücresi ve her eğim için üç yüksekliğin üçü de
    IK ile çözülebiliyor mu?
-     - kavrama: G_z = 0.017 (25 mm nesnenin merkezinin biraz üstü)
-     - TOP bırakma: G_z + 0.028 (referansın üstüne yerleştirme)
-     - taşıma: G_z + 0.055 (diğer nesnelerin üstünden geçiş)
+     - kavrama: G_z = GZ (nesne merkezinin biraz üstü)
+     - TOP bırakma: referansın üstüne yerleştirme
+     - taşıma: diğer nesnelerin üstünden geçiş
    Ayrıca IK çözümünde parmakların masaya girmediği (en alçak parmak noktası > 0) kontrol edilir.
 3. Aday dikdörtgenin her hücresinin en az bir eğimle erişilebilir olduğu doğrulanır.
 
@@ -38,13 +38,7 @@ from mahut_kol.envs.multi_shape_task import (
     WORKSPACE_Y_MIN,
 )
 from mahut_kol.envs.scripted_policy import GRASP_DZ, MultiShapeScriptedPolicy
-from mahut_kol.robots.kinematics import (
-    DEFAULT_IK_SEEDS,
-    GRASP_DEPTH,
-    GRASP_TILTS_DEG,
-    get_kinematics,
-    solve_grasp_ik,
-)
+from mahut_kol.robots.kinematics import GRASP_TILTS_DEG, get_kinematics, solve_grasp_ik
 
 GZ = TABLETOP_HALF_HEIGHT + GRASP_DZ  # nesne merkezinin biraz üstü
 HEIGHTS = (GZ, GZ + DEFAULT_OBJECT_HEIGHT + 0.003, GZ + 2 * DEFAULT_OBJECT_HEIGHT + 0.005)  # kavrama, TOP, taşıma
@@ -57,10 +51,10 @@ def fk_scan(n: int, tilts, step: float, xs, ys):
     chunk = 500_000
     hit = {t: np.zeros((len(HEIGHTS), len(xs), len(ys)), bool) for t in tilts}
     for start in range(0, n, chunk):
-        q = rng.uniform(K.q_min, K.q_max, size=(min(chunk, n - start), 5))
-        q[:, 4] = 0.0
+        q = rng.uniform(K.q_min, K.q_max, size=(min(chunk, n - start), len(K.q_min)))
+        q[:, -1] = 0.0
         tcp, approach = K.fk_batch(q)
-        points = tcp + GRASP_DEPTH * approach
+        points = tcp + K.grasp_depth * approach
         point_tilts = np.degrees(np.arccos(np.clip(-approach[:, 2], -1, 1)))
         for t in tilts:
             has_tilt = np.abs(point_tilts - t) < 3.0
@@ -73,11 +67,11 @@ def fk_scan(n: int, tilts, step: float, xs, ys):
     return {t: hit[t].all(axis=0) for t in tilts}
 
 
-def solve_all_heights(x, y, tilt, q_init, seeds):
+def solve_all_heights(x, y, tilt, q_init):
     """(üç yüksekliğin hepsi çözüldü mü, kavrama yüksekliğinin çözümü; o da yoksa q_init)"""
     q, q_grasp = q_init, q_init
     for level, height in enumerate(HEIGHTS):
-        q, ok = solve_grasp_ik(np.array([x, y, height]), tilt, q_init=q, seeds=seeds)
+        q, ok = solve_grasp_ik(np.array([x, y, height]), tilt, q_init=q)
         if not ok:
             return False, q_grasp
         if level == 0:
@@ -86,14 +80,13 @@ def solve_all_heights(x, y, tilt, q_init, seeds):
 
 
 def ik_grid(tilts, xs, ys):
-    """Her hücre için üç yükseklikte IK; komşu hücrenin çözümüyle ısıtılmış başlangıç + az tohum."""
-    seeds = DEFAULT_IK_SEEDS[::4]
+    """Her hücre için üç yükseklikte IK; komşu hücrenin çözümüyle ısıtılmış başlangıç."""
     grids = {t: np.zeros((len(xs), len(ys)), bool) for t in tilts}
     for t in tilts:
         for i, x in enumerate(xs):
             warm_start = None
             for j, y in enumerate(ys):
-                grids[t][i, j], warm_start = solve_all_heights(x, y, np.radians(t), warm_start, seeds)
+                grids[t][i, j], warm_start = solve_all_heights(x, y, np.radians(t), warm_start)
         print(f"   eğim {t}° tamam", flush=True)
     return grids
 
@@ -161,7 +154,8 @@ def main():
     ys = np.round(np.arange(-0.30, 0.30 + 1e-9, args.step), 4)
     tilts = tuple(args.tilts) if args.tilts else GRASP_TILTS_DEG
 
-    print(f"1) FK taraması: {args.fk_samples} rastgele konfigürasyon, kavrama derinliği D={GRASP_DEPTH} m")
+    depth = get_kinematics().grasp_depth
+    print(f"1) FK taraması: {args.fk_samples} rastgele konfigürasyon, kavrama derinliği D={depth} m")
     fk_grids = fk_scan(args.fk_samples, tilts, args.step, xs, ys)
     for t in tilts:
         print_grid(f"   FK eğim {t}°", fk_grids[t], xs, ys)

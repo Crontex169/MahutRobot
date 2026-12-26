@@ -36,6 +36,6 @@ mahut-act-dataset = "mahut_kol.recording.act_dataset:main"
 mahut-eval = "mahut_kol.evaluation:main"
 
 [tool.setuptools.package-data]
-"mahut_kol" = ["assets/README.md", "assets/urdf/*.urdf", "assets/meshes/*.stl", "assets/objects/*.obj"]
+"mahut_kol" = ["assets/README.md", "assets/urdf/*.urdf", "assets/urdf/*.json", "assets/meshes/*.stl", "assets/objects/*.obj"]
 "mahut_kol.commands" = ["heldout_commands.json"]
 "mahut_kol.teleop" = ["web/*.html"]

@@ -42,6 +42,8 @@ def classify_failure(policy, res, probes) -> str:
     if not probes.get("grasped_before_place", False):
         return "dropped_in_transport"
     info = res.info or {}
+    if not info.get("is_upright", False):
+        return "toppled"
     if not info.get("is_placed", False):
         return "placement_miss"
     if not info.get("is_released", False):

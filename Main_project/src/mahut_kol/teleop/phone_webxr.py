@@ -22,7 +22,7 @@ yönüne bakar; sabit "front" kamera da oradadır, görüntünün sağı = +y):
     Telefonu sağa götürmek               -> TCP +y   : Δy_dünya = +ΔX_telefon
     Telefonu yukarı kaldırmak            -> TCP +z   : Δz_dünya = +ΔY_telefon
     Telefonun burnunu aşağı eğmek (X etrafında pitch) -> kıskaç daha dik (eğim azalır)
-    Telefonu direksiyon gibi çevirmek (Z etrafında)   -> bilek roll (joint4)
+    Telefonu direksiyon gibi çevirmek (Z etrafında)   -> bilek roll (son kol eklemi)
 WebXR 'local' referans uzayı oturum başladığı andaki yönelime sabitlenir: AR oturumunu
 robota/ekrana bakarken başlatın.
 
@@ -151,7 +151,7 @@ class PhoneTeleopMapper:
         if config:
             self.cfg.update(config)
         self.K = kin or get_kinematics()
-        self.q_cmd: Optional[np.ndarray] = None  # 5 kol eklemi
+        self.q_cmd: Optional[np.ndarray] = None  # kol eklemleri
         self.anchor_pos = np.zeros(3)
         self.anchor_tilt = 0.0
         self.anchor_roll = 0.0
@@ -176,7 +176,7 @@ class PhoneTeleopMapper:
         self.smooth_pos = p.copy()
         self.anchor_tilt = self.K.tilt_of(self.q_cmd)
         self.smooth_tilt = self.anchor_tilt
-        self.anchor_roll = float(self.q_cmd[4])
+        self.anchor_roll = float(self.q_cmd[-1])
         self.smooth_roll = self.anchor_roll
         self.basis = None
         if self.cfg.get("control_frame", "wrist") == "wrist":
@@ -202,7 +202,7 @@ class PhoneTeleopMapper:
     def step(
         self, clutch: bool, clutch_pressed: bool, delta_pos: Sequence[float], delta_euler: Sequence[float]
     ) -> np.ndarray:
-        """Bir kontrol adımı; 5 kol eklemi hedefi döner."""
+        """Bir kontrol adımı; kol eklemlerinin hedefi döner."""
         if self.q_cmd is None:
             raise RuntimeError("Önce reset(qpos) çağrılmalı")
         if clutch_pressed:

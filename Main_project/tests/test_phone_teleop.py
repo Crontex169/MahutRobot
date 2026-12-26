@@ -162,7 +162,6 @@ class TestPhoneActionSourceInSim(unittest.TestCase):
         import torch
 
         import mahut_kol.envs  # noqa: F401
-        import mahut_kol.robots  # noqa: F401
 
         env = gym.make("MahutKol-MultiShapeRelational-v1", obs_mode="state_dict", control_mode="pd_joint_pos")
         obs, _ = env.reset(seed=0)
@@ -279,7 +278,6 @@ class TestWristCameraFrame(unittest.TestCase):
         from scipy.spatial.transform import Rotation
 
         import mahut_kol.envs  # noqa: F401
-        import mahut_kol.robots  # noqa: F401
         from mahut_kol.teleop.phone_webxr import wrist_camera_rotation
 
         env = gym.make("MahutKol-MultiShapeRelational-v1", obs_mode="rgb", control_mode="pd_joint_pos")
@@ -329,7 +327,7 @@ class TestFrameDriftWarning(unittest.TestCase):
     def test_warns_after_long_sideways_stroke_and_clears_on_repress(self):
         K = get_kinematics()
         src = PhoneActionSource(start_server=False, config={"ema_alpha_pos": 1.0})
-        q0, ok, _ = K.ik(np.array([0.17, 0.08, 0.09]), tilt=np.radians(50))
+        q0, ok, _ = K.ik_multi_start(np.array([0.17, 0.08, 0.09]), tilt=np.radians(50))
         self.assertTrue(ok)
         qpos = np.r_[q0, 0.0, 0.0]
         src.reset(qpos)
