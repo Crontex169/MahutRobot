@@ -41,8 +41,6 @@ GRASP_DZ = 0.0045         # kavrama noktası = nesne merkezi + 4.5 mm
 CARRY_Z_MIN = 0.085       # taşıma: kavrama noktası en az bu yükseklikte (masadaki nesnelerin üstünden geçer)
 CARRY_CLEARANCE = 0.03    # taşıma: alma/bırakma noktalarının en az bu kadar üstü
 PLACE_DZ = 0.004          # bırakma anında nesne alt yüzü hedefin bu kadar üstünde
-PREGRASP_BACK = 0.055     # yaklaşma ekseni boyunca geri çekilme
-PREGRASP_UP = 0.02
 SPEED = 0.12              # m/s, kavrama noktasının ortalama hızı
 JOINT_SPEED_RATIO = 0.8   # planlanan eklem hızının servo hız sınırına oranı
 TILT_ORDER_DEG = GRASP_TILTS_DEG
@@ -242,21 +240,20 @@ class MultiShapeScriptedPolicy:
         G_pick, grasp, q_pick, error = self._find_pick(q0, G_pick, yaw, shape, tilt)
         if error:
             return None, None, error
-        approach = self.K.approach_of(self.K.fk(q_pick)[1])
-        G_pre = G_pick - PREGRASP_BACK * approach + [0, 0, PREGRASP_UP]
-        q_pre, ok = self._ik(G_pre, grasp, q_pick)
-        if not ok:
-            return None, None, "pregrasp"
         carry_z = max(CARRY_Z_MIN, G_pick[2] + CARRY_CLEARANCE, G_place[2] + CARRY_CLEARANCE)
         G_lift = np.r_[G_pick[:2], carry_z]
         G_above = np.r_[G_place[:2], carry_z]
+        q_pre, ok = self._ik(G_lift, grasp, q_pick)
+        if not ok:
+            return None, None, "pregrasp"
 
-        # Ön-kavrama noktasına eklem uzayında yumuşak geçiş
+        # Nesnenin tam üstüne eklem uzayında yumuşak geçiş, sonra dikey iniş: açık parmak uçları nesneye
+        # yalnızca ~1 mm pay bırakır; eğik inişte bilek dönükken bir uç nesneye çarpıp onu devirir
         pregrasp = np.r_[q_pre, FINGER_PREGRASP]
         add("approach", [rest + (pregrasp - rest) * (0.5 - 0.5 * np.cos(np.pi * k / APPROACH_STEPS))
                          for k in range(1, APPROACH_STEPS + 1)])
 
-        line, q = self._line(G_pre, G_pick, grasp, q_pre, FINGER_PREGRASP, DESCEND_PICK_MIN_STEPS)
+        line, q = self._line(G_lift, G_pick, grasp, q_pre, FINGER_PREGRASP, DESCEND_PICK_MIN_STEPS)
         if line is None:
             return None, None, "descend_pick"
         add("descend_pick", line + [line[-1]] * DESCEND_PICK_SETTLE_STEPS)

@@ -97,9 +97,11 @@ class TestScriptedPolicy(unittest.TestCase):
         carrying = range(pol.phase_end("close"), pol.phase_end("descend_place"))
         for i in range(len(pol)):
             _, _, _, _, info = self.env.step(torch.as_tensor(pol.act(u.agent.robot.get_qpos()[0].numpy())))
-            if i in carrying:  # tek servo: nesneyi tutarken de iki parmak birlikte hareket etmeli
+            if i in carrying:
+                # Tek servo: nesneyi tutarken de iki parmak birlikte hareket etmeli
                 left, right = u.agent.robot.get_qpos()[0, -2:].tolist()
                 self.assertLess(abs(left - right), 1e-3, f"{cmd.key}, adım {i}")
+                self.assertTrue(info["is_upright"].item(), f"{cmd.key}, adım {i}: nesne elde döndü")
             if info["success"].item():
                 return True
         return False
@@ -112,6 +114,14 @@ class TestScriptedPolicy(unittest.TestCase):
 
     def test_prism(self):
         self.assertTrue(self._succeeds(Command("green_triangular_prism", "blue_cube", "LEFT"), 3))
+
+    def test_tilted_grasp_does_not_let_the_cylinder_swing(self):
+        """Uzak nesne eğik kavranır; silindire iki dişten yalnızca biri değerse elde 44° dönüp düşüyordu."""
+        self.assertTrue(self._succeeds(Command("blue_cylinder", "red_cube", "TOP"), 1059))
+
+    def test_open_fingers_descend_without_toppling_the_prism(self):
+        """Bilek dönük ve kıskaç eğikken parmaklar eğik çizgide inerse nesneyi kapanmadan deviriyordu."""
+        self.assertTrue(self._succeeds(Command("blue_triangular_prism", "red_triangular_prism", "RIGHT"), 1024))
 
     def test_top(self):
         self.assertTrue(self._succeeds(Command("red_cylinder", "blue_cube", "TOP"), 4))

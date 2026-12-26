@@ -338,20 +338,43 @@ class MahutKinematics:
         return hashlib.sha1(rounded.tobytes()).hexdigest()[:12]
 
     @cached_property
-    def finger_hulls(self) -> List[Tuple[np.ndarray, np.ndarray]]:
+    def finger_shapes(self) -> List[Tuple[List[np.ndarray], np.ndarray]]:
         """
-        Parmak başına (çarpışma şekillerinin köşeleri, kayma ekseni), TCP çerçevesinde ve parmak eklemi 0 iken.
+        Parmak başına (her çarpışma şeklinin köşeleri, kayma ekseni), TCP çerçevesinde ve parmak eklemi 0 iken.
         Mesh'lerde dışbükey zarf alınır; SAPIEN de çarpışmada onu kullanır.
         """
         links = {link.get("name"): link for link in ET.parse(self.urdf_path).getroot().findall("link")}
         tcp = self.chain[-1]
-        hulls = []
+        fingers = []
         for joint in self.fingers:
-            shapes = [self._collision_vertices(c) for c in links[joint.child].findall("collision")]
-            in_parent = np.vstack(shapes) @ joint.origin_R.T + joint.origin_p
+            in_parent = [
+                self._collision_vertices(collision) @ joint.origin_R.T + joint.origin_p
+                for collision in links[joint.child].findall("collision")
+            ]
             axis = tcp.origin_R.T @ joint.origin_R @ joint.axis
-            hulls.append(((in_parent - tcp.origin_p) @ tcp.origin_R, axis))
-        return hulls
+            fingers.append(([(vertices - tcp.origin_p) @ tcp.origin_R for vertices in in_parent], axis))
+        return fingers
+
+    @cached_property
+    def finger_hulls(self) -> List[Tuple[np.ndarray, np.ndarray]]:
+        """Parmak başına (bütün şekillerinin köşeleri, kayma ekseni); bkz. finger_shapes."""
+        return [(np.vstack(shapes), axis) for shapes, axis in self.finger_shapes]
+
+    @cached_property
+    def contact_depth(self) -> float:
+        """Parmakların nesneye değdiği yerin TCP'den yaklaşma yönünde uzaklığı (m).
+
+        Parmakların en önce kapanan yüzeylerinden kavrama noktasına en yakın olanı. Düz ped kavrama noktasını
+        da kapsadığından orada tutar; V biçimli parmak nesneye yalnızca ucuyla değer.
+        """
+        depths = []
+        for shapes, axis in self.finger_shapes:
+            front = max((vertices @ axis).max() for vertices in shapes)
+            for vertices in shapes:
+                face = vertices[vertices @ axis > front - 1e-4, 0]
+                if len(face):
+                    depths.append(np.clip(self.grasp_depth, face.min(), face.max()))
+        return float(min(depths, key=lambda depth: abs(depth - self.grasp_depth)))
 
     def _collision_vertices(self, collision: ET.Element) -> np.ndarray:
         """Bir <collision> kutusunun ya da mesh zarfının köşeleri, link çerçevesinde."""
@@ -418,7 +441,15 @@ def solve_grasp_ik(
     Kavrama noktasını (nesne merkezi) parmakların arasına getiren eklem açıları.
     side: nesne merkezinin parmakların ortasından TCP +y yönünde kaçıklığı (m).
     Başarı: IK yakınsadı, roll eklem limitinde ve parmaklar masaya girmiyor.
+
+    Kıskaç eğikken nesnenin dik ekseni parmakların değdiği derinlikte (contact_depth) yana kayar ve iki dişli
+    parmağın yalnızca bir dişi değer; nesne kalan iki temas noktasının çevresinde döner. Bu yüzden kavrama
+    noktası temas yerinin tam üstüne getirilir; parmakların yüksekliği değişmez.
     """
     K = K or get_kinematics()
     q, ok, _ = K.ik_multi_start(grasp_point, q_init, tilt, roll, tool=(K.grasp_depth, side, 0.0))
+    if ok and K.contact_depth != K.grasp_depth:
+        up = K.fk(q)[1][2]  # dünya düşeyi, TCP çerçevesinde
+        height = (K.grasp_depth - K.contact_depth) * up[0]  # kavrama noktasının temas yerinden yüksekliği
+        q, ok, _ = K.ik(grasp_point, q, tilt, roll, tool=np.array([K.contact_depth, side, 0.0]) + height * up)
     return q, ok and abs(q[-1] - roll) < 1e-6 and finger_min_z(K, q) > TABLE_CLEARANCE

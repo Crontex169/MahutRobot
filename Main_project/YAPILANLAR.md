@@ -405,5 +405,25 @@ Kol tasarımı üç kez değişti ve yine değişebilir. Bu turda kola ait değe
 * **Gerçek kol sürücüsü:** kıskaç mekanik sınırın ötesine sürülebiliyordu, NaN eylem kolu yürütüyordu, yeni oturumun ilk komutu joint0'ı +90°'ye gönderebiliyordu (servo PWM almadan pot 0,02 V okuyor), hatalı bağlantıda port açık kalıyordu. Hepsi düzeltildi; kurallar `Real-Sim/HATIRLATICI.md`'de. Karttaki firmware'le uyumlu.
 * **Diğer düzeltmeler:** `mahut-eval` eğitilmiş modelde ilk adımda çöküyordu (7 boyutlu dizi, 6 boyutlu eylem). Veri kümesinin her bölümüne kolun parmak izi yazılıyor, başka kolun kümesine ekleme reddediliyor. Scripted üretimde devrilen nesne ayrı neden (`toppled`). `mahut-record` ve `mahut-eval` `--render-backend` alıyor. `grasp_benchmark.py` ve `check_robot_control.py` kolu ışınladıktan sonra servo hedefini sıfırlıyor (hız sınırı eklendiğinden beri `grasp_benchmark` yanlış düşük sonuç veriyordu).
 * **Testler:** `tests/` 224, `Real-Sim` sürücü testleri 31; hepsi geçti (lerobot 0.4.4, dosya başına ayrı süreç).
-* **Doğrulanmadı:** sürücü ve firmware değişiklikleri donanımda denenmedi. Prizma kavraması ve parmak bağlaşımının sertliği gerçek kıskaçta ölçülmedi. Bırakırken prizma köşesi dişlerin arasında birkaç mm sürükleniyor; gerçekte sıkışıp sıkışmadığına bakılmalı. Silindir seyrek de olsa (3/180) elde dönüp düşüyor.
+* **Doğrulanmadı:** sürücü ve firmware değişiklikleri donanımda denenmedi. Prizma kavraması ve parmak bağlaşımının sertliği gerçek kıskaçta ölçülmedi. Bırakırken prizma köşesi dişlerin arasında birkaç mm sürükleniyor; gerçekte sıkışıp sıkışmadığına bakılmalı. Silindirin seyrek de olsa (3/180) elde dönüp düşmesi sonraki bölümde çözüldü.
 * **Not:** parmak bağlaşımı ve çözücü ayarı simülasyonun davranışını değiştirir. Bundan önce kaydedilen veriyle karıştırılmamalı; eski bölümlerde kol parmak izi olmadığı için kayıt betiği yalnızca uyarır.
+
+## 2026-12-26: Kavrama temas yerine göre ortalanıyor, dikey iniş, sürücüde güvenli başlangıç
+Üstteki bölümün kodu, refactor sonrası `main`'in yerleşimine taşındı. Ardından:
+
+* **Silindirin elde dönmesi:** V biçimli parmaklar nesneye yalnızca uçlarıyla, kavrama noktasının 8,5 mm ilerisinde değiyor. Kıskaç eğikken nesnenin dik ekseni orada dişlerin ortasından 3 mm (20°'de) kayıyordu; iki dişten biri değiyor, silindir kalan iki temas noktasının çevresinde sarkaç gibi dönüyordu. `solve_grasp_ik` artık kavrama noktasını temas yerinin tam üstüne getiriyor. Temas derinliği URDF'teki parmak şekillerinden hesaplanır (`MahutKinematics.contact_depth`); düz pedli kolda düzeltme sıfırdır.
+* **Dikey iniş:** açık parmak uçları nesneye ~1,2 mm pay bırakıyor. Parmaklar nesneye eğik çizgide iniyordu; bilek dönükken bir uç nesneye çarpabiliyordu (yukarıdaki düzeltmeden sonra 2/60 prizma sahnesinde devirdi, önceki kaçıklık bunu gizliyordu). Artık nesnenin tam üstünden, taşıma yüksekliğinden dikey iniyor; `PREGRASP_BACK` ve `PREGRASP_UP` kalktı.
+* **Al-bırak (şekil başına 60 sahne × 3 yürütme, 2 distractor):**
+
+| | Küp | Silindir | Prizma |
+|---|---|---|---|
+| Önce | 180/180 | 178/180 | 180/180 |
+| Şimdi | 180/180 | 180/180 | 180/180 |
+| Şimdi, sürtünme 0,5 ve ±0,007 rad hata | 180/180 | 180/180 | 180/180 |
+
+* Aynı sahnenin yürütmeleri neredeyse aynı olduğundan ayrıca 120 başka sahne ölçüldü. Zor koşulda önceki kodda silindir 117/120, düzeltmenin ilk hâlinde 120/120; küp ve prizma ikisinde de 120/120. Silindirin elde en büyük dönmesi normal koşulda 48° → 9°.
+* **Kalan zayıf nokta:** ±0,007 rad eklem hatasıyla silindir hâlâ 29°'ye kadar dönebiliyor (düşmüyor). Neden sürtünme değil: sürtünme 0,5 tek başına dönmeyi artırmıyor. Birkaç mm'lik hatada yine tek diş değiyor; kavrama yüksekliğini değiştirmek işe yaramadı.
+* **Sürücü `start()`:** `connect()` ne olacağını yazar, ENTER bekler, kolu simülasyondaki bölüm başı duruşuna götürür; onaydan önce darbe yazılmaz. İlk gözlem artık geçerli, politika ilk adımda `nan` görmez. `start_on_connect=False` yalnız okuma içindir. Dinlenme duruşu (`REST_TCP_POS`, `rest_posture`) sürücü de okuyabilsin diye `robots/kinematics.py`'ye taşındı. Ayrıntı: `Real-Sim/HATIRLATICI.md`.
+* **Testler:** `tests/` dosya başına ayrı süreçte, sürücü testleri 35/35; `test_stt_engine` içindeki 2 test huggingface.co erişimi olmadığı için çalıştırılamadı. `check_arm.py` bugünkü kolda ve 6 eklemli sentetik kolda geçti.
+* **Doğrulanmadı:** `start()` ve yeni kavrama gerçek kolda denenmedi.
+* **Not:** kavrama ve iniş değişti; bundan önceki scripted verinin hareketleri farklıdır.

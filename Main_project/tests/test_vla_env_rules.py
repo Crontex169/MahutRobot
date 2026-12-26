@@ -128,7 +128,7 @@ class TestKinematics(unittest.TestCase):
         from mahut_kol.envs.multi_shape_task import arm_heading
 
         for x, y in [(0.12, -0.1), (0.2, 0.1), (0.16, -0.02)]:
-            q, ok = solve_grasp_ik([x, y, 0.022], np.radians(50))
+            q, ok = solve_grasp_ik([x, y, 0.022], np.radians(max(GRASP_TILTS_DEG)))
             self.assertTrue(ok)
             self.assertAlmostEqual(arm_heading(x, y), q[0], delta=np.radians(1.0))
 

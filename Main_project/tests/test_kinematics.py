@@ -52,6 +52,21 @@ def test_grasp_point_is_placed_between_the_fingers(tmp_path):
     np.testing.assert_allclose(p + R @ [K.grasp_depth, 0.004, 0.0], G, atol=1e-3)
 
 
+@pytest.mark.parametrize("roll", [0.0, 0.7])
+def test_tilted_grasp_centers_the_object_where_the_fingertips_touch(roll):
+    """V biçimli parmaklar nesneye yalnızca uçlarıyla değer: nesnenin dik ekseni orada ortadan geçmeli."""
+    K = MahutKinematics(DEFAULT_URDF)
+    if K.contact_depth == K.grasp_depth:
+        pytest.skip("bu kolun parmakları kavrama noktasında değiyor")
+    G = np.array([0.16, 0.05, 0.05])
+    q, ok = solve_grasp_ik(G, np.radians(20), roll=roll, K=K)
+    p, R = K.fk(q)
+    assert ok
+    center, up = R.T @ (G - p), R[2]
+    at_contact = center + up * (K.contact_depth - center[0]) / up[0]
+    np.testing.assert_allclose(at_contact, [K.contact_depth, 0.0, 0.0], atol=1e-3)
+
+
 def test_wide_finger_side(tmp_path):
     def side(widths):
         return MahutKinematics(write_arm(tmp_path / "arm.urdf", finger_widths=widths)).wide_finger_side
