@@ -24,9 +24,10 @@ yanındaki `<rapor>_videos/` klasörüne yazılır (`--save-video`).
     mahut-eval --checkpoint latest --episodes 40 --heldout-episodes 30 --language-scenes 10
     # Aynı sahneler, değişen ışık/masa/kamerayla: model görüntüdeki değişime ne kadar dayanıklı?
     mahut-eval --checkpoint latest --varied-look
+    # Kaydedilen sahneler: model eğitimde gördüğünü bile yapamıyorsa sorun yeni sahneye uymakta değil, öğrenmede
+    mahut-eval --checkpoint latest --replay ~/vla_data/mahut_multishape --episodes 20
     # Boru hattı duman testi (model yok): betik kendi oracle'ı ile çalışır
     mahut-eval --policy scripted --episodes 3 --heldout-episodes 2 --language-scenes 1
-Bu betik yalnızca değerlendirme altyapısıdır; model değerlendirmesi burada koşulmaz.
 """
 
 from __future__ import annotations
@@ -38,6 +39,7 @@ import os
 import time
 from collections import Counter, defaultdict
 from pathlib import Path
+from typing import NamedTuple
 
 import numpy as np
 import torch
@@ -54,7 +56,7 @@ from mahut_kol.envs.multi_shape_task import (
     compute_relational_target_position,
     is_valid_command,
 )
-from mahut_kol.recording import FPS, IMAGE_KEYS
+from mahut_kol.recording import FPS, IMAGE_KEYS, SIDECAR_NAME, read_sidecar
 from mahut_kol.recording.session import EVAL_SEED_BASE, make_env
 from mahut_kol.robots.mahut_robot import ACTION_DIM, robot_state
 
@@ -183,6 +185,25 @@ class ScriptedOraclePolicy:
 # ---------------------------------------------------------------------------
 
 
+class Scene(NamedTuple):
+    cmd: Command
+    seed: int
+    look_seed: int | None = None  # None = standart görünüm
+
+
+def new_scenes(commands, first_seed: int, varied_look: bool) -> list[Scene]:
+    seeds = range(first_seed, first_seed + len(commands))
+    return [Scene(cmd, seed, seed if varied_look else None) for cmd, seed in zip(commands, seeds)]
+
+
+def recorded_scenes(root) -> list[Scene]:
+    """Veri kümesindeki bölümlerin sahneleri; `--num-distractors` kayıttakiyle aynı olmalı."""
+    rows = read_sidecar(Path(root).expanduser() / SIDECAR_NAME)
+    if not rows:
+        raise FileNotFoundError(f"{root} altında {SIDECAR_NAME} yok ya da boş")
+    return [Scene(Command.from_dict(row["command"]), row["seed"], row.get("look_seed")) for row in rows]
+
+
 def _object_positions(task, object_ids) -> dict:
     return {k: task.manipulation_objects[k].pose.p[0].cpu().numpy().copy() for k in object_ids}
 
@@ -206,9 +227,10 @@ def _save_video(frames: list, directory: Path, name: str) -> str:
     return str(directory / f"{name}.mp4")
 
 
-def run(env, policy, cmd: Command, seed: int, args, object_poses=None) -> dict:
+def run(env, policy, scene: Scene, args, object_poses=None) -> dict:
     """Tek bölüm. `object_poses` verilirse sahne birebir o nesne ve pozlarla kurulur."""
-    options = cmd.to_reset_options(args.num_distractors, look_seed=seed if args.varied_look else None)
+    cmd, seed, look_seed = scene
+    options = cmd.to_reset_options(args.num_distractors, look_seed=look_seed)
     if object_poses is not None:
         options["object_poses"] = object_poses
         options["distractor_objects"] = [
@@ -237,19 +259,19 @@ def run(env, policy, cmd: Command, seed: int, args, object_poses=None) -> dict:
     video = None
     if args.save_video == "all" or (args.save_video == "failures" and not progress.success):
         video = _save_video(frames, args.video_dir, f"{seed}_{cmd.key.replace('|', '-')}_{reason}")
-    return {"command": cmd.key, "instruction": instruction, "seed": seed, "success": progress.success,
-            "outcome": reason, "stages": progress.stages(), "steps": progress.steps,
-            "success_step": progress.success_step, "video": video,
-            "moved": moved, "end": {k: v.tolist() for k, v in end.items()}}
+    return {"command": cmd.key, "instruction": instruction, "seed": seed, "look_seed": look_seed,
+            "success": progress.success,
+            "outcome": reason, "stages": progress.stages(),
+            "steps": progress.steps, "success_step": progress.success_step, "video": video, "moved": moved, "end": {k: v.tolist() for k, v in end.items()}}
 
 
-def run_commands(env, policy, commands, first_seed: int, label: str, args) -> list:
+def run_scenes(env, policy, scenes: list[Scene], label: str, args) -> list:
     results = []
-    for i, cmd in enumerate(commands):
-        result = run(env, policy, cmd, first_seed + i, args)
+    for i, scene in enumerate(scenes):
+        result = run(env, policy, scene, args)
         results.append(result)
         mark = "✅" if result["success"] else f"❌ {result['outcome']}:"
-        print(f"[{label} {i + 1}/{len(commands)}] {mark} {result['instruction']}", flush=True)
+        print(f"[{label} {i + 1}/{len(scenes)}] {mark} {result['instruction']}", flush=True)
     return results
 
 
@@ -310,7 +332,8 @@ def run_language_scenes(env, policy, args) -> list:
         commands = [base] + variants
         runs = []
         for cmd in commands:
-            result = run(env, policy, cmd, seed, args, object_poses=poses)
+            scene = Scene(cmd, seed, seed if args.varied_look else None)
+            result = run(env, policy, scene, args, object_poses=poses)
             most_moved = max(result["moved"], key=result["moved"].get)
             result["moved_correct_object"] = (
                 most_moved == cmd.manipulated_object and result["moved"][most_moved] > MOVED_THRESHOLD_M
@@ -352,21 +375,23 @@ def _failure_counts(results) -> dict:
     return dict(Counter(r["outcome"] for r in results if not r["success"]).most_common())
 
 
-def summarize(results: dict, policy_name: str) -> dict:
+def _group_summary(name: str, results: list) -> dict:
+    return {f"{name}_success": rate([r["success"] for r in results]), f"{name}_stages": _stage_rates(results),
+            f"{name}_failures": _failure_counts(results)}
+
+
+def summarize(results: dict) -> dict:
+    if "replay" in results:
+        return _group_summary("replay", results["replay"])
     train, heldout = results["train"], results["heldout"]
     language_runs = [run_result for scene in results["language"] for run_result in scene["runs"]]
     return {
-        "policy": policy_name,
-        "train_success": rate([r["success"] for r in train]),
-        "train_stages": _stage_rates(train),
-        "train_failures": _failure_counts(train),
+        **_group_summary("train", train),
         "train_by_manipulated_object": _success_by(train, lambda c: c.manipulated_object),
         "train_by_reference_object": _success_by(train, lambda c: c.reference_object),
         "train_by_relation": _success_by(train, lambda c: c.relation),
         "train_by_shape": _success_by(train, lambda c: c.manipulated_object.split("_", 1)[1]),
-        "heldout_success": rate([r["success"] for r in heldout]),
-        "heldout_stages": _stage_rates(heldout),
-        "heldout_failures": _failure_counts(heldout),
+        **_group_summary("heldout", heldout),
         "heldout_by_relation": _success_by(heldout, lambda c: c.relation),
         "language_scenes": len(results["language"]),
         "language_success": rate([r["success"] for r in language_runs]),
@@ -383,6 +408,8 @@ def parse_args(argv=None):
     ap.add_argument("--rename", action="append", default=[], metavar="KAYNAK=HEDEF",
                     help="gözlem anahtarı yeniden adlandırma (ör. observation.images.top=observation.images.camera1)")
     ap.add_argument("--episodes", type=int, default=45, help="eğitim komutlarından bölüm (dengeli kuyruk)")
+    ap.add_argument("--replay", metavar="VERİ_KÖKÜ",
+                    help="yeni sahne yerine bu veri kümesinde kayıtlı ilk --episodes sahneyi oynat")
     ap.add_argument("--heldout-episodes", type=int, default=30, help="held-out komutlarından bölüm")
     ap.add_argument("--language-scenes", type=int, default=10, help="dil duyarlılığı için sahne sayısı")
     ap.add_argument("--variants", type=int, default=3, help="sahne başına alternatif komut")
@@ -412,6 +439,24 @@ def load_policy(args):
     return LeRobotPolicy(checkpoint, args.device, rename), os.path.basename(os.path.dirname(checkpoint))
 
 
+def evaluate(env, policy, args) -> dict:
+    """Bölüm grubu -> sonuçlar."""
+    if args.replay:
+        scenes = recorded_scenes(args.replay)[:args.episodes]
+        return {"replay": run_scenes(env, policy, scenes, "kayıt", args)}
+    first_seed = EVAL_SEED_BASE + args.seed
+    train = BalancedCommandQueue(seed=args.seed).take(args.episodes)
+    all_heldout = load_heldout()
+    heldout = [all_heldout[i % len(all_heldout)] for i in range(args.heldout_episodes)]
+    train_scenes = new_scenes(train, first_seed, args.varied_look)
+    heldout_scenes = new_scenes(heldout, first_seed + HELDOUT_SEED_OFFSET, args.varied_look)
+    return {
+        "train": run_scenes(env, policy, train_scenes, "eğitim", args),
+        "heldout": run_scenes(env, policy, heldout_scenes, "held-out", args),
+        "language": run_language_scenes(env, policy, args),
+    }
+
+
 def main(argv=None):
     args = parse_args(argv)
     policy, policy_name = load_policy(args)
@@ -420,20 +465,11 @@ def main(argv=None):
     args.video_dir = out.with_name(f"{out.stem}_videos")
     env = make_env(args.max_steps, render_backend=args.render_backend)
     started = time.time()
-
-    train_commands = BalancedCommandQueue(seed=args.seed).take(args.episodes)
-    all_heldout = load_heldout()
-    heldout_commands = [all_heldout[i % len(all_heldout)] for i in range(args.heldout_episodes)]
-    first_seed = EVAL_SEED_BASE + args.seed
-    results = {
-        "train": run_commands(env, policy, train_commands, first_seed, "eğitim", args),
-        "heldout": run_commands(env, policy, heldout_commands, first_seed + HELDOUT_SEED_OFFSET, "held-out", args),
-        "language": run_language_scenes(env, policy, args),
-    }
+    results = evaluate(env, policy, args)
     env.close()
 
-    summary = summarize(results, policy_name)
-    summary["look"] = "varied" if args.varied_look else "standard"
+    look = "recorded" if args.replay else "varied" if args.varied_look else "standard"
+    summary = {"policy": policy_name, "look": look, **summarize(results)}
     summary["elapsed_s"] = round(time.time() - started, 1)
     if hasattr(policy, "stats"):
         summary["policy_stats"] = policy.stats()

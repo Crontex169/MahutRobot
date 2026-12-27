@@ -8,8 +8,9 @@ import pytest
 import torch
 
 from mahut_kol import evaluation as ev
+from mahut_kol.commands import Command
 from mahut_kol.commands.onehot import ENV_STATE_KEY, ONEHOT_DIM
-from mahut_kol.recording import IMAGE_KEYS
+from mahut_kol.recording import IMAGE_KEYS, SIDECAR_NAME
 from mahut_kol.recording.session import EVAL_SEED_BASE
 from mahut_kol.robots.mahut_robot import ACTION_DIM
 
@@ -90,6 +91,20 @@ def test_scripted_oracle_passes_every_stage_and_saves_no_video(tmp_path):
         assert result["steps"] > result["success_step"]  # başarı geri çekilmeden sonra ölçülür
         assert result["video"] is None
     assert [p.name for p in tmp_path.iterdir()] == ["rapor.json"]
+
+
+def test_replay_plays_only_the_recorded_scenes(tmp_path):
+    """Model kendi gördüğü sahneleri bile yapamıyorsa sorun genellemede değil, öğrenmededir."""
+    recorded = [{"seed": 7, "look_seed": 7, "command": Command("red_cube", "blue_cylinder", "RIGHT").to_dict()},
+                {"seed": 8, "look_seed": None, "command": Command("blue_cube", "red_cube", "TOP").to_dict()},
+                {"seed": 9, "look_seed": 9, "command": Command("green_cube", "red_cube", "LEFT").to_dict()}]
+    (tmp_path / SIDECAR_NAME).write_text("".join(json.dumps(row) + "\n" for row in recorded))
+    out = tmp_path / "rapor.json"
+    ev.main(["--policy", "scripted", "--replay", str(tmp_path), "--episodes", "2", "--out", str(out)])
+    report = json.loads(out.read_text(encoding="utf-8"))
+    assert list(report["results"]) == ["replay"]
+    assert [(r["seed"], r["look_seed"]) for r in report["results"]["replay"]] == [(7, 7), (8, None)]
+    assert report["summary"]["replay_success"] == "2/2 (%100)"
 
 
 def test_moving_another_object_is_reported_as_wrong_object():

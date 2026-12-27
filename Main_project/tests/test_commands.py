@@ -134,6 +134,15 @@ class TestBalancedQueue(unittest.TestCase):
         q.commit(q.peek())
         self.assertEqual(q.n_committed, 1)
 
+    def test_peek_looks_past_commands_still_being_recorded(self):
+        """Paralel üretimde birkaç komut aynı anda sürer; sıradaki komut onlar kaydedilmiş gibi seçilir."""
+        ahead, one_by_one = BalancedCommandQueue(seed=5), BalancedCommandQueue(seed=5)
+        pending = []
+        for _ in range(8):
+            pending.append(ahead.peek(pending))
+        self.assertEqual(pending, one_by_one.take(8))
+        self.assertEqual(ahead.n_committed, 0)
+
     def test_include_heldout(self):
         q = BalancedCommandQueue(seed=0, include_heldout=True)
         self.assertEqual(len(q.commands), 336)

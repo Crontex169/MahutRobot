@@ -204,7 +204,7 @@ class TestRecordingScripts(unittest.TestCase):
             self.assertEqual(rows[0]["source"], "teleop")
             self.assertTrue((root / "command_queue_state.json").exists())
             # 2) Scripted üretici aynı veri kümesine ekler
-            gen.main(["--root", str(root), "--num-episodes", "2", "--seed", "123"])
+            gen.main(["--root", str(root), "--num-episodes", "2", "--seed", "123", "--workers", "2"])
             rows = read_sidecar(root / SIDECAR_NAME)
             self.assertEqual([r["source"] for r in rows], ["teleop", "scripted", "scripted"])
             # Kayıt başarı anında kesilmez: geri çekilme ve bekleme de veri kümesindedir

@@ -52,6 +52,21 @@ def test_build_argv_smolvla_has_rename_and_empty_cameras():
     assert "--wandb.enable=false" in a and "--eval_freq=0" in a
 
 
+def test_device_defaults_to_cuda_and_can_be_changed():
+    def device(**cfg):
+        return next(x for x in te.build_argv(_cfg(**cfg), Path("/d"), Path("/o"), "r", None) if "device" in x)
+
+    assert device() == "--policy.device=cuda"
+    assert device(device="cpu") == "--policy.device=cpu"
+
+
+def test_policy_values_are_written_the_way_lerobot_reads_them():
+    values = {"pretrained_backbone_weights": None, "use_vae": True, "chunk_size": 50, "path": "a/b"}
+    argv = te.build_argv(_cfg(policy_args=values), Path("/d"), Path("/o"), "r", None)
+    assert {"--policy.pretrained_backbone_weights=null", "--policy.use_vae=true", "--policy.chunk_size=50",
+            "--policy.path=a/b"} <= set(argv)
+
+
 def test_build_argv_resume_only_overrides_steps():
     resume_cfg = Path("/x/train_config.json")
     a = te.build_argv(_cfg(), Path("/d"), Path("/o"), "r", resume_cfg)

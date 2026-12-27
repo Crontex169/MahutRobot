@@ -23,6 +23,7 @@ Held-out:
 
 from __future__ import annotations
 
+import copy
 import json
 import os
 import random
@@ -101,7 +102,7 @@ def load_heldout(path: PathLike = DEFAULT_HELDOUT_PATH) -> List[Command]:
             f"Held-out dosyası yok: {path}. Üretmek için: python3 scripts/make_heldout_split.py"
         )
     data = json.loads(path.read_text(encoding="utf-8"))
-    return [Command(d["manipulated_object"], d["reference_object"], d["relation"]) for d in data["commands"]]
+    return [Command.from_dict(d) for d in data["commands"]]
 
 
 # ---------------------------------------------------------------------------
@@ -195,7 +196,14 @@ class BalancedCommandQueue:
             + self.FAILURE_WEIGHT * self.failures[c.key]
         )
 
-    def peek(self) -> Command:
+    def peek(self, pending: Iterable[Command] = ()) -> Command:
+        """Sıradaki komut. `pending`: sürmekte olan, kaydedilecekmiş gibi sayılan komutlar."""
+        if pending := list(pending):
+            ahead = copy.deepcopy(self)
+            ahead.state_path = None
+            for cmd in pending:
+                ahead.commit(cmd)
+            return ahead.peek()
         rng = random.Random(f"{self.seed}:{self.n_committed}:{self.n_failures}")
         order = list(range(len(self.commands)))
         rng.shuffle(order)

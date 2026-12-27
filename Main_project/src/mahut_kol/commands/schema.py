@@ -71,6 +71,11 @@ class Command:
         }
 
     @classmethod
+    def from_dict(cls, data: Mapping[str, Any]) -> "Command":
+        """`to_dict` çıktısından."""
+        return cls(data["manipulated_object"], data["reference_object"], data["relation"])
+
+    @classmethod
     def from_parser_json(cls, data: Mapping[str, Any]) -> "Command":
         """
         CommandParser.parse() çıktısından Command üretir. Geçersiz/eksik/onay bekleyen
@@ -88,7 +93,7 @@ class Command:
         for k in ("manipulated_object", "reference_object", "relation"):
             if not data.get(k):
                 raise ValueError(f"Komutta '{k}' alanı eksik")
-        return cls(data["manipulated_object"], data["reference_object"], data["relation"])
+        return cls.from_dict(data)
 
     def to_reset_options(
         self, num_distractors: int = DEFAULT_NUM_DISTRACTORS, **extra: Any

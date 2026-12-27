@@ -219,6 +219,9 @@ yerleştirdi, sonunda başarılı) ve başarısızlık nedenlerini (`*_failures`
 | `not_settled` | nesne durulmadan süre bitti |
 | `disturbed_after_success` | yerleştirdi, sonra bozdu (ör. kolu geri çekerken) |
 
+Başarı düşükse önce kaydedilen sahnelerde ölçün: `mahut-eval --checkpoint latest --replay <veri kökü> --episodes 20`.
+Orada da düşükse model öğrenmemiştir (daha çok adım); orada yüksekse yeni sahnelere uyamıyordur (daha çok veri).
+
 Başarısız bölümlerin kamera videosu (top, wrist yan yana) raporun yanındaki `<rapor>_videos/` klasörüne yazılır;
 `--save-video all|none` ile değişir. Başarı bölüm sonunda ölçülür; 2026-12-27'den önceki raporlar ilk anı ölçüyordu.
 
@@ -299,7 +302,7 @@ mahut-record --command-source text
 mahut-record --command-source voice --voice-mode push_to_talk
 # Otomatik scripted demolar (aynı veri kümesine eklenir, kaldığı yerden devam eder).
 # Kavrama eğimi ve hareket temposu bölümden bölüme değişir; --fixed-motion kapatır (kıyas için)
-mahut-generate --num-episodes 2000
+mahut-generate --num-episodes 2000 --workers 4   # aynı anda 4 sahne; her süreç ~1,1 GB bellek
 # Işık, masa ve kamera her bölümde değişir (docs/VLA_GOREV_TANIMLARI.md); --fixed-look kapatır (record ve generate)
 # Doğrulama + kapsama raporu
 mahut-validate --video-check sample

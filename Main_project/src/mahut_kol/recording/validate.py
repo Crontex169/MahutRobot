@@ -152,7 +152,7 @@ def _check_sidecar(rows, episodes, data, rep: Report) -> None:
             continue
         try:
             command = row["command"]
-            cmd = Command(command["manipulated_object"], command["reference_object"], command["relation"])
+            cmd = Command.from_dict(command)
         except (KeyError, ValueError) as e:
             rep.err(f"sidecar bölüm {ei}: geçersiz komut ({e})")
             continue
