@@ -215,7 +215,9 @@ def kontrol(_args):
     if len(satirlar) == len(GOREVLER):
         yari = len(satirlar) // 2
         Image.fromarray(np.hstack([np.vstack(satirlar[:yari]), np.vstack(satirlar[yari:])])).save(BURASI / "kontrol.png")
-    raise SystemExit("\n".join(["KALDI", *hatalar]) if hatalar else "GEÇTİ: 8 görev, yönler robotun gözünden doğru")
+    if hatalar:
+        raise SystemExit("\n".join(["KALDI", *hatalar]))
+    print("GEÇTİ: 8 görev, yönler robotun gözünden doğru")
 
 
 def kayit(args):
