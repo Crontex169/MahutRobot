@@ -147,7 +147,7 @@ pip install -e .
 <i># 3. Deneyin</i>
 mahut-eval --policy scripted --episodes 2 \
   --heldout-episodes 0 --language-scenes 0</pre></div>
-  <p>Her yeni terminalde önce <code>source</code> satırını çalıştırın. Sahneyi pencerede görmek için: <code>python scripts/view_multi_shape.py</code></p>
+  <p>Her yeni terminalde önce <code>source</code> satırını çalıştırın. Sahneyi pencerede görmek için: <code>python scripts/task/view_multi_shape.py</code></p>
  </div></div>
 </div></section>
 
@@ -217,7 +217,7 @@ mahut-record --device phone</pre></div>
     <li>Kamerayı size bakacak biçimde koyun, lensi mavi noktaya çevirin. El kameradan 50–100 cm uzakta olsun.</li>
     <li>Önce denetim komutunu çalıştırıp yönlerin doğru olduğuna bakın, sonra kayda geçin.</li>
    </ol>
-   <div class="code"><pre>python scripts/test_psmove.py    <i># denetim</i>
+   <div class="code"><pre>python scripts/devices/test_psmove.py    <i># denetim</i>
 mahut-record --device psmove     <i># kayıt</i></pre></div>
    <p class="note">Gerçek kumanda ve kamerayla <strong>henüz denenmedi</strong>. İlk kullanımda denetim adımını atlamayın.</p>
   </div></div>
@@ -335,7 +335,7 @@ mahut-run --top 0 --wrist 2 \
   <div><dt>Windows’ta görüntü alınırken program kapanıyor</dt><dd>Komuta <code>--render-backend cpu</code> ekleyin.</dd></div>
   <div><dt>Pencerede “YÖN KAYDI” yazıyor</dt><dd>Debriyajı bırakıp yeniden basın; yönler görüntüye yeniden oturur.</dd></div>
   <div><dt>Telefonda sayfa açılmıyor</dt><dd><code>adb devices</code> telefonu göstermeli. Kabloyu çıkardıysanız <code>adb reverse</code> komutunu yineleyin.</dd></div>
-  <div><dt>Kolun tasarımı değişti</dt><dd><code>python scripts/check_arm.py</code> yeni kolu denetler ve neyin değişeceğini yazar. Bu sayfanın görsellerini <code>python scripts/render_site_media.py</code> yeniler.</dd></div>
+  <div><dt>Kolun tasarımı değişti</dt><dd><code>python scripts/arm/check_arm.py</code> yeni kolu denetler ve neyin değişeceğini yazar. Bu sayfanın görsellerini <code>python scripts/task/render_site_media.py</code> yeniler.</dd></div>
  </dl></div></section>
 </main>
 

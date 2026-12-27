@@ -11,7 +11,7 @@ kapat/aç, Üçgen/Options sıfırla. Klavye (pencere odakta): A/D taban, W/S om
 ←/→ bilek, Q/E roll, SPACE kapat, F aç, R sıfırla.
 
 Kullanım:
-  python3 scripts/teleop_maniskill_ps4.py [--seed 0] [--fps 20]
+  python3 scripts/devices/teleop_maniskill_ps4.py [--seed 0] [--fps 20]
 """
 
 import argparse

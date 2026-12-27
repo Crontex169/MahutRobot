@@ -139,6 +139,7 @@ def train(cfg: dict, run_name: str, launch_id: str, resume: bool) -> dict:
     """Tek eğitim denemesi. Kesilirse (timeout/preemption) Modal aynı girdiyle yeniden başlatır;
     aynı launch_id olduğu için train_entry koşuyu son checkpoint'ten sürdürür."""
     import shutil
+
     import torch
 
     t0 = time.time()

@@ -11,8 +11,8 @@ Kolun mekanik/dinamik kapasitesi ve bilek kamerası (XIAO ESP32S3 Sense) yükü.
    adımında sürücü torku (PD yasası, kuvvet sınırlı), izleme hatası, hız.
 
 Kullanım:
-    python scripts/arm_capacity.py               # statik
-    python scripts/arm_capacity.py --dyn 20      # + 20 scripted bölüm × kamera kütleleri
+    python scripts/arm/arm_capacity.py               # statik
+    python scripts/arm/arm_capacity.py --dyn 20      # + 20 scripted bölüm × kamera kütleleri
 """
 from __future__ import annotations
 
@@ -26,7 +26,8 @@ import xml.etree.ElementTree as ET
 import numpy as np
 
 from mahut_kol.envs.multi_shape_task import ENV_ID, WRIST_CAMERA_POS
-from mahut_kol.robots.kinematics import TCP_LINK, _axis_angle, _parse_urdf, get_kinematics, solve_grasp_ik
+from mahut_kol.robots.kinematics import TCP_LINK, _axis_angle, get_kinematics, solve_grasp_ik
+from mahut_kol.robots.urdf import parse_joints
 
 G = 9.81
 # FT5330M (satıcı verileri, 7.4 V): stall 35 kg·cm, sürekli 11.8 kg·cm, 0.192 s/60°. 6 V: 28.8 kg·cm, 0.238 s/60°.
@@ -55,7 +56,7 @@ def _link_masses(urdf):
 
 
 K = get_kinematics()
-JOINTS = _parse_urdf(K.urdf_path)
+JOINTS = parse_joints(K.urdf_path)
 LINK_MASSES = _link_masses(K.urdf_path)
 ROOT_LINK = K.chain[0].parent
 WRIST_LINK = K.chain[-1].parent  # kıskacın ve kameranın bağlı olduğu link
@@ -111,7 +112,7 @@ def grav_torque(q, cam=0.0, obj=0.0):
     return torque
 
 
-def unit_load(q, local=np.zeros(3)):
+def unit_load(q, local=(0.0, 0.0, 0.0)):
     """TCP çerçevesinde `local` noktasındaki 1 kg'ın eklem torkları."""
     frames, joint_axes = link_frames(q)
     R_tcp, p_tcp = frames[TCP_LINK]

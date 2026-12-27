@@ -29,7 +29,6 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
 import numpy as np
 import sapien
 import torch
-
 from mani_skill.envs.sapien_env import BaseEnv
 from mani_skill.sensors.camera import CameraConfig
 from mani_skill.utils import sapien_utils
@@ -39,8 +38,6 @@ from mani_skill.utils.structs import Pose
 from mani_skill.utils.structs.actor import Actor
 from mani_skill.utils.structs.types import SceneConfig, SimConfig
 
-from mahut_kol.robots.kinematics import ROBOT_BASE_POS, rest_posture
-from mahut_kol.robots.mahut_robot import robot_state
 from mahut_kol.envs.look import SceneLook
 from mahut_kol.envs.shape_objects import (
     DEFAULT_PARKING_Z,
@@ -50,6 +47,8 @@ from mahut_kol.envs.shape_objects import (
     disable_actor_collision,
     enable_actor_collision,
 )
+from mahut_kol.robots.kinematics import ROBOT_BASE_POS, rest_posture
+from mahut_kol.robots.mahut_robot import robot_state
 
 # ---------------------------------------------------------------------------
 # Sabitler
@@ -78,7 +77,7 @@ UPRIGHT_COS_THRESHOLD = float(np.cos(np.radians(20.0)))  # dik durma eşiği
 
 # "Bırakıldı" tanımı: kıskaç nesneye temas açısından daha açık ve temas yok. Kıskaç servo açısı
 # 0 = açık, 2.094 = kapalı. Parmak uçları açıkken 27 mm; 25 mm nesne uç V'sinde 0.09-0.28 rad'da
-# temas eder (scripts/check_robot_control.py), bu yüzden eşik neredeyse tam açık.
+# temas eder (scripts/arm/check_robot_control.py), bu yüzden eşik neredeyse tam açık.
 GRIPPER_RELEASED_RAD = 0.05
 # "Durağan" tanımı: nesne hızları eşik altında, ardışık SETTLE_STEPS kontrol adımı (20 Hz).
 STATIC_LIN_VEL = 0.02             # m/s
@@ -94,8 +93,8 @@ MIN_PAIRWISE_DISTANCE = 0.065     # metre
 
 # Çalışma alanı (nesne merkezleri ve hedefler için, metre). GRASP_TILTS_DEG eğimlerinden en az biriyle
 # kavrama, referans üstüne bırakma ve taşıma yüksekliklerinin üçünün de çözüldüğü, parmakların masaya
-# girmediği hücrelerden seçilen dikdörtgen (scripts/compute_workspace.py). Görev tanımıdır ama kolun
-# erişimine bağlıdır: yeni kolda hâlâ geçerli olup olmadığını scripts/check_arm.py söyler.
+# girmediği hücrelerden seçilen dikdörtgen (scripts/arm/compute_workspace.py). Görev tanımıdır ama kolun
+# erişimine bağlıdır: yeni kolda hâlâ geçerli olup olmadığını scripts/arm/check_arm.py söyler.
 WORKSPACE_X_MIN = 0.10
 WORKSPACE_X_MAX = 0.22
 WORKSPACE_Y_MIN = -0.14

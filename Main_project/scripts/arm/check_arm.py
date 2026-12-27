@@ -6,7 +6,7 @@ Kol tanımını (URDF + JSON) ve dinlenme duruşunu okur, sonra var olan denetim
 çalıştırır. Kalan her denetim için bakılacak sabiti yazar; biri bile kalırsa çıkış kodu 1'dir.
 Başka bir tasarımı bugünkünü ezmeden denemek için MAHUT_URDF ortam değişkeni URDF yolunu gösterir.
 
-Kullanım: python scripts/check_arm.py [--spawn-check 100]
+Kullanım: python scripts/arm/check_arm.py [--spawn-check 100]
 """
 
 import argparse

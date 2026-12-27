@@ -1,6 +1,6 @@
 # Denavit–Hartenberg parametreleri
 
-> Bu dosyayı ve çizimleri `python scripts/dh_parameters.py` URDF'ten üretir; elle düzenlemeyin, kol değişince
+> Bu dosyayı ve çizimleri `python scripts/arm/dh_parameters.py` URDF'ten üretir; elle düzenlemeyin, kol değişince
 > yeniden çalıştırın. Hesap: `src/mahut_kol/robots/dh.py`.
 
 ## Tablo (klasik düzen)

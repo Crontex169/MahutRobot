@@ -3,9 +3,9 @@
 Görev sahnesini ('MahutKol-MultiShapeRelational-v1') SAPIEN Viewer ile gösterir.
 
 Kullanım:
-    python3 scripts/view_multi_shape.py                   # her 3.5 saniyede yeni rastgele bölüm
-    python3 scripts/view_multi_shape.py --show-all-9      # 9 nesnenin tamamı masada 3x3 dizili
-    python3 scripts/view_multi_shape.py --save-snapshot   # ./multi_shape_view.png yazar ve çıkar (--show-all-9 ile de)
+    python3 scripts/task/view_multi_shape.py                   # her 3.5 saniyede yeni rastgele bölüm
+    python3 scripts/task/view_multi_shape.py --show-all-9      # 9 nesnenin tamamı masada 3x3 dizili
+    python3 scripts/task/view_multi_shape.py --save-snapshot   # ./multi_shape_view.png yazar ve çıkar (--show-all-9 ile de)
 """
 
 from __future__ import annotations

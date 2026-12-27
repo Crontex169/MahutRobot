@@ -9,7 +9,7 @@ Ayrıca çalışma alanı köşeleri ve kol TCP'si top görüntüsünün içinde
 kavrama anına kadar oynatılıp bilek kamerasında manipüle nesne görünüyor mu (nesne maskesi).
 
 Kullanım:
-    python3 scripts/render_task_cameras.py --out docs/yeni_kol/kameralar.png
+    python3 scripts/task/render_task_cameras.py --out docs/yeni_kol/kameralar.png
 """
 
 import argparse
@@ -32,7 +32,6 @@ from mahut_kol.envs.multi_shape_task import (
     WORKSPACE_Y_MIN,
 )
 from mahut_kol.envs.scripted_policy import MultiShapeScriptedPolicy
-
 
 MIN_GRASPED_OBJECT_AREA = 0.01  # kavrama anında nesne bilek görüntüsünün en az bu oranını kaplamalı
 WHITE, YELLOW, CYAN = (255, 255, 255), (255, 255, 0), (0, 255, 255)

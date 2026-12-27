@@ -9,7 +9,7 @@ URDF ve yanındaki JSON'dan okunur; aşağıdaki sayılar bugünkü kolu anlatı
 - Kıskaç: tek servo (gerçekte j6, 0 = açık, 2.094 rad = 120° = kapalı) 4-çubukla iki taşıyıcıyı
   0..0.0301 m sürer (doğrusal değil: GRIPPER_MAP_*); açıkken pedler arası 60 mm, parmak uçları
   arası 27 mm (25 mm nesneler için). Kıskacın 90° döndürülmüş montajı CAD'den bilinçli sapmadır
-  (bkz. scripts/mjcf_to_urdf.py). URDF'te servo eklemi yok; eylemdeki
+  (bkz. scripts/arm/mjcf_to_urdf.py). URDF'te servo eklemi yok; eylemdeki
   servo açısı kontrolcüde iki parmak hedefine çevrilir. Temas anında parmak durur, servo da
   durur; bu yüzden kıskaç state'i parmak konumundan geri hesaplanır.
 - Eylem (pd_joint_pos, 6): [joint0..4 (rad), kıskaç servo açısı (rad)].
@@ -22,7 +22,7 @@ from typing import Dict, List, Sequence
 import numpy as np
 import sapien
 import torch
-
+from gymnasium import spaces
 from mani_skill.agents.base_agent import BaseAgent, Keyframe
 from mani_skill.agents.controllers import (
     PDJointPosController,
@@ -31,7 +31,6 @@ from mani_skill.agents.controllers import (
 )
 from mani_skill.agents.registration import register_agent
 from mani_skill.utils.structs.actor import Actor
-from gymnasium import spaces
 
 from mahut_kol.robots.kinematics import TCP_LINK, get_kinematics
 

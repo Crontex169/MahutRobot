@@ -3,6 +3,7 @@ Birim testleri: Faster-Whisper Yerel STT Motoru (STTEngine).
 """
 
 import unittest
+
 import numpy as np
 import torch
 
@@ -102,6 +103,7 @@ class TestSTTEngine(unittest.TestCase):
 
     def test_installed_faster_whisper_supports_hotwords_detection(self):
         from faster_whisper import WhisperModel
+
         from mahut_kol.speech.stt_engine import _supports_transcribe_kwarg
 
         self.assertTrue(_supports_transcribe_kwarg(WhisperModel, "initial_prompt"))

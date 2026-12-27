@@ -110,10 +110,13 @@ class DuzgunPolitika(MultiShapeScriptedPolicy):
         self.i, self.plan, self.phases, self.plan_error = 0, [], [], "düzgün plan yok"
         p, yaw, hedef = self._state()
         for derece in range(0, 31, 5):
-            plan, fazlar, hata = self._build(
-                np.asarray(qpos, dtype=np.float64)[:5], p + [0, 0, sp.GRASP_DZ],
-                hedef + [0, 0, sp.GRASP_DZ + sp.PLACE_DZ], yaw, "cube", np.radians(derece))
-            if hata is None and np.abs(np.diff(np.array(plan)[:, :5], axis=0)).max() < EN_BUYUK_ADIM:
+            try:
+                plan, fazlar = self._build(
+                    np.asarray(qpos, dtype=np.float64)[:5], p + [0, 0, sp.GRASP_DZ],
+                    hedef + [0, 0, sp.GRASP_DZ + sp.PLACE_DZ], yaw, "cube", np.radians(derece))
+            except sp.Unreachable:
+                continue
+            if np.abs(np.diff(np.array(plan)[:, :5], axis=0)).max() < EN_BUYUK_ADIM:
                 self.plan, self.phases, self.plan_error, self.tilt = plan, fazlar, None, np.radians(derece)
                 return
 

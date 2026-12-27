@@ -20,7 +20,7 @@ Projenin temel hedefi:
 Projede kullanılan robot kolu (yeni kol, 2026-12 sürümü: üst kol ve önkol 13 cm, gerçek 4-çubuk kıskaç), 3D baskı parçalar ve 6 adet **Feetech FT5330M**
 (PWM 500–2500 µs, ±90°, ölü bant ~0.4°, mekanik durdurucu yok; 7,4 V besleme; simde stall 3,43 Nm, 5,45 rad/s, kol yerçekimi açık) servo ile çalışan 5-DOF kol ve tek
 servolu çift parmak paralel kıskaçtan oluşur. Model kaynağı `Yeni_model/arm_mujoco.xml` (Fusion
-MJCF, git'te izlenmez); URDF ve yanındaki kıskaç verisi (`mahut_kol.json`) `scripts/mjcf_to_urdf.py` ile
+MJCF, git'te izlenmez); URDF ve yanındaki kıskaç verisi (`mahut_kol.json`) `scripts/arm/mjcf_to_urdf.py` ile
 üretilir ve kolun **tek tanımıdır**: eklem adları, limitler, servo ve kıskaç değerleri kodda ayrıca yazılmaz.
 Kol değişince: §6, "Yeni ya da değişmiş kol".
 
@@ -35,7 +35,7 @@ Kol değişince: §6, "Yeni ya da değişmiş kol".
 
 **CAD'den bilinçli sapma (önemli):** simülasyonda kıskaç roll servosuna **90° döndürülmüş**
 monte edilmiştir (`joint4 = 0`'da parmaklar yatay; CAD'de kol düzlemindeydi). Gerçek kol buna göre
-kurulmalı; ayrıntı `scripts/mjcf_to_urdf.py`. Kıskaç açıkken pedler arası 60 mm, parmak uçları
+kurulmalı; ayrıntı `scripts/arm/mjcf_to_urdf.py`. Kıskaç açıkken pedler arası 60 mm, parmak uçları
 arası 27 mm; bu yüzden görev nesneleri **25 mm**'dir.
 
 > 📌 **Ayrıntılı Donanım ve Sim-to-Real Kılavuzu:** Motor torkları, ESP32-S3 mimarisi ve mekanik hesaplar için [docs/DONANIM_BILGILERI.md](docs/DONANIM_BILGILERI.md) belgesine bakınız.
@@ -82,21 +82,10 @@ Main_project/
 │   ├── EGITIM_DEVIR_KILAVUZU.md # Arkadaşlar için eğitim devri kılavuzu
 │   ├── workspace_map.txt     # Çalışma alanı FK/IK örnekleme çıktısı
 │   └── yeni_kol/             # Kamera görüntüleri (render_task_cameras.py)
-├── scripts/                  # Depo içi bağımsız araçlar (pip paketine girmez); ana komutlar mahut-* (bkz. §6)
-│   ├── mjcf_to_urdf.py       # Kol MJCF -> URDF + kıskaç verisi (JSON) + mesh
-│   ├── check_arm.py          # Yeni kol için tek komutluk denetim (aşağıdaki üç betiği çağırır)
-│   ├── dh_parameters.py      # URDF'ten DH tablosu ve çizimleri (docs/DH.md)
-│   ├── check_urdf.py         # URDF doğrulama aracı
-│   ├── check_robot_control.py # Eklem adım cevabı + kavrama doğrulaması
-│   ├── view_multi_shape.py   # Görev sahnesi görüntüleyici
-│   ├── teleop_maniskill_ps4.py # PS4 / gamepad / klavye ile canlı görev teleopu (kayıt yok)
-│   ├── test_ps4.py           # Gamepad donanım test betiği
-│   ├── test_psmove.py        # PS Move + PS Eye canlı denetimi
-│   ├── compute_workspace.py  # Erişilebilir çalışma alanını FK/IK ile örnekler
-│   ├── render_site_media.py  # Kılavuz sitesinin (kökteki docs/) görsel ve videolarını üretir
-│   ├── render_task_cameras.py# top/wrist kameralarını render edip yön tanımlarını doğrular
-│   ├── make_heldout_split.py # Held-out komut listesini (bir kez) üretir
-│   └── open_loop_check.py    # Açık çevrim (ezber) hata ölçümü
+├── scripts/                  # Depo içi bağımsız araçlar (pip paketine girmez); liste: scripts/README.md
+│   ├── arm/                  # Kol tasarımı ve denetimi (mjcf_to_urdf.py, check_arm.py, dh_parameters.py, ...)
+│   ├── task/                 # Görev sahnesi ve veri (view_multi_shape.py, render_task_cameras.py, ...)
+│   └── devices/              # Elle denenen cihazlar (PS4, PS Move, mikrofon)
 ├── src/mahut_kol/
 │   ├── assets/               # URDF + JSON + STL (mjcf_to_urdf.py üretir) ve prizma OBJ; pakete dahil
 │   ├── robots/               # kinematics.py (kolun tek tanımı, FK/IK), dh.py (DH tablosu) + MahutRobot (BaseAgent)
@@ -125,8 +114,8 @@ ara HDF5 adımı yoktur. Yeni kodu `datasets/` adlı klasöre koymayın (.gitign
 
 ### A. PS4 Kolu (DualShock 4) / Klavye
 DualShock 4 Linux'ta USB (`/dev/input/js0`) ya da Bluetooth (Share + PS basılı, "Wireless Controller")
-ile tak-çalıştır tanınır; kol yoksa klavyeye düşülür. Test: `python3 scripts/test_ps4.py`,
-canlı sürüş: `python3 scripts/teleop_maniskill_ps4.py [--seed 0]`, kayıt: §8 (`--device gamepad`).
+ile tak-çalıştır tanınır; kol yoksa klavyeye düşülür. Test: `python3 scripts/devices/test_ps4.py`,
+canlı sürüş: `python3 scripts/devices/teleop_maniskill_ps4.py [--seed 0]`, kayıt: §8 (`--device gamepad`).
 
 * **Sol Analog:** Taban Dönüşü (`joint0` Yaw) ve Omuz Eğimi (`joint1` Pitch)
 * **Sağ Analog:** Dirsek Eğimi (`joint2` Pitch) ve Bilek Eğimi (`joint3` Pitch)
@@ -141,7 +130,7 @@ Telefonun 6-DoF pozu IK ile kola haritalanır; adım adım kurulum §8 "Telefonl
 ### C. PS Move + PS Eye
 Işıklı küreyi kamera izler, el dönüşü kumandanın sensörlerinden gelir; eşleme telefonla aynıdır. MOVE basılı =
 debriyaj, tetik = kıskaç, ✕/○ = kaydet/at. Kurulum: [docs/PSMOVE.md](docs/PSMOVE.md), denetim:
-`python scripts/test_psmove.py`. Gerçek donanımda henüz denenmedi.
+`python scripts/devices/test_psmove.py`. Gerçek donanımda henüz denenmedi.
 
 ---
 
@@ -149,26 +138,42 @@ debriyaj, tetik = kıskaç, ✕/○ = kaydet/at. Kurulum: [docs/PSMOVE.md](docs/
 
 `pip install -e .` şu komutları kurar: `mahut-record` (teleop kaydı), `mahut-generate` (scripted demolar), `mahut-validate` (veri doğrulama), `mahut-act-dataset` (ACT türev kümesi), `mahut-eval` (değerlendirme). Hepsi `--help` alır.
 
+### Kol kesinleşince: baştan sona
+Her adım bir öncekinin çıktısını kullanır; ayrıntılar parantezdeki bölümlerde.
+```bash
+python scripts/arm/mjcf_to_urdf.py && python scripts/arm/check_arm.py            # 1. kol (aşağıda, madde 2)
+python scripts/task/render_task_cameras.py                                       # 2. iki kameranın görüşü
+mahut-generate --root ~/vla_data/kol_v1 --num-episodes 2000 --workers 4          # 3. otomatik veri (§8)
+mahut-record   --root ~/vla_data/kol_v1 --device phone --num-episodes 50         #    isteğe bağlı elle kayıt
+mahut-validate --root ~/vla_data/kol_v1 --video-check sample                     # 4. denetim
+python cloud/mahut_cloud.py upload --src ~/vla_data/kol_v1 --name kol_v1         # 5. eğitim (§9)
+python cloud/mahut_cloud.py train --config configs/training/smolvla.yaml --dataset kol_v1 --run smolvla_kol_v1 --steps 5000 --timeout-min 90 --max-timeout-min 90
+python cloud/mahut_cloud.py download --run smolvla_kol_v1
+mahut-eval --checkpoint latest --episodes 45 --heldout-episodes 30               # 6. simülasyonda ölçüm (madde 7)
+mahut-run --top 0 --wrist 2 --camera-check bakis.png                             # 7. gerçek kol (madde 8)
+mahut-run --top 0 --wrist 2 --checkpoint latest --hz 10
+```
+
 ### 1. Görev sahnesini izleme:
 ```bash
-python scripts/view_multi_shape.py
+python scripts/task/view_multi_shape.py
 ```
 
 ### 2. Yeni ya da değişmiş kol:
-1. MJCF'i `Yeni_model/arm_mujoco.xml` olarak kaydedin. `scripts/mjcf_to_urdf.py` başındaki tabloyu tasarıma
+1. MJCF'i `Yeni_model/arm_mujoco.xml` olarak kaydedin. `scripts/arm/mjcf_to_urdf.py` başındaki tabloyu tasarıma
    uydurun (eklem ve gövde adları, servo tork/hızı, kavrama derinliği) ve çalıştırın. URDF, JSON ve mesh'ler
    birlikte üretilir; yalnız birini almayın. Başka bir CAD'den URDF geliyorsa JSON'u elle yazın
    (`src/mahut_kol/assets/README.md`).
    ```bash
-   python scripts/mjcf_to_urdf.py
+   python scripts/arm/mjcf_to_urdf.py
    ```
 2. Tek komutla denetleyin. Kalan denetimin yanında değişmesi gereken sabit yazar (~2 dk).
    ```bash
-   python scripts/check_arm.py
-   MAHUT_URDF=/yol/deneme.urdf python scripts/check_arm.py   # bugünkü kolu ezmeden denemek için
+   python scripts/arm/check_arm.py
+   MAHUT_URDF=/yol/deneme.urdf python scripts/arm/check_arm.py   # bugünkü kolu ezmeden denemek için
    ```
-3. Kameraları gözden geçirin (`python scripts/render_task_cameras.py`): bilek kamerasının yeri kola bağlıdır.
-   DH tablosunu ve çizimlerini yenileyin: `python scripts/dh_parameters.py`.
+3. Kameraları gözden geçirin (`python scripts/task/render_task_cameras.py`): bilek kamerasının yeri kola bağlıdır.
+   DH tablosunu ve çizimlerini yenileyin: `python scripts/arm/dh_parameters.py`.
 4. Yeni bir veri kümesi kökü açın (`--root`). Başka kolla toplanmış kümeye ekleme reddedilir.
 5. Gerçek kolda: eklem sayısı değiştiyse `Real-Sim/firmware/main.py` içindeki `SERVO_PINS` ve `POT_MAP`'i
    güncelleyip karta yükleyin, sonra kolu yeniden kalibre edin. Sürücü adları ve limitleri kendisi okur.
@@ -177,12 +182,12 @@ Eklem sayısı serbesttir (roll'dan önce en az 4). Sözleşme: `src/mahut_kol/r
 
 ### 3. Robot kontrolcüsü doğrulaması (adım cevabı + kavrama):
 ```bash
-python scripts/check_robot_control.py
+python scripts/arm/check_robot_control.py
 ```
 
 ### 4. URDF Doğrulama ve Eklem Limitleri Testi:
 ```bash
-python scripts/check_urdf.py
+python scripts/arm/check_urdf.py
 ```
 
 ### 5. Eğitim İçin Gösterim (Demonstration) Toplama:
@@ -351,7 +356,7 @@ kayıt sürer: kolu nesneden uzaklaştırın, kayıt 1 s sonra kendiliğinden bi
 Yeni kolun erişimi ~48 cm ve masada dikey kavrayabiliyor. Kıskacın parmak uçları 25 mm nesneye
 her yanda ~1.2 mm pay bıraktığından kavrama dike yakın (0–30°, parmaklar yatay, `joint4 = 0`).
 Taşıma yüksekliği aynı eğimde çözülmek zorunda olduğundan güvenli alan büyümedi. Nesne/hedef alanı
-x ∈ [0.10, 0.22], y ∈ [−0.14, 0.14] m (`scripts/compute_workspace.py`, spawn erişilebilirliği
+x ∈ [0.10, 0.22], y ∈ [−0.14, 0.14] m (`scripts/arm/compute_workspace.py`, spawn erişilebilirliği
 `--spawn-check`). Kinematik `src/mahut_kol/robots/kinematics.py`: URDF'ten saf numpy
 FK (SAPIEN TCP pozuyla birebir), eğim kısıtlı DLS IK; telefon teleopu ve scripted demolar aynı
 çözücüyü kullanır.
@@ -415,7 +420,7 @@ zamanı seçip tüm hücreleri çalıştırın. Hedef: Colab Pro, A100, aylık 2
 ### Yerel değerlendirme
 ```bash
 mahut-eval --checkpoint ~/vla_runs/<koşu>/checkpoints/last/pretrained_model --episodes 5 --heldout-episodes 1 --language-scenes 1
-python scripts/open_loop_check.py --checkpoint ... --root ~/vla_data/mahut_smoke_v1[_act] --episodes 0-9   # ezber hatası
+python scripts/task/open_loop_check.py --checkpoint ... --root ~/vla_data/mahut_smoke_v1[_act] --episodes 0-9   # ezber hatası
 ```
 Rapor `policy_stats` içinde eylem aralığı, çıkarım gecikmesi ve GPU bellek tepe noktasını verir.
 

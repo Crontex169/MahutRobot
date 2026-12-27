@@ -73,6 +73,10 @@ PRISM_CORNER_YAWS = np.arctan2(_PRISM_CORNERS[:, 1], _PRISM_CORNERS[:, 0])
 PRISM_CORNER_OFFSET = float(np.linalg.norm(_PRISM_CORNERS[0])) / 4
 
 
+class Unreachable(Exception):
+    """Kol bu eğimle planı tamamlayamıyor; mesaj, takıldığı aşamanın adıdır."""
+
+
 class Grasp(NamedTuple):
     """Alma, taşıma ve bırakmada değişmeyen kavrama (nesne kıskaçla birlikte döner)."""
 
@@ -86,9 +90,14 @@ def _wrap(angle: float) -> float:
     return float((angle + np.pi) % (2 * np.pi) - np.pi)
 
 
-def _move_gripper(q: np.ndarray, start: float, end: float, steps: int, settle_steps: int) -> List[np.ndarray]:
-    """Kol sabitken kıskacı start'tan end'e götürür, sonra settle_steps adım bekler."""
-    return [np.r_[q, angle] for angle in np.linspace(start, end, steps)] + [np.r_[q, end]] * settle_steps
+def _smooth(s: float) -> float:
+    """0..1 ilerlemeyi yumuşak başlayıp duran hıza çevirir."""
+    return 0.5 - 0.5 * np.cos(np.pi * s)
+
+
+def _move_gripper(q: np.ndarray, start: float, end: float, steps: int) -> List[np.ndarray]:
+    """Kol sabitken kıskacı start'tan end'e götürür."""
+    return [np.r_[q, angle] for angle in np.linspace(start, end, steps)]
 
 
 class MultiShapeScriptedPolicy:
@@ -155,17 +164,14 @@ class MultiShapeScriptedPolicy:
     def _ik(self, G, grasp: Grasp, q_prev) -> Tuple[np.ndarray, bool]:
         return solve_grasp_ik(G, grasp.tilt, q_init=q_prev, roll=grasp.roll, side=grasp.side, K=self.K)
 
-    def _line(self, G0, G1, grasp: Grasp, q_prev, finger, min_steps):
-        """Kavrama noktasını G0'dan G1'e düz çizgide götüren eklem hedefleri: (hedefler ya da None, son q)."""
+    def _line(self, stage: str, G0, G1, grasp: Grasp, q, finger, min_steps) -> Tuple[List[np.ndarray], np.ndarray]:
+        """Kavrama noktasını G0'dan G1'e düz çizgide götüren eklem hedefleri ve son duruş."""
         n = int(np.ceil(max(min_steps, np.linalg.norm(G1 - G0) / self.step_m) / self.pace))
         targets = []
-        q = q_prev
         for k in range(1, n + 1):
-            s = k / n
-            s = 0.5 - 0.5 * np.cos(np.pi * s)  # yumuşak hız profili
-            q, ok = self._ik(G0 + (G1 - G0) * s, grasp, q)
+            q, ok = self._ik(G0 + (G1 - G0) * _smooth(k / n), grasp, q)
             if not ok:
-                return None, q
+                raise Unreachable(stage)
             targets.append(np.r_[q, finger])
         return targets, q
 
@@ -199,104 +205,90 @@ class MultiShapeScriptedPolicy:
             self.pace = float(self.rng.uniform(*PACE_RANGE))
         for tilt_deg in tilts:
             tilt = np.radians(tilt_deg)
-            plan, phases, error = self._build(q0, G_pick, G_place, yaw, shape, tilt)
-            if error is None:
-                self.plan, self.phases, self.tilt = plan, phases, tilt
+            try:
+                self.plan, self.phases = self._build(q0, G_pick, G_place, yaw, shape, tilt)
+            except Unreachable as e:
+                error = e
+            else:
+                self.tilt = tilt
                 return
         self.plan_error = f"ik_unreachable ({error})"
 
-    def _find_pick(self, q0, G_pick, yaw, shape, tilt):
-        """(kavrama noktası, kavrama, eklem açıları, None) ya da (None, None, None, neden).
+    def _find_pick(self, q0, G_pick, yaw, shape, tilt) -> Tuple[np.ndarray, Grasp, np.ndarray]:
+        """(kavrama noktası, kavrama, eklem açıları).
 
         Roll parmak köşesini masaya indirebilir: kavrama noktası en fazla PICK_RAISE_MAX kadar
         yükseltilerek denenir.
         """
-        error = "pick"
+        reached = False
         for dz in np.arange(0.0, PICK_RAISE_MAX + 1e-9, PICK_RAISE_STEP):
             G_raised = G_pick + [0, 0, dz]
             q_free, ok, _ = self.K.ik_multi_start(G_raised, q0, tilt, tool=(self.K.grasp_depth, 0.0, 0.0))
             if not ok:
                 continue
+            reached = True
             grasp = Grasp(tilt, *self._finger_alignment(shape, yaw, q_free))
             q, ok = self._ik(G_raised, grasp, q_free)
             if ok:
-                return G_raised, grasp, q, None
-            error = "pick_roll_table"
-        return None, None, None, error
+                return G_raised, grasp, q
+        raise Unreachable("pick_roll_table" if reached else "pick")
 
-    def _retreat(self, G_place, grasp: Grasp, q):
-        """Yukarı (parmaklar nesneden dikey sıyrılsın), sonra yaklaşma ekseninin tersine. Erişilemezse None."""
+    def _retreat(self, G_place, grasp: Grasp, q) -> List[np.ndarray]:
+        """Yukarı (parmaklar nesneden dikey sıyrılsın), sonra yaklaşma ekseninin tersine."""
         approach = self.K.approach_of(self.K.fk(q)[1])
         G_up = G_place + [0, 0, RETREAT_UP]
-        up, q = self._line(G_place, G_up, grasp, q, FINGER_RELEASE, RETREAT_UP_MIN_STEPS)
-        if up is None:
-            return None
         G_back = G_up - RETREAT_BACK * approach + [0, 0, RETREAT_BACK_UP]
-        back, _ = self._line(G_up, G_back, grasp, q, FINGER_RELEASE, RETREAT_BACK_MIN_STEPS)
-        return up + (back or [])  # geri kısmı erişilemezse yukarı çekilmek yeter
+        up, q = self._line("retreat", G_place, G_up, grasp, q, FINGER_RELEASE, RETREAT_UP_MIN_STEPS)
+        try:
+            back, _ = self._line("retreat", G_up, G_back, grasp, q, FINGER_RELEASE, RETREAT_BACK_MIN_STEPS)
+        except Unreachable:
+            return up  # yukarı çekilmek yeter
+        return up + back
 
-    def _build(self, q0, G_pick, G_place, yaw, shape, tilt):
-        """(plan, aşamalar, None) ya da (None, None, erişilemeyen aşama). G_*: kavrama noktası (m)."""
+    def _build(self, q0, G_pick, G_place, yaw, shape, tilt) -> Tuple[List[np.ndarray], List[Tuple[str, int, int]]]:
+        """(plan, aşamalar). G_*: kavrama noktası (m). Bir aşama erişilemezse Unreachable."""
         rest = np.r_[q0, FINGER_PREGRASP]
         plan: List[np.ndarray] = []
         phases = []
 
-        def add(name, segment):
+        def add(name, targets, settle_steps=0):
             start = len(plan)
-            plan.extend(self._limit_joint_step(segment, plan[-1] if plan else rest))
+            plan.extend(self._limit_joint_step(targets, plan[-1] if plan else rest))
+            plan.extend([targets[-1]] * settle_steps)
             phases.append((name, start, len(plan)))
 
-        G_pick, grasp, q_pick, error = self._find_pick(q0, G_pick, yaw, shape, tilt)
-        if error:
-            return None, None, error
+        G_pick, grasp, q_pick = self._find_pick(q0, G_pick, yaw, shape, tilt)
         carry_z = max(CARRY_Z_MIN, G_pick[2] + CARRY_CLEARANCE, G_place[2] + CARRY_CLEARANCE)
         G_lift = np.r_[G_pick[:2], carry_z]
         G_above = np.r_[G_place[:2], carry_z]
-        q_pre, ok = self._ik(G_lift, grasp, q_pick)
+        q, ok = self._ik(G_lift, grasp, q_pick)
         if not ok:
-            return None, None, "pregrasp"
+            raise Unreachable("pregrasp")
 
         # Nesnenin tam üstüne eklem uzayında yumuşak geçiş, sonra dikey iniş: açık parmak uçları nesneye
         # yalnızca ~1 mm pay bırakır; eğik inişte bilek dönükken bir uç nesneye çarpıp onu devirir
-        pregrasp = np.r_[q_pre, FINGER_PREGRASP]
-        approach_steps = round(APPROACH_STEPS / self.pace)
-        add("approach", [rest + (pregrasp - rest) * (0.5 - 0.5 * np.cos(np.pi * k / approach_steps))
-                         for k in range(1, approach_steps + 1)])
+        pregrasp = np.r_[q, FINGER_PREGRASP]
+        steps = round(APPROACH_STEPS / self.pace)
+        add("approach", [rest + (pregrasp - rest) * _smooth(k / steps) for k in range(1, steps + 1)])
 
-        line, q = self._line(G_lift, G_pick, grasp, q_pre, FINGER_PREGRASP, DESCEND_PICK_MIN_STEPS)
-        if line is None:
-            return None, None, "descend_pick"
-        add("descend_pick", line + [line[-1]] * DESCEND_PICK_SETTLE_STEPS)
+        def move(name, start, end, finger, min_steps, settle_steps=0):
+            nonlocal q
+            targets, q = self._line(name, start, end, grasp, q, finger, min_steps)
+            add(name, targets, settle_steps)
 
-        add("close", _move_gripper(q, FINGER_PREGRASP, FINGER_CLOSE, CLOSE_STEPS, CLOSE_SETTLE_STEPS))
-
-        line, q = self._line(G_pick, G_lift, grasp, q, FINGER_CLOSE, LIFT_MIN_STEPS)
-        if line is None:
-            return None, None, "lift"
-        add("lift", line)
-
-        line, q = self._line(G_lift, G_above, grasp, q, FINGER_CLOSE, TRANSPORT_MIN_STEPS)
-        if line is None:
-            return None, None, "transport"
-        add("transport", line + [line[-1]] * TRANSPORT_SETTLE_STEPS)
-
-        line, q = self._line(G_above, G_place, grasp, q, FINGER_CLOSE, DESCEND_PLACE_MIN_STEPS)
-        if line is None:
-            return None, None, "descend_place"
-        add("descend_place", line + [line[-1]] * DESCEND_PLACE_SETTLE_STEPS)
-
-        add("release", _move_gripper(q, FINGER_CLOSE, FINGER_RELEASE, RELEASE_STEPS, RELEASE_SETTLE_STEPS))
-
-        line = self._retreat(G_place, grasp, q)
-        if line is None:
-            return None, None, "retreat"
-        add("retreat", line)
-        add("hold", [line[-1]] * HOLD_STEPS)
+        move("descend_pick", G_lift, G_pick, FINGER_PREGRASP, DESCEND_PICK_MIN_STEPS, DESCEND_PICK_SETTLE_STEPS)
+        add("close", _move_gripper(q, FINGER_PREGRASP, FINGER_CLOSE, CLOSE_STEPS), CLOSE_SETTLE_STEPS)
+        move("lift", G_pick, G_lift, FINGER_CLOSE, LIFT_MIN_STEPS)
+        move("transport", G_lift, G_above, FINGER_CLOSE, TRANSPORT_MIN_STEPS, TRANSPORT_SETTLE_STEPS)
+        move("descend_place", G_above, G_place, FINGER_CLOSE, DESCEND_PLACE_MIN_STEPS, DESCEND_PLACE_SETTLE_STEPS)
+        add("release", _move_gripper(q, FINGER_CLOSE, FINGER_RELEASE, RELEASE_STEPS), RELEASE_SETTLE_STEPS)
+        add("retreat", self._retreat(G_place, grasp, q))
+        add("hold", [plan[-1]] * HOLD_STEPS)
 
         for target in plan:
             if finger_min_z(self.K, target[: self.arm_dof], float(gripper_to_finger(target[self.arm_dof]))) < 0.0:
-                return None, None, "table_collision"
-        return [np.asarray(target, dtype=np.float32) for target in plan], phases, None
+                raise Unreachable("table_collision")
+        return [np.asarray(target, dtype=np.float32) for target in plan], phases
 
     def act(self, qpos: Sequence[float]) -> np.ndarray:
         if not self.plan:

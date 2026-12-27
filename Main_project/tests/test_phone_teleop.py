@@ -173,7 +173,7 @@ class TestPhoneActionSourceInSim(unittest.TestCase):
         # Debriyaja bas (delta 0), sonra 4 cm yukarı ve 3 cm sağa, kıskacı kapat
         src.state.handle_message(teleop_msg((0, 0, 0), clutch=True, gripper=1.0))
         src.act(qpos)
-        for i in range(60):
+        for _ in range(60):
             src.state.handle_message(teleop_msg((0.03, 0.04, 0.0), clutch=True, gripper=0.0))
             a = src.act(u.agent.robot.get_qpos()[0].numpy())
             env.step(torch.as_tensor(a))
@@ -261,8 +261,11 @@ class TestQuaternionDelta(unittest.TestCase):
     def test_state_uses_raw_quat_with_own_anchor(self):
         st = TeleopSharedState()
         anchor = self._q([1, 0, 0], np.radians(-85))
-        msg = lambda q: json.dumps({"type": "teleop", "clutch": True, "delta_pos": [0, 0, 0],
-                                    "delta_euler": [9, 9, 9], "raw_quat": list(q), "gripper": 1})
+
+        def msg(q):
+            return json.dumps({"type": "teleop", "clutch": True, "delta_pos": [0, 0, 0],
+                               "delta_euler": [9, 9, 9], "raw_quat": list(q), "gripper": 1})
+
         st.handle_message(msg(anchor))
         np.testing.assert_allclose(st.delta_euler, 0, atol=1e-12)
         st.handle_message(msg(self._mul(self._q([0, 0, 1], 0.2), anchor)))

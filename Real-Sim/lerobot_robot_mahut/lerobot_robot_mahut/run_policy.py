@@ -25,7 +25,6 @@ import numpy as np
 import torch
 from lerobot.cameras.opencv import OpenCVCameraConfig
 from lerobot.cameras.utils import make_cameras_from_configs
-
 from mahut_kol.commands import Command, TextCommandSource, VoiceCommandSource, to_english_instruction
 from mahut_kol.envs.multi_shape_task import CAMERA_HEIGHT, CAMERA_WIDTH, DEFAULT_MAX_EPISODE_STEPS
 from mahut_kol.evaluation import LeRobotPolicy, latest_checkpoint
@@ -123,7 +122,7 @@ def run(robot: MahutKol, policy, cmd, hz: float, max_steps: int) -> str:
     print(f"▶️  {instruction}  (durdurmak için Ctrl+C)", flush=True)
     recent = deque(maxlen=STILL_STEPS)
     late = 0
-    for step in range(1, max_steps + 1):
+    for step in range(1, max_steps + 1):  # noqa: B007 (son satırda yazılır)
         started = time.perf_counter()
         target = next_target(robot, policy)
         robot.send_action(target)

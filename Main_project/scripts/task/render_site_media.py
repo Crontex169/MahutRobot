@@ -3,8 +3,8 @@ Dokümantasyon sitesinin (`docs/index.html`, depo kökünde) görsellerini simü
 
 Kol ya da görev değişince yeniden çalıştırın; site aynı dosya adlarını kullandığı için başka değişiklik gerekmez.
 
-    python scripts/render_site_media.py                 # hepsi (~4 dk, CPU)
-    python scripts/render_site_media.py gorev psmove    # yalnızca bunlar
+    python scripts/task/render_site_media.py                 # hepsi (~4 dk, CPU)
+    python scripts/task/render_site_media.py gorev psmove    # yalnızca bunlar
 """
 
 import argparse
@@ -26,7 +26,7 @@ from mahut_kol.envs.multi_shape_task import ENV_ID, TOP_CAMERA_EYE, TOP_CAMERA_T
 from mahut_kol.envs.scripted_policy import MultiShapeScriptedPolicy
 from mahut_kol.robots.mahut_robot import ARM
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT.parent / "docs" / "gorsel"
 COMMAND = Command("red_cube", "blue_cylinder", "RIGHT")
 SEED, OBJECTS = 3, 7

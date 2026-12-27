@@ -35,6 +35,7 @@ REPO = HERE.parent
 sys.path.insert(0, str(HERE))
 
 import devir_lib as L  # noqa: E402
+import train_entry  # noqa: E402
 from modal_yardim import (  # noqa: E402
     download_dir,
     modal_exe,
@@ -44,7 +45,6 @@ from modal_yardim import (  # noqa: E402
     vol_list,
     vol_read,
 )
-import train_entry  # noqa: E402
 
 DM = REPO / "Data_Model"
 SABIT_DIR = DM / "sabit"

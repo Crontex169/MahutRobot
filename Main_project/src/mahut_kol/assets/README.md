@@ -8,7 +8,7 @@ assets/
 └── objects/              # görev nesneleri (python -m mahut_kol.envs.prism_mesh)
 ```
 
-URDF, JSON ve mesh'leri `scripts/mjcf_to_urdf.py` birlikte yazar; elle düzenlenmez ve birbirinden ayrı
+URDF, JSON ve mesh'leri `scripts/arm/mjcf_to_urdf.py` birlikte yazar; elle düzenlenmez ve birbirinden ayrı
 güncellenmez (mesh'lerin yerel eksenleri URDF'teki yerleşimle eşleşir). Kolu bilen bütün kod bu iki dosyayı
 `mahut_kol.robots.kinematics` üzerinden okur.
 

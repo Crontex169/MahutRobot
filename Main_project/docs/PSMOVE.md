@@ -40,7 +40,7 @@ sudo cp contrib/99-psmove.rules /etc/udev/rules.d/ && sudo udevadm trigger
 ## 4. Denetleyin (kol ve simülasyon olmadan)
 
 ```bash
-python scripts/test_psmove.py --camera-tilt 0
+python scripts/devices/test_psmove.py --camera-tilt 0
 ```
 
 Küreyi kameraya gösterip MOVE'a bir kez basın: küre yanıp söner, rengi ölçülür, çevresine yeşil daire çizilir. Sonra MOVE'u basılı tutup eli sağa, yukarı ve kameraya doğru götürün; pencerede yazan yön elinizle aynı olmalı.

@@ -15,8 +15,8 @@ import numpy as np
 from mahut_kol.envs.multi_shape_task import (
     CAMERA_HEIGHT,
     CAMERA_WIDTH,
-    TOP_CAMERA_NAME,
     SUCCESS_XY_TOLERANCE,
+    TOP_CAMERA_NAME,
     WRIST_CAMERA_NAME,
 )
 

@@ -25,7 +25,7 @@ CAD'DEN BİLİNÇLİ SAPMALAR (kullanıcı kararı 2026-11-18; gerçek kıskaç/
   limitine (±90°) gitmek gerekiyordu. Döndürülünce j5 = 0'da parmaklar yatay, yaw düzeltmesi
   için ±90° simetrik pay var ve bilek kamerası hep üstte.
 
-Kullanım: python3 scripts/mjcf_to_urdf.py [--mjcf Yeni_model/arm_mujoco.xml]
+Kullanım: python3 scripts/arm/mjcf_to_urdf.py [--mjcf Yeni_model/arm_mujoco.xml]
 """
 
 import argparse
@@ -37,7 +37,7 @@ import mujoco
 import numpy as np
 import trimesh
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 # MJCF'teki adlar: tasarım yeniden dışa aktarılınca buradan güncellenir
 ARM = {"j1": 0, "j2": 1, "j3": 2, "j4": 3, "j5": 4}  # MJCF eklemi -> joint{i}/link{i}; sonuncu bilek roll
 FINGERS = {"g_carriage_l": "finger_left", "g_carriage_r": "finger_right"}  # MJCF gövdesi -> URDF eklemi
@@ -216,11 +216,11 @@ def inertial_xml(cad, bodies, link_p, link_R):
         R = cad.rotation(b, d.ximat[b])
         r = body_center - center
         inertia += R @ np.diag(m.body_inertia[b]) @ R.T + mass * (r @ r * np.eye(3) - np.outer(r, r))
-    I = link_R.T @ inertia @ link_R
+    in_link = link_R.T @ inertia @ link_R
     return (
         f'    <inertial>{origin(link_R.T @ (center - link_p), np.eye(3))}<mass value="{total:.8g}"/>'
-        f'<inertia ixx="{I[0,0]:.8g}" ixy="{I[0,1]:.8g}" ixz="{I[0,2]:.8g}" '
-        f'iyy="{I[1,1]:.8g}" iyz="{I[1,2]:.8g}" izz="{I[2,2]:.8g}"/></inertial>'
+        f'<inertia ixx="{in_link[0,0]:.8g}" ixy="{in_link[0,1]:.8g}" ixz="{in_link[0,2]:.8g}" '
+        f'iyy="{in_link[1,1]:.8g}" iyz="{in_link[1,2]:.8g}" izz="{in_link[2,2]:.8g}"/></inertial>'
     )
 
 
@@ -301,7 +301,7 @@ def main():
     )
     Path(args.out).write_text(
         '<?xml version="1.0" encoding="utf-8"?>\n'
-        "<!-- Üretildi: scripts/mjcf_to_urdf.py (Yeni_model/arm_mujoco.xml). Elle düzenleme. -->\n"
+        "<!-- Üretildi: scripts/arm/mjcf_to_urdf.py (Yeni_model/arm_mujoco.xml). Elle düzenleme. -->\n"
         f'<robot name="mahut_kol">\n{colors}\n' + "\n".join(links) + "\n" + "\n".join(joints) + "\n</robot>\n",
         encoding="utf-8",
         newline="\n",

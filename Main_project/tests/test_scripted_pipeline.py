@@ -169,7 +169,7 @@ class TestScriptedPolicy(unittest.TestCase):
         others = [k for k in poses if k not in ("red_cube", "green_cylinder")]
         env.reset(seed=99, options={**Command("red_cube", "green_cylinder", "BACK").to_reset_options(),
                                     "object_poses": poses, "distractor_objects": others})
-        for k, (x, y, yaw) in env.unwrapped.get_active_object_poses().items():
+        for k, (x, y, _) in env.unwrapped.get_active_object_poses().items():
             self.assertAlmostEqual(x, poses[k][0], places=4)
             self.assertAlmostEqual(y, poses[k][1], places=4)
         with self.assertRaises(ValueError):
@@ -181,9 +181,7 @@ class TestRecordingScripts(unittest.TestCase):
     def test_record_generate_validate(self):
         from lerobot.datasets.lerobot_dataset import LeRobotDataset
 
-        from mahut_kol.recording import record_teleop as rec
-        from mahut_kol.recording import record_scripted as gen
-        from mahut_kol.recording import validate as val
+        from mahut_kol.recording import record_scripted as gen, record_teleop as rec, validate as val
         with tempfile.TemporaryDirectory() as d:
             root = Path(d) / "ds"
             # 1) Teleop kayıt betiği, sahte cihaz + terminal onayı (Enter = kaydet)

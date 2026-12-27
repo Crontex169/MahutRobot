@@ -15,3 +15,6 @@ mahut-run = "lerobot_robot_mahut.run_policy:main"  # simülatör dahil tam mahut
 
 [tool.setuptools]
 packages = ["lerobot_robot_mahut"]
+
+[tool.ruff]
+extend = "../../Main_project/pyproject.toml"

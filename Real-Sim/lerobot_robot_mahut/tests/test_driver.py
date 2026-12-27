@@ -14,9 +14,9 @@ from unittest import mock
 import numpy as np
 import pytest
 from fake_board import JOINTS, MV_PER_RAD, UNPOWERED_MV, make_robot
+from mahut_kol.robots.kinematics import finger_min_z
 
 from lerobot_robot_mahut import mahut_kol as driver
-from mahut_kol.robots.kinematics import finger_min_z
 
 ZERO = dict.fromkeys(JOINTS, 0.0)
 

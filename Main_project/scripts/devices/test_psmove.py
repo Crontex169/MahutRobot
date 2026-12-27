@@ -1,7 +1,7 @@
 """
 PS Move + PS Eye canlı denetimi (kol ve simülasyon olmadan). Kurulum: docs/PSMOVE.md
 
-    python scripts/test_psmove.py [--camera N] [--camera-tilt DERECE] [--exposure 0-1]
+    python scripts/devices/test_psmove.py [--camera N] [--camera-tilt DERECE] [--exposure 0-1]
 
 Pencerede kameranın gördüğü görüntü, bulunan küre ve MOVE basılıyken elin hareketi görünür. Denenecekler:
 1. Küreyi kameraya gösterip MOVE'a bir kez basın: küre yanıp söner, çevresine daire çizilir.

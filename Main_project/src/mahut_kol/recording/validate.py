@@ -31,8 +31,16 @@ import numpy as np
 
 from mahut_kol.commands import Command, load_heldout, to_slots
 from mahut_kol.envs.multi_shape_task import CAMERA_HEIGHT, CAMERA_WIDTH, OBJECT_IDS, RELATIONS
+from mahut_kol.recording import (
+    DEFAULT_REPO_ID,
+    DEFAULT_ROOT,
+    IMAGE_KEYS,
+    SIDECAR_NAME,
+    SLOTS_KEY,
+    check_schema,
+    read_sidecar,
+)
 from mahut_kol.robots.mahut_robot import ACTION_DIM
-from mahut_kol.recording import DEFAULT_REPO_ID, DEFAULT_ROOT, IMAGE_KEYS, SIDECAR_NAME, SLOTS_KEY, check_schema, read_sidecar
 
 FLAT_IMAGE_STD = 1e-3  # bundan az değişen görüntü (0-1 ölçeğinde) düz renk sayılır
 

@@ -3,7 +3,7 @@ URDF doğrulama (G1 kapısı): SAPIEN'e yükler, link kütle/atalet ve çarpış
 eklem limitlerini yazdırır; verilen duruşta (varsayılan: ROBOT_REST_QPOS ve q = 0) bitişik
 olmayan link'ler arasında kendi kendine çarpışma arar. Sorun varsa çıkış kodu 1.
 
-Kullanım: python3 scripts/check_urdf.py [--urdf yol.urdf] [--qpos q0 .. q6]
+Kullanım: python3 scripts/arm/check_urdf.py [--urdf yol.urdf] [--qpos q0 .. q6]
 """
 
 import argparse

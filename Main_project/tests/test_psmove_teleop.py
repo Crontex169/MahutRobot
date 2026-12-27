@@ -86,7 +86,8 @@ class TestOrientation(unittest.TestCase):
         return out
 
     @staticmethod
-    def _sweep(axis, degrees, start=Rotation.identity(), n=60):
+    def _sweep(axis, degrees, start=None, n=60):
+        start = Rotation.identity() if start is None else start
         return [Rotation.from_rotvec(np.radians(a) * np.array(axis, float)) * start for a in np.linspace(0, degrees, n)]
 
     def test_tilt_and_twist_signs(self):

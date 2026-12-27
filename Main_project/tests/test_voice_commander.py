@@ -3,6 +3,7 @@ Entegrasyon testleri: VoiceCommander Orkestrasyon Sınıfı.
 """
 
 import unittest
+
 import numpy as np
 
 from mahut_kol.speech import (

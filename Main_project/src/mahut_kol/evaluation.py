@@ -48,11 +48,11 @@ from mahut_kol.commands import BalancedCommandQueue, Command, load_heldout, to_e
 from mahut_kol.commands.onehot import ENV_STATE_KEY, slots_to_onehot
 from mahut_kol.envs.episode_progress import EpisodeProgress
 from mahut_kol.envs.multi_shape_task import (
-    SUCCESS_XY_TOLERANCE,
-    SUCCESS_Z_TOLERANCE,
     DEFAULT_MAX_EPISODE_STEPS,
     DEFAULT_NUM_DISTRACTORS,
     RELATIONS,
+    SUCCESS_XY_TOLERANCE,
+    SUCCESS_Z_TOLERANCE,
     compute_relational_target_position,
     is_valid_command,
 )

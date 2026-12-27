@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Üretildi: scripts/mjcf_to_urdf.py (Yeni_model/arm_mujoco.xml). Elle düzenleme. -->
+<!-- Üretildi: scripts/arm/mjcf_to_urdf.py (Yeni_model/arm_mujoco.xml). Elle düzenleme. -->
 <robot name="mahut_kol">
   <material name="mat0"><color rgba="0.95 0.55 0.15 1.0"/></material>
   <material name="mat1"><color rgba="0.15 0.15 0.15 1.0"/></material>

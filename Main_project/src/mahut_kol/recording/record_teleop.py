@@ -26,9 +26,11 @@ from __future__ import annotations
 
 import argparse
 from pathlib import Path
+from typing import NamedTuple, Optional
 
 from mahut_kol.commands import (
     BalancedCommandQueue,
+    Command,
     QueueCommandSource,
     TextCommandSource,
     VoiceCommandSource,
@@ -143,6 +145,57 @@ def review_episode(res: EpisodeResult, ui, device_events) -> str:
     return "save"
 
 
+class Take(NamedTuple):
+    """Bir kayıt denemesi. outcome: "save", "discard", "failed" (başarı yok) ya da "quit"."""
+
+    outcome: str
+    result: Optional[EpisodeResult] = None
+    instruction: str = ""
+    look_seed: Optional[int] = None
+
+
+def record_take(env, actions, ui, cmd: Command, seed: int, episode: int, args) -> Take:
+    """Sahneyi kurar, operatör hazır olunca bölümü oynatır ve ne yapılacağını sorar."""
+    look_seed = None if args.fixed_look else seed
+    obs, _ = env.reset(seed=seed, options=cmd.to_reset_options(args.num_distractors, look_seed=look_seed))
+    instruction = to_english_instruction(cmd, seed=None if args.no_paraphrase else seed)
+    ui.show_instruction(instruction, f"[{cmd.key}] seed={seed}")
+    actions.reset(env.unwrapped.agent.robot.get_qpos()[0].cpu().numpy())
+    actions.publish_status(instruction=instruction, success=False, episode=episode)
+
+    # Süre sayacı ve kayıt, operatör hazır olunca başlar (telefonda/PS Move'da ilk debriyaj).
+    hint = getattr(actions, "start_hint", lambda: "")()
+    if hint:
+        print(f"⏳ {hint}", flush=True)
+    overlay_fn = None if args.no_goal_marker else (lambda: goal_overlay(env))
+    start = wait_for_start(obs, actions, ui, overlay=overlay_fn() if overlay_fn else None)
+    if start == "quit":
+        print("👋 Çıkılıyor.")
+        return Take("quit")
+    if start == "reset":
+        print("↩️  Yeni sahne istendi.")
+        return Take("discard")
+    print(f"▶️  Bölüm başladı ({args.max_steps} adım = {args.max_steps / FPS:.0f} s).", flush=True)
+
+    def on_success(_step):
+        print("✅ Yerleşti. Kolu nesneden uzaklaştırın; kayıt kendiliğinden biter.", flush=True)
+        actions.publish_status(instruction=instruction, success=True)
+
+    result = run_episode(
+        env, obs,
+        act_fn=actions.act,
+        frame_fn=lambda o, a: build_frame(o, a, instruction, cmd),
+        max_steps=args.max_steps,
+        ui=ui,
+        status_fn=actions.status_text,
+        events_fn=actions.poll_events,
+        on_success=on_success,
+        realtime_hz=FPS,
+        overlay_fn=overlay_fn,
+    )
+    return Take(review_episode(result, ui, actions.poll_events), result, instruction, look_seed)
+
+
 def main(argv=None):
     args = parse_args(argv)
     root = Path(args.root).expanduser()
@@ -168,57 +221,21 @@ def main(argv=None):
             # Sahne tohumu: veri kümesindeki bölüm sayısı + deneme -> oturumlar arası tekrar yok
             seed = (args.seed * 1_000_003 + writer.num_episodes * 101 + attempt) % EVAL_SEED_BASE
             attempt += 1
-            look_seed = None if args.fixed_look else seed
-            obs, _ = env.reset(seed=seed, options=cmd.to_reset_options(args.num_distractors, look_seed=look_seed))
-            instruction = to_english_instruction(cmd, seed=None if args.no_paraphrase else seed)
-            ui.show_instruction(instruction, f"[{cmd.key}] seed={seed}")
-            actions.reset(env.unwrapped.agent.robot.get_qpos()[0].cpu().numpy())
-            actions.publish_status(instruction=instruction, success=False, episode=writer.num_episodes)
-
-            # Süre sayacı ve kayıt, operatör hazır olunca başlar (telefonda/PS Move'da ilk debriyaj).
-            hint = getattr(actions, "start_hint", lambda: "")()
-            if hint:
-                print(f"⏳ {hint}", flush=True)
-            overlay_fn = None if args.no_goal_marker else (lambda: goal_overlay(env))
-            start = wait_for_start(obs, actions, ui, overlay=overlay_fn() if overlay_fn else None)
-            if start == "quit":
-                print("👋 Çıkılıyor.")
+            take = record_take(env, actions, ui, cmd, seed, writer.num_episodes, args)
+            if take.outcome == "quit":
                 break
-            if start == "reset":
-                print("↩️  Yeni sahne istendi.")
-                continue
-            print(f"▶️  Bölüm başladı ({args.max_steps} adım = {args.max_steps / FPS:.0f} s).", flush=True)
-
-            def on_success(_step):
-                print("✅ Yerleşti. Kolu nesneden uzaklaştırın; kayıt kendiliğinden biter.", flush=True)
-                actions.publish_status(instruction=instruction, success=True)
-
-            res = run_episode(
-                env, obs,
-                act_fn=actions.act,
-                frame_fn=lambda o, a: build_frame(o, a, instruction, cmd),
-                max_steps=args.max_steps,
-                ui=ui,
-                status_fn=actions.status_text,
-                events_fn=actions.poll_events,
-                on_success=on_success,
-                realtime_hz=FPS,
-                overlay_fn=overlay_fn,
-            )
-            outcome = review_episode(res, ui, actions.poll_events)
-            if outcome == "quit":
-                break
-            if outcome == "failed":
+            if take.outcome == "failed":
                 source.on_failed(cmd)
-            if outcome != "save":
+            if take.outcome != "save":
                 continue
+            res = take.result
             ep = writer.add_episode(
                 res.frames,
                 episode_meta(
-                    cmd, instruction, seed, source="teleop", heldout=cmd.key in heldout_keys,
+                    cmd, take.instruction, seed, source="teleop", heldout=cmd.key in heldout_keys,
                     success=True, duration_s=res.duration_s, device=args.device,
                     command_source=args.command_source, steps=res.steps,
-                    success_step=res.success_step, fps=FPS, look_seed=look_seed,
+                    success_step=res.success_step, fps=FPS, look_seed=take.look_seed,
                     command_input=info.get("raw_text") or info.get("transcript"),
                 ),
             )

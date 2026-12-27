@@ -1,7 +1,7 @@
 """
 Kolun tek tanımı ve URDF tabanlı saf numpy kinematiği (FK, IK).
 
-Kaynak: `assets/urdf/mahut_kol.urdf` ve yanındaki aynı adlı `.json` (ikisini de scripts/mjcf_to_urdf.py
+Kaynak: `assets/urdf/mahut_kol.urdf` ve yanındaki aynı adlı `.json` (ikisini de scripts/arm/mjcf_to_urdf.py
 yazar). Kolu bilmesi gereken her modül (ortam, teleop, kayıt, gerçek kol sürücüsü) buradan okur:
 - URDF: eklem zinciri, adlar, limitler, servo torku ve hızı, parmak çarpışma şekilleri, TCP.
 - JSON: URDF'in anlatamadığı kıskaç verisi (servo açısı -> parmak kayması tablosu, kavrama derinliği).
@@ -26,12 +26,13 @@ import itertools
 import json
 import os
 import xml.etree.ElementTree as ET
-from dataclasses import dataclass
 from functools import cached_property, lru_cache
 from pathlib import Path
 from typing import List, Optional, Sequence, Tuple
 
 import numpy as np
+
+from mahut_kol.robots.urdf import Joint, chain_to, floats, origin_of, parse_joints
 
 DEFAULT_URDF = os.path.abspath(
     os.environ.get("MAHUT_URDF") or os.path.join(os.path.dirname(__file__), "../assets/urdf/mahut_kol.urdf")
@@ -52,15 +53,6 @@ IK_STALL_ITERS = 25  # hata bu kadar yinelemede %1 bile azalmıyorsa o başlang�
 IK_SEED_LEVELS = 4  # çoklu başlangıçta eklem başına ızgara noktası
 
 
-def _rpy_to_mat(rpy: Sequence[float]) -> np.ndarray:
-    r, p, y = rpy
-    cr, sr, cp, sp, cy, sy = np.cos(r), np.sin(r), np.cos(p), np.sin(p), np.cos(y), np.sin(y)
-    rx = np.array([[1, 0, 0], [0, cr, -sr], [0, sr, cr]])
-    ry = np.array([[cp, 0, sp], [0, 1, 0], [-sp, 0, cp]])
-    rz = np.array([[cy, -sy, 0], [sy, cy, 0], [0, 0, 1]])
-    return rz @ ry @ rx
-
-
 def _axis_angle(axis: np.ndarray, angle) -> np.ndarray:
     """Birim eksen etrafında dönüş (Rodrigues). angle: skaler -> (3, 3); (N,) -> (N, 3, 3)."""
     x, y, z = axis
@@ -69,78 +61,14 @@ def _axis_angle(axis: np.ndarray, angle) -> np.ndarray:
     return np.eye(3) + np.sin(angle) * cross + (1 - np.cos(angle)) * (cross @ cross)
 
 
-@dataclass(eq=False)
-class _Joint:
-    name: str
-    type: str
-    parent: str
-    child: str
-    origin_R: np.ndarray
-    origin_p: np.ndarray
-    axis: np.ndarray  # birim vektör
-    lower: float
-    upper: float
-    effort: float  # Nm (prizmatikte N)
-    velocity: float  # rad/s (prizmatikte m/s)
-
-
-def _floats(text: str) -> List[float]:
-    return [float(v) for v in text.split()]
-
-
-def _origin(element: ET.Element) -> Tuple[np.ndarray, np.ndarray]:
-    """<origin> öğesinin (dönüş matrisi, öteleme) karşılığı; öğe yoksa birim dönüşüm."""
-    origin = element.find("origin")
-    if origin is None:
-        return np.eye(3), np.zeros(3)
-    return _rpy_to_mat(_floats(origin.get("rpy", "0 0 0"))), np.array(_floats(origin.get("xyz", "0 0 0")))
-
-
-def _parse_urdf(path: str) -> List[_Joint]:
-    joints = []
-    for element in ET.parse(path).getroot().findall("joint"):
-        rotation, translation = _origin(element)
-        axis_element = element.find("axis")
-        axis = np.array(_floats(axis_element.get("xyz")) if axis_element is not None else [1.0, 0.0, 0.0])
-        limit_element = element.find("limit")
-        limits = {} if limit_element is None else limit_element.attrib
-        joints.append(
-            _Joint(
-                name=element.get("name"),
-                type=element.get("type"),
-                parent=element.find("parent").get("link"),
-                child=element.find("child").get("link"),
-                origin_R=rotation,
-                origin_p=translation,
-                axis=axis / np.linalg.norm(axis),
-                lower=float(limits.get("lower", 0)),
-                upper=float(limits.get("upper", 0)),
-                effort=float(limits.get("effort", 0)),
-                velocity=float(limits.get("velocity", 0)),
-            )
-        )
-    return joints
-
-
-def _chain(joints: List[_Joint], tip: str) -> List[_Joint]:
-    """Tabandan `tip` bağlantısına giden eklemler, sırayla."""
-    joint_above = {joint.child: joint for joint in joints}
-    chain = []
-    link = tip
-    while link in joint_above:
-        chain.append(joint_above[link])
-        link = joint_above[link].parent
-    return chain[::-1]
-
-
 class MahutKinematics:
     """Bir kolun URDF + JSON tanımı ve TCP ileri/ters kinematiği (dünya çerçevesinde)."""
 
     def __init__(self, urdf_path: Optional[str] = None, base_pos: Sequence[float] = ROBOT_BASE_POS):
         self.urdf_path = os.path.abspath(urdf_path or DEFAULT_URDF)
         self.base_pos = np.asarray(base_pos, dtype=np.float64)
-        joints = _parse_urdf(self.urdf_path)
-        self.chain = _chain(joints, TCP_LINK)
+        joints = parse_joints(self.urdf_path)
+        self.chain = chain_to(joints, TCP_LINK)
         arm = [joint for joint in self.chain if joint.type != "fixed"]
         self.fingers = [joint for joint in joints if joint.type != "fixed" and joint not in arm]
         self._check_contract(arm)
@@ -157,7 +85,7 @@ class MahutKinematics:
         self.grasp_depth = float(gripper["grasp_depth_m"])  # nesne merkezinin TCP'den yaklaşma yönünde uzaklığı
         self._check_gripper_map()
 
-    def _check_contract(self, arm: List[_Joint]) -> None:
+    def _check_contract(self, arm: List[Joint]) -> None:
         """Modül açıklamasındaki sözleşme; IK ve planlayıcı bunlara dayanır."""
         if len(arm) < 5:
             raise ValueError(f"Kolda en az 5 eklem gerekir (4 + roll), bulunan: {[joint.name for joint in arm]}")
@@ -378,16 +306,16 @@ class MahutKinematics:
 
     def _collision_vertices(self, collision: ET.Element) -> np.ndarray:
         """Bir <collision> kutusunun ya da mesh zarfının köşeleri, link çerçevesinde."""
-        rotation, translation = _origin(collision)
+        rotation, translation = origin_of(collision)
         box = collision.find("geometry/box")
         if box is not None:
-            half_sizes = np.array(_floats(box.get("size"))) / 2
+            half_sizes = np.array(floats(box.get("size"))) / 2
             vertices = np.array(list(itertools.product(*[(-half, half) for half in half_sizes])))
         else:
             import trimesh
 
             mesh = collision.find("geometry/mesh")
-            scale = np.array(_floats(mesh.get("scale", "1 1 1")))
+            scale = np.array(floats(mesh.get("scale", "1 1 1")))
             mesh_path = os.path.normpath(os.path.join(os.path.dirname(self.urdf_path), mesh.get("filename")))
             vertices = trimesh.load(mesh_path, force="mesh").convex_hull.vertices * scale
         return vertices @ rotation.T + translation

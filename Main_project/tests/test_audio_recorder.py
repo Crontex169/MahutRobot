@@ -6,6 +6,7 @@ import os
 import tempfile
 import unittest
 import wave
+
 import numpy as np
 
 from mahut_kol.speech.audio_recorder import AudioRecorder, compute_rms

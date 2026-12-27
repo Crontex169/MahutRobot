@@ -15,8 +15,8 @@ Yöntem:
 3. Aday dikdörtgenin her hücresinin en az bir eğimle erişilebilir olduğu doğrulanır.
 
 Kullanım:
-    python3 scripts/compute_workspace.py                 # varsayılan aday dikdörtgeni doğrula
-    python3 scripts/compute_workspace.py --fk-samples 2000000 --step 0.01
+    python3 scripts/arm/compute_workspace.py                 # varsayılan aday dikdörtgeni doğrula
+    python3 scripts/arm/compute_workspace.py --fk-samples 2000000 --step 0.01
 """
 
 from __future__ import annotations

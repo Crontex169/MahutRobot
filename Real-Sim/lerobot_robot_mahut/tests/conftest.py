@@ -4,6 +4,7 @@ pytest.importorskip("lerobot")
 pytest.importorskip("serial")
 
 from fake_board import FakeBoard, make_robot  # noqa: E402
+
 from lerobot_robot_mahut import mahut_kol as driver  # noqa: E402
 
 

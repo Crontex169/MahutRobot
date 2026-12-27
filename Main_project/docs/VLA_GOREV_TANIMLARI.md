@@ -22,7 +22,7 @@ karşısından bakar, referansın "önü" robotun tarafıdır.
 ![top ve wrist kameraları](yeni_kol/kameralar.png)
 
 Sarı noktalar referansın (kırmızı silindir) 5 yön hedefidir; görsel
-`python3 scripts/render_task_cameras.py --out docs/yeni_kol/kameralar.png` ile üretilir ve betik
+`python3 scripts/task/render_task_cameras.py --out docs/yeni_kol/kameralar.png` ile üretilir ve betik
 RIGHT'ın görüntüde LEFT'in sağında, FRONT'un BACK'in üstünde olduğunu doğrular (çıkış kodu 0).
 
 ### Görüntü çeşitliliği
@@ -52,10 +52,10 @@ standart görünümle (soldaki) ölçer.
 ## Sahne yerleşimi
 
 - Çalışma alanı (nesne merkezleri ve hedefler): x ∈ [0.10, 0.22], y ∈ [−0.14, 0.14] m.
-  `scripts/compute_workspace.py` ile FK örnekleme + IK doğrulamasıyla hesaplandı
+  `scripts/arm/compute_workspace.py` ile FK örnekleme + IK doğrulamasıyla hesaplandı
   (çıktı: `docs/workspace_map.txt`). Kavrama düşeyden 0–30° eğik yapılır
   (`GRASP_TILTS_DEG`). Kol değişince alanın
-  hâlâ geçerli olup olmadığını `scripts/check_arm.py` söyler.
+  hâlâ geçerli olup olmadığını `scripts/arm/check_arm.py` söyler.
 - Kayıtta 2 distractor (toplam 4 aktif nesne). Aktif olmayanlar z = −10'da park.
 - Nesne merkezleri arası ≥ 0.065 m (açık kıskacın pedleri nesne merkezinden ~0.035 m'ye uzanır).
 - **Hedef boş:** manipüle nesne ve distractor'lar hedef noktasından da ≥ 0.065 m uzakta;

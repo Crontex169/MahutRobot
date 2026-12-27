@@ -41,6 +41,9 @@ jobs:
         run: |
           pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
           pip install -e ".[dev]" -e ../Real-Sim/lerobot_robot_mahut pytest-xdist
+      - name: Kod denetimi
+        working-directory: Main_project
+        run: ruff check . ../Real-Sim/lerobot_robot_mahut
       - name: Testler
         working-directory: Main_project
         run: python -m pytest -n 4 --dist loadfile tests ../Real-Sim/lerobot_robot_mahut/tests

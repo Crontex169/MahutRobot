@@ -8,7 +8,7 @@ G2 kapısı: robot kontrolcüsü doğrulaması.
    kaldırılır; nesne kıskaçla birlikte yükseldi mi, parmaklar temas ediyor mu ve temas açısı
    "bırakıldı" eşiğinden (GRIPPER_RELEASED_RAD) büyük mü.
 
-Kullanım: python3 scripts/check_robot_control.py
+Kullanım: python3 scripts/arm/check_robot_control.py
 """
 
 import sys

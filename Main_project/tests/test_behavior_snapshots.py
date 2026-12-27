@@ -233,8 +233,7 @@ def _far_pose():
 def validator_snapshot():
     """Sağlam ve bilerek bozulmuş küçük bir veri kümesinin doğrulama çıktısı."""
     from mahut_kol.commands import Command, to_english_instruction, to_slots
-    from mahut_kol.recording import SIDECAR_NAME, VLADatasetWriter, episode_meta, read_sidecar
-    from mahut_kol.recording import validate as val
+    from mahut_kol.recording import SIDECAR_NAME, VLADatasetWriter, episode_meta, read_sidecar, validate as val
 
     commands = [Command("blue_cube", "red_cylinder", "RIGHT"), Command("red_cube", "green_cube", "TOP"),
                 Command("green_cylinder", "blue_triangular_prism", "FRONT")]

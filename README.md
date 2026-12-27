@@ -13,7 +13,7 @@ Depo üç ana hattan oluşur:
 | `Real-Sim/` | Gerçek kol ↔ simülasyon/bilgisayar köprüsü: ESP32-S3 firmware, LeRobot robot sürücüsü (`lerobot_robot_mahut`), eğitilmiş modeli kolda çalıştıran `mahut-run`. |
 | `Paper/` | Türkçe dil talimatlarıyla LIBERO üzerinde sonuçlar (makale çalışması). |
 
-Ortak: `docs/` (kılavuz sitesi; görselleri `Main_project/scripts/render_site_media.py` üretir), `Fikirler/` (PM notları ve promptlar), `graphify-out/` (otomatik üretilen bilgi grafı).
+Ortak: `docs/` (kılavuz sitesi; görselleri `Main_project/scripts/task/render_site_media.py` üretir), `Fikirler/` (PM notları ve promptlar), `graphify-out/` (otomatik üretilen bilgi grafı).
 
 Ana hat kurulumu:
 

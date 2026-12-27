@@ -20,7 +20,7 @@ Robotun 5 kol eklemi ve paralel kıskaç mekanizmasında yüksek torklu **Feetec
 * **Geri Bildirim / Kontrol:** Standart 50Hz PWM veya Seri Bus (model varyantına göre)
 
 ### Simülasyondaki Karşılığı:
-Tork ve hız sınırları URDF'teki `<limit effort velocity>` değerleridir (`3.43 Nm`, `5.45 rad/s`; `scripts/mjcf_to_urdf.py` başındaki `ARM_EFFORT` ve `ARM_VELOCITY`). Simülasyon bunları `src/mahut_kol/robots/kinematics.py` üzerinden okur.
+Tork ve hız sınırları URDF'teki `<limit effort velocity>` değerleridir (`3.43 Nm`, `5.45 rad/s`; `scripts/arm/mjcf_to_urdf.py` başındaki `ARM_EFFORT` ve `ARM_VELOCITY`). Simülasyon bunları `src/mahut_kol/robots/kinematics.py` üzerinden okur.
 
 ---
 
@@ -44,7 +44,7 @@ Tek servo (MJCF'te j6, 0–120°) bir diski çevirir; disk 4-çubukla iki parma�
 
 ### Simülasyondaki Karşılığı:
 * URDF'te iki parmak ayrı prizmatik eklemdir. `GripperServoController` onları her adımda ortak bir konuma bağlar; taşırken aradaki fark 1 mm'nin altında kalır.
-* Parmak başına kuvvet sınırı **10 N** (`scripts/mjcf_to_urdf.py` içinde `FINGER_EFFORT`). MJCF'teki 0,1146 Nm servo sınırı kaldıraçla parmakta ~3–7 N eder; gerçek kıskaçta ölçülmedi.
+* Parmak başına kuvvet sınırı **10 N** (`scripts/arm/mjcf_to_urdf.py` içinde `FINGER_EFFORT`). MJCF'teki 0,1146 Nm servo sınırı kaldıraçla parmakta ~3–7 N eder; gerçek kıskaçta ölçülmedi.
 * Sertlik `10000 N/m`, sönüm `35 N·s/m`.
 * Bir parmağın iki dişi, ötekinin tek dişi vardır. Üçgen prizma bu yüzden bir yüzünden ve karşı köşesinden tutulur; köşe iki dişin arasına oturur.
 

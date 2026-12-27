@@ -3,11 +3,10 @@
 Held-out komut listesini üretir (src/mahut_kol/commands/heldout_commands.json).
 Var olan dosyanın üzerine yazmaz; yalnızca ilk kurulumda bir kez çalıştırılır.
 
-    python3 scripts/make_heldout_split.py [--out yol] [--seed N]
+    python3 scripts/task/make_heldout_split.py [--out yol] [--seed N]
 """
 
 import argparse
-
 
 from mahut_kol.commands.queue import DEFAULT_HELDOUT_PATH, HELDOUT_SEED, coverage_tables, load_heldout, write_heldout
 from mahut_kol.commands.schema import all_valid_commands

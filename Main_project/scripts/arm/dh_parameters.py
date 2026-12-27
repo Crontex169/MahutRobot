@@ -3,8 +3,8 @@ Kolun Denavit-Hartenberg tablosunu ve çizimlerini URDF'ten üretir: `docs/DH.md
 
 Kol değişince yeniden çalıştırın; tablo da çizimler de yeni ölçülerle yazılır.
 
-    python scripts/dh_parameters.py
-    MAHUT_URDF=/yol/deneme.urdf python scripts/dh_parameters.py --out /tmp/deneme   # bugünkü belgeyi ezmeden
+    python scripts/arm/dh_parameters.py
+    MAHUT_URDF=/yol/deneme.urdf python scripts/arm/dh_parameters.py --out /tmp/deneme   # bugünkü belgeyi ezmeden
 """
 
 import argparse
@@ -23,7 +23,7 @@ from matplotlib.patches import Arc
 from mahut_kol.robots.dh import DHModel, dh_model
 from mahut_kol.robots.kinematics import MahutKinematics, get_kinematics
 
-DOCS = Path(__file__).resolve().parents[1] / "docs"
+DOCS = Path(__file__).resolve().parents[2] / "docs"
 X_COLOR, Z_COLOR, INK = "#c62828", "#1553b5", "#18181b"
 SUBSCRIPT = str.maketrans("0123456789", "₀₁₂₃₄₅₆₇₈₉")
 HALO = dict(boxstyle="round,pad=0.15", facecolor="white", edgecolor="none", alpha=0.85)
@@ -137,7 +137,7 @@ def draw_dimensions(K: MahutKinematics, model: DHModel):
             bisector = np.radians(angles.mean())
             label(ax, start + [54, 40] * np.array([np.cos(bisector), np.sin(bisector)]),
                   f"{sub('θ', i)} = {number(np.degrees(row.offset), 0)}°", X_COLOR)
-    for i, (frame, at) in enumerate(zip(frames, points)):
+    for frame, at in zip(frames, points):
         ax.plot(*at, "o", color="white", mec=Z_COLOR, mew=2, ms=13, zorder=8)
         toward = -frame[1, 2]  # z ekseni bakana doğruysa nokta, bakandan öteye ise çarpı
         if abs(toward) > 0.5:
@@ -173,7 +173,7 @@ def document(K: MahutKinematics, model: DHModel) -> str:
                        for i, (low, high) in enumerate(zip(K.q_min, K.q_max), start=1))
     return f"""# Denavit–Hartenberg parametreleri
 
-> Bu dosyayı ve çizimleri `python scripts/dh_parameters.py` URDF'ten üretir; elle düzenlemeyin, kol değişince
+> Bu dosyayı ve çizimleri `python scripts/arm/dh_parameters.py` URDF'ten üretir; elle düzenlemeyin, kol değişince
 > yeniden çalıştırın. Hesap: `src/mahut_kol/robots/dh.py`.
 
 ## Tablo (klasik düzen)

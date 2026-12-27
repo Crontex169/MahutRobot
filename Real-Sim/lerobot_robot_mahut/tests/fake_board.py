@@ -6,8 +6,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
-from lerobot_robot_mahut import MahutKolConfig
-from lerobot_robot_mahut import mahut_kol as driver
+from lerobot_robot_mahut import MahutKolConfig, mahut_kol as driver
 
 FIRMWARE = Path(__file__).parents[2] / "firmware" / "main.py"
 JOINTS = driver.JOINTS

@@ -99,7 +99,7 @@ def load_heldout(path: PathLike = DEFAULT_HELDOUT_PATH) -> List[Command]:
     path = Path(path)
     if not path.exists():
         raise FileNotFoundError(
-            f"Held-out dosyası yok: {path}. Üretmek için: python3 scripts/make_heldout_split.py"
+            f"Held-out dosyası yok: {path}. Üretmek için: python3 scripts/task/make_heldout_split.py"
         )
     data = json.loads(path.read_text(encoding="utf-8"))
     return [Command.from_dict(d) for d in data["commands"]]

@@ -5,12 +5,12 @@ Bu betik:
 1. Bilgisayara bağlı joystick / gamepad cihazlarını listeler.
 2. PS4 kolundan gelen analog eksenleri, tetikleri ve buton basımlarını canlı olarak terminale yazdırır.
 3. Çalıştırmak için:
-   python3 scripts/test_ps4.py
+   python3 scripts/devices/test_ps4.py
 """
 
+import os
 import sys
 import time
-import os
 
 os.environ["SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS"] = "1"
 
