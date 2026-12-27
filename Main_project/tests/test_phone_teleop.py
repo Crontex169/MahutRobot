@@ -7,7 +7,9 @@ Aşama 3: telefon (WebXR) teleop - telefonsuz testler.
 - Uçtan uca: sahte mesajlarla ManiSkill env.step döngüsünde TCP hedefe gidiyor
 """
 
+import http.client
 import json
+import socket
 import unittest
 import warnings
 
@@ -22,7 +24,7 @@ from mahut_kol.envs.multi_shape_task import (
 )
 from mahut_kol.robots.kinematics import get_kinematics
 from mahut_kol.teleop.action_source import GRIPPER_CLOSED, ScriptedActionSource, clip_action
-from mahut_kol.teleop.phone_server import DEFAULT_HTML, TeleopSharedState, create_app
+from mahut_kol.teleop.phone_server import DEFAULT_HTML, BackgroundServer, TeleopSharedState, create_app
 from mahut_kol.teleop.phone_webxr import PhoneActionSource, PhoneTeleopMapper, phone_to_world_delta
 
 
@@ -55,6 +57,20 @@ class TestProtocol(unittest.TestCase):
         self.assertAlmostEqual(grip, 0.25)
         self.assertTrue(reset)
         self.assertEqual(state.packet_count, 1)
+
+    def test_real_server_accepts_the_phone(self):
+        """TestClient uvicorn'u atlar; WebSocket kitaplığı eksikse yalnızca gerçek sunucu bağlantıyı reddeder."""
+        with socket.socket() as probe:
+            probe.bind(("127.0.0.1", 0))
+            port = probe.getsockname()[1]
+        server = BackgroundServer(create_app(TeleopSharedState(), DEFAULT_HTML), "127.0.0.1", port)
+        server.start()
+        self.addCleanup(server.stop)
+        phone = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+        self.addCleanup(phone.close)
+        phone.request("GET", "/ws", headers={"Upgrade": "websocket", "Connection": "Upgrade",
+                                             "Sec-WebSocket-Version": "13", "Sec-WebSocket-Key": "bWFodXRrb2wtdGVzdC0xMg=="})
+        self.assertEqual(phone.getresponse().status, 101)
 
     def test_clutch_edge_and_timeout(self):
         s = TeleopSharedState()

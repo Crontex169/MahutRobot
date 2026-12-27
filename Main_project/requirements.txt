@@ -23,6 +23,7 @@ opencv-python
 pygame  # Gamepad ve klavye teleoperasyon arayüzü
 fastapi  # Telefon (WebXR) teleop WebSocket sunucusu
 uvicorn
+websockets>=13  # uvicorn telefonla bununla konuşur; kendisi kurmaz
 httpx  # FastAPI TestClient (telefon teleop testleri)
 rerun-sdk
 tqdm

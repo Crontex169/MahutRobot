@@ -186,7 +186,7 @@ def create_app(state: TeleopSharedState, html_file: Path = DEFAULT_HTML):
     import asyncio
 
     if FastAPI is None:
-        raise ImportError("Telefon teleopu için: pip install fastapi uvicorn")
+        raise ImportError("Telefon teleopu için: pip install fastapi uvicorn websockets")
     app = FastAPI(title="MahutKol WebXR Teleop (ManiSkill)")
 
     @app.get("/", response_class=HTMLResponse)
