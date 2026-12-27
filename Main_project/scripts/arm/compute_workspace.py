@@ -13,10 +13,12 @@ Yöntem:
      - taşıma: diğer nesnelerin üstünden geçiş
    Ayrıca IK çözümünde parmakların masaya girmediği (en alçak parmak noktası > 0) kontrol edilir.
 3. Aday dikdörtgenin her hücresinin en az bir eğimle erişilebilir olduğu doğrulanır.
+4. Değilse kolun kendi erişim alanındaki en büyük uygun dikdörtgen önerilir.
 
 Kullanım:
     python3 scripts/arm/compute_workspace.py                 # varsayılan aday dikdörtgeni doğrula
     python3 scripts/arm/compute_workspace.py --fk-samples 2000000 --step 0.01
+    python3 scripts/arm/compute_workspace.py --suggest       # yalnız öneri
 """
 
 from __future__ import annotations
@@ -38,7 +40,7 @@ from mahut_kol.envs.multi_shape_task import (
     WORKSPACE_Y_MIN,
 )
 from mahut_kol.envs.scripted_policy import GRASP_DZ, MultiShapeScriptedPolicy
-from mahut_kol.robots.kinematics import GRASP_TILTS_DEG, get_kinematics, solve_grasp_ik
+from mahut_kol.robots.kinematics import GRASP_TILTS_DEG, finger_min_z, get_kinematics, solve_grasp_ik
 
 GZ = TABLETOP_HALF_HEIGHT + GRASP_DZ  # nesne merkezinin biraz üstü
 HEIGHTS = (GZ, GZ + DEFAULT_OBJECT_HEIGHT + 0.003, GZ + 2 * DEFAULT_OBJECT_HEIGHT + 0.005)  # kavrama, TOP, taşıma
@@ -135,6 +137,53 @@ def check_rect(rect, tilts, xs, ys) -> bool:
     return bool(cells.all())
 
 
+def largest_rect(reachable, xs, ys):
+    """Bütün hücreleri erişilebilir en büyük dikdörtgen (x_min, x_max, y_min, y_max); eşitlikte ortaya yakın olan."""
+    best = None
+    for i in range(len(xs)):
+        for k in range(i + 1, len(xs)):
+            columns = reachable[i : k + 1].all(axis=0)
+            for j in range(len(ys)):
+                end = j
+                while end < len(ys) and columns[end]:
+                    end += 1
+                if end - j < 2:
+                    continue
+                area = (xs[k] - xs[i]) * (ys[end - 1] - ys[j])
+                score = (round(area, 6), -abs(ys[j] + ys[end - 1]))
+                if best is None or score > best[0]:
+                    best = score, (xs[i], xs[k], ys[j], ys[end - 1])
+    return best and best[1]
+
+
+def suggest(tilts, step=0.04) -> None:
+    """Kolun masada kavrayıp taşıyabildiği en büyük dikdörtgeni, yoksa nedenini yazar."""
+    K = get_kinematics()
+    q = np.random.default_rng(0).uniform(K.q_min, K.q_max, size=(200_000, len(K.q_min)))
+    q[:, -1] = 0.0
+    tcp, approach = K.fk_batch(q)
+    points = tcp + K.grasp_depth * approach
+    reach = np.linalg.norm(points[points[:, 2] < HEIGHTS[-1], :2], axis=1).max()
+    xs = np.arange(0.06, reach + step, step)
+    ys = np.arange(-np.ceil(reach / step), np.ceil(reach / step) + 1) * step
+    reachable = np.array([[np.hypot(x, y) < reach and any(solve_all_heights(x, y, np.radians(t), None)[0] for t in tilts)
+                           for y in ys] for x in xs])
+    rect = largest_rect(reachable, xs, ys)
+    if rect:
+        print("Bu kolun erişebildiği en büyük dikdörtgen (içinden seçin; kameralar da görmeli):")
+        for name, value in zip(("X_MIN", "X_MAX", "Y_MIN", "Y_MAX"), rect):
+            print(f"   WORKSPACE_{name} = {value + 0.0:.2f}")
+        return
+    print("Bu kol masada nesneyi hiçbir dikdörtgende kavrayıp taşıyamıyor.")
+    # Parmak ucunun kavrama noktasına göre yüksekliği yalnızca eğime bağlıdır: her eğim için bir duruş yeter
+    point_tilts = np.degrees(np.arccos(np.clip(-approach[:, 2], -1, 1)))
+    nearest = [int(np.abs(point_tilts - t).argmin()) for t in tilts]
+    below = min(points[n, 2] - finger_min_z(K, q[n]) for n in nearest)
+    if below > GZ:
+        print(f"   Neden: parmak uçları kavrama noktasının en az {below * 1000:.0f} mm altında, o nokta ise masadan "
+              f"yalnızca {GZ * 1000:.0f} mm yukarıda. grasp_depth_m büyümeli ya da parmaklar kısalmalı.")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--fk-samples", type=int, default=1_000_000)
@@ -144,6 +193,7 @@ def main():
     ap.add_argument("--spawn-check", type=int, default=0, metavar="N",
                     help="Yalnızca ortamın spawn ettiği N sahnede scripted plan kurulma oranını ölç (hedef >= %%98)")
     ap.add_argument("--tilts", type=float, nargs="+", default=None, help="Kavrama eğimleri (derece)")
+    ap.add_argument("--suggest", action="store_true", help="denetleme; yalnız bu kola uyan dikdörtgeni öner")
     args = ap.parse_args()
 
     if args.spawn_check:
@@ -153,6 +203,9 @@ def main():
     xs = np.round(np.arange(0.06, 0.40 + 1e-9, args.step), 4)
     ys = np.round(np.arange(-0.30, 0.30 + 1e-9, args.step), 4)
     tilts = tuple(args.tilts) if args.tilts else GRASP_TILTS_DEG
+    if args.suggest:
+        suggest(tilts)
+        return
 
     depth = get_kinematics().grasp_depth
     print(f"1) FK taraması: {args.fk_samples} rastgele konfigürasyon, kavrama derinliği D={depth} m")
@@ -165,6 +218,7 @@ def main():
     print("2) IK doğrulaması (üç yükseklik + parmak-masa açıklığı), aday dikdörtgen ± 4 cm")
     if not check_rect(rect, tilts, xs, ys):
         print("   ❌ erişilemeyen hücreler var")
+        suggest(tilts)
         sys.exit(1)
     print("   ✅ dikdörtgenin tamamı erişilebilir")
 

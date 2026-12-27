@@ -15,20 +15,36 @@ import sys
 import tempfile
 from pathlib import Path
 
+import numpy as np
+
+from mahut_kol.robots.kinematics import REST_TCP_POS, REST_TILT_DEG, finger_min_z, get_kinematics
+
 SCRIPTS = Path(__file__).resolve().parents[1]
 TASK = "envs/multi_shape_task.py"
+MIN_REST_CLEARANCE = 0.02  # önerilen dinlenme duruşunda parmakların masadan en az yüksekliği (m)
 CAMERA_IMAGE = Path(tempfile.gettempdir()) / "mahut_kameralar.png"  # belgedeki görseli ezmesin
 
 
-def load_arm():
-    """Kol tanımı ve dinlenme duruşu; ikisi de import sırasında denetlenir."""
-    try:
-        from mahut_kol.robots.kinematics import get_kinematics
+def nearest_rest_pos(K):
+    """REST_TCP_POS'a en yakın, kolun parmakları masaya sokmadan ulaştığı TCP yeri (2 cm aralıklı); yoksa None."""
+    positions = [(x, 0.0, z) for x in np.arange(0.06, 0.5, 0.02) for z in np.arange(0.06, 0.4, 0.02)]
+    for position in sorted(positions, key=lambda p: np.linalg.norm(np.subtract(p, REST_TCP_POS))):
+        q, ok, _ = K.ik_multi_start(position, tilt=np.radians(REST_TILT_DEG))
+        if ok and finger_min_z(K, q) > MIN_REST_CLEARANCE:
+            return tuple(round(float(v), 2) for v in position)
+    return None
 
+
+def load_arm():
+    """Kol tanımı ve dinlenme duruşu; ikisi de yüklenirken denetlenir."""
+    try:
         K = get_kinematics()
-        from mahut_kol.envs.multi_shape_task import ROBOT_REST_QPOS
-    except (OSError, KeyError, ValueError, RuntimeError) as e:
+    except (OSError, KeyError, ValueError) as e:
         sys.exit(f"KALDI, kol yüklenemedi: {e}")
+    try:
+        from mahut_kol.envs.multi_shape_task import ROBOT_REST_QPOS
+    except RuntimeError as e:
+        sys.exit(f"KALDI: {e}\nEn yakın uygun yer: REST_TCP_POS = {nearest_rest_pos(K)}")
     print(f"Kol: {K.urdf_path}")
     print(f"  eklemler: {', '.join(K.arm_joints)} | parmaklar: {', '.join(j.name for j in K.fingers)}")
     print(f"  dinlenme duruşu: {ROBOT_REST_QPOS}")
@@ -54,7 +70,7 @@ def main():
         (
             "Çalışma alanı",
             ["arm/compute_workspace.py"],
-            f"WORKSPACE_X_* ve WORKSPACE_Y_* ({TASK}), GRASP_TILTS_DEG (robots/kinematics.py)",
+            f"yukarıdaki öneri; WORKSPACE_X_* ve WORKSPACE_Y_* ({TASK}), GRASP_TILTS_DEG (robots/kinematics.py)",
         ),
         (
             "Görev sahnelerinde plan",
