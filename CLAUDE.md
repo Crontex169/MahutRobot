@@ -4,7 +4,7 @@ Bu dosya, bu depoda çalışan Claude Code'a (claude.ai/code) yol gösterir. Ayr
 
 ## Proje
 
-MahutKol: özel 5 eklemli robot kol + çift parmak paralel tutucu. Türkçe komutla ("kırmızı küpü mavi silindirin sağına koy") nesne yerleştirir.
+MahutKol: kendi tasarımımız robot kol + çift parmak paralel tutucu (tasarımı değişebilir). Türkçe komutla ("kırmızı küpü mavi silindirin sağına koy") nesne yerleştirir.
 
 - **`Main_project/`**: ana hat. ManiSkill 3 (SAPIEN/PhysX) simülasyonu, veri toplama, LeRobot veri kümesi, VLA eğitimi (ACT/SmolVLA), değerlendirme. Python paketi `mahut_kol` burada. Kılavuz: `Main_project/PROJE_REHBERI.md`; ilerleme günlüğü: `Main_project/YAPILANLAR.md` (yeni iş sona eklenir).
 - **`Real-Sim/`**: gerçek kol. ESP32-S3 MicroPython firmware, LeRobot sürücüsü `lerobot_robot_mahut` ve modeli kolda çalıştıran `mahut-run`. Kurallar: `Real-Sim/HATIRLATICI.md`.
@@ -15,7 +15,7 @@ MahutKol: özel 5 eklemli robot kol + çift parmak paralel tutucu. Türkçe komu
 
 ## Kurallar
 
-- **Kolun tasarımı her an değişebilir.** Ölçü, limit ya da eklem sayısını koda gömme; `get_kinematics()` üzerinden oku. Kolun tek tanımı `mahut_kol.urdf` + `mahut_kol.json`'dur ve ikisini `mjcf_to_urdf.py` yazar.
+- **Kolun tasarımı her an değişebilir; bugünkü kola göre ayar ya da iyileştirme yapma.** Ölçü, limit ve eklem sayısını koda gömme, `get_kinematics()` üzerinden oku. Kolun tek tanımı `mahut_kol.urdf` + `mahut_kol.json`'dur ve ikisini `mjcf_to_urdf.py` yazar. Kolu ilgilendiren bir değişikliği `tests/synthetic_arm.py`'nin yazdığı başka kollarla da dene (`MAHUT_URDF`).
 - Kod düz ve kısa kalsın: gereksiz soyutlama, tek kullanımlık yardımcı ve yinelenen sabit ekleme. Yeni dosya açmadan önce işin var olan modüle sığıp sığmadığına bak.
 - Belgeler ve yorumlar Türkçe; commit mesajları conventional commits (`feat(speech): ...`).
 - Simülasyon sonucunu tek koşuyla değerlendirme; çok sayıda sahne ve tohumla ölç. Çalıştıramadığın testi nedeniyle yaz.
@@ -67,10 +67,10 @@ Paketin çalışırken okuduğu her dosya paketin içinde durmalı ve `pyproject
 ## Bilmeden bozulan yerler
 
 - **Eylem ve durum**: kol eklemleri (rad) + kıskaç servo açısı (0 = açık). Robotun `qpos`'u iki parmağı ayrı tutar; dönüşüm `robot_state()`. Kare, eylemden önceki gözlemi eşler.
-- **Kameralar**: iki tane, `top` (tepede, 30° eğik) ve `wrist` (kıskaçta), 224×224. Tam dik bakışta nesneyi kol kapatıyordu; ölçüm `docs/VLA_GOREV_TANIMLARI.md`'de. Görüntüde sağ = +y = RIGHT, robota doğru = FRONT.
+- **Kameralar**: iki tane, `top` (tepede, 30° eğik) ve `wrist` (kıskaçta), 224×224. Tam dik bakışta bazı kollar nesneyi kapatıyor; ölçüm `docs/VLA_GOREV_TANIMLARI.md`'de. Görüntüde sağ = +y = RIGHT, robota doğru = FRONT.
 - **Başarı bölüm sonunda ölçülür**: kol geri çekilirken nesneyi bozarsa bölüm başarısızdır.
 - **Tohumlar**: kayıt tohumları `EVAL_SEED_BASE`'in altında, değerlendirme üstündedir. Held-out komutlar kayda girmez.
 - **Gerçek kol habersiz oynamaz**: `connect()` içindeki `start()` onay ister ve kolu bölüm başı duruşuna götürür; ondan önce `send_action` hata verir.
-- Kıskaç bilerek CAD'den 90° dönük monte edilir. Kavrama eğimi 0–30° arasındadır; parmak uçları 25 mm nesneye yanlardan ~1 mm pay bırakır.
+- **Masadaki sabitler kola bağlıdır**: çalışma alanı (`WORKSPACE_*`), dinlenme duruşu (`REST_*`), kameralar (`*_CAMERA_*`). Yeni kolda geçerli olup olmadıklarını `check_arm.py` söyler; tahminle değiştirme.
 - Aktif olmayan nesneler z = -10'a park edilir. Tek süreçte birden çok ortam açan testlerde `render_backend="cpu"` verme (SAPIEN ikinci çiziciyi açamaz).
 - LeRobot videolarını okurken `video_backend="pyav"` kullan. LeRobot 0.4.4 `numpy>=2` ister.

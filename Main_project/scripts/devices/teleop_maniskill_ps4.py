@@ -2,8 +2,8 @@
 MahutKol PS4 kolu / gamepad / klavye ile canlı simülasyon teleoperasyonu (kayıt yok).
 
 Görev ortamı (MahutKol-MultiShapeRelational-v1) SAPIEN penceresinde açılır; girdi
-`mahut_kol.teleop.action_source.GamepadKeyboardActionSource` ile 6 boyutlu mutlak
-`pd_joint_pos` hedefine çevrilir (5 kol eklemi + kıskaç servo açısı). Kayıt için
+`mahut_kol.teleop.action_source.GamepadKeyboardActionSource` ile mutlak
+`pd_joint_pos` hedefine çevrilir (kol eklemleri + kıskaç servo açısı). Kayıt için
 `mahut-record --device gamepad` kullanın (aynı eşleme).
 
 Kontroller: sol analog taban/omuz, sağ analog dirsek/bilek, D-Pad bilek roll, R2/L2 kıskaç

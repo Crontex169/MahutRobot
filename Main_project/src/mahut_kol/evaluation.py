@@ -3,7 +3,7 @@
 Eğitilmiş LeRobot politikasını MahutKol-MultiShapeRelational-v1'de kapalı çevrim değerlendirir.
 
 Kayıt şemasıyla aynı girdiler: observation.images.top + observation.images.wrist (224x224),
-observation.state = 6 boyutlu robot_state (5 kol + kıskaç servo açısı), task = İngilizce talimat (kayıttaki
+observation.state = robot_state (kol eklemleri + kıskaç servo açısı), task = İngilizce talimat (kayıttaki
 şablonlar). Komutlar reset(options) ile komut JSON'undan verilir.
 
 Çıktı (terminal + --out JSON):
@@ -129,7 +129,7 @@ class LeRobotPolicy:
         return self.predict(images, robot_state(obs["agent"]["qpos"]))
 
     def predict(self, images: dict, state: torch.Tensor) -> torch.Tensor:
-        """Kamera adına göre (1, yükseklik, genişlik, 3) uint8 görüntüler ve (1, 5 kol + kıskaç) açılardan eylem."""
+        """Kamera adına göre (1, yükseklik, genişlik, 3) uint8 görüntüler ve (1, kol eklemleri + kıskaç) açılardan eylem."""
         batch = {key: images[cam].permute(0, 3, 1, 2).float() / 255.0 for key, cam in IMAGE_KEYS.items()}
         batch["observation.state"] = state.float()
         batch["task"] = [self.instruction]

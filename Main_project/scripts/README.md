@@ -10,7 +10,7 @@ Kol değişince yalnızca ilk ikisi yeter: `mjcf_to_urdf.py`, sonra `check_arm.p
 | Betik | Ne yapar |
 |---|---|
 | `mjcf_to_urdf.py` | CAD'den gelen MJCF'ten URDF, kıskaç verisi (JSON) ve mesh üretir |
-| `check_arm.py` | Aşağıdaki üç denetimi çalıştırır, kalan olursa değişecek sabiti yazar |
+| `check_arm.py` | Aşağıdaki üç denetimi ve kameraları (`task/render_task_cameras.py`) koşar; kalan olursa değişecek sabiti yazar |
 | `check_urdf.py` | Kütleler, çarpışma şekilleri, kolun kendine çarpması |
 | `check_robot_control.py` | Servo cevabı, kavrama ve bırakma eşiği |
 | `compute_workspace.py` | Kolun ulaştığı alan ve görev sahnelerinde plan kurulabilmesi |

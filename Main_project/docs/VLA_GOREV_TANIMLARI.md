@@ -91,7 +91,8 @@ diliminde başarılı sayılır.
 Değerler `multi_shape_task.py` başındaki `CAMERA_*`, `TOP_CAMERA_*`, `WRIST_CAMERA_*` sabitlerinden değiştirilir. Gerçek
 kameralar takılınca `mahut-run --camera-check` iki görüntüyü yan yana koyar.
 
-**Tepe kamerası neden 30° eğik?** 30 scripted görevde (3 şekil × 5 yön × 2) alınan nesnenin görünen pikselleri ölçüldü:
+**Tepe kamerası neden 30° eğik?** 30 scripted görevde (3 şekil × 5 yön × 2), 2026-12-27'deki kolla, alınan nesnenin görünen
+pikselleri ölçüldü:
 
 | Düşeyden eğim | Nesne neredeyse görünmüyor (başlangıcının < %20'si) | Başlangıçta en küçük nesne | Nesnenin ortalama boyu |
 |---|---|---|---|
@@ -104,6 +105,10 @@ kameralar takılınca `mahut-run --camera-check` iki görüntüyü yan yana koya
 
 Kol tabanı arkada olduğu için kamera öne kaydıkça kıskacın altı açılır. 40° daha iyi görür; 30° tepeye en yakın yeterli
 açıdır. Kol bu kameraya çarpmaz: 6000 rastgele duruşta kavrama noktası ona en çok 10 cm yaklaştı.
+
+Bunlar o kolun sayılarıdır, seçim ona özgü değildir: 6 eklemli başka bir kolla (15 görev) nesne ne 0°'de ne 30°'de
+kapandı ve 30°'de daha büyük göründü. Yeni kolda `scripts/arm/check_arm.py` kameraları da denetler; uzun bir kol kameraya
+yaklaşabileceği için yüksekliğe ayrıca bakın.
 
 ## Süre
 

@@ -499,8 +499,8 @@ Kol tasarımı üç kez değişti ve yine değişebilir. Bu turda kola ait değe
 
 ## 2026-12-27: İki kamera: kıskaç (`wrist`) ve tepe (`top`)
 * **Ne:** operatör tarafındaki `front` kamerasının yerini tepedeki `top` aldı (masadan 46 cm yukarıda, 30° eğik, görüş açısı 45°). Veri anahtarı `observation.images.top` oldu; `mahut-run --front` artık `--top`. **`front` ile toplanmış veri kümesine ekleme yapılamaz**, eski modeller de bu kamerayla kullanılamaz.
-* **Neden 30°:** 30 sahnede ölçüldü. Tam dik bakışta taşınan nesne adımların %42'sinde kolun arkasında kalıyor; 10°'de %6, 20°'de %4, 30°'de %3. 40°'de hiç kaybolmuyor ama bakış artık tepeden sayılmaz. Nesne 30°'de ortalama 205 piksel kaplıyor (eski `front`: 73). Tablo: `docs/VLA_GOREV_TANIMLARI.md`.
-* **Doğrulanmadı:** ölçüm bugünkü kolla ve simülasyonda. Kol değişince `scripts/task/render_task_cameras.py`, gerçek kamerayı yerleştirince `mahut-run --camera-check`.
+* **Neden 30°:** bugünkü kolla 30 sahnede ölçüldü. Tam dik bakışta taşınan nesne adımların %42'sinde kolun arkasında kalıyor; 10°'de %6, 20°'de %4, 30°'de %3. Bu sayılar o kolundur; 6 eklemli başka bir kolla (15 görev) iki açıda da kapanma yok, 30°'de nesne daha büyük görünüyor. Yani 30° bugünkü kola göre ayarlanmış bir değer değil, güvenli bir seçim. Tablo: `docs/VLA_GOREV_TANIMLARI.md`.
+* **Doğrulanmadı:** ölçümler simülasyonda. Kol değişince `check_arm.py` kameraları da denetler; gerçek kamerayı yerleştirince `mahut-run --camera-check`.
 
 ## 2026-12-27: `mahut-generate` paralel, `mahut-eval --replay`
 * **Paralel üretim:** `--workers N` sahneyi N süreçte aynı anda oynatır (varsayılan en çok 4). Veri kümesine ve kuyruğa tek süreç yazar; Ctrl+C'den sonra aynı komut kaldığı yerden sürer. Süreç başına ~1,1 GB bellek.
@@ -513,3 +513,9 @@ Kol tasarımı üç kez değişti ve yine değişebilir. Bu turda kola ait değe
 * `kinematics.py`'nin dosya okuma kısmı `robots/urdf.py`'ye çıktı. Planlayıcıda ve `mahut-record`'da uzun fonksiyonlar bölündü.
 * Ortak kod denetimi: `ruff check .` (ayar `pyproject.toml`'da), GitHub testinde de koşar. `CLAUDE.md` baştan yazıldı.
 * Davranış değişmedi: planlayıcı, IK, komut çözücü ve doğrulayıcı çıktısı `tests/snapshots/behavior.json` ile aynı. 367 test geçti; 2 ses testi bu ortamda huggingface.co kapalı olduğu için koşamadı.
+
+## 2026-12-27: Zincirin tamamı başka bir kolla denendi
+* **Neden:** kolun tasarımı değişebilir; hiçbir adım bugünkü kola göre ayarlanmış olmamalı.
+* **Nasıl:** `tests/synthetic_arm.py` ile 6 kol eklemli, ölçüleri farklı bir kol yazıldı ve `MAHUT_URDF` ile seçildi. Kod değişmeden: `check_arm.py` geçti, `mahut-generate` 3/3, `mahut-validate` ve `mahut-act-dataset` geçti (eylem 7 boyutlu), `mahut-eval --replay` 1/1.
+* **Gerçek kol tarafı:** aynı kolun ±90° sınırlı hâliyle sürücü ve `mahut-run` testlerinin 54'ü de geçti; değişen yalnızca firmware'deki `SERVO_PINS` ve `POT_MAP`. Sürücü servoların 180° döndüğünü varsayar (`US_PER_RAD`).
+* **`check_arm.py`** artık kameraların görüşünü de denetler. Bilerek uygunsuz (uzun) bir kolla denendi: üç denetim kaldı, her birinin yanında bakılacak sabit yazdı.

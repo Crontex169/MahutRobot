@@ -121,8 +121,8 @@ SOLVER_POSITION_ITERATIONS = 50
 # ---------------------------------------------------------------------------
 CAMERA_WIDTH = 224
 CAMERA_HEIGHT = 224
-# Tepe kamerası: masanın üstünde, düşeyden 30° operatöre doğru kaydırılmış. Tam yukarıdan bakınca kol, alınan
-# nesneyi görevin %42'sinde örtüyordu; 30°'de %3 (docs/VLA_GOREV_TANIMLARI.md, "Kameralar").
+# Tepe kamerası: masanın üstünde, düşeyden 30° operatöre doğru kaydırılmış. Tam yukarıdan bakınca bazı kollar
+# alınan nesneyi örtüyor (docs/VLA_GOREV_TANIMLARI.md, "Kameralar"). Yeni kolda check_arm.py denetler.
 TOP_CAMERA_NAME = "top"
 TOP_CAMERA_EYE = (0.40, 0.0, 0.46)
 TOP_CAMERA_TARGET = (0.15, 0.0, 0.03)

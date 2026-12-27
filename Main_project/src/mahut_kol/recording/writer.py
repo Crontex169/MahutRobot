@@ -36,7 +36,7 @@ from mahut_kol.robots.mahut_robot import ACTION_DIM, ARM, STATE_NAMES, robot_sta
 
 FPS = 20
 ROBOT_TYPE = "mahut_kol"
-JOINT_NAMES = STATE_NAMES  # 5 kol eklemi (rad) + kıskaç servo açısı (rad)
+JOINT_NAMES = STATE_NAMES  # kol eklemleri (rad) + kıskaç servo açısı (rad)
 DEFAULT_ROOT = Path(os.path.expanduser("~/vla_data/mahut_multishape"))
 DEFAULT_REPO_ID = "local/mahut_multishape"
 SIDECAR_NAME = "mahut_episodes.jsonl"

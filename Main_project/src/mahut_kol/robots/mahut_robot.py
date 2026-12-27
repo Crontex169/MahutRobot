@@ -1,5 +1,5 @@
 """
-MahutRobot: yeni MahutKol (5-DOF + tek servolu paralel kıskaç) için ManiSkill 3 BaseAgent.
+MahutRobot: MahutKol (roll'la biten kol + tek servolu paralel kıskaç) için ManiSkill 3 BaseAgent.
 
 Eklem adları ve sayısı, limitler, servo sınırları ve kıskaç tablosu `robots/kinematics.py` üzerinden
 URDF ve yanındaki JSON'dan okunur; aşağıdaki sayılar bugünkü kolu anlatır.

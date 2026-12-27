@@ -12,10 +12,12 @@ Kullanım: python scripts/arm/check_arm.py [--spawn-check 100]
 import argparse
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
-SCRIPTS = Path(__file__).resolve().parent
+SCRIPTS = Path(__file__).resolve().parents[1]
 TASK = "envs/multi_shape_task.py"
+CAMERA_IMAGE = Path(tempfile.gettempdir()) / "mahut_kameralar.png"  # belgedeki görseli ezmesin
 
 
 def load_arm():
@@ -40,24 +42,29 @@ def main():
     checks = (
         (
             "URDF, kütleler ve kendi kendine çarpışma",
-            ["check_urdf.py"],
+            ["arm/check_urdf.py"],
             "URDF; yalnız dinlenme duruşu çarpışıyorsa REST_TCP_POS ve REST_TILT_DEG (robots/kinematics.py)",
         ),
         (
             "Servo cevabı, kavrama ve bırakma eşiği",
-            ["check_robot_control.py"],
+            ["arm/check_robot_control.py"],
             f"kıskaç tablosu ve grasp_depth_m (kolun .json dosyası), GRIPPER_RELEASED_RAD ({TASK}), "
             "ARM_STIFFNESS ve ARM_DAMPING (robots/mahut_robot.py)",
         ),
         (
             "Çalışma alanı",
-            ["compute_workspace.py"],
+            ["arm/compute_workspace.py"],
             f"WORKSPACE_X_* ve WORKSPACE_Y_* ({TASK}), GRASP_TILTS_DEG (robots/kinematics.py)",
         ),
         (
             "Görev sahnelerinde plan",
-            ["compute_workspace.py", "--spawn-check", str(args.spawn_check)],
+            ["arm/compute_workspace.py", "--spawn-check", str(args.spawn_check)],
             f"WORKSPACE_X_* ve WORKSPACE_Y_* ({TASK}), CARRY_Z_MIN (envs/scripted_policy.py)",
+        ),
+        (
+            "Kameraların görüşü",
+            ["task/render_task_cameras.py", "--out", str(CAMERA_IMAGE)],
+            f"TOP_CAMERA_* ve WRIST_CAMERA_* ({TASK}); görüntü: {CAMERA_IMAGE}",
         ),
     )
     load_arm()

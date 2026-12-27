@@ -142,15 +142,14 @@ debriyaj, tetik = kıskaç, ✕/○ = kaydet/at. Kurulum: [docs/PSMOVE.md](docs/
 Her adım bir öncekinin çıktısını kullanır; ayrıntılar parantezdeki bölümlerde.
 ```bash
 python scripts/arm/mjcf_to_urdf.py && python scripts/arm/check_arm.py            # 1. kol (aşağıda, madde 2)
-python scripts/task/render_task_cameras.py                                       # 2. iki kameranın görüşü
-mahut-generate --root ~/vla_data/kol_v1 --num-episodes 2000 --workers 4          # 3. otomatik veri (§8)
+mahut-generate --root ~/vla_data/kol_v1 --num-episodes 2000 --workers 4          # 2. otomatik veri (§8)
 mahut-record   --root ~/vla_data/kol_v1 --device phone --num-episodes 50         #    isteğe bağlı elle kayıt
-mahut-validate --root ~/vla_data/kol_v1 --video-check sample                     # 4. denetim
-python cloud/mahut_cloud.py upload --src ~/vla_data/kol_v1 --name kol_v1         # 5. eğitim (§9)
+mahut-validate --root ~/vla_data/kol_v1 --video-check sample                     # 3. denetim
+python cloud/mahut_cloud.py upload --src ~/vla_data/kol_v1 --name kol_v1         # 4. eğitim (§9)
 python cloud/mahut_cloud.py train --config configs/training/smolvla.yaml --dataset kol_v1 --run smolvla_kol_v1 --steps 5000 --timeout-min 90 --max-timeout-min 90
 python cloud/mahut_cloud.py download --run smolvla_kol_v1
-mahut-eval --checkpoint latest --episodes 45 --heldout-episodes 30               # 6. simülasyonda ölçüm (madde 7)
-mahut-run --top 0 --wrist 2 --camera-check bakis.png                             # 7. gerçek kol (madde 8)
+mahut-eval --checkpoint latest --episodes 45 --heldout-episodes 30               # 5. simülasyonda ölçüm (madde 7)
+mahut-run --top 0 --wrist 2 --camera-check bakis.png                             # 6. gerçek kol (madde 8)
 mahut-run --top 0 --wrist 2 --checkpoint latest --hz 10
 ```
 
@@ -172,7 +171,7 @@ python scripts/task/view_multi_shape.py
    python scripts/arm/check_arm.py
    MAHUT_URDF=/yol/deneme.urdf python scripts/arm/check_arm.py   # bugünkü kolu ezmeden denemek için
    ```
-3. Kameraları gözden geçirin (`python scripts/task/render_task_cameras.py`): bilek kamerasının yeri kola bağlıdır.
+3. Kamera görüntüsüne gözle de bakın (yolunu denetim yazar): bilek kamerasının yeri kola bağlıdır.
    DH tablosunu ve çizimlerini yenileyin: `python scripts/arm/dh_parameters.py`.
 4. Yeni bir veri kümesi kökü açın (`--root`). Başka kolla toplanmış kümeye ekleme reddedilir.
 5. Gerçek kolda: eklem sayısı değiştiyse `Real-Sim/firmware/main.py` içindeki `SERVO_PINS` ve `POT_MAP`'i
