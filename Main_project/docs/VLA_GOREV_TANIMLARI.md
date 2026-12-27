@@ -26,6 +26,22 @@ Sarı noktalar referansın (kırmızı silindir) 5 yön hedefidir; görsel
 `python3 scripts/render_task_cameras.py --out docs/yeni_kol/kameralar.png` ile üretilir ve betik
 RIGHT'ın görüntüde LEFT'in sağında, FRONT'un BACK'in üstünde olduğunu doğrular (çıkış kodu 0).
 
+### Görüntü çeşitliliği
+
+![aynı sahnenin altı görünümü](../../docs/gorsel/gorunumler.jpg)
+
+`reset(options={"look_seed": n})` sahnenin yalnızca görüntüsünü değiştirir (`envs/look.py`); fizik, nesneler ve görev
+aynı kalır. `mahut-record` ve `mahut-generate` her bölümde sahne tohumunu kullanır, `mahut-eval` varsayılan olarak
+standart görünümle (soldaki) ölçer.
+
+| Değişen | Aralık |
+|---|---|
+| Işık | parlaklık 0,65–1,35 kat, sıcak/soğuk ton ±%12, her yönden; bölümlerin %70'inde gölge |
+| Masa | yarısı düz renk, yarısı boyanmış ahşap; soluk renkler (doygunluk ≤ 0,3), nesneler ayırt edilsin diye |
+| Zemin | düz, soluk renk |
+| `front` kamerası | her eksende ±2 cm, ±2°, görüş açısı ±%3 |
+| `wrist` kamerası | her eksende ±3 mm, ±2°, görüş açısı ±%3 |
+
 ## Komut kuralları
 
 - Manipüle nesne ≠ referans nesne.

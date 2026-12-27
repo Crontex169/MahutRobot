@@ -40,7 +40,7 @@ def test_trained_policy_runs_and_reports_action_range(tmp_path):
     ckpt, out = tmp_path / "000001" / "pretrained_model", tmp_path / "rapor.json"
     save_tiny_act(ckpt)
     ev.main(["--checkpoint", str(ckpt), "--device", "cpu", "--episodes", "1", "--heldout-episodes", "1",
-             "--language-scenes", "1", "--variants", "1", "--max-steps", "6", "--out", str(out)])
+             "--language-scenes", "1", "--variants", "1", "--max-steps", "6", "--varied-look", "--out", str(out)])
     report = json.loads(out.read_text(encoding="utf-8"))
     summary = report["summary"]
     # 6 adımda görev bitmez: neden ve başarısız bölümlerin videosu raporda (rastgele ağırlıklar nesneye çarpabilir)
@@ -54,9 +54,14 @@ def test_trained_policy_runs_and_reports_action_range(tmp_path):
     videos = [r["video"] for r in report["results"]["train"] + report["results"]["heldout"]]
     videos += [r["video"] for scene in report["results"]["language"] for r in scene["runs"]]
     assert len(set(videos)) == 4
+    floors = []
     for video in videos:
         frames = imageio.mimread(video, memtest=False)
         assert len(frames) == 6 and frames[0].shape == (224, 448, 3)  # front | wrist
+        floors.append(frames[0][:8, :8].mean(axis=(0, 1)))
+    # --varied-look: sahneler başka görünümde, aynı sahnenin dil çeşitleri aynı görünümde
+    assert summary["look"] == "varied"
+    assert np.abs(floors[0] - floors[1]).max() > 8 and np.abs(floors[2] - floors[3]).max() < 4
     stats = summary["policy_stats"]
     assert summary["policy"] == "000001"
     assert stats["act_calls"] == 4 * 6 and stats["nonfinite_actions"] == 0  # eğitim + held-out + dil sahnesinde 2 komut
@@ -72,6 +77,7 @@ def test_scripted_oracle_passes_every_stage_and_saves_no_video(tmp_path):
     report = json.loads(out.read_text(encoding="utf-8"))
     assert set(report["summary"]["train_stages"].values()) == {"2/2 (%100)"}
     assert report["summary"]["train_failures"] == {}
+    assert report["summary"]["look"] == "standard"
     for result in report["results"]["train"]:
         assert result["steps"] > result["success_step"]  # başarı geri çekilmeden sonra ölçülür
         assert result["video"] is None

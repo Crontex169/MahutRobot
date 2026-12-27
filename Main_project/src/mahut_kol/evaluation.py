@@ -22,6 +22,8 @@ yanındaki `<rapor>_videos/` klasörüne yazılır (`--save-video`).
 Örnekler:
     mahut-eval --checkpoint ~/vla_runs/<koşu>/checkpoints/last/pretrained_model
     mahut-eval --checkpoint latest --episodes 40 --heldout-episodes 30 --language-scenes 10
+    # Aynı sahneler, değişen ışık/masa/kamerayla: model görüntüdeki değişime ne kadar dayanıklı?
+    mahut-eval --checkpoint latest --varied-look
     # Boru hattı duman testi (model yok): betik kendi oracle'ı ile çalışır
     mahut-eval --policy scripted --episodes 3 --heldout-episodes 2 --language-scenes 1
 Bu betik yalnızca değerlendirme altyapısıdır; model değerlendirmesi burada koşulmaz.
@@ -201,7 +203,7 @@ def _save_video(frames: list, directory: Path, name: str) -> str:
 
 def run(env, policy, cmd: Command, seed: int, args, object_poses=None) -> dict:
     """Tek bölüm. `object_poses` verilirse sahne birebir o nesne ve pozlarla kurulur."""
-    options = cmd.to_reset_options(args.num_distractors)
+    options = cmd.to_reset_options(args.num_distractors, look_seed=seed if args.varied_look else None)
     if object_poses is not None:
         options["object_poses"] = object_poses
         options["distractor_objects"] = [
@@ -382,6 +384,8 @@ def parse_args(argv=None):
     ap.add_argument("--max-steps", type=int, default=DEFAULT_MAX_EPISODE_STEPS)
     ap.add_argument("--num-distractors", type=int, default=DEFAULT_NUM_DISTRACTORS)
     ap.add_argument("--paraphrase", action="store_true", help="kanonik yerine seed'li paraphrase talimat")
+    ap.add_argument("--varied-look", action="store_true",
+                    help="ışık, masa ve kamera sahneden sahneye değişsin (varsayılan: hep standart görünüm)")
     ap.add_argument("--seed", type=int, default=12345, help="değerlendirme tohumu (kayıt sahneleriyle çakışmaz)")
     ap.add_argument("--render-backend", default=None, help="ör. 'cpu' (varsayılan: ManiSkill seçimi)")
     ap.add_argument("--save-video", choices=["failures", "all", "none"], default="failures",
@@ -424,6 +428,7 @@ def main(argv=None):
     env.close()
 
     summary = summarize(results, policy_name)
+    summary["look"] = "varied" if args.varied_look else "standard"
     summary["elapsed_s"] = round(time.time() - started, 1)
     if hasattr(policy, "stats"):
         summary["policy_stats"] = policy.stats()

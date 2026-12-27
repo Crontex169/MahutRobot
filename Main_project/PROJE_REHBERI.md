@@ -100,7 +100,8 @@ Main_project/
 ├── src/mahut_kol/
 │   ├── assets/               # URDF + JSON + STL (mjcf_to_urdf.py üretir) ve prizma OBJ; pakete dahil
 │   ├── robots/               # kinematics.py (kolun tek tanımı, FK/IK), dh.py (DH tablosu) + MahutRobot (BaseAgent)
-│   ├── envs/                 # multi_shape_task.py, scripted_policy.py, shape_objects.py, prism_mesh.py
+│   ├── envs/                 # multi_shape_task.py, look.py (ışık/masa/kamera çeşitliliği), scripted_policy.py,
+│   │                         # shape_objects.py, prism_mesh.py
 │   ├── commands/             # Komut şeması, İngilizce talimat, slotlar, dengeli kuyruk, held-out
 │   ├── recording/            # writer.py (yazıcı, sidecar), session.py (döngü), ui.py (arayüz),
 │   │                         # record_teleop.py / record_scripted.py (kayıt), validate.py, act_dataset.py
@@ -198,6 +199,8 @@ Ayrıntı: bölüm 9.
 ### 7. Eğitilen Modeli Simülasyonda Değerlendirme (çok şekilli görev):
 ```bash
 mahut-eval --checkpoint latest --episodes 45 --heldout-episodes 30 --language-scenes 10
+# aynı sahneler, değişen ışık/masa/kamerayla (model görüntüdeki değişime dayanıklı mı?):
+mahut-eval --checkpoint latest --episodes 45 --varied-look
 # model olmadan boru hattı duman testi:
 mahut-eval --policy scripted --episodes 3 --heldout-episodes 2 --language-scenes 1
 ```
@@ -270,7 +273,7 @@ Değerler `src/mahut_kol/envs/multi_shape_task.py` başındaki `CAMERA_*` sabitl
 Varsayılan kök `~/vla_data/mahut_multishape`, repo_id `local/mahut_multishape` (`--root`, `--repo-id`).
 Var olan veri kümesi her zaman açılıp sonuna eklenir; hiçbir şey silinmez; şema uyuşmazsa hata.
 Sidecar `<root>/mahut_episodes.jsonl`: bölüm indeksi, kolun parmak izi (`arm`), seed, komut JSON'u,
-talimat, slotlar, held-out bayrağı, `source: teleop|scripted`, başarı, süre; scripted bölümlerde kavrama eğimi (`grasp_tilt_deg`) ve tempo (`pace`). Parmak izi şimdiki
+talimat, slotlar, held-out bayrağı, `source: teleop|scripted`, başarı, süre; scripted bölümlerde kavrama eğimi (`grasp_tilt_deg`) ve tempo (`pace`), görünüm tohumu (`look_seed`; `null` = standart görünüm). Parmak izi şimdiki
 koldan farklıysa kümeye ekleme yapılmaz. Kayıt tohumları 1 milyarın altında, `mahut-eval` tohumları üstündedir
 (`EVAL_SEED_BASE`): model eğitimde gördüğü sahneyle sınanmaz.
 
@@ -289,6 +292,7 @@ mahut-record --command-source voice --voice-mode push_to_talk
 # Otomatik scripted demolar (aynı veri kümesine eklenir, kaldığı yerden devam eder).
 # Kavrama eğimi ve hareket temposu bölümden bölüme değişir; --fixed-motion kapatır (kıyas için)
 mahut-generate --num-episodes 2000
+# Işık, masa ve kamera her bölümde değişir (docs/VLA_GOREV_TANIMLARI.md); --fixed-look kapatır (record ve generate)
 # Doğrulama + kapsama raporu
 mahut-validate --video-check sample
 ```

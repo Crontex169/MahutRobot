@@ -41,6 +41,7 @@ from mani_skill.utils.structs.types import SceneConfig, SimConfig
 
 from mahut_kol.robots.kinematics import ROBOT_BASE_POS, rest_posture
 from mahut_kol.robots.mahut_robot import robot_state
+from mahut_kol.envs.look import SceneLook
 from mahut_kol.envs.shape_objects import (
     DEFAULT_PARKING_Z,
     OBJECT_COLORS,
@@ -268,7 +269,8 @@ class MultiShapeRelationalTask(BaseEnv):
       manipulated_object, reference_object, relation : komut (birlikte verilmeli ya da hiç)
       num_distractors (varsayılan 2), distractor_objects (isteğe bağlı açık liste),
       yaw_noise_deg (varsayılan SPAWN_YAW_NOISE_DEG),
-      object_poses {nesne_id: (x, y, yaw)} (isteğe bağlı: sahneyi aynen kur; değerlendirme için)
+      object_poses {nesne_id: (x, y, yaw)} (isteğe bağlı: sahneyi aynen kur; değerlendirme için),
+      look_seed (isteğe bağlı: ışık, masa ve kamera bu tohuma göre değişir; bkz. envs/look.py)
     Komut verilmezse 336 geçerli kombinasyondan biri (bölüm RNG'si ile) seçilir.
     """
 
@@ -328,6 +330,7 @@ class MultiShapeRelationalTask(BaseEnv):
         super()._load_agent(options, sapien.Pose(p=ROBOT_BASE_POS.tolist()))
 
     def _load_scene(self, options: dict):
+        self._look: Optional[SceneLook] = None
         self.table_scene = TableSceneBuilder(self)
         self.table_scene.build()
         self.manipulation_objects: Dict[str, Actor] = build_manipulation_objects(self.scene)
@@ -527,6 +530,13 @@ class MultiShapeRelationalTask(BaseEnv):
             if self._static_steps is None or self._static_steps.shape[0] != self.num_envs:
                 self._static_steps = torch.zeros(self.num_envs, dtype=torch.int32, device=self.device)
             self._static_steps[env_idx] = 0
+        self._apply_look(options.get("look_seed"))
+
+    def _apply_look(self, look_seed: Optional[int]) -> None:
+        if self._look is None and look_seed is not None:
+            self._look = SceneLook(self)
+        if self._look is not None:
+            self._look.apply(look_seed)
 
     # ------------------------------------------------------------------
     # Yardımcılar

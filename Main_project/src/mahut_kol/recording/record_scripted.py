@@ -6,7 +6,8 @@ Teleop kayıtlarıyla AYNI şema ve aynı LeRobot veri kümesi; sidecar'da `sour
 Yalnızca başarılı bölümler kaydedilir; kayıt kıskaç geri çekilene kadar sürer.
 Komutlar dengeli kuyruktan gelir (held-out hariç); teleop kuyruğunun dengesi bozulmasın diye
 kuyruk durumu ayrı dosyada tutulur (<root>/command_queue_state_scripted.json).
-Kavrama eğimi ve hareket temposu bölümden bölüme değişir (sahne tohumuyla belirlenir; `--fixed-motion` kapatır).
+Kavrama eğimi ve hareket temposu (`--fixed-motion` kapatır), ışık, masa ve kamera (`--fixed-look` kapatır) bölümden
+bölüme değişir; hepsi sahne tohumuyla belirlenir.
 Kesilirse aynı komutla tekrar çalıştırınca kaldığı yerden devam eder (veri kümesi ve kuyruk durumu eklemeli).
 
 Örnekler:
@@ -49,6 +50,7 @@ def parse_args(argv=None):
     ap.add_argument("--no-paraphrase", action="store_true")
     ap.add_argument("--fixed-motion", action="store_true",
                     help="kavrama eğimi ve tempo rastgele seçilmesin (her sahnede en dik plan, aynı hız)")
+    ap.add_argument("--fixed-look", action="store_true", help="ışık, masa ve kamera hep standart kalsın")
     ap.add_argument("--render-backend", default=None, help="ör. 'cpu' (varsayılan: ManiSkill seçimi)")
     return ap.parse_args(argv)
 
@@ -106,7 +108,8 @@ def main(argv=None):
             cmd = queue.peek()
             seed = (args.seed * 10_000_000 + queue.n_committed + queue.n_failures) % EVAL_SEED_BASE
             attempts += 1
-            obs, _ = env.reset(seed=seed, options=cmd.to_reset_options(args.num_distractors))
+            look_seed = None if args.fixed_look else seed
+            obs, _ = env.reset(seed=seed, options=cmd.to_reset_options(args.num_distractors, look_seed=look_seed))
             instruction = to_english_instruction(cmd, seed=None if args.no_paraphrase else seed)
             policy = MultiShapeScriptedPolicy(task, rng=None if args.fixed_motion else np.random.default_rng(seed))
             policy.reset(task.agent.robot.get_qpos()[0].cpu().numpy())
@@ -132,7 +135,7 @@ def main(argv=None):
                 episode_meta(
                     cmd, instruction, seed, source="scripted", heldout=cmd.key in heldout_keys,
                     success=True, duration_s=res.steps / FPS, steps=res.steps,
-                    success_step=res.success_step, fps=FPS,
+                    success_step=res.success_step, fps=FPS, look_seed=look_seed,
                     grasp_tilt_deg=round(float(policy.tilt * 180 / math.pi), 1), pace=round(policy.pace, 3),
                 ),
             )

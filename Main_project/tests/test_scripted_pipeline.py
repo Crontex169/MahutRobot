@@ -4,6 +4,7 @@ sabit sahne (object_poses) ve değerlendirmedeki dil varyantları.
 """
 
 import builtins
+import itertools
 import json
 import tempfile
 import unittest
@@ -178,6 +179,8 @@ class TestScriptedPolicy(unittest.TestCase):
 
 class TestRecordingScripts(unittest.TestCase):
     def test_record_generate_validate(self):
+        from lerobot.datasets.lerobot_dataset import LeRobotDataset
+
         from mahut_kol.recording import record_teleop as rec
         from mahut_kol.recording import record_scripted as gen
         from mahut_kol.recording import validate as val
@@ -209,6 +212,13 @@ class TestRecordingScripts(unittest.TestCase):
                 self.assertGreater(row["num_frames"], row["success_step"] + RETREAT_HOLD_STEPS)
                 self.assertLess(row["seed"], EVAL_SEED_BASE)  # büyük --seed değerinde de
             self.assertNotEqual(rows[1]["pace"], rows[2]["pace"])
+            # Her bölüm başka görünümde çekilir: ön kameranın sol üst köşesindeki zeminin rengi değişir
+            self.assertEqual([r["look_seed"] for r in rows], [r["seed"] for r in rows])
+            ds = LeRobotDataset("local/x", root=root, video_backend="pyav")
+            starts = np.cumsum([0] + [r["num_frames"] for r in rows[:-1]])
+            floors = [ds[int(i)]["observation.images.front"][:, 0, 0].numpy() for i in starts]
+            for a, b in itertools.combinations(floors, 2):
+                self.assertGreater(np.abs(a - b).max(), 0.03)
             self.assertTrue((root / "scripted_generation_report.jsonl").exists())
             # 3) Doğrulayıcı
             out = Path(d) / "rapor.json"

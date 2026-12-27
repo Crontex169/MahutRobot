@@ -76,6 +76,7 @@ def parse_args(argv=None):
     ap.add_argument("--camera", type=int, default=None, help="PS Move'u izleyen kamera (varsayılan: PS Eye)")
     ap.add_argument("--camera-tilt", type=float, default=0.0, help="o kameranın aşağı eğimi (derece)")
     ap.add_argument("--no-paraphrase", action="store_true", help="hep kanonik talimat")
+    ap.add_argument("--fixed-look", action="store_true", help="ışık, masa ve kamera her bölümde aynı kalsın")
     ap.add_argument("--render-backend", default=None, help="ör. 'cpu' (varsayılan: ManiSkill seçimi)")
     return ap.parse_args(argv)
 
@@ -167,7 +168,8 @@ def main(argv=None):
             # Sahne tohumu: veri kümesindeki bölüm sayısı + deneme -> oturumlar arası tekrar yok
             seed = (args.seed * 1_000_003 + writer.num_episodes * 101 + attempt) % EVAL_SEED_BASE
             attempt += 1
-            obs, _ = env.reset(seed=seed, options=cmd.to_reset_options(args.num_distractors))
+            look_seed = None if args.fixed_look else seed
+            obs, _ = env.reset(seed=seed, options=cmd.to_reset_options(args.num_distractors, look_seed=look_seed))
             instruction = to_english_instruction(cmd, seed=None if args.no_paraphrase else seed)
             ui.show_instruction(instruction, f"[{cmd.key}] seed={seed}")
             actions.reset(env.unwrapped.agent.robot.get_qpos()[0].cpu().numpy())
@@ -216,7 +218,7 @@ def main(argv=None):
                     cmd, instruction, seed, source="teleop", heldout=cmd.key in heldout_keys,
                     success=True, duration_s=res.duration_s, device=args.device,
                     command_source=args.command_source, steps=res.steps,
-                    success_step=res.success_step, fps=FPS,
+                    success_step=res.success_step, fps=FPS, look_seed=look_seed,
                     command_input=info.get("raw_text") or info.get("transcript"),
                 ),
             )

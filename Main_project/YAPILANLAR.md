@@ -474,3 +474,11 @@ Kol tasarımı üç kez değişti ve yine değişebilir. Bu turda kola ait değe
 * `src/mahut_kol/robots/dh.py` DH parametrelerini URDF'ten türetir (klasik ve Craig düzeni); `scripts/dh_parameters.py` tabloyu ve iki çizimi `docs/DH.md` ile `docs/dh/`ye yazar (PNG + PDF). Ölçü elle yazılmaz; kol değişince betik yeniden çalıştırılır.
 * **Doğrulama:** 300 rastgele duruşta uç pozu SAPIEN ile ve Robotics Toolbox'ın `DHRobot`'uyla (iki düzende) aynı, fark < 0,001 mm. `tests/test_dh.py` 5 ve 6 eklemli, aykırı eksenli ve CAD gürültülü kolları da dener.
 * Tablo CAD ölçüleridir; basılmış kolda ölçüm yapılmadı.
+
+## 2026-12-27: Görüntü çeşitliliği (ışık, masa, kamera)
+* **Ne:** `mahut-record` ve `mahut-generate` artık her bölümü başka ışık, gölge, masa, zemin ve biraz kaymış kamerayla çeker (`envs/look.py`, aralıklar `docs/VLA_GOREV_TANIMLARI.md`). Amaç, modelin tek bir masayı ezberlememesi. Tohum sidecar'da `look_seed`; `--fixed-look` eski davranıştır. **Büyük veri toplamadan önce eklendi; bundan önceki bölümler tek görünümlüdür.**
+* **Değerlendirme:** `mahut-eval` varsayılan olarak standart görünümle ölçer, eski raporlarla kıyaslanabilir. `--varied-look` aynı sahneleri değişen görünümle koşar; dil testinde aynı sahnenin bütün komutları aynı görünümü alır.
+* **Doğrulama:** görünüm fiziği değiştirmiyor (aynı sahnede eklem ve nesne pozu birebir). 180 görünümde 9 nesnenin hepsi ön kamerada görünüyor ve kendi renginde (kendi kanalı öbürlerinin en az 1,5 katı). 200 görünümde çalışma alanının köşeleri ön kameranın içinde. En zor ayrım, standart görünümde olduğu gibi, turuncu ahşap üstünde kırmızı nesne.
+* **Hız:** gölge, işlemcide çizimi yaklaşık iki kat yavaşlatıyor (görüntü başına 63 → 125 ms); ekran kartında ölçülmedi.
+* **Testler:** `tests/` 28 dosyanın 27'si geçti; `test_stt_engine` içindeki 2 test huggingface.co erişimi olmadığı için çalıştırılamadı.
+* **Doğrulanmadı:** çeşitliliğin gerçek kameradaki başarıyı artırdığı ölçülmedi; eğitim ve gerçek kol gerektirir.

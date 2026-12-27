@@ -161,6 +161,16 @@ def render_cameras() -> None:
         Image.fromarray(data["rgb"][0].cpu().numpy()).save(OUT / f"kamera_{name}.png")
 
 
+def render_looks() -> None:
+    """gorunumler: aynı sahne başka ışık, masa ve kamera yerleşimleriyle; üstte front, altta wrist."""
+    env = make_env((64, 64), **HERO_VIEW, obs_mode="rgb", studio=False)
+    columns = []
+    for look_seed in (None, 1, 2, 3, 4, 5):  # None = standart görünüm
+        obs, _ = env.reset(seed=SEED, options=COMMAND.to_reset_options(OBJECTS - 2, look_seed=look_seed))
+        columns.append(np.vstack([data["rgb"][0].cpu().numpy() for data in obs["sensor_data"].values()]))
+    save_image("gorunumler", np.hstack(columns))
+
+
 def render_psmove() -> None:
     """psmove: solda PS Eye'ın (üretilmiş) görüntüsü, sağda onun sürdüğü kol."""
     sys.path.insert(0, str(ROOT / "tests"))
@@ -182,7 +192,7 @@ def render_psmove() -> None:
 
 
 MEDIA = {"gorev": render_task, "yonler": render_directions, "kol": render_arm, "kameralar": render_cameras,
-         "psmove": render_psmove}
+         "gorunumler": render_looks, "psmove": render_psmove}
 
 
 def main():
