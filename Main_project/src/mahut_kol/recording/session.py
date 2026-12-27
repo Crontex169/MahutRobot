@@ -127,11 +127,13 @@ def run_episode(
     on_success: Optional[Callable[[int], None]] = None,
     realtime_hz: Optional[float] = None,
     overlay_fn: Optional[Callable[[], Overlay]] = None,
+    push_fn: Callable[[np.ndarray], np.ndarray] = lambda action: action,
 ) -> EpisodeResult:
     """
     Gözlem -> eylem -> kare kaydı -> env.step döngüsü. Kare, eylemden ÖNCEKİ gözlem ile o
     gözlemde verilen eylemi eşler (LeRobot kuralı). Başarıdan sonra kıskaç nesneden
     uzaklaşana kadar sürer (`EpisodeProgress.finished`); `on_success` başarı ilk görüldüğünde çağrılır.
+    `push_fn` kola giden hedefi bozar; kareye bozulmamış hedef girer.
     """
     import torch
 
@@ -145,7 +147,7 @@ def run_episode(
         qpos = robot.get_qpos()[0].cpu().numpy()
         action = np.asarray(act_fn(qpos), dtype=np.float32)
         res.frames.append(frame_fn(obs, action))
-        obs, _, _, truncated, info = env.step(torch.as_tensor(action))
+        obs, _, _, truncated, info = env.step(torch.as_tensor(push_fn(action)))
         progress.update(info)
         events: Set[str] = set()
         if ui is not None:

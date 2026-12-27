@@ -20,10 +20,11 @@ import mahut_kol.envs  # noqa: F401
 from mahut_kol.commands import Command
 from mahut_kol.envs.episode_progress import RETREAT_HOLD_STEPS
 from mahut_kol.envs.prism_mesh import prism_vertices
-from mahut_kol.envs.scripted_policy import PACE_RANGE, TILT_ORDER_DEG, MultiShapeScriptedPolicy
+from mahut_kol.envs.scripted_policy import PACE_RANGE, PUSH_MAX_M, TILT_ORDER_DEG, MultiShapeScriptedPolicy
 from mahut_kol.recording import SIDECAR_NAME, read_sidecar
-from mahut_kol.recording.session import EVAL_SEED_BASE, make_env
-from mahut_kol.robots.kinematics import MahutKinematics
+from mahut_kol.recording.session import EVAL_SEED_BASE, make_env, run_episode
+from mahut_kol.robots.kinematics import MahutKinematics, finger_min_z
+from mahut_kol.robots.mahut_robot import gripper_to_finger
 
 
 class ScriptedPolicyActionSource:
@@ -162,6 +163,52 @@ class TestScriptedPolicy(unittest.TestCase):
                 other.reset(self.env.unwrapped.agent.robot.get_qpos()[0].numpy())
                 self.assertIsNotNone(other.plan_error)
 
+    def _pushed(self, command, seed):
+        obs, _ = self.env.reset(seed=seed, options=command.to_reset_options(2))
+        u = self.env.unwrapped
+        pol = MultiShapeScriptedPolicy(u, rng=np.random.default_rng(seed), pushes=True)
+        pol.reset(u.agent.robot.get_qpos()[0].numpy())
+        self.assertIsNone(pol.plan_error)
+        return obs, pol
+
+    def test_pushes_stay_small_and_end_before_the_object_is_touched(self):
+        for seed in range(8):
+            _, pol = self._pushed(Command("red_cube", "blue_cylinder", "TOP"), seed)
+            pushed = pol.pushes.any(axis=1)
+            self.assertFalse(pol.pushes[:, -1].any())  # kıskaç itilmez
+            deviation = []
+            for target, push in zip(pol.plan, pol.pushes):
+                q = target[:-1] + push[:-1]
+                deviation.append(np.linalg.norm(pol.K.fk(q)[0] - pol.K.fk(target[:-1])[0]))
+                self.assertGreaterEqual(finger_min_z(pol.K, q, float(gripper_to_finger(target[-1]))), 0.0)
+            self.assertLess(max(deviation), 1.1 * PUSH_MAX_M)
+            for before in ("descend_pick", "descend_place"):  # almadan ve bırakmadan önce birer itme
+                start, end = next((s, e) for name, s, e in pol.phases if name == before)
+                self.assertTrue(pushed[:end].any())
+                self.assertFalse(pushed[(start + end) // 2 : end].any())
+                self.assertGreater(max(deviation[:end]), 0.004)
+            for name, start, end in pol.phases:
+                if name in ("close", "lift", "release", "retreat", "hold"):
+                    self.assertFalse(pushed[start:end].any(), name)
+
+    def test_pushed_arm_leaves_the_path_but_the_record_keeps_the_correct_target(self):
+        for seed, command in ((1, Command("red_cube", "green_cylinder", "RIGHT")),
+                              (4, Command("red_cylinder", "blue_cube", "TOP"))):
+            obs, pol = self._pushed(command, seed)
+            sent = []
+            step = self.env.step
+            with mock.patch.object(self.env, "step", lambda a: (sent.append(a.numpy()), step(a))[1]):
+                res = run_episode(self.env, obs, act_fn=pol.act, frame_fn=lambda _obs, action: {"action": action},
+                                  max_steps=len(pol), push_fn=pol.push)
+            self.assertTrue(res.success)
+            recorded, plan = np.array([f["action"] for f in res.frames]), np.array(pol.plan)[: res.steps]
+            np.testing.assert_array_equal(recorded, plan)
+            np.testing.assert_allclose(np.array(sent) - recorded, pol.pushes[: res.steps], atol=1e-6)
+
+    def test_pushes_do_not_change_the_plan_of_the_scene(self):
+        _, pushed = self._pushed(Command("red_cube", "green_cylinder", "RIGHT"), 1)
+        np.testing.assert_array_equal(pushed.plan, self._plan(np.random.default_rng(1)).plan)
+
     def test_fixed_scene_object_poses(self):
         env = self.env
         env.reset(seed=7, options=Command("red_cube", "green_cylinder", "BACK").to_reset_options(2))
@@ -202,7 +249,7 @@ class TestRecordingScripts(unittest.TestCase):
             self.assertEqual(rows[0]["source"], "teleop")
             self.assertTrue((root / "command_queue_state.json").exists())
             # 2) Scripted üretici aynı veri kümesine ekler
-            gen.main(["--root", str(root), "--num-episodes", "2", "--seed", "123", "--workers", "2"])
+            gen.main(["--root", str(root), "--num-episodes", "2", "--seed", "123", "--workers", "2", "--push-share", "1"])
             rows = read_sidecar(root / SIDECAR_NAME)
             self.assertEqual([r["source"] for r in rows], ["teleop", "scripted", "scripted"])
             # Kayıt başarı anında kesilmez: geri çekilme ve bekleme de veri kümesindedir
@@ -210,6 +257,7 @@ class TestRecordingScripts(unittest.TestCase):
                 self.assertGreater(row["num_frames"], row["success_step"] + RETREAT_HOLD_STEPS)
                 self.assertLess(row["seed"], EVAL_SEED_BASE)  # büyük --seed değerinde de
             self.assertNotEqual(rows[1]["pace"], rows[2]["pace"])
+            self.assertTrue(rows[1]["pushed"] and rows[2]["pushed"])
             # Her bölüm başka görünümde çekilir: ön kameranın sol üst köşesindeki zeminin rengi değişir
             self.assertEqual([r["look_seed"] for r in rows], [r["seed"] for r in rows])
             ds = LeRobotDataset("local/x", root=root, video_backend="pyav")

@@ -9,6 +9,8 @@ yaklaş -> kavra -> kaldır -> hedefin üstüne taşı -> indir -> bırak -> ger
   boyunca sabit tutulur, böylece nesne dik bırakılır.
 - Çeşitlilik: `rng` verilirse eğimler rastgele sırayla denenir ve kol hareketlerinin temposu PACE_RANGE'den
   seçilir; verilmezse aynı sahnede hep aynı plan çıkar.
+- İtme: `pushes=True` ise kol, almadan ve bırakmadan önce birer kez yolundan çıkarılır. `act` yine doğru hedefi
+  verir, `push` onu kola gidecek itilmiş hedefe çevirir; kayda doğru hedef girince model sapınca düzeltmeyi öğrenir.
 - Kavrama noktası nesne merkezinin biraz üstü. Parmakların açılma yönü bilek roll'u ile nesneye
   hizalanır: küpte yüzlere dik, prizmada bir parmak yan yüzde, öteki karşı köşede.
 - Kıskaç (servo açısı, rad): yaklaşmada tam açık, sonra tam kapalı hedef (kuvvet sınırlı), bırakmada tam açık.
@@ -52,6 +54,9 @@ PICK_RAISE_STEP = 0.002
 RETREAT_UP = 0.045        # bırakınca önce dikey sıyrılma, sonra RETREAT_BACK kadar geri ve biraz yukarı
 RETREAT_BACK = 0.03
 RETREAT_BACK_UP = 0.02
+PUSH_MAX_RAD = 0.15       # itme: kol eklemi başına en çok
+PUSH_MAX_M = 0.02         # itme: TCP en çok bu kadar kayar
+PUSH_STEPS = 30           # itmenin başlayıp bitmesi (1.5 s)
 
 # Aşama süreleri (kontrol adımı, 20 Hz). *_MIN_STEPS: kısa mesafede bile en az bu kadar adım;
 # *_SETTLE_STEPS: hareketin sonunda servo gecikmesinin kapanması için aynı hedefte bekleme.
@@ -103,16 +108,19 @@ def _move_gripper(q: np.ndarray, start: float, end: float, steps: int) -> List[n
 class MultiShapeScriptedPolicy:
     name = "scripted"
 
-    def __init__(self, env, kin: Optional[MahutKinematics] = None, rng: Optional[np.random.Generator] = None):
+    def __init__(self, env, kin: Optional[MahutKinematics] = None, rng: Optional[np.random.Generator] = None,
+                 pushes: bool = False):
         self.env = env  # unwrapped MultiShapeRelationalTask
         self.K = kin or get_kinematics()
         self.rng = rng
+        self.with_pushes = pushes  # rng ister
         self.pace = 1.0
         self.arm_dof = len(self.K.arm_joints)
         self.step_m = SPEED / env.control_freq
         self.max_joint_step = JOINT_SPEED_RATIO * self.K.max_velocity / env.control_freq  # rad, eklem başına
         self.plan: List[np.ndarray] = []
         self.phases: List[Tuple[str, int, int]] = []  # (ad, başlangıç, bitiş)
+        self.pushes = np.zeros((0, self.arm_dof + 1))  # adım adım kola gidecek hedefe eklenen sapma (rad)
         self.i = 0
         self.plan_error: Optional[str] = None
         self.tilt: Optional[float] = None
@@ -211,8 +219,29 @@ class MultiShapeScriptedPolicy:
                 error = e
             else:
                 self.tilt = tilt
+                self.pushes = self._plan_pushes()
                 return
         self.plan_error = f"ik_unreachable ({error})"
+
+    def _plan_pushes(self) -> np.ndarray:
+        """Nesneye yaklaşırken ve onu taşırken birer itme; ikisi de inişin ortasından önce biter."""
+        pushes = np.zeros((len(self.plan), self.arm_dof + 1))
+        if not self.with_pushes:
+            return pushes
+        spans = {name: (start, end) for name, start, end in self.phases}
+        for first, last in (("approach", "descend_pick"), ("transport", "descend_place")):
+            begin, end = spans[first][0], sum(spans[last]) // 2
+            steps = min(PUSH_STEPS, end - begin)
+            begin = int(self.rng.integers(begin, end - steps + 1))
+            window = np.arange(begin, begin + steps)
+            path = np.array(self.plan)[window, : self.arm_dof]
+            shape = np.sin(np.pi * np.arange(1, steps + 1) / (steps + 1))[:, None] ** 2
+            push = self.rng.uniform(-PUSH_MAX_RAD, PUSH_MAX_RAD, self.arm_dof)
+            shift = max((self.K.fk(q + push)[0] - self.K.fk(q)[0] for q in path), key=np.linalg.norm)
+            if shift[2] < 0:  # masaya ve nesnelere doğru değil, yukarı
+                push = -push
+            pushes[window, : self.arm_dof] = shape * push * min(1.0, PUSH_MAX_M / np.linalg.norm(shift))
+        return pushes
 
     def _find_pick(self, q0, G_pick, yaw, shape, tilt) -> Tuple[np.ndarray, Grasp, np.ndarray]:
         """(kavrama noktası, kavrama, eklem açıları).
@@ -296,6 +325,10 @@ class MultiShapeScriptedPolicy:
         action = self.plan[min(self.i, len(self.plan) - 1)]
         self.i += 1
         return action.copy()
+
+    def push(self, action: np.ndarray) -> np.ndarray:
+        """`act`in son verdiği hedefin kola gidecek, itilmiş hâli."""
+        return action + self.pushes[min(self.i, len(self.plan)) - 1].astype(np.float32)
 
     def phase_end(self, name: str) -> Optional[int]:
         for phase, _start, end in self.phases:

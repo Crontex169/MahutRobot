@@ -11,6 +11,8 @@ Otomatik (scripted) demo üretici: `mahut-generate`.
   <root>/command_queue_state_scripted.json.
 - Kavrama eğimi ve tempo (`--fixed-motion` kapatır), ışık, masa ve kamera (`--fixed-look` kapatır) bölümden bölüme
   değişir; hepsini sahne tohumu belirler.
+- Bölümlerin `--push-share` kadarında kol, almadan ve bırakmadan önce yolundan hafifçe itilir; kayda düzeltici hedef
+  girer. Kusursuz gösterimlerde olmayan bu durumlar modele sapınca toparlamayı öğretir.
 """
 
 from __future__ import annotations
@@ -19,6 +21,7 @@ import argparse
 import json
 import multiprocessing
 import os
+import random
 import signal
 import time
 from collections import Counter, deque
@@ -55,6 +58,8 @@ def parse_args(argv=None):
     ap.add_argument("--no-paraphrase", action="store_true")
     ap.add_argument("--fixed-motion", action="store_true",
                     help="kavrama eğimi ve tempo rastgele seçilmesin (her sahnede en dik plan, aynı hız)")
+    ap.add_argument("--push-share", type=float, default=0.5,
+                    help="kolun yolundan itildiği bölümlerin oranı (0 = hiç; --fixed-motion da kapatır)")
     ap.add_argument("--fixed-look", action="store_true", help="ışık, masa ve kamera hep standart kalsın")
     ap.add_argument("--render-backend", default=None, help="ör. 'cpu' (varsayılan: ManiSkill seçimi)")
     return ap.parse_args(argv)
@@ -83,7 +88,9 @@ class Simulator:
         args, task = self.args, self.env.unwrapped
         look_seed = None if args.fixed_look else seed
         obs, _ = self.env.reset(seed=seed, options=cmd.to_reset_options(args.num_distractors, look_seed=look_seed))
-        policy = MultiShapeScriptedPolicy(task, rng=None if args.fixed_motion else np.random.default_rng(seed))
+        rng = None if args.fixed_motion else np.random.default_rng(seed)
+        pushed = rng is not None and random.Random(seed).random() < args.push_share
+        policy = MultiShapeScriptedPolicy(task, rng=rng, pushes=pushed)
         policy.reset(task.agent.robot.get_qpos()[0].cpu().numpy())
         if policy.plan_error:
             return Episode([], {}, policy.plan_error)
@@ -93,6 +100,7 @@ class Simulator:
             act_fn=policy.act,
             frame_fn=lambda o, a: build_frame(o, a, instruction, cmd),
             max_steps=min(args.max_steps, len(policy)),
+            push_fn=policy.push,
         )
         if not result.success:
             return Episode([], {}, result.progress.failure_reason())
@@ -100,6 +108,7 @@ class Simulator:
             cmd, instruction, seed, source="scripted", heldout=cmd.key in self.heldout, success=True,
             duration_s=result.steps / FPS, steps=result.steps, success_step=result.success_step, fps=FPS,
             look_seed=look_seed, grasp_tilt_deg=round(float(np.degrees(policy.tilt)), 1), pace=round(policy.pace, 3),
+            pushed=pushed,
         )
         return Episode(result.frames, meta, None)
 
