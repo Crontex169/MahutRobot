@@ -18,10 +18,7 @@ pytest.importorskip("mani_skill")
 import torch  # noqa: E402
 from mahut_kol.robots.kinematics import finger_min_z  # noqa: E402
 
-from lerobot_robot_mahut import (
-    mahut_kol as driver,  # noqa: E402
-    run_policy,  # noqa: E402
-)
+from lerobot_robot_mahut import mahut_kol as driver, run_policy  # noqa: E402
 
 COMMAND = "kırmızı küpü mavi silindirin sağına koy"
 START = list(driver.START_POSE.values())
