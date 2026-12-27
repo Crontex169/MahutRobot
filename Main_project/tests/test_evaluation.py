@@ -138,6 +138,14 @@ def test_replay_plays_only_the_recorded_scenes(tmp_path):
     assert report["summary"]["replay_success"] == "2/2 (%100, aralık %34-100)"
 
 
+def test_replay_refuses_episodes_recorded_on_the_real_arm(tmp_path):
+    """Gerçek kolda masayı insan kurar; tohumdan aynı sahne çıkmaz."""
+    row = {"seed": 7, "source": "real", "command": Command("red_cube", "blue_cylinder", "RIGHT").to_dict()}
+    (tmp_path / SIDECAR_NAME).write_text(json.dumps(row) + "\n")
+    with pytest.raises(ValueError, match="gerçek kol"):
+        ev.recorded_scenes(tmp_path)
+
+
 def test_heldout_episodes_are_shared_between_the_levels():
     levels = load_heldout_levels()
     level_of = {c.key: level for level, commands in levels.items() for c in commands}

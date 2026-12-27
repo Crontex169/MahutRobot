@@ -220,7 +220,7 @@ def recorded_scenes(root) -> list[Scene]:
     rows = read_sidecar(Path(root).expanduser() / SIDECAR_NAME)
     if not rows:
         raise FileNotFoundError(f"{root} altında {SIDECAR_NAME} yok ya da boş")
-    if any(row["source"] == "real" for row in rows):
+    if any(row.get("source") == "real" for row in rows):
         raise ValueError(f"{root} gerçek kolda kaydedilmiş: sahneleri simülasyonda yeniden kurulamaz")
     return [Scene(Command.from_dict(row["command"]), row["seed"], row.get("look_seed")) for row in rows]
 
