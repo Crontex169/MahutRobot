@@ -14,6 +14,9 @@ import time
 import wave
 from typing import Any, Dict, List, Optional
 
+import numpy as np
+
+
 # PortAudio dinamik kütüphanesini ~/.local/lib ve diğer yollardan bulma kancası
 def _ensure_portaudio_loaded():
     orig_find = ctypes.util.find_library
@@ -42,8 +45,6 @@ try:
     import sounddevice as sd
 except Exception:
     sd = None  # type: ignore
-
-import numpy as np
 
 
 def compute_rms(audio_chunk: np.ndarray) -> float:

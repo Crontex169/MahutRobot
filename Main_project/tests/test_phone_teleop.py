@@ -162,7 +162,6 @@ class TestPhoneActionSourceInSim(unittest.TestCase):
         import torch
 
         import mahut_kol.envs  # noqa: F401
-        import mahut_kol.robots  # noqa: F401
 
         env = gym.make("MahutKol-MultiShapeRelational-v1", obs_mode="state_dict", control_mode="pd_joint_pos")
         obs, _ = env.reset(seed=0)
@@ -174,7 +173,7 @@ class TestPhoneActionSourceInSim(unittest.TestCase):
         # Debriyaja bas (delta 0), sonra 4 cm yukarı ve 3 cm sağa, kıskacı kapat
         src.state.handle_message(teleop_msg((0, 0, 0), clutch=True, gripper=1.0))
         src.act(qpos)
-        for i in range(60):
+        for _ in range(60):
             src.state.handle_message(teleop_msg((0.03, 0.04, 0.0), clutch=True, gripper=0.0))
             a = src.act(u.agent.robot.get_qpos()[0].numpy())
             env.step(torch.as_tensor(a))
@@ -262,8 +261,11 @@ class TestQuaternionDelta(unittest.TestCase):
     def test_state_uses_raw_quat_with_own_anchor(self):
         st = TeleopSharedState()
         anchor = self._q([1, 0, 0], np.radians(-85))
-        msg = lambda q: json.dumps({"type": "teleop", "clutch": True, "delta_pos": [0, 0, 0],
-                                    "delta_euler": [9, 9, 9], "raw_quat": list(q), "gripper": 1})
+
+        def msg(q):
+            return json.dumps({"type": "teleop", "clutch": True, "delta_pos": [0, 0, 0],
+                               "delta_euler": [9, 9, 9], "raw_quat": list(q), "gripper": 1})
+
         st.handle_message(msg(anchor))
         np.testing.assert_allclose(st.delta_euler, 0, atol=1e-12)
         st.handle_message(msg(self._mul(self._q([0, 0, 1], 0.2), anchor)))
@@ -279,7 +281,6 @@ class TestWristCameraFrame(unittest.TestCase):
         from scipy.spatial.transform import Rotation
 
         import mahut_kol.envs  # noqa: F401
-        import mahut_kol.robots  # noqa: F401
         from mahut_kol.teleop.phone_webxr import wrist_camera_rotation
 
         env = gym.make("MahutKol-MultiShapeRelational-v1", obs_mode="rgb", control_mode="pd_joint_pos")
@@ -329,7 +330,7 @@ class TestFrameDriftWarning(unittest.TestCase):
     def test_warns_after_long_sideways_stroke_and_clears_on_repress(self):
         K = get_kinematics()
         src = PhoneActionSource(start_server=False, config={"ema_alpha_pos": 1.0})
-        q0, ok, _ = K.ik(np.array([0.17, 0.08, 0.09]), tilt=np.radians(50))
+        q0, ok, _ = K.ik_multi_start(np.array([0.17, 0.08, 0.09]), tilt=np.radians(50))
         self.assertTrue(ok)
         qpos = np.r_[q0, 0.0, 0.0]
         src.reset(qpos)

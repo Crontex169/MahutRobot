@@ -33,6 +33,7 @@ datasets/
 *.hdf5
 *.zarr
 *.mp4
+!docs/gorsel/*.mp4
 *.avi
 logs/
 checkpoints/

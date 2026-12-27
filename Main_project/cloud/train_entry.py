@@ -115,9 +115,8 @@ def build_argv(cfg: dict, data_root: Path, out_dir: Path, run_name: str, resume_
         argv.append(f"--policy.path={policy_args.pop('path', 'lerobot/smolvla_base')}")
     else:
         argv.append(f"--policy.type={cfg['policy']}")
-    argv += ["--policy.push_to_hub=false", "--policy.device=cuda"]
-    argv += [f"--policy.{k}={json.dumps(v) if isinstance(v, (list, dict, bool)) else v}"
-             for k, v in policy_args.items()]
+    argv += ["--policy.push_to_hub=false", f"--policy.device={cfg.get('device', 'cuda')}"]
+    argv += [f"--policy.{k}={v if isinstance(v, str) else json.dumps(v)}" for k, v in policy_args.items()]
     if cfg.get("rename_map"):
         argv.append(f"--rename_map={json.dumps(cfg['rename_map'])}")
     argv += [
@@ -168,7 +167,7 @@ def run_training(argv: list[str], run_dir: Path) -> dict:
     update_s = data_s = 0.0
     first_step, last_step = None, 0
     losses = []
-    with open(run_dir / "train.log", "a") as log:
+    with open(run_dir / "train.log", "a", buffering=1) as log:  # koşu sürerken okunabilsin
         log.write(f"\n===== deneme {time.strftime('%F %T')} =====\n{' '.join(cmd)}\n")
         process = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
         for line in process.stdout:

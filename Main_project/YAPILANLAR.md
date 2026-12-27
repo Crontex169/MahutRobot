@@ -385,3 +385,160 @@ Erişim benchmark'ı (`scripts/reach_benchmark.py`, `scripts/grasp_benchmark.py`
 * **7,4 V (kullanıcı):** servolar gerçekte 7,4 V ile besleniyor; `ARM_STALL_TORQUE` 3,43 Nm, `ARM_MAX_VEL` 5,45 rad/s yapıldı. G6 bu ayarla 56/60 = %93,3 (4 hatanın hepsi prizma placement_miss, xy 12–24 mm; kapı ≥%95'in bir bölüm altında). Prizma bırakma ayrı iş.
 * **Not:** bundan önce kaydedilen veriler yerçekimsiz, hız sınırsız simle üretildi; yeni veriyle karıştırılmamalı. 
 
+## 2026-12-26: Kol tek kaynaktan okunuyor, hızlı IK, bağlı parmaklar, sürücü güvenliği
+Kol tasarımı üç kez değişti ve yine değişebilir. Bu turda kola ait değerler koddan çıkarıldı; bu sırada bulunan hatalar düzeltildi.
+
+* **Tek kaynak:** kolun tanımı `assets/urdf/mahut_kol.urdf` + yanındaki `mahut_kol.json` (kıskaç tablosu, kavrama derinliği). İkisini de `mjcf_to_urdf.py` yazar; ortam, politika, teleop, kayıt ve gerçek kol sürücüsü `robots/kinematics.py` üzerinden okur. Eklem adları, sayısı, limitler, servo sınırları ve dinlenme duruşu buradan türer. Bugünkü kolda bütün sabitler eskisiyle birebir aynı. `MAHUT_URDF` ortam değişkeni başka bir tasarımı dener.
+* **Yeni kol denetimi:** `scripts/check_arm.py` var olan denetimleri tek komutta çalıştırır, kalan denetimde hangi sabitin değişeceğini yazar. Bugünkü kolda ve 6 kol eklemli, başka ölçülü sentetik bir kolda geçti; sentetik kol kod değişmeden al-bırak yapıyor (`tests/test_other_arm.py`). Adımlar: `PROJE_REHBERI.md` §6.
+* **IK:** bütün başlangıç duruşları tek numpy yığınında çözülüyor. 24 sahnenin planı 1056 s → 15 s, 200 sahnelik spawn kontrolü 118 s (200/200). Seçilen eğimler 24/24 aynı.
+* **Parmak bağlaşımı:** simülasyonda iki parmak birbirinden bağımsızdı; taşırken biri kapanıp öteki açılabiliyordu (fark ortanca küpte 2,4 mm, prizmada 11,8 mm). Gerçekte tek servo ikisini birlikte sürer. `GripperServoController` artık parmakları ortak konuma bağlıyor: fark en çok 0,82 mm, parmak başına temas kuvveti 9,1–9,9 N (önce 10 N). `FINGER_STIFFNESS` 10000, `FINGER_DAMPING` 35.
+* **Çözücü yinelemesi 15 → 50:** parmaklar bağlanınca küp elde yavaşça dönüp düşmeye başladı. Neden fizik değil: PhysX 15 yinelemede sürtünmeyi yakınsatamıyor. Bir parmağın "tam açık" durdurucusuna dayanması bunu gizliyordu. Adım süresi 2,7 → 3,5 ms.
+* **Prizma kavraması:** parmaklar taban kenarına paralel kapanmak yerine bir yüze ve karşı köşeye basıyor; köşe iki dişli parmağa geliyor. Bağlı parmaklarla iki kavrama da hatasız koşulda yeterli (180/180 ve 179/180). Fark zor koşulda: ±0,007 rad eklem hatasıyla 180/180'e karşı 164/180, ayrıca sürtünme 2,0 yerine 0,5 olunca 179/180'e karşı 60/180.
+* **Al-bırak (şekil başına 60 sahne × 3 yürütme, 2 distractor):**
+
+| | Küp | Silindir | Prizma |
+|---|---|---|---|
+| Önce | 180/180 | 176/180 | 163/180 |
+| Şimdi | 180/180 | 177/180 | 180/180 |
+| Şimdi, sürtünme 0,5 ve ±0,007 rad hata | 180/180 | 179/180 | 179/180 |
+
+* **Gerçek kol sürücüsü:** kıskaç mekanik sınırın ötesine sürülebiliyordu, NaN eylem kolu yürütüyordu, yeni oturumun ilk komutu joint0'ı +90°'ye gönderebiliyordu (servo PWM almadan pot 0,02 V okuyor), hatalı bağlantıda port açık kalıyordu. Hepsi düzeltildi; kurallar `Real-Sim/HATIRLATICI.md`'de. Karttaki firmware'le uyumlu.
+* **Diğer düzeltmeler:** `mahut-eval` eğitilmiş modelde ilk adımda çöküyordu (7 boyutlu dizi, 6 boyutlu eylem). Veri kümesinin her bölümüne kolun parmak izi yazılıyor, başka kolun kümesine ekleme reddediliyor. Scripted üretimde devrilen nesne ayrı neden (`toppled`). `mahut-record` ve `mahut-eval` `--render-backend` alıyor. `grasp_benchmark.py` ve `check_robot_control.py` kolu ışınladıktan sonra servo hedefini sıfırlıyor (hız sınırı eklendiğinden beri `grasp_benchmark` yanlış düşük sonuç veriyordu).
+* **Testler:** `tests/` 224, `Real-Sim` sürücü testleri 31; hepsi geçti (lerobot 0.4.4, dosya başına ayrı süreç).
+* **Doğrulanmadı:** sürücü ve firmware değişiklikleri donanımda denenmedi. Prizma kavraması ve parmak bağlaşımının sertliği gerçek kıskaçta ölçülmedi. Bırakırken prizma köşesi dişlerin arasında birkaç mm sürükleniyor; gerçekte sıkışıp sıkışmadığına bakılmalı. Silindirin seyrek de olsa (3/180) elde dönüp düşmesi sonraki bölümde çözüldü.
+* **Not:** parmak bağlaşımı ve çözücü ayarı simülasyonun davranışını değiştirir. Bundan önce kaydedilen veriyle karıştırılmamalı; eski bölümlerde kol parmak izi olmadığı için kayıt betiği yalnızca uyarır.
+
+## 2026-12-26: Kavrama temas yerine göre ortalanıyor, dikey iniş, sürücüde güvenli başlangıç
+Üstteki bölümün kodu, refactor sonrası `main`'in yerleşimine taşındı. Ardından:
+
+* **Silindirin elde dönmesi:** V biçimli parmaklar nesneye yalnızca uçlarıyla, kavrama noktasının 8,5 mm ilerisinde değiyor. Kıskaç eğikken nesnenin dik ekseni orada dişlerin ortasından 3 mm (20°'de) kayıyordu; iki dişten biri değiyor, silindir kalan iki temas noktasının çevresinde sarkaç gibi dönüyordu. `solve_grasp_ik` artık kavrama noktasını temas yerinin tam üstüne getiriyor. Temas derinliği URDF'teki parmak şekillerinden hesaplanır (`MahutKinematics.contact_depth`); düz pedli kolda düzeltme sıfırdır.
+* **Dikey iniş:** açık parmak uçları nesneye ~1,2 mm pay bırakıyor. Parmaklar nesneye eğik çizgide iniyordu; bilek dönükken bir uç nesneye çarpabiliyordu (yukarıdaki düzeltmeden sonra 2/60 prizma sahnesinde devirdi, önceki kaçıklık bunu gizliyordu). Artık nesnenin tam üstünden, taşıma yüksekliğinden dikey iniyor; `PREGRASP_BACK` ve `PREGRASP_UP` kalktı.
+* **Al-bırak (şekil başına 60 sahne × 3 yürütme, 2 distractor):**
+
+| | Küp | Silindir | Prizma |
+|---|---|---|---|
+| Önce | 180/180 | 178/180 | 180/180 |
+| Şimdi | 180/180 | 180/180 | 180/180 |
+| Şimdi, sürtünme 0,5 ve ±0,007 rad hata | 180/180 | 180/180 | 180/180 |
+
+* Aynı sahnenin yürütmeleri neredeyse aynı olduğundan başka sahneler de ölçüldü. Zor koşulda silindir önceki kodda 117/120, şimdi 180/180; normal koşulda silindir ve prizma 120/120. Silindirin elde en büyük dönmesi normal koşulda 48° → 12°.
+* **Kalan zayıf nokta:** ±0,007 rad eklem hatasıyla silindir hâlâ 37°'ye kadar dönebiliyor (düşmüyor). Neden sürtünme değil: sürtünme 0,5 tek başına dönmeyi artırmıyor. Birkaç mm'lik hatada yine tek diş değiyor; kavrama yüksekliğini değiştirmek işe yaramadı.
+* **Sürücü `start()`:** `connect()` ne olacağını yazar, ENTER bekler, kolu simülasyondaki bölüm başı duruşuna götürür; onaydan önce darbe yazılmaz. İlk gözlem artık geçerli, politika ilk adımda `nan` görmez. `start_on_connect=False` yalnız okuma içindir. Dinlenme duruşu (`REST_TCP_POS`, `rest_posture`) sürücü de okuyabilsin diye `robots/kinematics.py`'ye taşındı. Ayrıntı: `Real-Sim/HATIRLATICI.md`.
+* **Testler:** `tests/` dosya başına ayrı süreçte, sürücü testleri 35/35; `test_stt_engine` içindeki 2 test huggingface.co erişimi olmadığı için çalıştırılamadı. `check_arm.py` bugünkü kolda ve 6 eklemli sentetik kolda geçti.
+* **Doğrulanmadı:** `start()` ve yeni kavrama gerçek kolda denenmedi.
+* **Not:** kavrama ve iniş değişti; bundan önceki scripted verinin hareketleri farklıdır.
+
+## 2026-12-27: Yeniden bağlanınca sıçramayan sürücü
+* **Firmware `MAHUT 2`:** `P` komutu servolara yazılı darbeleri bildirir. Kart kolu tutmaya devam ettiyse sürücü yeni oturumda sıfır duruşuna sıçramaz, bulunduğu yerden 0,5 rad/s ile gider. Eski firmware'le sürücü önceki gibi çalışır. Kalibrasyon da artık önce sıfır duruşuna gider, konum biliniyorsa yavaşça.
+* Konum bilinse de `start()` onayı olmadan `send_action` hata verir. Sürücü testleri 38/38; **donanımda denenmedi**, karta yeni `firmware/main.py` yüklenmeli.
+* `half presentation/iki_kup.py kontrol` geçen denetimde de 1 çıkış kodu veriyordu; artık 0.
+* `CLAUDE.md`'ye `check_arm.py`, `MAHUT_URDF` ve `start()` eklendi.
+
+## 2026-12-27: Geri çekilme veriye giriyor, değerlendirme nedenini söylüyor
+* **Sorun:** kayıt başarı görülür görülmez kesiliyordu. Bu an hep bırakma aşamasıydı: parmaklar hâlâ nesnenin iki yanındayken. Geri çekilme hiçbir bölümde yoktu; model bırakınca ne yapacağını öğrenemezdi. `mahut-eval` de aynı anda durduğu için bu simülasyonda görünmezdi.
+* **Bölümün bitişi:** teleop, scripted kayıt ve `mahut-eval` artık aynı kuralı kullanıyor (`envs/episode_progress.py`): kıskaç nesneden 4 cm uzaklaşıp 1 s kalınca biter, başarı o anda ölçülür. Scripted bölüm ~157 yerine ~193 adım. İlk başarı adımı sidecar'da `success_step`.
+* **Neden sınıflandırması:** plan aşamalarına bağlı `classify_failure` yerine bölümün kendisini izleyen `EpisodeProgress`; böylece planı olmayan eğitilmiş modelde de çalışıyor. `mahut-eval` geçilen aşamaları, nedenleri ve başarısız bölümlerin videosunu veriyor (`--save-video failures|all|none`). Nedenlerin anlamı: `PROJE_REHBERI.md` §6.
+* **Ölçüm:** normal koşulda 160 sahnenin 160'ında başarı plan sonuna dek bozulmadı. Zor koşulda (sürtünme 0,5 ve ±0,007 rad hata) şekil başına 90 yeni sahnede küp, silindir ve prizma 90/90, geri çekilmeden sonra ölçüldü.
+* **Değişen davranış:** `half presentation/iki_kup.py` aynı döngüyü kullandığı için yeni kayıtlarında geri çekilme de olur (`kontrol` 8/8). `degerlendir.py` kendi döngüsünü kullanır, değişmedi.
+* **Testler:** `tests/` 24 dosyanın 23'ü geçti; `test_stt_engine` içindeki 2 test huggingface.co erişimi olmadığı için çalıştırılamadı. **Doğrulanmadı:** teleopta geri çekilme gerçek telefon ve pencereyle denenmedi (sahte cihazla denendi).
+* **Not:** bundan önce kaydedilen bölümler geri çekilme içermez; yeni veriyle karıştırılmamalı.
+
+## 2026-12-27: Scripted veride hareket çeşitliliği, ayrı sahne tohumları
+* **Çeşitlilik:** `mahut-generate` her bölümde kavrama eğimini çözülebilenler arasından, hareket temposunu 0,75–1,25 aralığından rastgele seçiyor (sahne tohumuyla, yani yeniden üretilebilir). Önceden hep çözülebilen ilk eğim ve aynı hız kullanılıyordu. Tempo, süresini alt sınırın belirlediği kısa hareketlere (iniş, kaldırma, geri çekilme) de uygulanır. Sidecar'a `grasp_tilt_deg` yanında `pace` yazılır; `--fixed-motion` eski davranıştır (kıyas için).
+* **Neden güvenli:** ölçülen 100 sahnenin hepsinde en az 2 eğim çözülebiliyor; zor koşulda 0/10/20/30° ayrı ayrı denendiğinde 274 yürütmenin 273'ü başarılı.
+* **Al-bırak, rastgele eğim ve tempoyla (şekil başına 90 yeni sahne, geri çekilmeden sonra ölçüldü):**
+
+| | Küp | Silindir | Prizma |
+|---|---|---|---|
+| Normal koşul (üretim koşulu) | 90/90 | 90/90 | 90/90 |
+| Sürtünme 0,5 ve ±0,007 rad hata | 90/90 | 89/90 | 89/90 |
+
+* Seçilen eğimler (540 bölüm): 0° 10, 10° 120, 20° 204, 30° 206. 0° az, çünkü çoğu sahnede dikey kavrama taşıma yüksekliğinde çözülemiyor.
+* **Tohumlar:** kayıt tohumları 1 milyarın altında, `mahut-eval` tohumları üstünde (`EVAL_SEED_BASE`). Önceden telefonla kayıt ~120 bölümden sonra değerlendirme tohumlarına (12345...) denk gelebiliyordu. `mahut-eval` sahneleri bu yüzden değişti; eski raporlarla aynı sahneler değildir.
+* **Doğrulanmadı:** çeşitliliğin model başarısını artırdığı ölçülmedi; eğitim gerektirir. Aynı sahnede birden çok doğru hareket olması ACT gibi modellerin işini zorlaştırabilir de; `--fixed-motion` bu kıyas için var.
+
+## 2026-12-27: PS Move + PS Eye ile teleoperasyon
+* **Ne:** `mahut-record --device psmove`. PS Eye kumandanın ışıklı küresini izler (konum), dönüş kumandanın jiroskop ve ivmeölçeriyle bulunur. MOVE basılı = debriyaj, tetik = kıskaç, ✕/○ = kaydet/at. Kurulum ve sorun giderme: `docs/PSMOVE.md`; kolsuz canlı denetim: `scripts/test_psmove.py`.
+* **Nasıl:** telefon ve PS Move aynı `ClutchActionSource`'u kullanıyor; eklem hedefi yine kolun kendi kinematiğinden gelir, kol değişirse burada değişecek bir şey yok. Kumanda [psmoveapi](https://github.com/thp/psmoveapi) ile okunur. Konum ve yönelim bizde hesaplanır: kitaplığın `psmove_fusion`'ı kamera açısını derece verip radyan olarak kullanıyor, yönelim süzgeci jiroskop kaymasını düzeltmiyor (kaynak kodda ve sayıyla doğrulandı).
+* **Telefonda da düzelen hata:** debriyaj basılıyken yeni bölüme geçilirse kol önceki hareketi yineleyip sıçrıyordu (0,32 rad); artık yeniden çapalanıyor.
+* **Doğrulama (donanımsız):** kamera görüntüsü küre çizilerek, sensör verisi harekete göre üretildi. Kola bakarak titreyen elini oynatan sanal operatör 24 farklı görevin 24'ünü tamamladı (15'i `wrist`, 9'u `world` kontrolüyle; kamera 15° eğik). Operatörden scripted kavrama yüksekliğine 6 mm'den yakın durması istendiğinde görev bitmiyordu: teleop kıskacı masaya 2 cm'den fazla yaklaştırmaz, scripted plan 1,4 cm'e iner. 2 cm'den kavramak yetiyor. Kitaplık bağlantısı gerçek `libpsmoveapi.so` ve sahte bir ağ kumandasıyla, eksen yönleri kitaplığın kendi süzgeciyle karşılaştırılarak sınandı. `tests/` 26 dosyanın 25'i geçti; `test_stt_engine` içindeki 2 test huggingface.co erişimi olmadığı için çalıştırılamadı.
+* **Doğrulanmadı:** gerçek PS Move, gerçek PS Eye (pozlama ayarı dahil) ve Bluetooth eşleştirme denenmedi; bu ortamda donanım yok. Telefon kodu yeniden düzenlendi, gerçek telefonla denenmedi (testleri geçiyor).
+
+## 2026-12-27: Kılavuz sitesi, sıfırdan kurulum düzeltmesi
+* **Site:** kökteki `docs/index.html`; tek sayfa, Türkçe, çevrimdışı da açılır. Projenin ne olduğu, kurulum, kolu sürme (telefon, PS Move, oyun kolu), veri, VLA eğitimi, sınama, gerçek kol ve sık sorunlar. Görselleri `scripts/render_site_media.py` simülasyondan üretir; kol değişince yeniden çalıştırmak yeter (`iskalama.mp4` hariç: `half presentation/iskalama.gif`'ten çevrildi).
+* **Kurulum bozuktu:** `pip install -r requirements.txt` sıfırdan çalıştırılınca lerobot 0.1.0 kuruyordu. `numpy<2` kuralı, kodun gerektirdiği lerobot 0.4.4 (numpy ≥ 2) ile çelişiyordu. Artık `lerobot[smolvla]==0.4.4`, `numpy>=2,<2.3`; paket Python 3.10–3.12 ister (`mplib` 3.13 için yok).
+* **Doğrulama:** boş bir Python 3.11 ortamında belgedeki komutlarla kuruldu; `mahut-eval --policy scripted`, `mahut-generate` ve `mahut-validate` çalıştı, `tests/` 26 dosyanın 25'i geçti (kalan `test_stt_engine`, huggingface.co erişimi yok). Bu ortamda torch 2.10 kuruldu, önceki denemeler 2.6 ileydi. Site 390, 760 ve 1280 piksel genişlikte, açık ve koyu temada denetlendi.
+* **Doğrulanmadı:** Python 3.10 ve 3.12'de yalnızca paket çözümü denendi. Sitedeki Modal komutlarının seçenekleri sınandı, iş gönderilmedi.
+
+## 2026-12-27: Denavit–Hartenberg tablosu ve çizimleri
+* `src/mahut_kol/robots/dh.py` DH parametrelerini URDF'ten türetir (klasik ve Craig düzeni); `scripts/dh_parameters.py` tabloyu ve iki çizimi `docs/DH.md` ile `docs/dh/`ye yazar (PNG + PDF). Ölçü elle yazılmaz; kol değişince betik yeniden çalıştırılır.
+* **Doğrulama:** 300 rastgele duruşta uç pozu SAPIEN ile ve Robotics Toolbox'ın `DHRobot`'uyla (iki düzende) aynı, fark < 0,001 mm. `tests/test_dh.py` 5 ve 6 eklemli, aykırı eksenli ve CAD gürültülü kolları da dener.
+* Tablo CAD ölçüleridir; basılmış kolda ölçüm yapılmadı.
+
+## 2026-12-27: Görüntü çeşitliliği (ışık, masa, kamera)
+* **Ne:** `mahut-record` ve `mahut-generate` artık her bölümü başka ışık, gölge, masa, zemin ve biraz kaymış kamerayla çeker (`envs/look.py`, aralıklar `docs/VLA_GOREV_TANIMLARI.md`). Amaç, modelin tek bir masayı ezberlememesi. Tohum sidecar'da `look_seed`; `--fixed-look` eski davranıştır. **Büyük veri toplamadan önce eklendi; bundan önceki bölümler tek görünümlüdür.**
+* **Değerlendirme:** `mahut-eval` varsayılan olarak standart görünümle ölçer, eski raporlarla kıyaslanabilir. `--varied-look` aynı sahneleri değişen görünümle koşar; dil testinde aynı sahnenin bütün komutları aynı görünümü alır.
+* **Doğrulama:** görünüm fiziği değiştirmiyor (aynı sahnede eklem ve nesne pozu birebir). 40 görünümde 9 nesnenin hepsi ön kamerada görünüyor; 180 görünümde görünen her nesne kendi renginde (kendi kanalı öbürlerinin en az 1,5 katı). 200 görünümde çalışma alanının köşeleri ön kameranın içinde. En zor ayrım, standart görünümde olduğu gibi, turuncu ahşap üstünde kırmızı nesne.
+* **Hız:** gölge, işlemcide çizimi yaklaşık iki kat yavaşlatıyor (görüntü başına 63 → 125 ms); ekran kartında ölçülmedi.
+* **Testler:** `tests/` 28 dosyanın 27'si geçti; `test_stt_engine` içindeki 2 test huggingface.co erişimi olmadığı için çalıştırılamadı.
+* **Doğrulanmadı:** çeşitliliğin gerçek kameradaki başarıyı artırdığı ölçülmedi; eğitim ve gerçek kol gerektirir.
+
+## 2026-12-27: Eğitilmiş modeli gerçek kolda çalıştıran program (`mahut-run`)
+* **Ne:** `Real-Sim/lerobot_robot_mahut/lerobot_robot_mahut/run_policy.py`. Türkçe komutu (yazı ya da ses) alır, iki kamerayı ve eklem açılarını okur, modeli `mahut-eval` ile aynı kodla (`LeRobotPolicy.predict`) çalıştırır, hedefleri sürücüye yazar. `--camera-check` kameraları simülasyondaki görüntüyle karşılaştırır, `--hz 10` aynı yolu yarı hızda izletir. Kullanım ve durma kuralları: `Real-Sim/HATIRLATICI.md`.
+* **Bu sırada bulunan iki tehlike, ikisi de düzeltildi:**
+  * Kalibrasyon eklemleri sıfır duruşunda tarıyordu; omuz taranırken parmaklar masanın 87 mm altına isteniyordu. Tam kolda çarpardı. Artık başlangıç duruşunda taranıyor, parmaklar en az 22 mm yukarıda.
+  * Servoların yeri bilinmezken ilk hareket masaya 1 cm yakın sıfır duruşuna gidiyor; masada nesne varsa 30 sahnenin yarısında çarpıyor. Sürücü artık masayı boşaltmayı söylüyor, `mahut-run` nesneleri kol yerine geçince istiyor.
+* **Doğrulama:** program + sürücü + gerçek firmware kodu, ucunda simülasyondaki kolla: şekil başına 30, toplam 90 farklı sahnenin 90'ında görev tamamlandı (model yerine otomatik sürücü; yarısında pot gürültüsü 0,012 rad). Rastgele ağırlıklı gerçek bir ACT ve LeRobot'un kamera koduyla (sahte aygıt) uçtan uca çalıştı. Sürücü ve program testleri 51/51.
+* **`mahut-eval`:** başka eklem sayılı kolla eğitilmiş checkpoint artık anlaşılır hatayla reddediliyor.
+* **Doğrulanmadı:** gerçek kol, gerçek kameralar, mikrofon ve ekran kartındaki gecikme denenmedi. Eğitilmiş model olmadığı için modelin gerçek kameradaki başarısı bilinmiyor.
+
+## 2026-12-27: Her push'ta GitHub'da otomatik test
+* **Ne:** `.github/workflows/test.yml`. Boş bir makinede kılavuzdaki komutlarla sıfırdan kurar (Python 3.10 ve 3.12), sonra ana paketin ve `Real-Sim` sürücüsünün bütün testlerini koşar. `lerobot 0.1.0` kuran bozuk `requirements.txt` gibi hataları push anında yakalar. `Paper/`, `docs/` ve `.md` değişiklikleri testi başlatmaz.
+* **İlk sonuç:** iki sürümde de 354 test geçti, 4'ü atlandı (PS Move kitaplığı `libpsmoveapi` kurulu değil). Bu geliştirme ortamında huggingface.co kapalı olduğu için koşamayan 2 ses testi de orada geçti. Süre yaklaşık 5 dakika.
+* **Kapsamadığı:** ekran kartı, gerçek kol, kameralar ve Modal eğitimi. Kurulumdan tek farkı torch'un ekran kartsız sürümü.
+
+## 2026-12-27: İki kamera: kıskaç (`wrist`) ve tepe (`top`)
+* **Ne:** operatör tarafındaki `front` kamerasının yerini tepedeki `top` aldı (masadan 46 cm yukarıda, 30° eğik, görüş açısı 45°). Veri anahtarı `observation.images.top` oldu; `mahut-run --front` artık `--top`. **`front` ile toplanmış veri kümesine ekleme yapılamaz**, eski modeller de bu kamerayla kullanılamaz.
+* **Neden 30°:** bugünkü kolla 30 sahnede ölçüldü. Tam dik bakışta taşınan nesne adımların %42'sinde kolun arkasında kalıyor; 10°'de %6, 20°'de %4, 30°'de %3. Bu sayılar o kolundur; 6 eklemli başka bir kolla (15 görev) iki açıda da kapanma yok, 30°'de nesne daha büyük görünüyor. Yani 30° bugünkü kola göre ayarlanmış bir değer değil, güvenli bir seçim. Tablo: `docs/VLA_GOREV_TANIMLARI.md`.
+* **Doğrulanmadı:** ölçümler simülasyonda. Kol değişince `check_arm.py` kameraları da denetler; gerçek kamerayı yerleştirince `mahut-run --camera-check`.
+
+## 2026-12-27: `mahut-generate` paralel, `mahut-eval --replay`
+* **Paralel üretim:** `--workers N` sahneyi N süreçte aynı anda oynatır (varsayılan en çok 4). Veri kümesine ve kuyruğa tek süreç yazar; Ctrl+C'den sonra aynı komut kaldığı yerden sürer. Süreç başına ~1,1 GB bellek.
+* **Hız:** ekran kartsız 4 çekirdekte bölüm başına ~26 s'den ~17–19 s'ye indi; burada sınır, çizimin zaten bütün çekirdekleri kullanması. Ekran kartında ölçülmedi.
+* **`--replay <veri kökü>`:** kaydedilen sahneleri aynı komut, tohum ve görünümle oynatır. Burada da başarısızsa model öğrenmemiştir; burada iyi, yeni sahnede kötüyse genelleyememiştir.
+* **Eğitim girişinde iki düzeltme:** cihaz artık ayardan seçilir (`device: cpu`); ayardaki `null` değeri lerobot'a `None` yazısı olarak gidip hata veriyordu.
+
+## 2026-12-27: Kod temizliği
+* `scripts/` işe göre `arm/`, `task/` ve `devices/` klasörlerine ayrıldı; liste `scripts/README.md`. Bu günlükteki daha eski kayıtlarda geçen `scripts/<ad>.py` yolları taşınmadan önceki yerlerdir.
+* `kinematics.py`'nin dosya okuma kısmı `robots/urdf.py`'ye çıktı. Planlayıcıda ve `mahut-record`'da uzun fonksiyonlar bölündü.
+* Ortak kod denetimi: `ruff check .` (ayar `pyproject.toml`'da), GitHub testinde de koşar. `CLAUDE.md` baştan yazıldı.
+* Davranış değişmedi: planlayıcı, IK, komut çözücü ve doğrulayıcı çıktısı `tests/snapshots/behavior.json` ile aynı. 367 test geçti; 2 ses testi bu ortamda huggingface.co kapalı olduğu için koşamadı.
+
+## 2026-12-27: Zincirin tamamı başka bir kolla denendi
+* **Neden:** kolun tasarımı değişebilir; hiçbir adım bugünkü kola göre ayarlanmış olmamalı.
+* **Nasıl:** `tests/synthetic_arm.py` ile 6 kol eklemli, ölçüleri farklı bir kol yazıldı ve `MAHUT_URDF` ile seçildi. Kod değişmeden: `check_arm.py` geçti, `mahut-generate` 3/3, `mahut-validate` ve `mahut-act-dataset` geçti (eylem 7 boyutlu), `mahut-eval --replay` 1/1.
+* **Gerçek kol tarafı:** aynı kolun ±90° sınırlı hâliyle sürücü ve `mahut-run` testlerinin 54'ü de geçti; değişen yalnızca firmware'deki `SERVO_PINS` ve `POT_MAP`. Sürücü servoların 180° döndüğünü varsayar (`US_PER_RAD`).
+* **`check_arm.py`** artık kameraların görüşünü de denetler. Bilerek uygunsuz (uzun) bir kolla denendi: üç denetim kaldı, her birinin yanında bakılacak sabit yazdı.
+
+## 2026-12-27: Boru hattı baştan sona çalıştırıldı (8 gösterim, işlemcide)
+Amaç adımların birbirine bağlandığını görmekti, işe yarar bir model değil. Bugünkü kolla, simülasyonda, tek eğitim.
+* **Zincir:** `mahut-generate` 8/8 → `mahut-validate` → `mahut-act-dataset` → `train_entry.py` (ACT, 3000 adım, ekran kartsız ~65 dk; kayıp 1,01 → 0,15) → açık çevrim → `mahut-eval` → `mahut-run`.
+* **Açık çevrim:** ortalama hata 0,059 rad; hep ortalama eylemi veren tahminin hatası 0,407 rad.
+* **`mahut-eval`:** eğitimdeki 8 sahnede 3/8 (kalanların 4'ü kavrama hatası), yeni 12 sahnede 0/12. 8 gösterimle beklenen sonuç.
+* **`mahut-run`** (sürücü ve gerçek firmware kodu, ucunda simülasyondaki kol): kaydedilmiş eylemlerle 8/8. Modelle, `mahut-eval` ile aynı ölçüde 3/8 ve başarılan sahneler aynı.
+* **Model iş bitince durmuyor:** `mahut-run` bütün 8 sahnede 600 adımın sonuna kadar sürdü ve 3 başarının 2'sinde nesneyi sonradan bozdu. Program başarıyı bilmez; yalnızca kol 60 adım kıpırdamazsa durur. Daha çok veriyle eğitilen modelde yeniden bakılmalı; o zamana dek iş bitince Ctrl+C.
+* **Hata düzeltildi:** testlerdeki sahte kart, boş kapanan kıskaçta eksi gerilim veriyordu; sürücü doğruydu.
+* **Doğrulanmadı:** gerçek kol, kameralar ve mikrofon; ekran kartında eğitim; yüzlerce gösterimle modelin başarısı.
+
+## 2026-12-27: Kol kesinleşmeden yapılabilecekler
+Hiçbiri bugünkü kola göre ayarlanmadı; kolu ilgilendirenler 6 eklemli başka bir kolla da denendi.
+
+* **Ayrılmış komutlar üç kademe:** H1 (24) yalnızca yön yeni; H2 (37) nesne çifti yeni; H3 (37) taşınan nesne yeni (yeşil silindir eğitimde hiç taşınmaz). 336 komutun 98'i ayrıldı, 238'i eğitime kaldı. **Liste büyüdüğü için eski listeyle toplanmış veri artık `mahut-validate`'te sızıntı verir**; şu anki kameralarla toplanmış böyle bir veri yok.
+* **`mahut-eval`:** oranların yanında %95 güven aralığı ve kademe başına sonuç. `--n-action-steps` ve `--temporal-ensemble` modelin kaç adımda bir yeniden bakacağını seçer (`mahut-run`'da da var). 8 gösterimle eğitilmiş küçük modelle, eğitimdeki 8 sahnede: 50 adımda bir 3/8, 25'te 1/8, 10'da 0/8, eylem ortalamasıyla 0/8. Aralıklar üst üste biniyor; gerçek modelle yeniden ölçülmeli.
+* **`mahut-run` iş bitince durur:** kıskaç nesneyi bırakıp 3 cm uzaklaşınca. Otomatik sürücüyle iki kolda toplam 180 sahnenin 180'inde başarıdan sonra durdu, hiçbirinde erken durmadı. Yukarıdaki küçük modelle 8 sahnede: başarılan 3 sahnenin 3'ünde durdu ve yerleştirme bozulmadı (önceden 2'si sonradan bozuluyordu); başarılamayan 5 sahne adım sınırına kadar sürer.
+* **Sesli komut:** Whisper'ın kendisinin emin olmadığı ses doğrudan uygulanmaz, onay ister. Eşikler Whisper'ın kendi varsayılanlarıdır; gerçek sesle denenmedi.
+* **İtilen bölümler:** `mahut-generate` bölümlerin yarısında kolu kısa süre yolundan iter; kaydedilen eylem doğru yola döneni gösterir (`--push-share`, sidecar'da `pushed`). İtme, gösterimlerin başarısını düşürmedi (iki kolda itmeli ve itmesiz 260'ar bölümün hepsi başarılı). **Modele yararı görülmedi:** nesne yerlerini doğrudan bilen küçük bir ağ, 200 gösterimle eğitilip yeni sahnelerde denendi: itmesiz 20/240, yarısı itmeli 21/240. Bu ağ iki durumda da çok zayıf olduğundan ölçüm fark olmadığını kanıtlamaz. Asıl modelde `pushed` alanına göre iki ayrı eğitimle karşılaştırılmalı.
+* **`mahut-record-real`:** aynı kumandalar, komutlar ve veri şemasıyla gerçek kolda kayıt; ayrı veri kümesine yazar. Sahte kart ve simülasyondaki kolla sınandı; 6 eklemli kolla da `Real-Sim` testlerinin 72'si geçti (değişen yalnızca firmware'deki `SERVO_PINS` ve `POT_MAP`). Telefon sunucusunun seçeneği `mahut-record`'da da `--phone-port` oldu.
+* **`check_arm.py` öneri verir:** çalışma alanı uymuyorsa kolun ulaştığı en büyük dikdörtgeni, dinlenme duruşu uymuyorsa en yakın uygun yeri, hiçbir yer uymuyorsa nedenini yazar. Yalnızca öneri: `compute_workspace.py --suggest` (~30 s).
+* **Asıl eğitimin adım sayısı, süresi, ücreti** `PROJE_REHBERI.md` bölüm 9'da. SmolVLA koşusunu küçük `--steps` ile bölmeyin: öğrenme hızı takvimi verilen adım sayısına göre kısalır.
+* **Doğrulanmadı:** gerçek kol, gerçek kameralar, mikrofon, ekran kartında eğitim. Süre ve ücret kısa koşulardan hesaplandı.

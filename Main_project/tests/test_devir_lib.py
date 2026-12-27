@@ -56,7 +56,8 @@ def raw_tar(path: Path, members: dict, manifest_files=None):
     mf = {"format_surumu": 1, "tur": "iter", "dosyalar": manifest_files or {"train.log": L.sha256_bytes(b"x")}}
     with tarfile.open(path, "w:") as tf:
         data = json.dumps(mf).encode()
-        ti = tarfile.TarInfo("manifest.json"); ti.size = len(data)
+        ti = tarfile.TarInfo("manifest.json")
+        ti.size = len(data)
         tf.addfile(ti, io.BytesIO(data))
         for name, v in members.items():
             ti = tarfile.TarInfo(name)

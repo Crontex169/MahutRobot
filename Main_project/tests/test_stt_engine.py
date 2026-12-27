@@ -3,6 +3,7 @@ Birim testleri: Faster-Whisper Yerel STT Motoru (STTEngine).
 """
 
 import unittest
+
 import numpy as np
 import torch
 
@@ -100,8 +101,25 @@ class TestSTTEngine(unittest.TestCase):
         self.assertEqual(engine.model.kwargs["initial_prompt"], DOMAIN_INITIAL_PROMPT)
         self.assertIsNone(engine.model.kwargs["hotwords"])
 
+    def test_result_carries_the_least_sure_segment(self):
+        from faster_whisper.transcribe import Segment
+
+        def segment(text, avg_logprob, no_speech_prob):
+            return Segment(id=0, seek=0, start=0.0, end=1.0, text=text, tokens=[], avg_logprob=avg_logprob,
+                           compression_ratio=1.0, no_speech_prob=no_speech_prob, words=None, temperature=0.0)
+
+        engine = STTEngine.__new__(STTEngine)
+        engine.model_size, engine.language, engine.device, engine.compute_type = "fake", "tr", "cpu", "int8"
+        engine.use_domain_prompt = False
+        info = type("Info", (), {"language_probability": 1.0, "duration": 1.0})()
+        engine.model = type("Model", (), {"transcribe": lambda self, audio, **kw: (
+            iter([segment(" mavi küpü", -0.2, 0.3), segment(" kaldır", -1.4, 0.1)]), info)})()
+        result = engine.transcribe(np.ones(1600, dtype=np.float32))
+        self.assertEqual((result["text"], result["avg_logprob"], result["no_speech_prob"]), ("mavi küpü kaldır", -1.4, 0.3))
+
     def test_installed_faster_whisper_supports_hotwords_detection(self):
         from faster_whisper import WhisperModel
+
         from mahut_kol.speech.stt_engine import _supports_transcribe_kwarg
 
         self.assertTrue(_supports_transcribe_kwarg(WhisperModel, "initial_prompt"))

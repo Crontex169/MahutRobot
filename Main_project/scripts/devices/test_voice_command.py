@@ -4,16 +4,16 @@ MahutKol Sesli Komut ve Doğal Dil Çözücü Test Aracı.
 
 Kullanım Örnekleri:
 1. Doğrudan metin testi (mikrofonsuz hızlı doğrulama):
-   python3 scripts/test_voice_command.py --mode text --input-text "Kırmızı küpü al yeşil silindirin sağına koy"
+   python3 scripts/devices/test_voice_command.py --mode text --input-text "Kırmızı küpü al yeşil silindirin sağına koy"
 
 2. Mikrofondan Bas-Konuş (Push-to-Talk) canlı test:
-   python3 scripts/test_voice_command.py --mode push_to_talk --model base
+   python3 scripts/devices/test_voice_command.py --mode push_to_talk --model base
 
 3. Mikrofondan Sessizlik Tespiti (VAD) ile test:
-   python3 scripts/test_voice_command.py --mode vad --model base
+   python3 scripts/devices/test_voice_command.py --mode vad --model base
 
 4. Ses dosyası üzerinden test:
-   python3 scripts/test_voice_command.py --mode file --audio-file path/to/sample.wav
+   python3 scripts/devices/test_voice_command.py --mode file --audio-file path/to/sample.wav
 """
 
 import argparse

@@ -49,10 +49,10 @@ teleop (phone, gamepad, keyboard) or envs/scripted_policy (automatic)
 ### Hidden dependency to respect
 
 `half presentation/iki_kup.py` changes and uses internals of the package: `shape_objects.OBJECT_COLORS`,
-`OBJECT_IDS`, `schema.COLORS`, `FRONT_CAMERA_*`, `WRIST_CAMERA_*`, `kinematics.DEFAULT_IK_SEEDS` (by position),
+`OBJECT_IDS`, `schema.COLORS`, `FRONT_CAMERA_*`, `WRIST_CAMERA_*`,
 `scripted_policy.GRASP_DZ` / `PLACE_DZ`, `MultiShapeScriptedPolicy._state` / `_build`, the attributes `plan`, `phases`,
 `plan_error`, `tilt`, `i`, the phase names, and `run_episode`. `degerlendir.py` uses `LeRobotPolicy` and
-`ScriptedOraclePolicy`. `scripts/arm_capacity.py` uses `_DEFAULT_URDF`, `_axis_angle`, `_parse_urdf`.
+`ScriptedOraclePolicy`. `scripts/arm_capacity.py` uses `_axis_angle`, `_parse_urdf`.
 **These names and their call signatures stay as they are.**
 
 ## 2. How to run and test

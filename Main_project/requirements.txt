@@ -6,7 +6,7 @@ torch>=2.2.0
 torchvision>=0.17.0
 
 # --- Robot Öğrenmesi & Hugging Face ---
-lerobot>=0.1.0
+lerobot[smolvla]==0.4.4  # veri biçimi (v3.0) ve eğitim bu sürümle sınandı; numpy>=2 ister
 datasets
 huggingface_hub
 safetensors
@@ -15,7 +15,7 @@ safetensors
 trimesh>=4.0.0
 # pinocchio>=2.6.0; sys_platform != 'win32'
 scipy
-numpy<2
+numpy>=2,<2.3
 
 # --- Konfigürasyon, Görselleştirme & Teleoperasyon ---
 pyyaml

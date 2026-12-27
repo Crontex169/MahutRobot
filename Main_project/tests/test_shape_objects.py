@@ -6,6 +6,7 @@ import pytest
 import sapien
 import sapien.physx as physx
 import sapien.render as render
+from mani_skill.envs.utils.system.backend import parse_sim_and_render_backend
 from mani_skill.utils.structs.actor import Actor
 
 import mahut_kol.envs  # noqa: F401  (ortam kaydı)
@@ -14,13 +15,23 @@ from mahut_kol.envs import shape_objects as so
 KEYS = [f"{c}_{s}" for c in ("red", "green", "blue") for s in ("cube", "cylinder", "triangular_prism")]
 
 
+def make_scene() -> sapien.Scene:
+    """Görev ortamıyla aynı görüntü aygıtında ham SAPIEN sahnesi.
+
+    SAPIEN bir süreçte tek görüntü aygıtı açabilir. `sapien.Scene()` ManiSkill'den başka bir aygıt seçerse
+    aynı süreçte sonra açılan ortam "single-GPU rendering" hatası verir.
+    """
+    device = parse_sim_and_render_backend("cpu", "gpu").render_device
+    return sapien.Scene([physx.PhysxCpuSystem(), render.RenderSystem(device)])
+
+
 def body_of(entity):
     return entity.find_component_by_type(physx.PhysxRigidDynamicComponent)
 
 
 @pytest.fixture(scope="module")
 def objects():
-    scene = sapien.Scene()
+    scene = make_scene()
     objs = so.build_manipulation_objects(scene)
     objs["_scene"] = scene  # sahne testler boyunca yaşasın
     return objs
@@ -76,7 +87,7 @@ def test_collision_groups_toggle(objects):
 def test_missing_prism_mesh_raises(monkeypatch, tmp_path):
     monkeypatch.setattr(so, "PRISM_MESH_PATH", tmp_path / "yok.obj")
     with pytest.raises(FileNotFoundError, match="prism_mesh"):
-        so.build_manipulation_objects(sapien.Scene())
+        so.build_manipulation_objects(make_scene())
 
 
 def test_maniskill_integration():
@@ -94,7 +105,7 @@ def test_maniskill_integration():
 
 
 def test_dropped_objects_settle():
-    scene = sapien.Scene()
+    scene = make_scene()
     scene.set_timestep(1.0 / 60.0)
     ground = scene.create_actor_builder()
     ground.add_plane_collision(

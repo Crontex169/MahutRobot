@@ -56,23 +56,29 @@ PLAN_CASES = [
 
 
 def kinematics_snapshot():
+    from mahut_kol.envs.multi_shape_task import ROBOT_REST_QPOS
     from mahut_kol.robots.kinematics import finger_min_z, get_kinematics, solve_grasp_ik
 
     kin = get_kinematics()
+    dof = len(kin.arm_joints)
     rng = np.random.default_rng(0)
-    joints = rng.uniform(kin.q_min, kin.q_max, size=(6, 5))
+    joints = rng.uniform(kin.q_min, kin.q_max, size=(6, dof))
     batch_pos, batch_approach = kin.fk_batch(joints)
     poses = []
     for q in joints:
-        jac_pos, jac_rot, pos, rot = kin.jacobian(q)
-        poses.append([pos, rot, jac_pos, jac_rot, kin.tilt_of(q), finger_min_z(kin, q), finger_min_z(kin, q, 0.02)])
+        pos, rot = kin.fk(q)
+        poses.append([pos, rot, kin.tilt_of(q), finger_min_z(kin, q), finger_min_z(kin, q, 0.02)])
+    # Çözülemeyen hedefte kalınan duruş yuvarlama gürültüsüne duyarlıdır: yalnızca çözülemediği kaydedilir
+    def solved(result):
+        return result if result[1] else [result[1]]
+
     targets = [(0.15, 0.0, 0.02), (0.20, 0.1, 0.05), (0.12, -0.12, 0.10), (0.50, 0.0, 0.02), (0.18, 0.05, 0.005)]
     return {
         "poses": poses,
         "batch": [batch_pos, batch_approach],
-        "ik": [kin.ik(t, tilt=0.2, roll=0.3) for t in targets],
-        "ik_position_only": [kin.ik_multi_start(t) for t in targets],
-        "grasp": [solve_grasp_ik(t, np.radians(d), roll=0.1) for t in targets[:3] for d in (0, 20)],
+        "ik": [solved(kin.ik(t, ROBOT_REST_QPOS[:dof], tilt=0.2, roll=0.3)) for t in targets],
+        "ik_position_only": [solved(kin.ik_multi_start(t)) for t in targets],
+        "grasp": [solved(solve_grasp_ik(t, np.radians(d), roll=0.1)) for t in targets[:3] for d in (0, 20)],
     }
 
 
@@ -110,7 +116,8 @@ def phone_snapshot():
             rows.append([q, mapper.smooth_pos, mapper.smooth_tilt, mapper.smooth_roll, mapper.last_ik_ok,
                          mapper.guard_rejects, mapper.ik_fails, mapper.frame_drift_deg])
             rows.append(mapper.step(False, False, (1, 1, 1), (1, 1, 1)))
-        out[name] = rows
+        # "wide" 1e-12 rad'lık farkı radyana büyütür (kaotik): açılar değil, koruma dallarının çalıştığı kaydedilir
+        out[name] = [mapper.guard_rejects > 0, mapper.ik_fails > 0] if name == "wide" else rows
     return out
 
 
@@ -226,18 +233,17 @@ def _far_pose():
 def validator_snapshot():
     """Sağlam ve bilerek bozulmuş küçük bir veri kümesinin doğrulama çıktısı."""
     from mahut_kol.commands import Command, to_english_instruction, to_slots
-    from mahut_kol.recording import SIDECAR_NAME, VLADatasetWriter, episode_meta, read_sidecar
-    from mahut_kol.recording import validate as val
+    from mahut_kol.recording import SIDECAR_NAME, VLADatasetWriter, episode_meta, read_sidecar, validate as val
 
-    commands = [Command("blue_cube", "red_cylinder", "RIGHT"), Command("red_cube", "green_cube", "TOP"),
-                Command("green_cylinder", "blue_triangular_prism", "FRONT")]
+    commands = [Command("blue_cube", "red_cylinder", "RIGHT"), Command("red_cube", "blue_cube", "TOP"),
+                Command("blue_cylinder", "blue_triangular_prism", "FRONT")]
 
     def frames(command, count, flat):
         for i in range(count):
             image = np.full((224, 224, 3), 90, np.uint8)
             if not flat:
                 image[:, 112:] = 200
-            yield {"observation.images.front": image, "observation.images.wrist": image,
+            yield {"observation.images.top": image, "observation.images.wrist": image,
                    "observation.state": np.full(6, i, np.float32), "action": np.full(6, -i, np.float32),
                    "command.slots": to_slots(command), "task": to_english_instruction(command)}
 

@@ -9,8 +9,8 @@ yerleştirme görevi (ManiSkill 3 / SAPIEN).
   (kayıtta 2 -> toplam 4 aktif nesne).
 - Çakışmasız yerleşim (rejection sampling, merkezler arası >= MIN_PAIRWISE_DISTANCE).
   Hedef noktası her zaman çalışma alanı içinde ve boş tutulur.
-- Yön tanımları (dünya ekseni; robot tabanı orijinde, +x'e bakar; sabit "front" kamera
-  operatör tarafında, x > 0'dan -x yönüne bakar, böylece görüntünün sağı = +y):
+- Yön tanımları (dünya ekseni; robot tabanı orijinde, +x'e bakar; "top" kamerası masaya
+  operatörün gözünden, yukarıdan bakar: görüntünün sağı = +y, üstü = robota doğru):
     FRONT: (x - Δ, y, z)   referansın robota bakan tarafı
     BACK:  (x + Δ, y, z)   referansın operatöre/kameraya bakan tarafı
     LEFT:  (x, y - Δ, z)   görüntüde referansın solu
@@ -29,7 +29,6 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
 import numpy as np
 import sapien
 import torch
-
 from mani_skill.envs.sapien_env import BaseEnv
 from mani_skill.sensors.camera import CameraConfig
 from mani_skill.utils import sapien_utils
@@ -37,9 +36,9 @@ from mani_skill.utils.registration import register_env
 from mani_skill.utils.scene_builder.table import TableSceneBuilder
 from mani_skill.utils.structs import Pose
 from mani_skill.utils.structs.actor import Actor
+from mani_skill.utils.structs.types import SceneConfig, SimConfig
 
-from mahut_kol.robots.kinematics import ROBOT_BASE_POS
-from mahut_kol.robots.mahut_robot import robot_state
+from mahut_kol.envs.look import SceneLook
 from mahut_kol.envs.shape_objects import (
     DEFAULT_PARKING_Z,
     OBJECT_COLORS,
@@ -48,6 +47,8 @@ from mahut_kol.envs.shape_objects import (
     disable_actor_collision,
     enable_actor_collision,
 )
+from mahut_kol.robots.kinematics import ROBOT_BASE_POS, rest_posture
+from mahut_kol.robots.mahut_robot import robot_state
 
 # ---------------------------------------------------------------------------
 # Sabitler
@@ -76,7 +77,7 @@ UPRIGHT_COS_THRESHOLD = float(np.cos(np.radians(20.0)))  # dik durma eşiği
 
 # "Bırakıldı" tanımı: kıskaç nesneye temas açısından daha açık ve temas yok. Kıskaç servo açısı
 # 0 = açık, 2.094 = kapalı. Parmak uçları açıkken 27 mm; 25 mm nesne uç V'sinde 0.09-0.28 rad'da
-# temas eder (scripts/check_robot_control.py), bu yüzden eşik neredeyse tam açık.
+# temas eder (scripts/arm/check_robot_control.py), bu yüzden eşik neredeyse tam açık.
 GRIPPER_RELEASED_RAD = 0.05
 # "Durağan" tanımı: nesne hızları eşik altında, ardışık SETTLE_STEPS kontrol adımı (20 Hz).
 STATIC_LIN_VEL = 0.02             # m/s
@@ -90,22 +91,17 @@ SETTLE_STEPS = 3
 # olabilir; distractor hedefle referans arasına giremez.
 MIN_PAIRWISE_DISTANCE = 0.065     # metre
 
-# MahutKol çalışma alanı (nesne merkezleri ve hedefler için, metre).
-# FK/IK ile örneklenerek hesaplandı (scripts/compute_workspace.py): kıskaç düşeyden
-# 40/45/50/55° eğik, parmaklar yatay (joint4 = 0) yaklaşırken nesne kavrama (z=0.022),
-# referans üstüne bırakma (+0.038) ve taşıma (+0.065) yüksekliklerinin üçü de IK ile
-# çözülebilen ve parmakların masaya girmediği hücrelerden güvenli bir dikdörtgen seçildi.
-# Bilek (joint4 -> TCP) 18.5 cm: masada dikey kavrama yok, eğik kavrama kullanılır. Kol
-# düzlemi joint0 ekseninden geçer, alan y'de simetrik. Taban yarıçapı ~7.4 cm.
+# Çalışma alanı (nesne merkezleri ve hedefler için, metre). GRASP_TILTS_DEG eğimlerinden en az biriyle
+# kavrama, referans üstüne bırakma ve taşıma yüksekliklerinin üçünün de çözüldüğü, parmakların masaya
+# girmediği hücrelerden seçilen dikdörtgen (scripts/arm/compute_workspace.py). Görev tanımıdır ama kolun
+# erişimine bağlıdır: yeni kolda hâlâ geçerli olup olmadığını scripts/arm/check_arm.py söyler.
 WORKSPACE_X_MIN = 0.10
 WORKSPACE_X_MAX = 0.22
 WORKSPACE_Y_MIN = -0.14
 WORKSPACE_Y_MAX = 0.14
 
-# Bölüm başında kol (robot qpos: joint0..4, finger_left, finger_right): TCP ≈ (0.17, 0, 0.12),
-# kıskaç düşeyden 25° eğik, parmaklar yatay (joint4 = 0) ve tam açık (parmak 0 m = açık,
-# 0.0301 m = kapalı). IK ile hesaplanıp yuvarlandı.
-ROBOT_REST_QPOS = [0.0, 0.19, -0.59, -0.69, 0.0, 0.0, 0.0]
+# Bölüm başı: gerçek kolun başlangıç duruşuyla aynı, kıskaç tam açık (parmaklar 0 m)
+ROBOT_REST_QPOS = [*rest_posture(), 0.0, 0.0]
 
 # Nesnelerin başlangıç yaw'ı: kavranabilir yönelim + gürültü. Küp 90°, prizma 120° simetrik;
 # kolun o noktadaki yönüne hizalanır (parmak ekseni kol düzlemine diktir). Silindir serbest.
@@ -116,16 +112,21 @@ LAYOUT_TOLERANCE = 1e-6  # metre; hazır sahne (object_poses) denetiminde yuvarl
 # Bölüm uzunluğu (20 Hz'de 30 sn). gym.make(..., max_episode_steps=N) ile değiştirilebilir.
 DEFAULT_MAX_EPISODE_STEPS = 600
 
+# PhysX konum yinelemesi. ManiSkill varsayılanı (15) sürtünmeyi yakınsatmaya yetmiyor: kıskaçtaki nesne taşınırken
+# yavaşça kayıp dönüyor (küpte 50°'ye varan dönme). 50'de dönme birkaç derece, adım süresi ~1 ms fazla.
+SOLVER_POSITION_ITERATIONS = 50
+
 # ---------------------------------------------------------------------------
-# Kameralar (geçici; donanım netleşince güncellenecek) - tek yerden ayarlanır
+# Kameralar - gerçek kameralar takılınca yalnızca burası değişir (denetim: mahut-run --camera-check)
 # ---------------------------------------------------------------------------
 CAMERA_WIDTH = 224
 CAMERA_HEIGHT = 224
-# Sabit kamera: operatör tarafında (x > 0), robota (-x) bakar -> görüntü sağı = +y = RIGHT.
-FRONT_CAMERA_NAME = "front"
-FRONT_CAMERA_EYE = (0.62, 0.0, 0.56)
-FRONT_CAMERA_TARGET = (0.14, 0.0, 0.10)
-FRONT_CAMERA_FOV_DEG = 55.0
+# Tepe kamerası: masanın üstünde, düşeyden 30° operatöre doğru kaydırılmış. Tam yukarıdan bakınca bazı kollar
+# alınan nesneyi örtüyor (docs/VLA_GOREV_TANIMLARI.md, "Kameralar"). Yeni kolda check_arm.py denetler.
+TOP_CAMERA_NAME = "top"
+TOP_CAMERA_EYE = (0.40, 0.0, 0.46)
+TOP_CAMERA_TARGET = (0.15, 0.0, 0.03)
+TOP_CAMERA_FOV_DEG = 45.0
 # Bilek kamerası: link_gripper_center'a (TCP) monte, kıskacın üst tarafında, parmak uçlarına bakar.
 # Poz TCP çerçevesinde (x = parmak yönü, z = kıskacın üst tarafı). Kamera ekseni: +x ileri, +z yukarı.
 WRIST_CAMERA_NAME = "wrist"
@@ -268,7 +269,8 @@ class MultiShapeRelationalTask(BaseEnv):
       manipulated_object, reference_object, relation : komut (birlikte verilmeli ya da hiç)
       num_distractors (varsayılan 2), distractor_objects (isteğe bağlı açık liste),
       yaw_noise_deg (varsayılan SPAWN_YAW_NOISE_DEG),
-      object_poses {nesne_id: (x, y, yaw)} (isteğe bağlı: sahneyi aynen kur; değerlendirme için)
+      object_poses {nesne_id: (x, y, yaw)} (isteğe bağlı: sahneyi aynen kur; değerlendirme için),
+      look_seed (isteğe bağlı: ışık, masa ve kamera bu tohuma göre değişir; bkz. envs/look.py)
     Komut verilmezse 336 geçerli kombinasyondan biri (bölüm RNG'si ile) seçilir.
     """
 
@@ -290,12 +292,17 @@ class MultiShapeRelationalTask(BaseEnv):
         self._static_steps: Optional[torch.Tensor] = None
         super().__init__(*args, robot_uids=robot_uids, **kwargs)
 
+    @property
+    def _default_sim_config(self) -> SimConfig:
+        return SimConfig(scene_config=SceneConfig(solver_position_iterations=SOLVER_POSITION_ITERATIONS))
+
     # ------------------------------------------------------------------
     # Kameralar
     # ------------------------------------------------------------------
     @property
     def _default_sensor_configs(self) -> List[CameraConfig]:
-        front_pose = sapien_utils.look_at(eye=list(FRONT_CAMERA_EYE), target=list(FRONT_CAMERA_TARGET))
+        # Görüntünün üstü robota doğru (-x); tam yukarıdan bakan bir kamerada da tanımlı kalır
+        top_pose = sapien_utils.look_at(eye=list(TOP_CAMERA_EYE), target=list(TOP_CAMERA_TARGET), up=[-1, 0, 0])
         pitch = np.radians(WRIST_CAMERA_PITCH_DEG)
         # Kamera +x ekseni TCP +x'ten aşağı (TCP -z) doğru eğik: y ekseni etrafında +pitch
         wrist_pose = sapien.Pose(
@@ -303,8 +310,8 @@ class MultiShapeRelationalTask(BaseEnv):
         )
         return [
             CameraConfig(
-                FRONT_CAMERA_NAME, front_pose, CAMERA_WIDTH, CAMERA_HEIGHT,
-                np.deg2rad(FRONT_CAMERA_FOV_DEG), 0.01, 100,
+                TOP_CAMERA_NAME, top_pose, CAMERA_WIDTH, CAMERA_HEIGHT,
+                np.deg2rad(TOP_CAMERA_FOV_DEG), 0.01, 100,
             ),
             CameraConfig(
                 WRIST_CAMERA_NAME, wrist_pose, CAMERA_WIDTH, CAMERA_HEIGHT,
@@ -324,6 +331,7 @@ class MultiShapeRelationalTask(BaseEnv):
         super()._load_agent(options, sapien.Pose(p=ROBOT_BASE_POS.tolist()))
 
     def _load_scene(self, options: dict):
+        self._look: Optional[SceneLook] = None
         self.table_scene = TableSceneBuilder(self)
         self.table_scene.build()
         self.manipulation_objects: Dict[str, Actor] = build_manipulation_objects(self.scene)
@@ -523,6 +531,13 @@ class MultiShapeRelationalTask(BaseEnv):
             if self._static_steps is None or self._static_steps.shape[0] != self.num_envs:
                 self._static_steps = torch.zeros(self.num_envs, dtype=torch.int32, device=self.device)
             self._static_steps[env_idx] = 0
+        self._apply_look(options.get("look_seed"))
+
+    def _apply_look(self, look_seed: Optional[int]) -> None:
+        if self._look is None and look_seed is not None:
+            self._look = SceneLook(self)
+        if self._look is not None:
+            self._look.apply(look_seed)
 
     # ------------------------------------------------------------------
     # Yardımcılar
@@ -621,6 +636,7 @@ class MultiShapeRelationalTask(BaseEnv):
         return {
             "success": is_placed & is_released & is_static,
             "is_placed": is_placed,
+            "is_upright": upright,
             "is_released": is_released,
             "is_grasped": is_grasped,
             "is_static": is_static,

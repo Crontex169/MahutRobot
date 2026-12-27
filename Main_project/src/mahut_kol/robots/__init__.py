@@ -1,7 +1,6 @@
 """
 Robot tanım modülleri.
+
+MahutRobot burada import edilmez: `kinematics` gerçek kol sürücüsünde ManiSkill/SAPIEN kurulu olmadan da
+kullanılır. ManiSkill kaydı `mahut_kol.envs` import edilince yapılır.
 """
-
-from mahut_kol.robots.mahut_robot import MahutRobot
-
-__all__ = ["MahutRobot"]

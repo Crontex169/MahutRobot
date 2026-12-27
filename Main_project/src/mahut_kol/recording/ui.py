@@ -8,15 +8,15 @@ from __future__ import annotations
 
 import os
 import time
-from typing import Any, Dict, List, Optional, Set
+from typing import Any, Callable, Dict, List, Optional, Set
 
 import numpy as np
 
 from mahut_kol.envs.multi_shape_task import (
     CAMERA_HEIGHT,
     CAMERA_WIDTH,
-    FRONT_CAMERA_NAME,
     SUCCESS_XY_TOLERANCE,
+    TOP_CAMERA_NAME,
     WRIST_CAMERA_NAME,
 )
 
@@ -24,7 +24,7 @@ from mahut_kol.envs.multi_shape_task import (
 # Hedef bölge işareti (yalnızca operatör ekranı)
 # ---------------------------------------------------------------------------
 
-CAMERAS = (FRONT_CAMERA_NAME, WRIST_CAMERA_NAME)  # pencerede soldan sağa
+CAMERAS = (TOP_CAMERA_NAME, WRIST_CAMERA_NAME)  # pencerede soldan sağa
 TEXT_AREA_HEIGHT = 90  # görüntülerin altındaki talimat/durum alanı (piksel)
 
 Overlay = Dict[str, List[np.ndarray]]  # kamera adı -> [poligon (N, 2) piksel, merkez (1, 2) piksel]
@@ -96,7 +96,8 @@ class TerminalUI:
     def update(self, obs, status: str, success: bool, overlay: Optional[Overlay] = None) -> Set[str]:
         return set()
 
-    def confirm(self, prompt: str) -> str:
+    def confirm(self, prompt: str, device_events: Optional[Callable[[], Set[str]]] = None) -> str:
+        """Kararı klavyeden bekler; `device_events` (kumanda tuşları) burada dinlenmez, input() bloklar."""
         try:
             ans = input(f"{prompt} [Enter=kaydet / r=at ve yeniden dene / q=çık]: ").strip().lower()
         except EOFError:
@@ -109,13 +110,13 @@ class TerminalUI:
 
 class PygameUI:
     """
-    Pencere: front + wrist kamera görüntüsü, talimat ve durum. Tuşlar:
+    Pencere: top + wrist kamera görüntüsü, talimat ve durum. Tuşlar:
     Enter = kaydet (başarı sonrası), R = at ve yeniden dene, Q/Esc = çık.
     Klavye teleopu (GamepadKeyboardActionSource) da bu pencerenin odağını kullanır.
     """
 
     def __init__(self, scale: int = 3, control_camera: Optional[str] = None):
-        # Telefon hareketinin göre olduğu kamera ("front" | "wrist"); None = etiket yok
+        # Telefon hareketinin göre olduğu kamera ("top" | "wrist"); None = etiket yok
         self.control_camera = control_camera
         # SDL varsayılan olarak SIGINT/SIGTERM'i yakalayıp pencereye QUIT olayı gönderir; bu da
         # betiğin "çıkılıyor" deyip sessizce kapanmasına yol açıyordu. Sinyaller Python'da kalsın.
@@ -168,7 +169,9 @@ class PygameUI:
         text_color = (80, 230, 120) if success else (235, 235, 235)
         self.screen.blit(self.font.render(self.instruction, True, text_color), (10, text_y))
         self.screen.blit(self.small.render(status, True, (170, 170, 190)), (10, text_y + 32))
-        hint = "BAŞARILI - Enter: kaydet, R: at" if success else "R: at ve yeniden dene   Q: çık"
+        hint = "R: at ve yeniden dene   Q: çık"
+        if success:
+            hint = "BAŞARILI - kolu uzaklaştır; kayıt durunca Enter: kaydet, R: at"
         self.screen.blit(self.small.render(hint, True, text_color), (10, text_y + 56))
         pg.display.flip()
         return self._events()
@@ -204,10 +207,13 @@ class PygameUI:
         pg.draw.circle(layer, (255, 255, 255, 220), (cx, cy), 3)
         surf.blit(layer, (0, 0))
 
-    def confirm(self, prompt: str) -> str:
-        print(f"{prompt}  (pencerede Enter=kaydet, R=at, Q=çık)", flush=True)
+    def confirm(self, prompt: str, device_events: Optional[Callable[[], Set[str]]] = None) -> str:
+        """Pencereden ya da teleop cihazından karar bekler: "save", "discard" ya da "quit"."""
+        print(f"{prompt}  (pencerede Enter=kaydet, R=at, Q=çık; PS Move'da ✕=kaydet, ○=at)", flush=True)
         while True:
-            ev = self._events()
+            ev = self._events() | (device_events() if device_events else set())
+            if "reset" in ev:  # telefondaki "Sıfırla"
+                ev.add("discard")
             for k in ("save", "discard", "quit"):
                 if k in ev:
                     return k

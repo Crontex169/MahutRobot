@@ -1,5 +1,6 @@
 """Açı (eğim) bazlı radyal erişim benchmark'ı + kol tasarım varyantları.
 
+make_K ve VARIANTS bugünkü kola özgüdür: joint2, joint3 ve joint4 ofsetlerini üst kol, önkol ve bilek sayar.
 Kol düzlemi taban ekseninden geçtiği için (joint1 y=-0.025, joint4 y=+0.025 birbirini götürür)
 erişim yalnız yarıçapa (r) bağlı; x ekseni boyunca r taranır.
 Bir (r, eğim) "görev için kullanılabilir" sayılır ise aynı eğimde hepsi çözülür:
@@ -11,19 +12,11 @@ from multiprocessing import Pool
 
 import numpy as np
 
-from mahut_kol.robots.kinematics import (
-    DEFAULT_IK_SEEDS,
-    GRASP_DEPTH,
-    TABLE_CLEARANCE,
-    finger_min_z,
-    get_kinematics,
-    solve_grasp_ik,
-)
+from mahut_kol.robots.kinematics import TABLE_CLEARANCE, finger_min_z, get_kinematics, solve_grasp_ik
 
 TILTS = list(range(0, 91, 10))  # derece
 R_STEP = 0.01
 RS = np.round(np.arange(0.04, 0.505, R_STEP), 3)  # taranan yarıçaplar (m)
-SEEDS = DEFAULT_IK_SEEDS[::8]
 Z_PICK, Z_TOP, Z_CARRY, Z_UP = 0.017, 0.046, 0.085, 0.091
 PICK_RAISE = np.arange(0.0, 0.0101, 0.002)  # scripted PICK_RAISE_MAX gibi
 # Bir (r, eğim) hücresinde ayrı ayrı denetlenen noktalar; sonuç dizilerinin satır sırası
@@ -50,10 +43,10 @@ def solve_pick(K, r, tilt, q_init):
     """Parmakları masaya sokmayan ilk alma çözümü: (q, kavrama noktası) ya da (None, son nokta)."""
     for dz in PICK_RAISE:
         grasp_point = np.array([r, 0.0, Z_PICK + dz])
-        q, ok = solve_grasp_ik(grasp_point, tilt, q_init=q_init, K=K, seeds=SEEDS)
+        q, ok = solve_grasp_ik(grasp_point, tilt, q_init=q_init, K=K)
         if not ok and finger_min_z(K, q) > TABLE_CLEARANCE:
             break  # IK erişemiyor (parmaklar masada değil): yükseltmek çözmez
-        if ok and all(finger_min_z(K, np.r_[q[:4], roll]) > TABLE_CLEARANCE for roll in (np.pi / 4, np.pi / 2)):
+        if ok and all(finger_min_z(K, np.r_[q[:-1], roll]) > TABLE_CLEARANCE for roll in (np.pi / 4, np.pi / 2)):
             return q, grasp_point
     return None, grasp_point
 
@@ -67,10 +60,10 @@ def ok_at(K, r, tilt_deg, q_init):
         reachable[PICK] = True
         approach = K.approach_of(K.fk(q_pick)[1])
         pregrasp_point = grasp_point - 0.055 * approach + [0, 0, 0.02]
-        reachable[PREGRASP] = solve_grasp_ik(pregrasp_point, tilt, q_init=q_pick, K=K, seeds=SEEDS)[1]
+        reachable[PREGRASP] = solve_grasp_ik(pregrasp_point, tilt, q_init=q_pick, K=K)[1]
         q_init = q_pick
     for kind, z in ((TOP, Z_TOP), (CARRY, Z_CARRY), (UP, Z_UP)):
-        reachable[kind] = solve_grasp_ik(np.array([r, 0, z]), tilt, q_init=q_init, K=K, seeds=SEEDS)[1]
+        reachable[kind] = solve_grasp_ik(np.array([r, 0, z]), tilt, q_init=q_init, K=K)[1]
     return reachable, q_init
 
 
@@ -81,10 +74,10 @@ def candidates(K, n=3_000_000):
     z_low, z_high = Z_PICK - 0.006, Z_UP + 0.006
     chunk = 500_000
     for _ in range(n // chunk):
-        q = rng.uniform(K.q_min, K.q_max, size=(chunk, 5))
-        q[:, 4] = 0
+        q = rng.uniform(K.q_min, K.q_max, size=(chunk, len(K.q_min)))
+        q[:, -1] = 0
         tcp, approach = K.fk_batch(q)
-        points = tcp + GRASP_DEPTH * approach
+        points = tcp + K.grasp_depth * approach
         tilts = np.degrees(np.arccos(np.clip(-approach[:, 2], -1, 1)))
         r_index = np.round((np.hypot(points[:, 0], points[:, 1]) - RS[0]) / R_STEP).astype(int)
         in_range = ((r_index >= 0) & (r_index < len(RS)) & (points[:, 0] > 0)

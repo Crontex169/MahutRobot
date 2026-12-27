@@ -1,217 +1,110 @@
 {
-  "description": "Değerlendirme için ayrılan komutlar; kayıtta atlanır (--include-heldout ile açılır).",
+  "description": "Değerlendirme için ayrılan komutlar (taşınan|referans|yön); kayıtta atlanır, --include-heldout ile açılır. Kademeler: commands/queue.py başı.",
   "seed": 20261107,
-  "count": 30,
-  "commands": [
-    {
-      "action": "pick_and_place",
-      "manipulated_object": "blue_cube",
-      "reference_object": "red_triangular_prism",
-      "relation": "FRONT",
-      "target_slot": "red_triangular_prism_FRONT"
-    },
-    {
-      "action": "pick_and_place",
-      "manipulated_object": "blue_triangular_prism",
-      "reference_object": "green_cylinder",
-      "relation": "FRONT",
-      "target_slot": "green_cylinder_FRONT"
-    },
-    {
-      "action": "pick_and_place",
-      "manipulated_object": "green_cylinder",
-      "reference_object": "green_cube",
-      "relation": "FRONT",
-      "target_slot": "green_cube_FRONT"
-    },
-    {
-      "action": "pick_and_place",
-      "manipulated_object": "green_triangular_prism",
-      "reference_object": "red_cube",
-      "relation": "FRONT",
-      "target_slot": "red_cube_FRONT"
-    },
-    {
-      "action": "pick_and_place",
-      "manipulated_object": "red_cube",
-      "reference_object": "red_cylinder",
-      "relation": "FRONT",
-      "target_slot": "red_cylinder_FRONT"
-    },
-    {
-      "action": "pick_and_place",
-      "manipulated_object": "red_cylinder",
-      "reference_object": "blue_cylinder",
-      "relation": "FRONT",
-      "target_slot": "blue_cylinder_FRONT"
-    },
-    {
-      "action": "pick_and_place",
-      "manipulated_object": "blue_cube",
-      "reference_object": "red_cylinder",
-      "relation": "BACK",
-      "target_slot": "red_cylinder_BACK"
-    },
-    {
-      "action": "pick_and_place",
-      "manipulated_object": "blue_cylinder",
-      "reference_object": "green_cube",
-      "relation": "BACK",
-      "target_slot": "green_cube_BACK"
-    },
-    {
-      "action": "pick_and_place",
-      "manipulated_object": "blue_triangular_prism",
-      "reference_object": "blue_cylinder",
-      "relation": "BACK",
-      "target_slot": "blue_cylinder_BACK"
-    },
-    {
-      "action": "pick_and_place",
-      "manipulated_object": "green_cube",
-      "reference_object": "blue_cube",
-      "relation": "BACK",
-      "target_slot": "blue_cube_BACK"
-    },
-    {
-      "action": "pick_and_place",
-      "manipulated_object": "red_cube",
-      "reference_object": "blue_triangular_prism",
-      "relation": "BACK",
-      "target_slot": "blue_triangular_prism_BACK"
-    },
-    {
-      "action": "pick_and_place",
-      "manipulated_object": "red_triangular_prism",
-      "reference_object": "red_cube",
-      "relation": "BACK",
-      "target_slot": "red_cube_BACK"
-    },
-    {
-      "action": "pick_and_place",
-      "manipulated_object": "blue_cylinder",
-      "reference_object": "green_cylinder",
-      "relation": "LEFT",
-      "target_slot": "green_cylinder_LEFT"
-    },
-    {
-      "action": "pick_and_place",
-      "manipulated_object": "green_cube",
-      "reference_object": "red_cylinder",
-      "relation": "LEFT",
-      "target_slot": "red_cylinder_LEFT"
-    },
-    {
-      "action": "pick_and_place",
-      "manipulated_object": "green_cylinder",
-      "reference_object": "blue_cube",
-      "relation": "LEFT",
-      "target_slot": "blue_cube_LEFT"
-    },
-    {
-      "action": "pick_and_place",
-      "manipulated_object": "red_cube",
-      "reference_object": "red_triangular_prism",
-      "relation": "LEFT",
-      "target_slot": "red_triangular_prism_LEFT"
-    },
-    {
-      "action": "pick_and_place",
-      "manipulated_object": "red_cylinder",
-      "reference_object": "red_cube",
-      "relation": "LEFT",
-      "target_slot": "red_cube_LEFT"
-    },
-    {
-      "action": "pick_and_place",
-      "manipulated_object": "red_triangular_prism",
-      "reference_object": "green_triangular_prism",
-      "relation": "LEFT",
-      "target_slot": "green_triangular_prism_LEFT"
-    },
-    {
-      "action": "pick_and_place",
-      "manipulated_object": "blue_cube",
-      "reference_object": "green_cube",
-      "relation": "RIGHT",
-      "target_slot": "green_cube_RIGHT"
-    },
-    {
-      "action": "pick_and_place",
-      "manipulated_object": "blue_triangular_prism",
-      "reference_object": "green_triangular_prism",
-      "relation": "RIGHT",
-      "target_slot": "green_triangular_prism_RIGHT"
-    },
-    {
-      "action": "pick_and_place",
-      "manipulated_object": "green_cube",
-      "reference_object": "blue_cube",
-      "relation": "RIGHT",
-      "target_slot": "blue_cube_RIGHT"
-    },
-    {
-      "action": "pick_and_place",
-      "manipulated_object": "green_cylinder",
-      "reference_object": "blue_triangular_prism",
-      "relation": "RIGHT",
-      "target_slot": "blue_triangular_prism_RIGHT"
-    },
-    {
-      "action": "pick_and_place",
-      "manipulated_object": "red_cylinder",
-      "reference_object": "red_triangular_prism",
-      "relation": "RIGHT",
-      "target_slot": "red_triangular_prism_RIGHT"
-    },
-    {
-      "action": "pick_and_place",
-      "manipulated_object": "red_triangular_prism",
-      "reference_object": "green_cylinder",
-      "relation": "RIGHT",
-      "target_slot": "green_cylinder_RIGHT"
-    },
-    {
-      "action": "pick_and_place",
-      "manipulated_object": "blue_cube",
-      "reference_object": "blue_cylinder",
-      "relation": "TOP",
-      "target_slot": "blue_cylinder_TOP"
-    },
-    {
-      "action": "pick_and_place",
-      "manipulated_object": "blue_triangular_prism",
-      "reference_object": "red_cube",
-      "relation": "TOP",
-      "target_slot": "red_cube_TOP"
-    },
-    {
-      "action": "pick_and_place",
-      "manipulated_object": "green_cube",
-      "reference_object": "blue_cube",
-      "relation": "TOP",
-      "target_slot": "blue_cube_TOP"
-    },
-    {
-      "action": "pick_and_place",
-      "manipulated_object": "red_cube",
-      "reference_object": "green_cylinder",
-      "relation": "TOP",
-      "target_slot": "green_cylinder_TOP"
-    },
-    {
-      "action": "pick_and_place",
-      "manipulated_object": "red_cylinder",
-      "reference_object": "green_cube",
-      "relation": "TOP",
-      "target_slot": "green_cube_TOP"
-    },
-    {
-      "action": "pick_and_place",
-      "manipulated_object": "red_triangular_prism",
-      "reference_object": "red_cylinder",
-      "relation": "TOP",
-      "target_slot": "red_cylinder_TOP"
-    }
-  ]
+  "levels": {
+    "H1": [
+      "blue_cube|red_triangular_prism|FRONT",
+      "blue_triangular_prism|green_cylinder|FRONT",
+      "green_triangular_prism|red_cube|FRONT",
+      "red_cube|red_cylinder|FRONT",
+      "red_cylinder|blue_cylinder|FRONT",
+      "blue_cube|red_cylinder|BACK",
+      "blue_cylinder|green_cube|BACK",
+      "blue_triangular_prism|blue_cylinder|BACK",
+      "green_cube|blue_cube|BACK",
+      "red_cube|blue_triangular_prism|BACK",
+      "red_triangular_prism|red_cube|BACK",
+      "blue_cylinder|green_cylinder|LEFT",
+      "green_cube|red_cylinder|LEFT",
+      "red_cube|red_triangular_prism|LEFT",
+      "red_cylinder|red_cube|LEFT",
+      "red_triangular_prism|green_triangular_prism|LEFT",
+      "blue_cube|green_cube|RIGHT",
+      "green_cube|blue_cube|RIGHT",
+      "red_triangular_prism|green_cylinder|RIGHT",
+      "blue_cube|blue_cylinder|TOP",
+      "blue_triangular_prism|red_cube|TOP",
+      "green_cube|blue_cube|TOP",
+      "red_cube|green_cylinder|TOP",
+      "red_cylinder|green_cube|TOP"
+    ],
+    "H2": [
+      "blue_cube|green_cylinder|FRONT",
+      "blue_cylinder|red_cube|FRONT",
+      "blue_triangular_prism|green_triangular_prism|FRONT",
+      "green_cube|blue_triangular_prism|FRONT",
+      "green_triangular_prism|blue_cube|FRONT",
+      "red_cube|green_cube|FRONT",
+      "red_cylinder|red_triangular_prism|FRONT",
+      "red_triangular_prism|red_cylinder|FRONT",
+      "blue_cube|green_cylinder|BACK",
+      "blue_cylinder|red_cube|BACK",
+      "blue_triangular_prism|green_triangular_prism|BACK",
+      "green_cube|blue_triangular_prism|BACK",
+      "green_triangular_prism|blue_cube|BACK",
+      "red_cube|green_cube|BACK",
+      "red_cylinder|red_triangular_prism|BACK",
+      "red_triangular_prism|red_cylinder|BACK",
+      "blue_cube|green_cylinder|LEFT",
+      "blue_cylinder|red_cube|LEFT",
+      "blue_triangular_prism|green_triangular_prism|LEFT",
+      "green_cube|blue_triangular_prism|LEFT",
+      "green_triangular_prism|blue_cube|LEFT",
+      "red_cube|green_cube|LEFT",
+      "red_cylinder|red_triangular_prism|LEFT",
+      "red_triangular_prism|red_cylinder|LEFT",
+      "blue_cube|green_cylinder|RIGHT",
+      "blue_cylinder|red_cube|RIGHT",
+      "blue_triangular_prism|green_triangular_prism|RIGHT",
+      "green_cube|blue_triangular_prism|RIGHT",
+      "green_triangular_prism|blue_cube|RIGHT",
+      "red_cube|green_cube|RIGHT",
+      "red_cylinder|red_triangular_prism|RIGHT",
+      "red_triangular_prism|red_cylinder|RIGHT",
+      "blue_cube|green_cylinder|TOP",
+      "blue_cylinder|red_cube|TOP",
+      "green_triangular_prism|blue_cube|TOP",
+      "red_cube|green_cube|TOP",
+      "red_triangular_prism|red_cylinder|TOP"
+    ],
+    "H3": [
+      "green_cylinder|blue_cube|FRONT",
+      "green_cylinder|blue_cylinder|FRONT",
+      "green_cylinder|blue_triangular_prism|FRONT",
+      "green_cylinder|green_cube|FRONT",
+      "green_cylinder|green_triangular_prism|FRONT",
+      "green_cylinder|red_cube|FRONT",
+      "green_cylinder|red_cylinder|FRONT",
+      "green_cylinder|red_triangular_prism|FRONT",
+      "green_cylinder|blue_cube|BACK",
+      "green_cylinder|blue_cylinder|BACK",
+      "green_cylinder|blue_triangular_prism|BACK",
+      "green_cylinder|green_cube|BACK",
+      "green_cylinder|green_triangular_prism|BACK",
+      "green_cylinder|red_cube|BACK",
+      "green_cylinder|red_cylinder|BACK",
+      "green_cylinder|red_triangular_prism|BACK",
+      "green_cylinder|blue_cube|LEFT",
+      "green_cylinder|blue_cylinder|LEFT",
+      "green_cylinder|blue_triangular_prism|LEFT",
+      "green_cylinder|green_cube|LEFT",
+      "green_cylinder|green_triangular_prism|LEFT",
+      "green_cylinder|red_cube|LEFT",
+      "green_cylinder|red_cylinder|LEFT",
+      "green_cylinder|red_triangular_prism|LEFT",
+      "green_cylinder|blue_cube|RIGHT",
+      "green_cylinder|blue_cylinder|RIGHT",
+      "green_cylinder|blue_triangular_prism|RIGHT",
+      "green_cylinder|green_cube|RIGHT",
+      "green_cylinder|green_triangular_prism|RIGHT",
+      "green_cylinder|red_cube|RIGHT",
+      "green_cylinder|red_cylinder|RIGHT",
+      "green_cylinder|red_triangular_prism|RIGHT",
+      "green_cylinder|blue_cube|TOP",
+      "green_cylinder|blue_cylinder|TOP",
+      "green_cylinder|green_cube|TOP",
+      "green_cylinder|red_cube|TOP",
+      "green_cylinder|red_cylinder|TOP"
+    ]
+  }
 }

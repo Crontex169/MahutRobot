@@ -7,7 +7,7 @@ name = "mahut_kol"
 version = "0.1.0"
 description = "ManiSkill ve LeRobot için özel robot kolu simülasyon ve öğrenme şablonu"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.10,<3.13"  # mani_skill bağımlılığı mplib 3.13 için yayımlanmadı
 dependencies = [
     "mani_skill>=3.0.0b0",
     "sapien>=3.0.0b0",
@@ -15,13 +15,12 @@ dependencies = [
     "torch>=2.2.0",
     "pyyaml",
     "trimesh",
-    "numpy<2",
+    "numpy",
 ]
 
 [project.optional-dependencies]
 dev = [
     "pytest",
-    "black",
     "ruff",
 ]
 
@@ -36,6 +35,25 @@ mahut-act-dataset = "mahut_kol.recording.act_dataset:main"
 mahut-eval = "mahut_kol.evaluation:main"
 
 [tool.setuptools.package-data]
-"mahut_kol" = ["assets/README.md", "assets/urdf/*.urdf", "assets/meshes/*.stl", "assets/objects/*.obj"]
+"mahut_kol" = ["assets/README.md", "assets/urdf/*.urdf", "assets/urdf/*.json", "assets/meshes/*.stl", "assets/objects/*.obj"]
 "mahut_kol.commands" = ["heldout_commands.json"]
 "mahut_kol.teleop" = ["web/*.html"]
+
+# `ruff check .` (Main_project içinden); CI de çalıştırır
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B"]
+ignore = [
+    "E501",  # satır uzunluğu hedeftir, uzun mesaj ve tablo satırları bölünmez
+    "B027",  # ActionSource'ın boş yöntemleri isteğe bağlıdır
+    "B905",  # zip(strict=...)
+]
+
+[tool.ruff.lint.isort]
+combine-as-imports = true
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/*" = ["B023"]  # döngü içindeki sahte fonksiyon aynı turda kullanılır

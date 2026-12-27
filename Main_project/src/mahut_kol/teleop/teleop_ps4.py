@@ -67,8 +67,7 @@ class MahutPS4Controller:
         j3 = float(self._deadzone(rx) * self.arm_scale)
         j4 = float(self._deadzone(droll) * self.arm_scale)
 
-        # Tutucu (Prismatic):
-        # 0 = açık; sınırlama clip_action'da (action_source.py).
+        # Kıskaç: 0 = açık, büyüdükçe kapanır.
         # R2 tetiği basıldıkça kapatır (+delta).
         # L2 tetiği basıldıkça açar (-delta).
         close_amount = float(r2) if float(r2) > TRIGGER_THRESHOLD else 0.0

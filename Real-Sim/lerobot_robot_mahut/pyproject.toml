@@ -7,7 +7,16 @@ name = "lerobot_robot_mahut"
 version = "0.1.0"
 description = "MahutKol 5-DOF kol + kıskaç için LeRobot eklentisi (ESP32-S3 + ADS1115)"
 requires-python = ">=3.10"
+# Ayrıca bu depodaki mahut_kol paketi gerekir (PyPI'da yok): pip install --no-deps -e Main_project
 dependencies = ["lerobot>=0.4.4", "pyserial"]
+
+[project.scripts]
+# İkisi de simülatör dahil tam mahut_kol kurulumu ister
+mahut-run = "lerobot_robot_mahut.run_policy:main"
+mahut-record-real = "lerobot_robot_mahut.record_demos:main"
 
 [tool.setuptools]
 packages = ["lerobot_robot_mahut"]
+
+[tool.ruff]
+extend = "../../Main_project/pyproject.toml"

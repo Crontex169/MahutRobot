@@ -8,7 +8,7 @@ Girdiler eğitimdekiyle birebir: veri kümesinden gelen kareler (video_backend=p
 checkpoint'in ön işlemcisi -> politika -> son işlemci. Ölçüt: ilk `--horizon` adımda eklem
 başına ortalama mutlak hata (rad) ve "sıfır eylem / ortalama eylem" tabanıyla karşılaştırma.
 
-    python scripts/open_loop_check.py --checkpoint ~/vla_runs/act_ezber_01/checkpoints/last/pretrained_model \
+    python scripts/task/open_loop_check.py --checkpoint ~/vla_runs/act_ezber_01/checkpoints/last/pretrained_model \
         --root ~/vla_data/mahut_smoke_v1_act --episodes 0-9
 (ACT checkpoint'i için türev veri kümesi, SmolVLA için ham veri kümesi kullanılır.)
 """

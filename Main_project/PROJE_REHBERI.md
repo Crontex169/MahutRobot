@@ -20,7 +20,9 @@ Projenin temel hedefi:
 Projede kullanılan robot kolu (yeni kol, 2026-12 sürümü: üst kol ve önkol 13 cm, gerçek 4-çubuk kıskaç), 3D baskı parçalar ve 6 adet **Feetech FT5330M**
 (PWM 500–2500 µs, ±90°, ölü bant ~0.4°, mekanik durdurucu yok; 7,4 V besleme; simde stall 3,43 Nm, 5,45 rad/s, kol yerçekimi açık) servo ile çalışan 5-DOF kol ve tek
 servolu çift parmak paralel kıskaçtan oluşur. Model kaynağı `Yeni_model/arm_mujoco.xml` (Fusion
-MJCF, git'te izlenmez); URDF `scripts/mjcf_to_urdf.py` ile üretilir.
+MJCF, git'te izlenmez); URDF ve yanındaki kıskaç verisi (`mahut_kol.json`) `scripts/arm/mjcf_to_urdf.py` ile
+üretilir ve kolun **tek tanımıdır**: eklem adları, limitler, servo ve kıskaç değerleri kodda ayrıca yazılmaz.
+Kol değişince: §6, "Yeni ya da değişmiş kol".
 
 | Eklem | Ad (MJCF) | Hareket | Aralık |
 | :---: | :--- | :--- | :--- |
@@ -33,7 +35,7 @@ MJCF, git'te izlenmez); URDF `scripts/mjcf_to_urdf.py` ile üretilir.
 
 **CAD'den bilinçli sapma (önemli):** simülasyonda kıskaç roll servosuna **90° döndürülmüş**
 monte edilmiştir (`joint4 = 0`'da parmaklar yatay; CAD'de kol düzlemindeydi). Gerçek kol buna göre
-kurulmalı; ayrıntı `scripts/mjcf_to_urdf.py`. Kıskaç açıkken pedler arası 60 mm, parmak uçları
+kurulmalı; ayrıntı `scripts/arm/mjcf_to_urdf.py`. Kıskaç açıkken pedler arası 60 mm, parmak uçları
 arası 27 mm; bu yüzden görev nesneleri **25 mm**'dir.
 
 > 📌 **Ayrıntılı Donanım ve Sim-to-Real Kılavuzu:** Motor torkları, ESP32-S3 mimarisi ve mekanik hesaplar için [docs/DONANIM_BILGILERI.md](docs/DONANIM_BILGILERI.md) belgesine bakınız.
@@ -51,7 +53,7 @@ arası 27 mm; bu yüzden görev nesneleri **25 mm**'dir.
        ↓
 [Komut: Türkçe ses/metin → CommandParser JSON → Command (src/mahut_kol/commands/)]
        ↓ reset(options) + sabit İngilizce talimat
-[Telefon (WebXR) / PS4 / klavye teleop (mahut-record)]
+[Telefon (WebXR) / PS Move / PS4 / klavye teleop (mahut-record)]
 [+ Otomatik scripted demolar (mahut-generate)]
        ↓ LeRobotDataset v3 (lerobot 0.4.4) + mahut_episodes.jsonl
 [Doğrulama + kapsama raporu (mahut-validate)]
@@ -76,31 +78,27 @@ Main_project/
 ├── docs/
 │   ├── DONANIM_BILGILERI.md  # Feetech FT5330M, ESP32-S3 ve mekanik hesaplar
 │   ├── VLA_GOREV_TANIMLARI.md # Yön tanımları, başarı kriteri, kameralar, çalışma alanı
+│   ├── DH.md, dh/            # Denavit–Hartenberg tablosu ve çizimleri (dh_parameters.py üretir)
 │   ├── EGITIM_DEVIR_KILAVUZU.md # Arkadaşlar için eğitim devri kılavuzu
 │   ├── workspace_map.txt     # Çalışma alanı FK/IK örnekleme çıktısı
 │   └── yeni_kol/             # Kamera görüntüleri (render_task_cameras.py)
-├── scripts/                  # Depo içi bağımsız araçlar (pip paketine girmez); ana komutlar mahut-* (bkz. §6)
-│   ├── mjcf_to_urdf.py       # Yeni kol MJCF -> URDF + mesh (kıskaç döndürme/açıklık sapmaları)
-│   ├── check_urdf.py         # URDF doğrulama aracı
-│   ├── check_robot_control.py # Eklem adım cevabı + kavrama doğrulaması
-│   ├── view_multi_shape.py   # Görev sahnesi görüntüleyici
-│   ├── teleop_maniskill_ps4.py # PS4 / gamepad / klavye ile canlı görev teleopu (kayıt yok)
-│   ├── test_ps4.py           # Gamepad donanım test betiği
-│   ├── compute_workspace.py  # Erişilebilir çalışma alanını FK/IK ile örnekler
-│   ├── render_task_cameras.py# front/wrist kameralarını render edip yön tanımlarını doğrular
-│   ├── make_heldout_split.py # Held-out komut listesini (bir kez) üretir
-│   └── open_loop_check.py    # Açık çevrim (ezber) hata ölçümü
+├── scripts/                  # Depo içi bağımsız araçlar (pip paketine girmez); liste: scripts/README.md
+│   ├── arm/                  # Kol tasarımı ve denetimi (mjcf_to_urdf.py, check_arm.py, dh_parameters.py, ...)
+│   ├── task/                 # Görev sahnesi ve veri (view_multi_shape.py, render_task_cameras.py, ...)
+│   └── devices/              # Elle denenen cihazlar (PS4, PS Move, mikrofon)
 ├── src/mahut_kol/
-│   ├── assets/               # URDF + STL (mjcf_to_urdf.py üretir) ve prizma OBJ; pakete dahil
-│   ├── robots/               # MahutRobot (BaseAgent) + kinematics.py (URDF FK/IK)
-│   ├── envs/                 # multi_shape_task.py, scripted_policy.py, shape_objects.py, prism_mesh.py
+│   ├── assets/               # URDF + JSON + STL (mjcf_to_urdf.py üretir) ve prizma OBJ; pakete dahil
+│   ├── robots/               # kinematics.py (kolun tek tanımı, FK/IK), dh.py (DH tablosu) + MahutRobot (BaseAgent)
+│   ├── envs/                 # multi_shape_task.py, look.py (ışık/masa/kamera çeşitliliği), scripted_policy.py,
+│   │                         # shape_objects.py, prism_mesh.py
 │   ├── commands/             # Komut şeması, İngilizce talimat, slotlar, dengeli kuyruk, held-out
 │   ├── recording/            # writer.py (yazıcı, sidecar), session.py (döngü), ui.py (arayüz),
 │   │                         # record_teleop.py / record_scripted.py (kayıt), validate.py, act_dataset.py
 │   ├── evaluation.py         # Kapalı çevrim değerlendirme (mahut-eval çağırır)
-│   ├── teleop/               # ActionSource, PS4/klavye (teleop_ps4.py), telefon (phone_webxr.py eşleme, phone_server.py sunucu)
+│   ├── teleop/               # ActionSource, PS4/klavye (teleop_ps4.py), telefon (phone_webxr.py eşleme, phone_server.py sunucu),
+│   │                         # PS Move (psmove.py; psmove_device.py donanım, psmove_tracking.py konum/yönelim)
 │   └── speech/               # Yerel Türkçe ses -> komut hattı
-├── tests/                    # pytest
+├── tests/                    # pytest; her push'ta GitHub'da da koşar (../.github/workflows/test.yml)
 ├── Yeni_model/               # Fusion MJCF + mesh kaynağı (git'e girmez)
 ├── requirements.txt, pyproject.toml
 ├── YAPILANLAR.md             # Kronolojik geliştirme günlüğü
@@ -116,8 +114,8 @@ ara HDF5 adımı yoktur. Yeni kodu `datasets/` adlı klasöre koymayın (.gitign
 
 ### A. PS4 Kolu (DualShock 4) / Klavye
 DualShock 4 Linux'ta USB (`/dev/input/js0`) ya da Bluetooth (Share + PS basılı, "Wireless Controller")
-ile tak-çalıştır tanınır; kol yoksa klavyeye düşülür. Test: `python3 scripts/test_ps4.py`,
-canlı sürüş: `python3 scripts/teleop_maniskill_ps4.py [--seed 0]`, kayıt: §8 (`--device gamepad`).
+ile tak-çalıştır tanınır; kol yoksa klavyeye düşülür. Test: `python3 scripts/devices/test_ps4.py`,
+canlı sürüş: `python3 scripts/devices/teleop_maniskill_ps4.py [--seed 0]`, kayıt: §8 (`--device gamepad`).
 
 * **Sol Analog:** Taban Dönüşü (`joint0` Yaw) ve Omuz Eğimi (`joint1` Pitch)
 * **Sağ Analog:** Dirsek Eğimi (`joint2` Pitch) ve Bilek Eğimi (`joint3` Pitch)
@@ -129,36 +127,71 @@ canlı sürüş: `python3 scripts/teleop_maniskill_ps4.py [--seed 0]`, kayıt: �
 ### B. Telefon (WebXR)
 Telefonun 6-DoF pozu IK ile kola haritalanır; adım adım kurulum §8 "Telefonla teleop (WebXR)".
 
+### C. PS Move + PS Eye
+Işıklı küreyi kamera izler, el dönüşü kumandanın sensörlerinden gelir; eşleme telefonla aynıdır. MOVE basılı =
+debriyaj, tetik = kıskaç, ✕/○ = kaydet/at. Kurulum: [docs/PSMOVE.md](docs/PSMOVE.md), denetim:
+`python scripts/devices/test_psmove.py`. Gerçek donanımda henüz denenmedi.
+
 ---
 
-## 6. 🚀 Hızlı Başlangıç
+## 6. 🚀 Hızlı Başlangıç ve Komut Kılavuzu
 
 `pip install -e .` şu komutları kurar: `mahut-record` (teleop kaydı), `mahut-generate` (scripted demolar), `mahut-validate` (veri doğrulama), `mahut-act-dataset` (ACT türev kümesi), `mahut-eval` (değerlendirme). Hepsi `--help` alır.
- ve Komut Kılavuzu
+
+### Kol kesinleşince: baştan sona
+Her adım bir öncekinin çıktısını kullanır; ayrıntılar parantezdeki bölümlerde.
+```bash
+python scripts/arm/mjcf_to_urdf.py && python scripts/arm/check_arm.py            # 1. kol (aşağıda, madde 2)
+mahut-generate --root ~/vla_data/kol_v1 --num-episodes 2000 --workers 4          # 2. otomatik veri (§8)
+mahut-record   --root ~/vla_data/kol_v1 --device phone --num-episodes 50         #    isteğe bağlı elle kayıt
+mahut-validate --root ~/vla_data/kol_v1 --video-check sample                     # 3. denetim
+python cloud/mahut_cloud.py upload --src ~/vla_data/kol_v1 --name kol_v1         # 4. eğitim (§9)
+python cloud/mahut_cloud.py train --config configs/training/smolvla.yaml --dataset kol_v1 --run smolvla_kol_v1 --steps 30000 --timeout-min 360 --max-timeout-min 360
+python cloud/mahut_cloud.py download --run smolvla_kol_v1
+mahut-eval --checkpoint latest --episodes 45 --heldout-episodes 30               # 5. simülasyonda ölçüm (madde 7)
+mahut-run --top 0 --wrist 2 --camera-check bakis.png                             # 6. gerçek kol (madde 8)
+mahut-run --top 0 --wrist 2 --checkpoint latest --hz 10
+```
 
 ### 1. Görev sahnesini izleme:
 ```bash
-python scripts/view_multi_shape.py
+python scripts/task/view_multi_shape.py
 ```
 
-### 2. Yeni kol URDF'ini MJCF'ten yeniden üretme:
-```bash
-python scripts/mjcf_to_urdf.py   # Yeni_model/arm_mujoco.xml -> src/mahut_kol/assets/urdf + src/mahut_kol/assets/meshes
-```
+### 2. Yeni ya da değişmiş kol:
+1. MJCF'i `Yeni_model/arm_mujoco.xml` olarak kaydedin. `scripts/arm/mjcf_to_urdf.py` başındaki tabloyu tasarıma
+   uydurun (eklem ve gövde adları, servo tork/hızı, kavrama derinliği) ve çalıştırın. URDF, JSON ve mesh'ler
+   birlikte üretilir; yalnız birini almayın. Başka bir CAD'den URDF geliyorsa JSON'u elle yazın
+   (`src/mahut_kol/assets/README.md`).
+   ```bash
+   python scripts/arm/mjcf_to_urdf.py
+   ```
+2. Tek komutla denetleyin. Kalan denetimin yanında değişmesi gereken sabit yazar (~2 dk).
+   ```bash
+   python scripts/arm/check_arm.py
+   MAHUT_URDF=/yol/deneme.urdf python scripts/arm/check_arm.py   # bugünkü kolu ezmeden denemek için
+   ```
+3. Kamera görüntüsüne gözle de bakın (yolunu denetim yazar): bilek kamerasının yeri kola bağlıdır.
+   DH tablosunu ve çizimlerini yenileyin: `python scripts/arm/dh_parameters.py`.
+4. Yeni bir veri kümesi kökü açın (`--root`). Başka kolla toplanmış kümeye ekleme reddedilir.
+5. Gerçek kolda: eklem sayısı değiştiyse `Real-Sim/firmware/main.py` içindeki `SERVO_PINS` ve `POT_MAP`'i
+   güncelleyip karta yükleyin, sonra kolu yeniden kalibre edin. Sürücü adları ve limitleri kendisi okur.
+
+Eklem sayısı serbesttir (roll'dan önce en az 4). Sözleşme: `src/mahut_kol/robots/kinematics.py` başı.
 
 ### 3. Robot kontrolcüsü doğrulaması (adım cevabı + kavrama):
 ```bash
-python scripts/check_robot_control.py
+python scripts/arm/check_robot_control.py
 ```
 
 ### 4. URDF Doğrulama ve Eklem Limitleri Testi:
 ```bash
-python scripts/check_urdf.py
+python scripts/arm/check_urdf.py
 ```
 
 ### 5. Eğitim İçin Gösterim (Demonstration) Toplama:
 ```bash
-python scripts/collect_demos.py 50
+mahut-generate --num-episodes 50
 ```
 
 ### 6. Modal'da SmolVLA / ACT Eğitimi:
@@ -170,17 +203,68 @@ Ayrıntı: bölüm 9.
 ### 7. Eğitilen Modeli Simülasyonda Değerlendirme (çok şekilli görev):
 ```bash
 mahut-eval --checkpoint latest --episodes 45 --heldout-episodes 30 --language-scenes 10
+# aynı sahneler, değişen ışık/masa/kamerayla (model görüntüdeki değişime dayanıklı mı?):
+mahut-eval --checkpoint latest --episodes 45 --varied-look
 # model olmadan boru hattı duman testi:
 mahut-eval --policy scripted --episodes 3 --heldout-episodes 2 --language-scenes 1
 ```
+Rapor yalnız başarıyı değil, geçilen aşamaları (`*_stages`: nesneye ulaştı, kavradı, kaldırdı, hedefe götürdü,
+yerleştirdi, sonunda başarılı) ve başarısızlık nedenlerini (`*_failures`) de verir:
+
+| Neden | Anlamı |
+|---|---|
+| `wrong_object` | komuttaki nesne yerine başka bir nesneyi hareket ettirdi |
+| `not_reached` | kıskaç nesnenin yanına varmadı |
+| `grasp_failed` | vardı ama nesneyi kaldıramadı |
+| `dropped_in_transport` | taşırken düşürdü |
+| `toppled` | bıraktı, nesne devrildi |
+| `placement_miss` | bıraktı, yer yanlış |
+| `not_released` | bırakmadı |
+| `not_settled` | nesne durulmadan süre bitti |
+| `disturbed_after_success` | yerleştirdi, sonra bozdu (ör. kolu geri çekerken) |
+
+Her oranın yanında %95 güven aralığı yazar, ör. `3/8 (%38, aralık %14-69)`. İki modelin aralıkları örtüşüyorsa
+hangisinin iyi olduğu belli değildir; bölüm sayısını artırın.
+
+Eğitime hiç girmeyen 98 komut (`heldout_commands.json`; 336 geçerli komutun kalanı 238'i eğitimde) üç kademedir ve
+`--heldout-episodes` bölümleri kademelere eşit dağılır (raporda `heldout_by_level`):
+
+| Kademe | Eğitimde olmayan | Komut |
+|---|---|---|
+| H1 | yalnızca yön: "kırmızı küp – mavi silindir" çifti başka yönle görülmüş | 24 |
+| H2 | nesne çifti: iki nesne de görülmüş ama hiç birlikte değil | 37 |
+| H3 | taşınan nesne: yeşil silindir hiç taşınmamış, yalnızca referans olmuş | 37 |
+
+H1 iyi, H2 kötüyse model çiftleri ezberlemiştir. H2 iyi, H3 kötüyse renk ile şekli ayrı ayrı öğrenememiştir.
+
+Model her bakışta bir dizi adım tahmin eder. `--n-action-steps N` kaç adımda bir yeniden bakacağını seçer (az = daha
+çabuk tepki, daha çok hesap); `--temporal-ensemble 0.01` her adımda bakıp tahminlerin ortalamasını alır (yalnız ACT).
+İkisi de yeniden eğitim istemez, `mahut-run` da aynı seçenekleri alır. Verilmezse checkpoint'teki değer kullanılır.
+
+Başarı düşükse önce kaydedilen sahnelerde ölçün: `mahut-eval --checkpoint latest --replay <veri kökü> --episodes 20`.
+Orada da düşükse model öğrenmemiştir (daha çok adım); orada yüksekse yeni sahnelere uyamıyordur (daha çok veri).
+
+Başarısız bölümlerin kamera videosu (top, wrist yan yana) raporun yanındaki `<rapor>_videos/` klasörüne yazılır;
+`--save-video all|none` ile değişir. Başarı bölüm sonunda ölçülür; 2026-12-27'den önceki raporlar ilk anı ölçüyordu.
+
+### 8. Eğitilen Modeli Gerçek Kolda Çalıştırma:
+```bash
+pip install -e ../Real-Sim/lerobot_robot_mahut
+mahut-run --top 0 --wrist 2 --camera-check bakis.png     # önce kameraları yerleştirin
+mahut-run --top 0 --wrist 2 --checkpoint latest --hz 10
+```
+Çalıştırma sırası ve güvenlik kuralları: `../Real-Sim/HATIRLATICI.md`. Donanımda henüz denenmedi.
 
 ---
 
 ## 7. ⚠️ Önemli Kurulum Notu
-Proje, simülasyon ve görüntü işleme kütüphanelerinin C-API uyumluluğu nedeniyle **NumPy 1.x** (`numpy<2`, örn. `1.26.4`) gerektirir:
+Python 3.10, 3.11 ya da 3.12 gerekir (ManiSkill'in bağımlılığı `mplib` 3.13 için yayımlanmadı). Ayrı bir sanal ortam kullanın:
 ```bash
-pip install "numpy<2"
+python3 -m venv ~/.venvs/lerobot && source ~/.venvs/lerobot/bin/activate
+pip install -r requirements.txt && pip install -e .
 ```
+Veri biçimi ve eğitim `lerobot==0.4.4` ile sınandı, o da NumPy 2 ister. Eski `numpy<2` kuralı bununla çeliştiği için
+pip sessizce lerobot 0.1.0'a düşüyordu; kaldırıldı.
 
 ---
 
@@ -200,47 +284,61 @@ Dengeli komut kuyruğu (varsayılan) ────────────┘    
 Eğitime giren metin her zaman İngilizce şablondur; ham Türkçe/STT metni yalnızca sidecar'da
 (`command_input`) saklanır. Geçersiz/onay bekleyen komutta bölüm başlatılmaz.
 
-### Yön tanımları (front kamera görüntüsüne göre)
-Robot +x'e bakar; sabit kamera operatör tarafında (x > 0) robota bakar → **görüntünün sağı = +y**.
-FRONT = referansın robota bakan tarafı (−x), BACK = kameraya bakan tarafı (+x), LEFT = −y,
+### Yön tanımları (tepe kamerasının görüntüsüne göre)
+Robot +x'e bakar; tepe kamerası masaya operatörün gözünden bakar → **görüntünün sağı = +y, üstü = robota doğru**.
+FRONT = referansın robota bakan tarafı (−x), BACK = operatöre bakan tarafı (+x), LEFT = −y,
 RIGHT = +y, TOP = üstü (referans üçgen prizmaysa geçersiz). Δ = 0.06 m. 336 geçerli komut.
 
-### Kameralar (geçici; donanım netleşince güncellenecek)
-* **front:** sabit, operatör tarafında, 224×224.
+### Kameralar
+* **top:** masanın üstünde, düşeyden 30° operatöre doğru kaydırılmış, 224×224. Tam tepeden bakınca kol nesneyi örtüyor.
 * **wrist:** kıskacın uç kısmına, üst tarafa (TCP çerçevesi) monte, parmak uçlarına bakar, 224×224.
 Değerler `src/mahut_kol/envs/multi_shape_task.py` başındaki `CAMERA_*` sabitlerinde tek yerden değişir.
 
 ### Veri şeması (LeRobotDataset, lerobot 0.4.4, fps 20)
 | Özellik | Tür | Şekil |
 |---|---|---|
-| `observation.images.front`, `observation.images.wrist` | video | 224×224×3 |
+| `observation.images.top`, `observation.images.wrist` | video | 224×224×3 |
 | `observation.state` | float32 | 6 (joint0-4, kıskaç servo açısı rad; `robot_state(qpos)`) |
-| `action` | float32 | 6 (mutlak `pd_joint_pos` hedefi: joint0-4 + kıskaç 0..π rad) |
+| `action` | float32 | 6 (mutlak `pd_joint_pos` hedefi: joint0-4 + kıskaç 0..2.094 rad) |
 | `command.slots` | int64 | 5 |
 | `task` | metin | İngilizce talimat |
 
 Varsayılan kök `~/vla_data/mahut_multishape`, repo_id `local/mahut_multishape` (`--root`, `--repo-id`).
 Var olan veri kümesi her zaman açılıp sonuna eklenir; hiçbir şey silinmez; şema uyuşmazsa hata.
-Sidecar `<root>/mahut_episodes.jsonl`: bölüm indeksi, seed, komut JSON'u, talimat, slotlar,
-held-out bayrağı, `source: teleop|scripted`, başarı, süre.
+Sidecar `<root>/mahut_episodes.jsonl`: bölüm indeksi, kolun parmak izi (`arm`), seed, komut JSON'u,
+talimat, slotlar, held-out bayrağı, `source: teleop|scripted|real`, başarı, süre; scripted bölümlerde kavrama eğimi (`grasp_tilt_deg`) ve tempo (`pace`), itilip itilmediği (`pushed`), görünüm tohumu (`look_seed`; `null` = standart görünüm). Parmak izi şimdiki
+koldan farklıysa kümeye ekleme yapılmaz. Kayıt tohumları 1 milyarın altında, `mahut-eval` tohumları üstündedir
+(`EVAL_SEED_BASE`): model eğitimde gördüğü sahneyle sınanmaz.
 
 ### Komutlar
 ```bash
 # Teleop (telefon). Önce telefonu USB ile bağlayın:
 adb reverse tcp:8000 tcp:8000
 mahut-record --device phone --num-episodes 20
+# PS Move + PS Eye (kurulum: docs/PSMOVE.md)
+mahut-record --device psmove
 # PS4 / klavye
 mahut-record --device gamepad
 # Komutu Türkçe yazarak ya da sesle vermek
 mahut-record --command-source text
 mahut-record --command-source voice --voice-mode push_to_talk
-# Otomatik scripted demolar (aynı veri kümesine eklenir, kaldığı yerden devam eder)
-mahut-generate --num-episodes 2000
+# Otomatik scripted demolar (aynı veri kümesine eklenir, kaldığı yerden devam eder).
+# Kavrama eğimi ve hareket temposu bölümden bölüme değişir; --fixed-motion kapatır (kıyas için)
+mahut-generate --num-episodes 2000 --workers 4   # aynı anda 4 sahne; her süreç ~1,1 GB bellek
+# Işık, masa ve kamera her bölümde değişir (docs/VLA_GOREV_TANIMLARI.md); --fixed-look kapatır (record ve generate)
 # Doğrulama + kapsama raporu
 mahut-validate --video-check sample
 ```
-Kayıt penceresinde: **Enter** kaydet (başarı otomatik algılandıktan sonra), **R** at ve yeniden
-dene, **Q** çık. Held-out komutlar kayıtta atlanır (`--include-heldout` ile açılır).
+Gerçek kolda aynı kumandalarla kayıt: `mahut-record-real` (`Real-Sim/HATIRLATICI.md`).
+
+`mahut-generate` bölümlerin yarısında (`--push-share`) kolu almadan ve bırakmadan önce yolundan hafifçe iter: eklem
+başına en çok 0,15 rad, uçta en çok 2 cm. Kayda itilmiş değil doğru hedef girer; model sapınca toparlamayı böyle görür.
+
+NVIDIA GPU'lu Windows'ta görüntü alınırken süreç çöküyorsa `mahut-record`, `mahut-generate` ve `mahut-eval`
+komutlarına `--render-backend cpu` ekleyin.
+
+Kayıt penceresinde: **Enter** kaydet (kayıt bittikten sonra), **R** at ve yeniden dene, **Q** çık. Başarı algılanınca
+kayıt sürer: kolu nesneden uzaklaştırın, kayıt 1 s sonra kendiliğinden biter. Held-out komutlar kayıtta atlanır (`--include-heldout` ile açılır).
 
 ### Telefonla teleop (WebXR) – adım adım deneme
 1. Android telefonda Geliştirici seçenekleri → **USB hata ayıklama** açık; telefonda **Google Play
@@ -258,7 +356,7 @@ dene, **Q** çık. Held-out komutlar kayıtta atlanır (`--include-heldout` ile 
    görüntünün üstüne doğru, yukarı kaldırmak → yukarı (çerçeve her debriyaj basışında kıskacın o
    anki yönüne göre sabitlenir). Tek basışta uzun yana hareket ederseniz kol tabanda döner ve
    yönler kayar; kayma 30°'yi geçince pencerenin durum satırında **"YÖN KAYDI: debriyajı bırakıp
-   tekrar basın"** uyarısı çıkar. Bırakıp yeniden basınca yönler görüntüye yeniden oturur. Eski front kamera eşlemesi için `--control-frame world`
+   tekrar basın"** uyarısı çıkar. Bırakıp yeniden basınca yönler görüntüye yeniden oturur. Tepe kamerasına göre eşleme için `--control-frame world`
    (ileri → robota doğru −x, sağa → +y). Telefonun burnunu aşağı
    eğmek kıskacı dikleştirir; direksiyon gibi çevirmek bilek roll'ü. Düğmeyi bırakınca kol durur
    (yeniden konumlanmak için bırakıp telefonu rahat pozisyona getirin). Bölüm ve süre sayacı
@@ -270,7 +368,8 @@ dene, **Q** çık. Held-out komutlar kayıtta atlanır (`--include-heldout` ile 
    tam hedef) iki kamerada da gösterilir; başarıda kenarı yeşile döner. İşaret sahneye eklenmez,
    yalnızca ekrana çizilir: kaydedilen görüntüler işaretsizdir (`--no-goal-marker` ile kapatılır).
    Kaydırıcı: %100 tam açık, %0 kapalı. Nesneyi kavrayıp hedefe koyun, kaydırıcıyı açarak bırakın.
-9. Başarı algılanınca pencere yeşile döner: **Enter** kaydet, **R** at. Telefondaki "Sıfırla"
+9. Başarı algılanınca pencere yeşile döner; kıskaç açıkken telefonu yukarı kaldırıp kolu nesneden uzaklaştırın.
+   Kayıt durunca **Enter** kaydet, **R** at. Telefondaki "Sıfırla"
    düğmesi bölümü atıp yeniden başlatır.
 10. Ters giden bir eksen varsa `src/mahut_kol/teleop/phone_webxr.py` içindeki `CONFIG["axis_signs"]`
     / `tilt_from` / `roll_from` işaretlerini değiştirin.
@@ -279,10 +378,14 @@ dene, **Q** çık. Held-out komutlar kayıtta atlanır (`--include-heldout` ile 
 Yeni kolun erişimi ~48 cm ve masada dikey kavrayabiliyor. Kıskacın parmak uçları 25 mm nesneye
 her yanda ~1.2 mm pay bıraktığından kavrama dike yakın (0–30°, parmaklar yatay, `joint4 = 0`).
 Taşıma yüksekliği aynı eğimde çözülmek zorunda olduğundan güvenli alan büyümedi. Nesne/hedef alanı
-x ∈ [0.10, 0.22], y ∈ [−0.14, 0.14] m (`scripts/compute_workspace.py`, spawn erişilebilirliği
+x ∈ [0.10, 0.22], y ∈ [−0.14, 0.14] m (`scripts/arm/compute_workspace.py`, spawn erişilebilirliği
 `--spawn-check`). Kinematik `src/mahut_kol/robots/kinematics.py`: URDF'ten saf numpy
 FK (SAPIEN TCP pozuyla birebir), eğim kısıtlı DLS IK; telefon teleopu ve scripted demolar aynı
 çözücüyü kullanır.
+
+Scripted politika prizmayı bir yüzünden ve karşı köşesinden tutar; köşe iki dişli parmağa gelir. Kıskacın iki
+parmağı gerçekte tek servoya bağlı olduğu için simülasyonda da birlikte hareket eder. Fizik çözücüsü 50
+yinelemeyle çalışır (`SOLVER_POSITION_ITERATIONS`): ManiSkill varsayılanı 15'te kavranan nesne elde yavaşça dönüyordu.
 
 ---
 
@@ -320,6 +423,20 @@ python cloud/mahut_cloud.py download --run smolvla_x_01              # ~/vla_run
 python cloud/mahut_cloud.py download --run smolvla_x_01 --with-training-state   # devam/taşıma için optimizer durumu dahil
 modal billing report --for today --show-resources                    # GERÇEK harcama (on_tahmin_usd yalnızca ön tahmin)
 ```
+**Asıl eğitim kaç adım?** Ayar dosyalarındaki `steps: 300` boru hattını deneyen kısa koşu içindir. Aşağıdaki adımlar
+LeRobot belgelerinin önerisinden; süre ve ücret, A10'da batch 16 ile ölçülmüş kısa koşulardan hesaplandı, denenmedi:
+
+| Politika | Adım | Tahmini süre | Tahmini ücret |
+|---|---|---|---|
+| SmolVLA | `--steps 30000` (öğrenme hızı takvimi 30.000 adımda biter) | 4,5 saat | 6 USD |
+| ACT | `--steps 100000` | 3 saat | 5 USD |
+
+2000 gösterim yaklaşık 400.000 karedir; batch 16 ile 30.000 adım veriyi bir kereden biraz çok görür. Son checkpoint en
+iyisi olmayabilir: birkaçını `mahut-eval` ile karşılaştırın.
+
+SmolVLA koşusunu küçük `--steps` değerleriyle bölmeyin: öğrenme hızı takvimi verilen adım sayısına göre kısalır ve
+model erken yavaşlar. Yarıda kalan koşuyu **aynı** `--steps` ile `--resume` ederek sürdürün.
+
 * Koşu adı benzersizdir: var olan koşu `--resume` olmadan HATA verir; silme/ezme yoktur.
 * `--detach` ile başlar (terminal kapansa da sürer). Her fonksiyonda `timeout_min` (varsayılan 30) ve en fazla 30 dk sınırı
   (`--max-timeout-min` ile bilerek yükseltilir). `max_retries: 2`: zaman aşımı/preemption sonrası Modal aynı girdiyle
@@ -327,7 +444,7 @@ modal billing report --for today --show-resources                    # GERÇEK h
 * Checkpoint `save_freq` adımda bir yazılır, Volume'a 45 sn'de bir ve çıkışta `commit` edilir.
 * GPU: `--gpu L4`; kapasite yoksa yedekli liste `--gpu "L4,A10"` (deneme sırasında L4 kapasitesi 13 dk beklendi).
 * Video okuma: `pyav` açıkça seçili (`video_backend: pyav`).
-* SmolVLA: `front`→`camera1`, `wrist`→`camera2`, `empty_cameras: 1` (smolvla_base 3 kamera ile eğitildi).
+* SmolVLA: `top`→`camera1`, `wrist`→`camera2`, `empty_cameras: 1` (smolvla_base 3 kamera ile eğitildi).
 * ACT: komut 5 slottan 17 boyutlu one-hot (`observation.environment_state`); türev veri kümesi gerekir.
 
 ### Colab alternatifi (Modal kredisi yokken)
@@ -339,7 +456,7 @@ zamanı seçip tüm hücreleri çalıştırın. Hedef: Colab Pro, A100, aylık 2
 ### Yerel değerlendirme
 ```bash
 mahut-eval --checkpoint ~/vla_runs/<koşu>/checkpoints/last/pretrained_model --episodes 5 --heldout-episodes 1 --language-scenes 1
-python scripts/open_loop_check.py --checkpoint ... --root ~/vla_data/mahut_smoke_v1[_act] --episodes 0-9   # ezber hatası
+python scripts/task/open_loop_check.py --checkpoint ... --root ~/vla_data/mahut_smoke_v1[_act] --episodes 0-9   # ezber hatası
 ```
 Rapor `policy_stats` içinde eylem aralığı, çıkarım gecikmesi ve GPU bellek tepe noktasını verir.
 

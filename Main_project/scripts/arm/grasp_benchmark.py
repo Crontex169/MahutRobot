@@ -9,9 +9,8 @@ from check_robot_control import LIFT_HEIGHT, MIN_LIFTED, SHAPES, close_and_lift,
 
 from mahut_kol.envs.multi_shape_task import ENV_ID, TABLETOP_HALF_HEIGHT, arm_heading
 from mahut_kol.envs.scripted_policy import GRASP_DZ
-from mahut_kol.robots.kinematics import DEFAULT_IK_SEEDS, solve_grasp_ik
+from mahut_kol.robots.kinematics import solve_grasp_ik
 
-SEEDS = DEFAULT_IK_SEEDS[::8]
 TILTS = range(0, 61, 10)  # derece
 RS = np.round(np.arange(0.08, 0.321, 0.04), 2)  # taban eksenine uzaklık (m)
 
@@ -22,12 +21,12 @@ def plan(x, y, tilt_deg, roll):
     tilt = np.radians(tilt_deg)
     grasp_point = np.array([x, y, TABLETOP_HALF_HEIGHT + GRASP_DZ])
     for dz in np.arange(0.0, 0.0101, 0.002):  # scripted gibi: parmak masaya değiyorsa kavrama noktasını yükselt
-        q_grasp, grasp_ok = solve_grasp_ik(grasp_point + [0, 0, dz], tilt, roll=roll, seeds=SEEDS)
+        q_grasp, grasp_ok = solve_grasp_ik(grasp_point + [0, 0, dz], tilt, roll=roll)
         if grasp_ok:
             grasp_point = grasp_point + [0, 0, dz]
             break
     q_lift, lift_ok = solve_grasp_ik(
-        grasp_point + [0, 0, LIFT_HEIGHT], tilt, q_init=q_grasp, roll=roll, seeds=SEEDS)
+        grasp_point + [0, 0, LIFT_HEIGHT], tilt, q_init=q_grasp, roll=roll)
     return (q_grasp, q_lift) if grasp_ok and lift_ok else (None, None)
 
 

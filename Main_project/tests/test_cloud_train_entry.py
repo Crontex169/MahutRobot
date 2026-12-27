@@ -43,7 +43,7 @@ def test_resume_picks_highest_step_checkpoint(tmp_path):
 
 
 def test_build_argv_smolvla_has_rename_and_empty_cameras():
-    c = _cfg("smolvla", rename_map={"observation.images.front": "observation.images.camera1"},
+    c = _cfg("smolvla", rename_map={"observation.images.top": "observation.images.camera1"},
              policy_args={"path": "lerobot/smolvla_base", "empty_cameras": 1}, episodes=[0, 1])
     a = te.build_argv(c, Path("/d"), Path("/o"), "r", None)
     assert "--policy.path=lerobot/smolvla_base" in a and "--policy.empty_cameras=1" in a
@@ -52,9 +52,25 @@ def test_build_argv_smolvla_has_rename_and_empty_cameras():
     assert "--wandb.enable=false" in a and "--eval_freq=0" in a
 
 
+def test_device_defaults_to_cuda_and_can_be_changed():
+    def device(**cfg):
+        return next(x for x in te.build_argv(_cfg(**cfg), Path("/d"), Path("/o"), "r", None) if "device" in x)
+
+    assert device() == "--policy.device=cuda"
+    assert device(device="cpu") == "--policy.device=cpu"
+
+
+def test_policy_values_are_written_the_way_lerobot_reads_them():
+    values = {"pretrained_backbone_weights": None, "use_vae": True, "chunk_size": 50, "path": "a/b"}
+    argv = te.build_argv(_cfg(policy_args=values), Path("/d"), Path("/o"), "r", None)
+    assert {"--policy.pretrained_backbone_weights=null", "--policy.use_vae=true", "--policy.chunk_size=50",
+            "--policy.path=a/b"} <= set(argv)
+
+
 def test_build_argv_resume_only_overrides_steps():
-    a = te.build_argv(_cfg(), Path("/d"), Path("/o"), "r", Path("/x/train_config.json"))
-    assert a[:2] == ["--config_path=/x/train_config.json", "--resume=true"] and "--steps=10" in a
+    resume_cfg = Path("/x/train_config.json")
+    a = te.build_argv(_cfg(), Path("/d"), Path("/o"), "r", resume_cfg)
+    assert a[:2] == [f"--config_path={resume_cfg}", "--resume=true"] and "--steps=10" in a
     assert not any(x.startswith("--dataset") for x in a)
 
 

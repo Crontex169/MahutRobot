@@ -5,9 +5,9 @@ Kayıt betiği (`mahut-record`) yalnızca `ActionSource` ile konuşur; telefon
 (WebXR), PS4 gamepad ya da klavye aynı betiğe takılır.
 
 Sözleşme:
-- Eylem her zaman 6 boyutlu mutlak `pd_joint_pos` hedefidir:
-  [joint0..joint4 (rad), kıskaç servo açısı (rad)]. Kıskaç: 0 = açık, 2.094 = kapalı.
-- `qpos` robotun 7 boyutlu eklem konumudur (5 kol + 2 parmak, m); `robot_state` ile 6'ya çevrilir.
+- Eylem her zaman ACTION_DIM boyutlu mutlak `pd_joint_pos` hedefidir:
+  [kol eklemleri (rad), kıskaç servo açısı (rad)]. Kıskaç: GRIPPER_OPEN = açık, GRIPPER_CLOSED = kapalı.
+- `qpos` robotun eklem konumudur (kol + 2 parmak, m); `robot_state` ile eylem şemasına çevrilir.
 - `reset(qpos)` bölüm başında ölçülen eklem konumuyla çağrılır; kaynak hedefini buna eşitler.
 - `act(qpos)` her kontrol adımında (20 Hz) çağrılır ve sıradaki hedefi döner.
 - `poll_events()` cihazdan gelen olayları ("reset" gibi) döner ve temizler.
@@ -21,12 +21,12 @@ from typing import Optional, Sequence, Set
 
 import numpy as np
 
-from mahut_kol.robots.mahut_robot import ARM_DOF, ARM_LIMIT, GRIPPER_CLOSED, GRIPPER_OPEN, robot_state
+from mahut_kol.robots.mahut_robot import ARM_DOF, ARM_LOWER, ARM_UPPER, GRIPPER_CLOSED, GRIPPER_OPEN, robot_state
 
 
 def clip_action(action: Sequence[float]) -> np.ndarray:
     a = np.asarray(action, dtype=np.float32).copy()
-    a[:ARM_DOF] = np.clip(a[:ARM_DOF], -ARM_LIMIT, ARM_LIMIT)
+    a[:ARM_DOF] = np.clip(a[:ARM_DOF], ARM_LOWER, ARM_UPPER)
     a[ARM_DOF:] = np.clip(a[ARM_DOF:], GRIPPER_OPEN, GRIPPER_CLOSED)
     return a
 
@@ -50,7 +50,7 @@ class ActionSource(abc.ABC):
 
     @abc.abstractmethod
     def act(self, qpos: Sequence[float]) -> np.ndarray:
-        """Sıradaki ACTION_DIM (6) boyutlu pd_joint_pos hedefi."""
+        """Sıradaki ACTION_DIM boyutlu pd_joint_pos hedefi."""
 
     def poll_events(self) -> Set[str]:
         return set()
@@ -101,8 +101,12 @@ class GamepadKeyboardActionSource(ActionSource):
         scale = max(getattr(self.controller, "arm_scale", 1.0), 1e-6)
         gscale = max(getattr(self.controller, "gripper_scale", 1.0), 1e-6)
         t = self.target.copy()
-        t[:ARM_DOF] += delta[:ARM_DOF] / scale * self.arm_step
-        t[ARM_DOF] += delta[ARM_DOF] / gscale * self.gripper_step  # denetleyici 7'li verir, ilk kıskaç değeri
+        # Denetleyici sabit 7 kanal verir: 4 çubuk ekseni, roll, kıskaç (iki kez). Çubuklar ilk eklemlere,
+        # roll kanalı son kol eklemine gider; roll'dan önce 4'ten çok eklem varsa fazlası yerinde kalır.
+        sticks = min(ARM_DOF - 1, 4)
+        t[:sticks] += delta[:sticks] / scale * self.arm_step
+        t[ARM_DOF - 1] += delta[4] / scale * self.arm_step
+        t[ARM_DOF] += delta[5] / gscale * self.gripper_step
         self.target = clip_action(t)
         return self.target.copy()
 

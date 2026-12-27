@@ -19,6 +19,10 @@ from mahut_kol.speech.stt_engine import STTEngine
 
 logger = logging.getLogger(__name__)
 
+# Whisper'ın kendi "çözümleme başarısız" sınırları (faster-whisper'da log_prob_threshold ve no_speech_threshold)
+MIN_AVG_LOGPROB = -1.0
+MAX_NO_SPEECH_PROB = 0.6
+
 
 def _ask_yes_no(prompt: str) -> bool:
     """Klavyeden evet/hayır onayı alır (varsayılan: hayır)."""
@@ -41,7 +45,7 @@ def apply_confirmation(command: Dict[str, Any], confirmed: bool) -> Dict[str, An
         command["needs_confirmation"] = False
         command["error"] = None
     else:
-        command["error"] = "Kullanıcı bulanık eşleşmeyi onaylamadı"
+        command["error"] = "Kullanıcı komutu onaylamadı"
     return command
 
 
@@ -86,6 +90,11 @@ class VoiceCommander:
             "device": stt_result.get("device", ""),
             "compute_type": stt_result.get("compute_type", ""),
         }
+        unsure = (stt_result.get("avg_logprob", 0.0) < MIN_AVG_LOGPROB
+                  or stt_result.get("no_speech_prob", 0.0) > MAX_NO_SPEECH_PROB)
+        if command["valid"] and unsure:
+            command.update(valid=False, needs_confirmation=True, error="Ses net anlaşılmadı",
+                           confirmation_prompt=f"\"{transcript}\" mı dediniz?")
         if "error" in stt_result:
             command["error"] = f"STT Hatası: {stt_result['error']}"
             command["valid"] = False
@@ -122,7 +131,7 @@ class VoiceCommander:
         """
         Kullanıcı 'çıkış' veya 'bitir' diyene veya Ctrl+C yapana kadar kesintisiz dinleme döngüsü.
 
-        Bulanık eşleşme düşük güvenliyse (needs_confirmation=True) kullanıcıya
+        Bulanık eşleşme düşük güvenliyse ya da ses net değilse (needs_confirmation=True) kullanıcıya
         "Mavi küp mü demek istediniz?" sorusu sorulur; confirm_fn verilmezse klavyeden
         e/H cevabı beklenir. Onaylanmayan komut callback'e valid=False olarak gider.
         """

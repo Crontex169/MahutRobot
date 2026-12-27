@@ -17,6 +17,7 @@ from mahut_kol.recording import (
     read_sidecar,
     vla_features,
 )
+from mahut_kol.robots.mahut_robot import ARM
 
 CMD = Command("blue_cube", "red_cylinder", "RIGHT")
 
@@ -24,7 +25,7 @@ CMD = Command("blue_cube", "red_cylinder", "RIGHT")
 def fake_frames(n, val=50):
     for i in range(n):
         yield {
-            "observation.images.front": np.full((224, 224, 3), val, np.uint8),
+            "observation.images.top": np.full((224, 224, 3), val, np.uint8),
             "observation.images.wrist": np.full((224, 224, 3), 255 - val, np.uint8),
             "observation.state": np.full(6, i, np.float32),
             "action": np.full(6, -i, np.float32),
@@ -54,6 +55,7 @@ class TestWriter(unittest.TestCase):
             self.assertEqual([r["episode_index"] for r in rows], [0, 1, 2])
             self.assertEqual([r["num_frames"] for r in rows], [10, 11, 7])
             self.assertEqual(rows[2]["source"], "scripted")
+            self.assertEqual({r["arm"] for r in rows}, {ARM.fingerprint})
             from lerobot.datasets.lerobot_dataset import LeRobotDataset
 
             ds = LeRobotDataset("local/x", root=root, video_backend="pyav")
@@ -61,7 +63,7 @@ class TestWriter(unittest.TestCase):
             self.assertEqual(ds.num_frames, 28)
             last = ds[27]
             self.assertEqual(int(last["episode_index"]), 2)
-            self.assertAlmostEqual(float(last["observation.images.front"].mean()), 200 / 255, delta=0.03)
+            self.assertAlmostEqual(float(last["observation.images.top"].mean()), 200 / 255, delta=0.03)
             np.testing.assert_array_equal(last["command.slots"].numpy(), [2, 0, 0, 1, 3])
 
     def test_reopen_dataset_with_zero_episodes(self):
@@ -89,6 +91,24 @@ class TestWriter(unittest.TestCase):
                 VLADatasetWriter(root, image_writer_threads=0)
             self.assertIn("observation.state", str(ctx.exception))
             self.assertEqual(before, snapshot(root))
+
+    def test_dataset_of_another_arm_is_untouched(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d) / "ds"
+            with VLADatasetWriter(root, image_writer_threads=0) as w:
+                w.add_episode(fake_frames(5), episode_meta(CMD, "x", 0, "teleop", False, True, 1.0))
+            sidecar = root / SIDECAR_NAME
+            row = json.loads(sidecar.read_text(encoding="utf-8"))
+            sidecar.write_text(json.dumps({**row, "arm": "baska-kol"}) + "\n", encoding="utf-8")
+            before = snapshot(root)
+            with self.assertRaisesRegex(ValueError, "baska-kol"):
+                VLADatasetWriter(root, image_writer_threads=0)
+            self.assertEqual(before, snapshot(root))
+            del row["arm"]  # kol bilgisi yazılmadan önce toplanmış bölüm: uyarıyla eklenir
+            sidecar.write_text(json.dumps(row) + "\n", encoding="utf-8")
+            with VLADatasetWriter(root, image_writer_threads=0) as w:
+                w.add_episode(fake_frames(5), episode_meta(CMD, "x", 1, "teleop", False, True, 1.0))
+            self.assertEqual([r.get("arm") for r in read_sidecar(sidecar)], [None, ARM.fingerprint])
 
     def test_non_dataset_dir_untouched(self):
         with tempfile.TemporaryDirectory() as d:
@@ -120,14 +140,14 @@ class TestGoalOverlay(unittest.TestCase):
         env = make_env()
         obs, _ = env.reset(seed=3)
         ov = goal_overlay(env)
-        self.assertIn("front", ov)
-        ring, center = ov["front"]
+        self.assertIn("top", ov)
+        ring, center = ov["top"]
         self.assertEqual(ring.shape, (32, 2))
         self.assertTrue(np.all((center >= 0) & (center < 224)), center)
         # Merkez, hedef konumun izdüşümüyle aynı; daire yüzeyde (TOP değil -> masa)
         pts = goal_region_world(env)
         self.assertAlmostEqual(float(pts[-1, 2]), 0.001, places=3)
-        before = {c: obs["sensor_data"][c]["rgb"].clone() for c in ("front", "wrist")}
+        before = {c: obs["sensor_data"][c]["rgb"].clone() for c in ("top", "wrist")}
         ui = PygameUI(scale=1, control_camera="wrist")
         ui.update(obs, "test", False, overlay=ov)
         # Yeşil çerçeve yalnızca kontrolün göre olduğu (sağdaki wrist) panelde

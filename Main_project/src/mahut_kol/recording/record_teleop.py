@@ -3,7 +3,7 @@
 Teleoperasyonla VLA demo kaydı (MultiShapeRelationalTask, LeRobot v0.4.4 formatı).
 
 Her bölüm: komut seç -> reset(options) -> İngilizce talimatı göster -> teleop ->
-operatör hazır olunca (telefonda ilk debriyaj) süre başlar ->
+operatör hazır olunca (telefonda/PS Move'da ilk debriyaj) süre başlar ->
 başarı otomatik algılanır -> operatör onaylar (Enter kaydet, R at ve yeniden dene, Q çık).
 
 Veri kümesi var ise AÇILIR ve sonuna eklenir; hiçbir şey silinmez. Şema uyuşmazsa hata verir.
@@ -13,6 +13,8 @@ Sidecar: <root>/mahut_episodes.jsonl (source: teleop). Komut kuyruğu durumu:
 Örnekler:
     # Telefon (önce: adb reverse tcp:8000 tcp:8000; telefonda http://localhost:8000)
     mahut-record --device phone
+    # PS Move + PS Eye (kurulum: docs/PSMOVE.md)
+    mahut-record --device psmove
     # Klavye / PS4 (pygame penceresi odakta)
     mahut-record --device gamepad
     # Komutu Türkçe yazarak ya da sesle ver
@@ -24,9 +26,11 @@ from __future__ import annotations
 
 import argparse
 from pathlib import Path
+from typing import NamedTuple, Optional
 
 from mahut_kol.commands import (
     BalancedCommandQueue,
+    Command,
     QueueCommandSource,
     TextCommandSource,
     VoiceCommandSource,
@@ -43,16 +47,16 @@ from mahut_kol.recording import (
     build_frame,
     episode_meta,
 )
-from mahut_kol.recording.session import EpisodeResult, make_env, run_episode, wait_for_start
+from mahut_kol.recording.session import EVAL_SEED_BASE, EpisodeResult, make_env, run_episode, wait_for_start
 from mahut_kol.recording.ui import PygameUI, TerminalUI, goal_overlay
 
 # İnsan teleopu scripted politikadan yavaş: 60 s (ortamın 600 adımı = 30 s dar kalıyor)
 TELEOP_MAX_STEPS = 1200
 
 
-def parse_args(argv=None):
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--device", choices=["phone", "gamepad", "keyboard"], default="phone")
+def add_operator_args(ap: argparse.ArgumentParser) -> None:
+    """Kumanda, komut ve veri kümesi seçenekleri; gerçek kolun kaydı da (`mahut-record-real`) bunları kullanır."""
+    ap.add_argument("--device", choices=["phone", "psmove", "gamepad", "keyboard"], default="phone")
     ap.add_argument("--command-source", choices=["queue", "text", "voice"], default="queue")
     ap.add_argument("--voice-mode", choices=["push_to_talk", "vad"], default="push_to_talk")
     ap.add_argument("--whisper-model", default="base")
@@ -63,15 +67,24 @@ def parse_args(argv=None):
     ap.add_argument("--seed", type=int, default=0, help="komut kuyruğu ve sahne tohumu tabanı")
     ap.add_argument("--max-steps", type=int, default=TELEOP_MAX_STEPS,
                     help=f"bölüm adım sınırı ({FPS} Hz; varsayılan {TELEOP_MAX_STEPS})")
-    ap.add_argument("--num-distractors", type=int, default=DEFAULT_NUM_DISTRACTORS)
     ap.add_argument("--include-heldout", action="store_true", help="held-out komutları da kaydet")
     ap.add_argument("--no-display", action="store_true", help="pygame penceresi yerine terminal")
-    ap.add_argument("--port", type=int, default=8000, help="telefon sunucusu portu")
+    ap.add_argument("--phone-port", type=int, default=8000, help="telefon sunucusu portu")
+    ap.add_argument("--control-frame", choices=["wrist", "world"], default="wrist",
+                    help="telefon/PS Move hareketi hangi kameraya göre: wrist = kıskaç kamerası, world = tepe kamerası")
+    ap.add_argument("--camera", type=int, default=None, help="PS Move'u izleyen kamera (varsayılan: PS Eye)")
+    ap.add_argument("--camera-tilt", type=float, default=0.0, help="o kameranın aşağı eğimi (derece)")
+    ap.add_argument("--no-paraphrase", action="store_true", help="hep kanonik talimat")
+
+
+def parse_args(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    add_operator_args(ap)
+    ap.add_argument("--num-distractors", type=int, default=DEFAULT_NUM_DISTRACTORS)
     ap.add_argument("--no-goal-marker", action="store_true",
                     help="hedef bölgeyi pencerede gösterme (işaret zaten kayda girmez)")
-    ap.add_argument("--control-frame", choices=["wrist", "world"], default="wrist",
-                    help="telefon hareketi hangi kameraya göre: wrist = kıskaç kamerası, world = front kamera")
-    ap.add_argument("--no-paraphrase", action="store_true", help="hep kanonik talimat")
+    ap.add_argument("--fixed-look", action="store_true", help="ışık, masa ve kamera her bölümde aynı kalsın")
+    ap.add_argument("--render-backend", default=None, help="ör. 'cpu' (varsayılan: ManiSkill seçimi)")
     return ap.parse_args(argv)
 
 
@@ -79,7 +92,12 @@ def make_action_source(args):
     if args.device == "phone":
         from mahut_kol.teleop.phone_webxr import PhoneActionSource
 
-        return PhoneActionSource(config={"port": args.port, "control_frame": args.control_frame})
+        return PhoneActionSource(config={"port": args.phone_port, "control_frame": args.control_frame})
+    if args.device == "psmove":
+        from mahut_kol.teleop.psmove import PSMoveActionSource
+
+        return PSMoveActionSource(config={"camera_index": args.camera, "camera_tilt_deg": args.camera_tilt,
+                                          "control_frame": args.control_frame})
     from mahut_kol.teleop.action_source import GamepadKeyboardActionSource
 
     return GamepadKeyboardActionSource()
@@ -93,23 +111,28 @@ def make_command_source(args, root: Path, heldout):
             BalancedCommandQueue(queue_path, seed=args.seed, include_heldout=args.include_heldout, heldout=heldout)
         )
     if args.command_source == "text":
-        return TextCommandSource(heldout_keys=heldout_keys, include_heldout=args.include_heldout)
+        return TextCommandSource(input_fn=input, heldout_keys=heldout_keys, include_heldout=args.include_heldout)
     return VoiceCommandSource(
         mode=args.voice_mode, heldout_keys=heldout_keys, include_heldout=args.include_heldout,
         model_size=args.whisper_model,
     )
 
 
+def take_seed(base: int, episodes: int, attempt: int) -> int:
+    """Denemenin tohumu (sahne ve talimat): veri kümesindeki bölüm sayısı + deneme -> oturumlar arası tekrar yok."""
+    return (base * 1_000_003 + episodes * 101 + attempt) % EVAL_SEED_BASE
+
+
 def make_ui(args):
     if args.no_display:
         return TerminalUI()
     control_camera = None
-    if args.device == "phone":
-        control_camera = "wrist" if args.control_frame == "wrist" else "front"
+    if args.device in ("phone", "psmove"):
+        control_camera = "wrist" if args.control_frame == "wrist" else "top"
     return PygameUI(control_camera=control_camera)
 
 
-def review_episode(res: EpisodeResult, ui) -> str:
+def review_episode(res: EpisodeResult, ui, device_events) -> str:
     """Biten bölüme ne yapılacağı: "save", "discard", "failed" (başarı yok) ya da "quit"."""
     if res.aborted == "quit":
         print("👋 Çıkılıyor (bu bölüm kaydedilmedi).")
@@ -119,9 +142,10 @@ def review_episode(res: EpisodeResult, ui) -> str:
         return "discard"
     if not res.success:
         # Pencereyi dondurup tuş beklemek yerine doğrudan sonraki bölüme geçilir.
-        print(f"⏱️  {res.steps} adımda başarı yok; bölüm atıldı.")
+        reason = "başarı yok" if res.success_step is None else "nesne yerleştikten sonra başarı bozuldu"
+        print(f"⏱️  {res.steps} adımda {reason}; bölüm atıldı.")
         return "failed"
-    choice = ui.confirm(f"✅ Başarılı ({res.steps} adım, {res.duration_s:.1f} s).")
+    choice = ui.confirm(f"✅ Başarılı ({res.steps} adım, {res.duration_s:.1f} s).", device_events)
     if choice == "quit":
         print("👋 Çıkılıyor (bu bölüm kaydedilmedi).")
         return "quit"
@@ -129,6 +153,57 @@ def review_episode(res: EpisodeResult, ui) -> str:
         print("↩️  Bölüm atıldı.")
         return "discard"
     return "save"
+
+
+class Take(NamedTuple):
+    """Bir kayıt denemesi. outcome: "save", "discard", "failed" (başarı yok) ya da "quit"."""
+
+    outcome: str
+    result: Optional[EpisodeResult] = None
+    instruction: str = ""
+    look_seed: Optional[int] = None
+
+
+def record_take(env, actions, ui, cmd: Command, seed: int, episode: int, args) -> Take:
+    """Sahneyi kurar, operatör hazır olunca bölümü oynatır ve ne yapılacağını sorar."""
+    look_seed = None if args.fixed_look else seed
+    obs, _ = env.reset(seed=seed, options=cmd.to_reset_options(args.num_distractors, look_seed=look_seed))
+    instruction = to_english_instruction(cmd, seed=None if args.no_paraphrase else seed)
+    ui.show_instruction(instruction, f"[{cmd.key}] seed={seed}")
+    actions.reset(env.unwrapped.agent.robot.get_qpos()[0].cpu().numpy())
+    actions.publish_status(instruction=instruction, success=False, episode=episode)
+
+    # Süre sayacı ve kayıt, operatör hazır olunca başlar (telefonda/PS Move'da ilk debriyaj).
+    hint = getattr(actions, "start_hint", lambda: "")()
+    if hint:
+        print(f"⏳ {hint}", flush=True)
+    overlay_fn = None if args.no_goal_marker else (lambda: goal_overlay(env))
+    start = wait_for_start(obs, actions, ui, overlay=overlay_fn() if overlay_fn else None)
+    if start == "quit":
+        print("👋 Çıkılıyor.")
+        return Take("quit")
+    if start == "reset":
+        print("↩️  Yeni sahne istendi.")
+        return Take("discard")
+    print(f"▶️  Bölüm başladı ({args.max_steps} adım = {args.max_steps / FPS:.0f} s).", flush=True)
+
+    def on_success(_step):
+        print("✅ Yerleşti. Kolu nesneden uzaklaştırın; kayıt kendiliğinden biter.", flush=True)
+        actions.publish_status(instruction=instruction, success=True)
+
+    result = run_episode(
+        env, obs,
+        act_fn=actions.act,
+        frame_fn=lambda o, a: build_frame(o, a, instruction, cmd),
+        max_steps=args.max_steps,
+        ui=ui,
+        status_fn=actions.status_text,
+        events_fn=actions.poll_events,
+        on_success=on_success,
+        realtime_hz=FPS,
+        overlay_fn=overlay_fn,
+    )
+    return Take(review_episode(result, ui, actions.poll_events), result, instruction, look_seed)
 
 
 def main(argv=None):
@@ -142,7 +217,7 @@ def main(argv=None):
           f"{writer.num_episodes} bölüm, {writer.num_frames} kare)")
 
     source = make_command_source(args, root, heldout)
-    env = make_env(args.max_steps)
+    env = make_env(args.max_steps, render_backend=args.render_backend)
     actions = make_action_source(args)
     ui = make_ui(args)
     saved = 0
@@ -153,54 +228,23 @@ def main(argv=None):
             if cmd is None:
                 print(f"❌ Komut kabul edilmedi, bölüm başlatılmadı: {info.get('error')}")
                 continue
-            # Sahne tohumu: veri kümesindeki bölüm sayısı + deneme -> oturumlar arası tekrar yok
-            seed = args.seed * 1_000_003 + writer.num_episodes * 101 + attempt
+            seed = take_seed(args.seed, writer.num_episodes, attempt)
             attempt += 1
-            obs, _ = env.reset(seed=seed, options=cmd.to_reset_options(args.num_distractors))
-            instruction = to_english_instruction(cmd, seed=None if args.no_paraphrase else seed)
-            ui.show_instruction(instruction, f"[{cmd.key}] seed={seed}")
-            actions.reset(env.unwrapped.agent.robot.get_qpos()[0].cpu().numpy())
-            actions.publish_status(instruction=instruction, success=False, episode=writer.num_episodes)
-
-            # Süre sayacı ve kayıt, operatör hazır olunca başlar (telefonda ilk debriyaj).
-            hint = getattr(actions, "start_hint", lambda: "")()
-            if hint:
-                print(f"⏳ {hint}", flush=True)
-            overlay_fn = None if args.no_goal_marker else (lambda: goal_overlay(env))
-            start = wait_for_start(obs, actions, ui, overlay=overlay_fn() if overlay_fn else None)
-            if start == "quit":
-                print("👋 Çıkılıyor.")
+            take = record_take(env, actions, ui, cmd, seed, writer.num_episodes, args)
+            if take.outcome == "quit":
                 break
-            if start == "reset":
-                print("↩️  Yeni sahne istendi.")
-                continue
-            print(f"▶️  Bölüm başladı ({args.max_steps} adım = {args.max_steps / FPS:.0f} s).", flush=True)
-
-            res = run_episode(
-                env, obs,
-                act_fn=actions.act,
-                frame_fn=lambda o, a: build_frame(o, a, instruction, cmd),
-                max_steps=args.max_steps,
-                ui=ui,
-                status_fn=actions.status_text,
-                events_fn=actions.poll_events,
-                on_success=lambda s: actions.publish_status(instruction=instruction, success=True),
-                realtime_hz=FPS,
-                overlay_fn=overlay_fn,
-            )
-            outcome = review_episode(res, ui)
-            if outcome == "quit":
-                break
-            if outcome == "failed":
+            if take.outcome == "failed":
                 source.on_failed(cmd)
-            if outcome != "save":
+            if take.outcome != "save":
                 continue
+            res = take.result
             ep = writer.add_episode(
                 res.frames,
                 episode_meta(
-                    cmd, instruction, seed, source="teleop", heldout=cmd.key in heldout_keys,
+                    cmd, take.instruction, seed, source="teleop", heldout=cmd.key in heldout_keys,
                     success=True, duration_s=res.duration_s, device=args.device,
-                    command_source=args.command_source, steps=res.steps, fps=FPS,
+                    command_source=args.command_source, steps=res.steps,
+                    success_step=res.success_step, fps=FPS, look_seed=take.look_seed,
                     command_input=info.get("raw_text") or info.get("transcript"),
                 ),
             )
