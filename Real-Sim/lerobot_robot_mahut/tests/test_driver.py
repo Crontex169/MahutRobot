@@ -167,6 +167,14 @@ def test_pot_reading_outside_joint_limits_is_not_a_measurement(robot, board):
     assert robot.send_action(ZERO)["joint0"] == pytest.approx(0.0, abs=1e-3)
 
 
+def test_gripper_closed_on_nothing_is_still_measured(robot):
+    robot.connect()
+    closed = {**driver.START_POSE, "gripper": driver.UPPER["gripper"]}
+    for _ in range(20):
+        robot.send_action(closed)
+    assert robot.get_observation() == pytest.approx(closed, abs=2e-3)
+
+
 def test_joint_without_pot_follows_the_last_command(robot, board):
     board.pots.remove("joint2")
     robot.connect()

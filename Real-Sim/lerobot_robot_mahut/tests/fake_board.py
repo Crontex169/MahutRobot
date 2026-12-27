@@ -10,11 +10,17 @@ from lerobot_robot_mahut import MahutKolConfig, mahut_kol as driver
 
 FIRMWARE = Path(__file__).parents[2] / "firmware" / "main.py"
 JOINTS = driver.JOINTS
-# joint0'ın ölçülmüş pot doğrusu (HATIRLATICI.md): mV = 1650 - 873 * rad; PWM yokken 20 mV
-MV_ZERO, MV_PER_RAD, UNPOWERED_MV = 1650.0, -873.0, 20
+# joint0'ın ölçülmüş pot doğrusu (HATIRLATICI.md): 1500 us'de 1650 mV, -873 mV/rad; PWM yokken 20 mV
+MV_CENTER, MV_PER_RAD, UNPOWERED_MV = 1650.0, -873.0, 20
+
+
+def pot_mv(us):
+    return MV_CENTER + MV_PER_RAD * (us - 1500) / driver.US_PER_RAD
+
+
 CALIBRATION = {
-    j: dict(us_zero=driver.DEFAULT_US_ZERO[j], us_per_rad=driver.US_PER_RAD, mv_zero=MV_ZERO, mv_per_rad=MV_PER_RAD)
-    for j in JOINTS
+    j: dict(us_zero=us, us_per_rad=driver.US_PER_RAD, mv_zero=pot_mv(us), mv_per_rad=MV_PER_RAD)
+    for j, us in driver.DEFAULT_US_ZERO.items()
 }
 
 
@@ -51,7 +57,7 @@ class FakeBoard:
         us = self.us(joint)
         if us is None:
             return UNPOWERED_MV
-        return round(MV_ZERO + MV_PER_RAD * (us - driver.DEFAULT_US_ZERO[joint]) / driver.US_PER_RAD)
+        return round(pot_mv(us))
 
     def us(self, joint):
         return self.pulses.get(self.firmware["SERVO_PINS"][JOINTS.index(joint)])
