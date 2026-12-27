@@ -109,7 +109,7 @@ Main_project/
 │   ├── teleop/               # ActionSource, PS4/klavye (teleop_ps4.py), telefon (phone_webxr.py eşleme, phone_server.py sunucu),
 │   │                         # PS Move (psmove.py; psmove_device.py donanım, psmove_tracking.py konum/yönelim)
 │   └── speech/               # Yerel Türkçe ses -> komut hattı
-├── tests/                    # pytest
+├── tests/                    # pytest; her push'ta GitHub'da da koşar (../.github/workflows/test.yml)
 ├── Yeni_model/               # Fusion MJCF + mesh kaynağı (git'e girmez)
 ├── requirements.txt, pyproject.toml
 ├── YAPILANLAR.md             # Kronolojik geliştirme günlüğü

@@ -491,3 +491,8 @@ Kol tasarımı üç kez değişti ve yine değişebilir. Bu turda kola ait değe
 * **Doğrulama:** program + sürücü + gerçek firmware kodu, ucunda simülasyondaki kolla: şekil başına 30, toplam 90 farklı sahnenin 90'ında görev tamamlandı (model yerine otomatik sürücü; yarısında pot gürültüsü 0,012 rad). Rastgele ağırlıklı gerçek bir ACT ve LeRobot'un kamera koduyla (sahte aygıt) uçtan uca çalıştı. Sürücü ve program testleri 51/51.
 * **`mahut-eval`:** başka eklem sayılı kolla eğitilmiş checkpoint artık anlaşılır hatayla reddediliyor.
 * **Doğrulanmadı:** gerçek kol, gerçek kameralar, mikrofon ve ekran kartındaki gecikme denenmedi. Eğitilmiş model olmadığı için modelin gerçek kameradaki başarısı bilinmiyor.
+
+## 2026-12-27: Her push'ta GitHub'da otomatik test
+* **Ne:** `.github/workflows/test.yml`. Boş bir makinede kılavuzdaki komutlarla sıfırdan kurar (Python 3.10 ve 3.12), sonra ana paketin ve `Real-Sim` sürücüsünün bütün testlerini koşar. `lerobot 0.1.0` kuran bozuk `requirements.txt` gibi hataları push anında yakalar. `Paper/`, `docs/` ve `.md` değişiklikleri testi başlatmaz.
+* **İlk sonuç:** iki sürümde de 354 test geçti, 4'ü atlandı (PS Move kitaplığı `libpsmoveapi` kurulu değil). Bu geliştirme ortamında huggingface.co kapalı olduğu için koşamayan 2 ses testi de orada geçti. Süre yaklaşık 5 dakika.
+* **Kapsamadığı:** ekran kartı, gerçek kol, kameralar ve Modal eğitimi. Kurulumdan tek farkı torch'un ekran kartsız sürümü.

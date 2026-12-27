@@ -1,5 +1,7 @@
 # MahutKol
 
+[![Testler](https://github.com/Crontex169/MahutRobot/actions/workflows/test.yml/badge.svg)](https://github.com/Crontex169/MahutRobot/actions/workflows/test.yml)
+
 Özel 5-DOF robot kol + paralel tutucu projesi. **Projeye yeni bakıyorsanız önce kılavuz sitesini açın:**
 [`docs/index.html`](docs/index.html) (indirip tarayıcıda açmak yeterli; kurulum, kolu sürme, veri, VLA eğitimi, görsellerle).
 

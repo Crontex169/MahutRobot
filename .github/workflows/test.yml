@@ -2,7 +2,7 @@ name: Testler
 
 on:
   push:
-    paths: ["Main_project/**", "Real-Sim/**", ".github/workflows/test.yml"]
+    paths: ["Main_project/**", "Real-Sim/**", ".github/workflows/test.yml", "!**/*.md"]
 
 permissions:
   contents: read
