@@ -519,3 +519,13 @@ Kol tasarımı üç kez değişti ve yine değişebilir. Bu turda kola ait değe
 * **Nasıl:** `tests/synthetic_arm.py` ile 6 kol eklemli, ölçüleri farklı bir kol yazıldı ve `MAHUT_URDF` ile seçildi. Kod değişmeden: `check_arm.py` geçti, `mahut-generate` 3/3, `mahut-validate` ve `mahut-act-dataset` geçti (eylem 7 boyutlu), `mahut-eval --replay` 1/1.
 * **Gerçek kol tarafı:** aynı kolun ±90° sınırlı hâliyle sürücü ve `mahut-run` testlerinin 54'ü de geçti; değişen yalnızca firmware'deki `SERVO_PINS` ve `POT_MAP`. Sürücü servoların 180° döndüğünü varsayar (`US_PER_RAD`).
 * **`check_arm.py`** artık kameraların görüşünü de denetler. Bilerek uygunsuz (uzun) bir kolla denendi: üç denetim kaldı, her birinin yanında bakılacak sabit yazdı.
+
+## 2026-12-27: Boru hattı baştan sona çalıştırıldı (8 gösterim, işlemcide)
+Amaç adımların birbirine bağlandığını görmekti, işe yarar bir model değil. Bugünkü kolla, simülasyonda, tek eğitim.
+* **Zincir:** `mahut-generate` 8/8 → `mahut-validate` → `mahut-act-dataset` → `train_entry.py` (ACT, 3000 adım, ekran kartsız ~65 dk; kayıp 1,01 → 0,15) → açık çevrim → `mahut-eval` → `mahut-run`.
+* **Açık çevrim:** ortalama hata 0,059 rad; hep ortalama eylemi veren tahminin hatası 0,407 rad.
+* **`mahut-eval`:** eğitimdeki 8 sahnede 3/8 (kalanların 4'ü kavrama hatası), yeni 12 sahnede 0/12. 8 gösterimle beklenen sonuç.
+* **`mahut-run`** (sürücü ve gerçek firmware kodu, ucunda simülasyondaki kol): kaydedilmiş eylemlerle 8/8. Modelle, `mahut-eval` ile aynı ölçüde 3/8 ve başarılan sahneler aynı.
+* **Model iş bitince durmuyor:** `mahut-run` bütün 8 sahnede 600 adımın sonuna kadar sürdü ve 3 başarının 2'sinde nesneyi sonradan bozdu. Program başarıyı bilmez; yalnızca kol 60 adım kıpırdamazsa durur. Daha çok veriyle eğitilen modelde yeniden bakılmalı; o zamana dek iş bitince Ctrl+C.
+* **Hata düzeltildi:** testlerdeki sahte kart, boş kapanan kıskaçta eksi gerilim veriyordu; sürücü doğruydu.
+* **Doğrulanmadı:** gerçek kol, kameralar ve mikrofon; ekran kartında eğitim; yüzlerce gösterimle modelin başarısı.

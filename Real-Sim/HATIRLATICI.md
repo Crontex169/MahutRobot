@@ -90,7 +90,8 @@ mahut-run --top 0 --wrist 2 --checkpoint latest        # 3) eğitimdeki hız (20
   onay istenir ve kol başlangıç duruşuna döner; bu dönüş 90 sahnenin hiçbirinde nesnelere değmedi.
 - **`--hz` yalnızca hızı değiştirir:** hedefler mutlak açı olduğu için kol aynı yolu daha yavaş izler. Yavaşlatmak için
   `max_relative_target`ı küçültmeyin: kol hedefin gerisinde kalır ve köşeleri keser, nesneye ya da masaya çarpabilir.
-- **Durma:** Ctrl+C; kol 60 adım kıpırdamazsa; adım sınırı dolunca. Açısı ölçülemeyen eklem, 0.5 s'den eski görüntü,
+- **Durma:** Ctrl+C; kol 60 adım kıpırdamazsa; adım sınırı dolunca. Program işin bittiğini bilmez: nesne yerine
+  konduğu hâlde kol oynamayı sürdürürse Ctrl+C'ye basın, yoksa nesneyi bozabilir. Açısı ölçülemeyen eklem, 0.5 s'den eski görüntü,
   sonlu olmayan hedef ya da masanın 5 mm'den fazla altına giden parmak hedefi programı hatayla bitirir. Hepsinde
   servolar son hedefi tutar.
 - **Korumadığı durumlar:** kolun nesneye, kameraya ya da kendine çarpması algılanmaz; ilk denemelerde eliniz güçte olsun.
