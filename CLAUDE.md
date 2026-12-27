@@ -7,7 +7,7 @@ Bu dosya, bu depoda çalışan Claude Code'a (claude.ai/code) yol gösterir. Ayr
 MahutKol: kendi tasarımımız robot kol + çift parmak paralel tutucu (tasarımı değişebilir). Türkçe komutla ("kırmızı küpü mavi silindirin sağına koy") nesne yerleştirir.
 
 - **`Main_project/`**: ana hat. ManiSkill 3 (SAPIEN/PhysX) simülasyonu, veri toplama, LeRobot veri kümesi, VLA eğitimi (ACT/SmolVLA), değerlendirme. Python paketi `mahut_kol` burada. Kılavuz: `Main_project/PROJE_REHBERI.md`; ilerleme günlüğü: `Main_project/YAPILANLAR.md` (yeni iş sona eklenir).
-- **`Real-Sim/`**: gerçek kol. ESP32-S3 MicroPython firmware, LeRobot sürücüsü `lerobot_robot_mahut` ve modeli kolda çalıştıran `mahut-run`. Kurallar: `Real-Sim/HATIRLATICI.md`.
+- **`Real-Sim/`**: gerçek kol. ESP32-S3 MicroPython firmware, LeRobot sürücüsü `lerobot_robot_mahut`, modeli kolda çalıştıran `mahut-run`, kolda kayıt yapan `mahut-record-real`. Kurallar: `Real-Sim/HATIRLATICI.md`.
 - **`Paper/`**: Türkçe dil talimatlarıyla LIBERO sonuçları. Her klasör `real/` (yayınlanacak) ve `other/` (ön test, notlar) olarak ayrılır; koddaki her şey İngilizce, veri ve notlar Türkçe. **Bir işe başlamadan önce `Paper/docs/README.md`yi oku**; yeni sonucu oraya ya da gösterdiği dosyaya ekle.
 - **`docs/`**: yeni başlayanlar için kılavuz sitesi (`index.html`). Görselleri `Main_project/scripts/task/render_site_media.py` üretir.
 - **`Side_project/`**: SO-100 MuJoCo denemeleri; yalnızca yerelde durur, git'e girmez. **İçindeki dosyalara dokunma.**
@@ -48,6 +48,7 @@ python cloud/mahut_cloud.py upload|train|download|ls         # Modal'da eğitim 
 python cloud/train_entry.py --config configs/training/act.yaml --run <ad> --data-root <kök> --out-root <klasör>   # yerelde
 mahut-eval --checkpoint <yol>|latest [--varied-look] [--replay <veri kökü>] | --policy scripted
 mahut-run --top 0 --wrist 2 --checkpoint latest              # gerçek kol
+mahut-record-real --top 0 --wrist 2 --device phone           # gerçek kolda elle kayıt, ayrı kümeye (`mahut_real`)
 ```
 
 `MAHUT_URDF=/yol/kol.urdf` (yanında aynı adlı `.json`) bugünkü kolu ezmeden başka bir tasarımı kullandırır. Eğitimin kişiler arası devri: `cloud/devir.py`, `docs/EGITIM_DEVIR_KILAVUZU.md`. Depo içi araçların listesi: `scripts/README.md`.
@@ -69,7 +70,8 @@ Paketin çalışırken okuduğu her dosya paketin içinde durmalı ve `pyproject
 - **Eylem ve durum**: kol eklemleri (rad) + kıskaç servo açısı (0 = açık). Robotun `qpos`'u iki parmağı ayrı tutar; dönüşüm `robot_state()`. Kare, eylemden önceki gözlemi eşler.
 - **Kameralar**: iki tane, `top` (tepede, 30° eğik) ve `wrist` (kıskaçta), 224×224. Tam dik bakışta bazı kollar nesneyi kapatıyor; ölçüm `docs/VLA_GOREV_TANIMLARI.md`'de. Görüntüde sağ = +y = RIGHT, robota doğru = FRONT.
 - **Başarı bölüm sonunda ölçülür**: kol geri çekilirken nesneyi bozarsa bölüm başarısızdır.
-- **Tohumlar**: kayıt tohumları `EVAL_SEED_BASE`'in altında, değerlendirme üstündedir. Held-out komutlar kayda girmez.
+- **Tohumlar**: kayıt tohumları `EVAL_SEED_BASE`'in altında, değerlendirme üstündedir. Held-out komutlar kayda girmez; üç kademedir (H1–H3, `commands/heldout_commands.json`).
+- **İtilen bölümler**: `mahut-generate` bölümlerin yarısında kolu yolundan iter (`--push-share`). Kaydedilen eylem doğru olandır, durum itilmiş olandır; ikisi bilerek uyuşmaz (sidecar'da `pushed`).
 - **Gerçek kol habersiz oynamaz**: `connect()` içindeki `start()` onay ister ve kolu bölüm başı duruşuna götürür; ondan önce `send_action` hata verir.
 - **Masadaki sabitler kola bağlıdır**: çalışma alanı (`WORKSPACE_*`), dinlenme duruşu (`REST_*`), kameralar (`*_CAMERA_*`). Yeni kolda geçerli olup olmadıklarını `check_arm.py` söyler; tahminle değiştirme.
 - Aktif olmayan nesneler z = -10'a park edilir. Tek süreçte birden çok ortam açan testlerde `render_backend="cpu"` verme (SAPIEN ikinci çiziciyi açamaz).

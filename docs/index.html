@@ -277,11 +277,11 @@ modal setup
 python cloud/mahut_cloud.py upload \
   --src ~/vla_data/mahut_multishape --name veri_v1
 
-<i># Eğitin (5000 adım: ~50 dk, ~1 $)</i>
+<i># Eğitin (30.000 adım: tahminen 4,5 saat, 6 $)</i>
 python cloud/mahut_cloud.py train \
   --config configs/training/smolvla.yaml \
-  --dataset veri_v1 --run smolvla_01 --steps 5000 \
-  --timeout-min 90 --max-timeout-min 90
+  --dataset veri_v1 --run smolvla_01 --steps 30000 \
+  --timeout-min 360 --max-timeout-min 360
 
 <i># Durumu görün, modeli indirin</i>
 python cloud/mahut_cloud.py ls --run smolvla_01
@@ -313,18 +313,22 @@ python cloud/mahut_cloud.py download --run smolvla_01</pre></div>
   <figure class="pic"><img src="gorsel/kol.jpg" width="1000" height="1000" alt="Kolun eklemleri etiketli: taban, omuz, dirsek, bilek, bilek dönüşü ve kıskaç"></figure>
   <div class="stackv"><h2>Gerçek kol</h2>
    <p>Kolun parçaları 3B yazıcıyla basılır, her eklemi bir servo motor döndürür. Bilgisayar ESP32-S3 kartına USB ile bağlanır. Kart motorlara açı yazar ve motorların içindeki konum sensörünü okur.</p>
-   <p>Simülasyon ve gerçek kol aynı eylemi kullanır: eklem hedefleri ve kıskaç açısı. Eğitilen modeli kolda <code>mahut-run</code> çalıştırır: iki kameraya ve eklem açılarına bakar, komutu Türkçe alır, saniyede 20 hedef gönderir.</p>
+   <p>Simülasyon ve gerçek kol aynı eylemi kullanır: eklem hedefleri ve kıskaç açısı. Eğitilen modeli kolda <code>mahut-run</code> çalıştırır: iki kameraya ve eklem açılarına bakar, komutu Türkçe alır, saniyede 20 hedef gönderir. Nesneyi bırakıp uzaklaşınca kendisi durur.</p>
    <div class="code"><pre><i># Önce kameraları yerleştirin; kol oynamaz</i>
 mahut-run --top 0 --wrist 2 \
   --camera-check bakis.png
 
 <i># İlk denemeler yarı hızda</i>
 mahut-run --top 0 --wrist 2 \
-  --checkpoint latest --hz 10</pre></div>
+  --checkpoint latest --hz 10
+
+<i># Gerçek kolda kendiniz sürüp kaydedin</i>
+mahut-record-real --top 0 --wrist 2 \
+  --device phone</pre></div>
    <ul class="list"><li>Kol habersiz oynamaz: bağlanınca ne yapacağını yazar ve Enter bekler.</li>
     <li>İlk harekette motorlar sıfır duruşuna hızla gider. Masayı boşaltın, kolu elle sıfır duruşuna yakın bırakın, yanından çekilin. Nesneleri kol yerine geçince koyun.</li>
     <li>Eklem sınırını aşan hedef sınıra çekilir; bozuk bir değer ya da masanın altını gösteren bir hedef gelirse motora hiçbir şey yazılmaz. Durdurmak için Ctrl+C.</li></ul>
-   <p class="note">Şimdiye kadar yalnızca tek motorla denendi; <code>mahut-run</code> simülasyondaki kola bağlanarak sınandı, gerçek kolda henüz çalıştırılmadı. Bağlantı şeması ve kurallar: <a href="https://github.com/Crontex169/MahutRobot/blob/main/Real-Sim/HATIRLATICI.md">Real-Sim notları</a>.</p>
+   <p class="note">Şimdiye kadar yalnızca tek motorla denendi; <code>mahut-run</code> ve <code>mahut-record-real</code> simülasyondaki kola bağlanarak sınandı, gerçek kolda henüz çalıştırılmadı. Bağlantı şeması ve kurallar: <a href="https://github.com/Crontex169/MahutRobot/blob/main/Real-Sim/HATIRLATICI.md">Real-Sim notları</a>.</p>
   </div></div></div></section>
 
 <section class="band" id="sorunlar" style="padding-top:0"><div class="in"><hr>
@@ -335,7 +339,7 @@ mahut-run --top 0 --wrist 2 \
   <div><dt>Windows’ta görüntü alınırken program kapanıyor</dt><dd>Komuta <code>--render-backend cpu</code> ekleyin.</dd></div>
   <div><dt>Pencerede “YÖN KAYDI” yazıyor</dt><dd>Debriyajı bırakıp yeniden basın; yönler görüntüye yeniden oturur.</dd></div>
   <div><dt>Telefonda sayfa açılmıyor</dt><dd><code>adb devices</code> telefonu göstermeli. Kabloyu çıkardıysanız <code>adb reverse</code> komutunu yineleyin.</dd></div>
-  <div><dt>Kolun tasarımı değişti</dt><dd><code>python scripts/arm/check_arm.py</code> yeni kolu denetler ve neyin değişeceğini yazar. Bu sayfanın görsellerini <code>python scripts/task/render_site_media.py</code> yeniler.</dd></div>
+  <div><dt>Kolun tasarımı değişti</dt><dd><code>python scripts/arm/check_arm.py</code> yeni kolu denetler; uymayan değeri ve yerine ne denenebileceğini yazar. Bu sayfanın görsellerini <code>python scripts/task/render_site_media.py</code> yeniler.</dd></div>
  </dl></div></section>
 </main>
 
