@@ -53,7 +53,7 @@ arası 27 mm; bu yüzden görev nesneleri **25 mm**'dir.
        ↓
 [Komut: Türkçe ses/metin → CommandParser JSON → Command (src/mahut_kol/commands/)]
        ↓ reset(options) + sabit İngilizce talimat
-[Telefon (WebXR) / PS4 / klavye teleop (mahut-record)]
+[Telefon (WebXR) / PS Move / PS4 / klavye teleop (mahut-record)]
 [+ Otomatik scripted demolar (mahut-generate)]
        ↓ LeRobotDataset v3 (lerobot 0.4.4) + mahut_episodes.jsonl
 [Doğrulama + kapsama raporu (mahut-validate)]
@@ -89,6 +89,7 @@ Main_project/
 │   ├── view_multi_shape.py   # Görev sahnesi görüntüleyici
 │   ├── teleop_maniskill_ps4.py # PS4 / gamepad / klavye ile canlı görev teleopu (kayıt yok)
 │   ├── test_ps4.py           # Gamepad donanım test betiği
+│   ├── test_psmove.py        # PS Move + PS Eye canlı denetimi
 │   ├── compute_workspace.py  # Erişilebilir çalışma alanını FK/IK ile örnekler
 │   ├── render_task_cameras.py# front/wrist kameralarını render edip yön tanımlarını doğrular
 │   ├── make_heldout_split.py # Held-out komut listesini (bir kez) üretir
@@ -101,7 +102,8 @@ Main_project/
 │   ├── recording/            # writer.py (yazıcı, sidecar), session.py (döngü), ui.py (arayüz),
 │   │                         # record_teleop.py / record_scripted.py (kayıt), validate.py, act_dataset.py
 │   ├── evaluation.py         # Kapalı çevrim değerlendirme (mahut-eval çağırır)
-│   ├── teleop/               # ActionSource, PS4/klavye (teleop_ps4.py), telefon (phone_webxr.py eşleme, phone_server.py sunucu)
+│   ├── teleop/               # ActionSource, PS4/klavye (teleop_ps4.py), telefon (phone_webxr.py eşleme, phone_server.py sunucu),
+│   │                         # PS Move (psmove.py; psmove_device.py donanım, psmove_tracking.py konum/yönelim)
 │   └── speech/               # Yerel Türkçe ses -> komut hattı
 ├── tests/                    # pytest
 ├── Yeni_model/               # Fusion MJCF + mesh kaynağı (git'e girmez)
@@ -131,6 +133,11 @@ canlı sürüş: `python3 scripts/teleop_maniskill_ps4.py [--seed 0]`, kayıt: �
 
 ### B. Telefon (WebXR)
 Telefonun 6-DoF pozu IK ile kola haritalanır; adım adım kurulum §8 "Telefonla teleop (WebXR)".
+
+### C. PS Move + PS Eye
+Işıklı küreyi kamera izler, el dönüşü kumandanın sensörlerinden gelir; eşleme telefonla aynıdır. MOVE basılı =
+debriyaj, tetik = kıskaç, ✕/○ = kaydet/at. Kurulum: [docs/PSMOVE.md](docs/PSMOVE.md), denetim:
+`python scripts/test_psmove.py`. Gerçek donanımda henüz denenmedi.
 
 ---
 
@@ -266,6 +273,8 @@ koldan farklıysa kümeye ekleme yapılmaz. Kayıt tohumları 1 milyarın altın
 # Teleop (telefon). Önce telefonu USB ile bağlayın:
 adb reverse tcp:8000 tcp:8000
 mahut-record --device phone --num-episodes 20
+# PS Move + PS Eye (kurulum: docs/PSMOVE.md)
+mahut-record --device psmove
 # PS4 / klavye
 mahut-record --device gamepad
 # Komutu Türkçe yazarak ya da sesle vermek

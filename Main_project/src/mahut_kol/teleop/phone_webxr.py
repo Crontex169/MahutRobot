@@ -305,41 +305,25 @@ class PhoneTeleopMapper:
         return None
 
 
-class PhoneActionSource(ActionSource):
-    """Telefonu `ActionSource` olarak sunar. `start_server=False` ile sahte mesajlarla test edilir."""
+class ClutchActionSource(ActionSource):
+    """
+    Debriyajlı el cihazlarının (telefon, PS Move) ortak kısmı: cihaz `state`'e debriyaja göre
+    yer değiştirme/dönme yazar, `PhoneTeleopMapper` bunu eklem hedefine çevirir.
+    """
 
-    name = "phone"
-
-    def __init__(
-        self,
-        config: Optional[Dict[str, Any]] = None,
-        html_file: Path = DEFAULT_HTML,
-        start_server: bool = True,
-        state: Optional[TeleopSharedState] = None,
-    ):
+    def __init__(self, config: Optional[Dict[str, Any]] = None, state: Optional[TeleopSharedState] = None):
         super().__init__()
-        self.cfg = dict(CONFIG)
-        if config:
-            self.cfg.update(config)
+        self.cfg = {**CONFIG, **(config or {})}
         self.state = state or TeleopSharedState(self.cfg["max_packet_jump_m"])
         self.mapper = PhoneTeleopMapper(self.cfg)
         self._events: Set[str] = set()
-        self.debug_period_s = float(self.cfg.get("debug_period_s", 1.0))  # 0 = kapalı
         self._last_qpos: Optional[np.ndarray] = None
-        self._monitor_stop = threading.Event()
-        if start_server and self.debug_period_s > 0:  # sahte mesajlı testlerde izleyici yok
-            threading.Thread(target=self._monitor, daemon=True).start()
-        self.server: Optional[BackgroundServer] = None
-        if start_server:
-            app = create_app(self.state, html_file)
-            self.server = BackgroundServer(app, self.cfg["host"], self.cfg["port"])
-            self.server.start()
-            print(f"[Telefon] Sunucu hazır: http://localhost:{self.cfg['port']}  "
-                  f"(önce: adb reverse tcp:{self.cfg['port']} tcp:{self.cfg['port']})")
 
     def reset(self, qpos: Sequence[float]) -> None:
         super().reset(qpos)
         self.mapper.reset(self.target[:ARM_DOF])
+        with self.state.lock:
+            self.state.prev_clutch = False  # debriyaj hâlâ basılıysa yeniden çapalansın, kol sıçramasın
 
     def act(self, qpos: Sequence[float]) -> np.ndarray:
         if self.target is None:
@@ -351,6 +335,52 @@ class PhoneActionSource(ActionSource):
         self.target = clip_action(np.r_[arm, gripper_open_ratio_to_angle(grip)])
         self._last_qpos = np.asarray(qpos, dtype=np.float64).copy()
         return self.target.copy()
+
+    def poll_events(self) -> Set[str]:
+        with self.state.lock:
+            if self.state.reset_requested:  # bölüm başlamadan basılan "Sıfırla" da sayılsın
+                self.state.reset_requested = False
+                self._events.add("reset")
+        ev, self._events = self._events, set()
+        return ev
+
+    def ready(self) -> bool:
+        # Bölüm, debriyaja ilk basıldığında başlar: bağlanma/hazırlık süresi bölüm süresinden
+        # yenmez ve kaydın başında boş (hareketsiz) kareler birikmez.
+        return self.state.clutch_now(self.cfg["packet_timeout_s"])
+
+    def _mapper_warnings(self) -> str:
+        ik = "" if self.mapper.last_ik_ok else "  [IK sınırda]"
+        drift = ""
+        if self.state.clutch_active and self.mapper.frame_drift_deg > self.cfg["frame_drift_warn_deg"]:
+            drift = f"  ⚠ YÖN KAYDI {self.mapper.frame_drift_deg:.0f}°: debriyajı bırakıp tekrar basın"
+        return ik + drift
+
+
+class PhoneActionSource(ClutchActionSource):
+    """Telefonu `ActionSource` olarak sunar. `start_server=False` ile sahte mesajlarla test edilir."""
+
+    name = "phone"
+
+    def __init__(
+        self,
+        config: Optional[Dict[str, Any]] = None,
+        html_file: Path = DEFAULT_HTML,
+        start_server: bool = True,
+        state: Optional[TeleopSharedState] = None,
+    ):
+        super().__init__(config, state)
+        self.debug_period_s = float(self.cfg.get("debug_period_s", 1.0))  # 0 = kapalı
+        self._monitor_stop = threading.Event()
+        if start_server and self.debug_period_s > 0:  # sahte mesajlı testlerde izleyici yok
+            threading.Thread(target=self._monitor, daemon=True).start()
+        self.server: Optional[BackgroundServer] = None
+        if start_server:
+            app = create_app(self.state, html_file)
+            self.server = BackgroundServer(app, self.cfg["host"], self.cfg["port"])
+            self.server.start()
+            print(f"[Telefon] Sunucu hazır: http://localhost:{self.cfg['port']}  "
+                  f"(önce: adb reverse tcp:{self.cfg['port']} tcp:{self.cfg['port']})")
 
     def _monitor(self) -> None:
         """
@@ -391,19 +421,6 @@ class PhoneActionSource(ActionSource):
                 line += f" ikHata={m.ik_fails} masaRed={m.guard_rejects} yönKaydı={m.frame_drift_deg:.0f}°"
             print(line, flush=True)
 
-    def poll_events(self) -> Set[str]:
-        with self.state.lock:
-            if self.state.reset_requested:  # bölüm başlamadan basılan "Sıfırla" da sayılsın
-                self.state.reset_requested = False
-                self._events.add("reset")
-        ev, self._events = self._events, set()
-        return ev
-
-    def ready(self) -> bool:
-        # Bölüm, telefonda debriyaja ilk basıldığında başlar: bağlanma/AR başlatma süresi
-        # bölüm süresinden yenmez ve kaydın başında boş (hareketsiz) kareler birikmez.
-        return self.state.clutch_now(self.cfg["packet_timeout_s"])
-
     def start_hint(self) -> str:
         if not self.state.client_connected:
             return f"Telefon bekleniyor: Chrome'da http://localhost:{self.cfg['port']} açın"
@@ -413,11 +430,7 @@ class PhoneActionSource(ActionSource):
         s = self.state
         conn = "bağlı" if s.client_connected else "BAĞLI DEĞİL"
         clutch = "AKTİF" if s.clutch_active else "bırakıldı"
-        ik = "" if self.mapper.last_ik_ok else "  [IK sınırda]"
-        drift = ""
-        if s.clutch_active and self.mapper.frame_drift_deg > self.cfg["frame_drift_warn_deg"]:
-            drift = f"  ⚠ YÖN KAYDI {self.mapper.frame_drift_deg:.0f}°: debriyajı bırakıp tekrar basın"
-        return f"telefon {conn}, debriyaj {clutch}, paket {s.packet_count}{ik}{drift}"
+        return f"telefon {conn}, debriyaj {clutch}, paket {s.packet_count}{self._mapper_warnings()}"
 
     def publish_status(self, **status) -> None:
         self.state.push_status({"type": "status", **status})

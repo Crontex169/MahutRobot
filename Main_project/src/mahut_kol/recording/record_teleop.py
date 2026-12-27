@@ -3,7 +3,7 @@
 Teleoperasyonla VLA demo kaydı (MultiShapeRelationalTask, LeRobot v0.4.4 formatı).
 
 Her bölüm: komut seç -> reset(options) -> İngilizce talimatı göster -> teleop ->
-operatör hazır olunca (telefonda ilk debriyaj) süre başlar ->
+operatör hazır olunca (telefonda/PS Move'da ilk debriyaj) süre başlar ->
 başarı otomatik algılanır -> operatör onaylar (Enter kaydet, R at ve yeniden dene, Q çık).
 
 Veri kümesi var ise AÇILIR ve sonuna eklenir; hiçbir şey silinmez. Şema uyuşmazsa hata verir.
@@ -13,6 +13,8 @@ Sidecar: <root>/mahut_episodes.jsonl (source: teleop). Komut kuyruğu durumu:
 Örnekler:
     # Telefon (önce: adb reverse tcp:8000 tcp:8000; telefonda http://localhost:8000)
     mahut-record --device phone
+    # PS Move + PS Eye (kurulum: docs/PSMOVE.md)
+    mahut-record --device psmove
     # Klavye / PS4 (pygame penceresi odakta)
     mahut-record --device gamepad
     # Komutu Türkçe yazarak ya da sesle ver
@@ -52,7 +54,7 @@ TELEOP_MAX_STEPS = 1200
 
 def parse_args(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--device", choices=["phone", "gamepad", "keyboard"], default="phone")
+    ap.add_argument("--device", choices=["phone", "psmove", "gamepad", "keyboard"], default="phone")
     ap.add_argument("--command-source", choices=["queue", "text", "voice"], default="queue")
     ap.add_argument("--voice-mode", choices=["push_to_talk", "vad"], default="push_to_talk")
     ap.add_argument("--whisper-model", default="base")
@@ -70,7 +72,9 @@ def parse_args(argv=None):
     ap.add_argument("--no-goal-marker", action="store_true",
                     help="hedef bölgeyi pencerede gösterme (işaret zaten kayda girmez)")
     ap.add_argument("--control-frame", choices=["wrist", "world"], default="wrist",
-                    help="telefon hareketi hangi kameraya göre: wrist = kıskaç kamerası, world = front kamera")
+                    help="telefon/PS Move hareketi hangi kameraya göre: wrist = kıskaç kamerası, world = front kamera")
+    ap.add_argument("--camera", type=int, default=None, help="PS Move'u izleyen kamera (varsayılan: PS Eye)")
+    ap.add_argument("--camera-tilt", type=float, default=0.0, help="o kameranın aşağı eğimi (derece)")
     ap.add_argument("--no-paraphrase", action="store_true", help="hep kanonik talimat")
     ap.add_argument("--render-backend", default=None, help="ör. 'cpu' (varsayılan: ManiSkill seçimi)")
     return ap.parse_args(argv)
@@ -81,6 +85,11 @@ def make_action_source(args):
         from mahut_kol.teleop.phone_webxr import PhoneActionSource
 
         return PhoneActionSource(config={"port": args.port, "control_frame": args.control_frame})
+    if args.device == "psmove":
+        from mahut_kol.teleop.psmove import PSMoveActionSource
+
+        return PSMoveActionSource(config={"camera_index": args.camera, "camera_tilt_deg": args.camera_tilt,
+                                          "control_frame": args.control_frame})
     from mahut_kol.teleop.action_source import GamepadKeyboardActionSource
 
     return GamepadKeyboardActionSource()
@@ -105,12 +114,12 @@ def make_ui(args):
     if args.no_display:
         return TerminalUI()
     control_camera = None
-    if args.device == "phone":
+    if args.device in ("phone", "psmove"):
         control_camera = "wrist" if args.control_frame == "wrist" else "front"
     return PygameUI(control_camera=control_camera)
 
 
-def review_episode(res: EpisodeResult, ui) -> str:
+def review_episode(res: EpisodeResult, ui, device_events) -> str:
     """Biten bölüme ne yapılacağı: "save", "discard", "failed" (başarı yok) ya da "quit"."""
     if res.aborted == "quit":
         print("👋 Çıkılıyor (bu bölüm kaydedilmedi).")
@@ -123,7 +132,7 @@ def review_episode(res: EpisodeResult, ui) -> str:
         reason = "başarı yok" if res.success_step is None else "nesne yerleştikten sonra başarı bozuldu"
         print(f"⏱️  {res.steps} adımda {reason}; bölüm atıldı.")
         return "failed"
-    choice = ui.confirm(f"✅ Başarılı ({res.steps} adım, {res.duration_s:.1f} s).")
+    choice = ui.confirm(f"✅ Başarılı ({res.steps} adım, {res.duration_s:.1f} s).", device_events)
     if choice == "quit":
         print("👋 Çıkılıyor (bu bölüm kaydedilmedi).")
         return "quit"
@@ -164,7 +173,7 @@ def main(argv=None):
             actions.reset(env.unwrapped.agent.robot.get_qpos()[0].cpu().numpy())
             actions.publish_status(instruction=instruction, success=False, episode=writer.num_episodes)
 
-            # Süre sayacı ve kayıt, operatör hazır olunca başlar (telefonda ilk debriyaj).
+            # Süre sayacı ve kayıt, operatör hazır olunca başlar (telefonda/PS Move'da ilk debriyaj).
             hint = getattr(actions, "start_hint", lambda: "")()
             if hint:
                 print(f"⏳ {hint}", flush=True)
@@ -194,7 +203,7 @@ def main(argv=None):
                 realtime_hz=FPS,
                 overlay_fn=overlay_fn,
             )
-            outcome = review_episode(res, ui)
+            outcome = review_episode(res, ui, actions.poll_events)
             if outcome == "quit":
                 break
             if outcome == "failed":

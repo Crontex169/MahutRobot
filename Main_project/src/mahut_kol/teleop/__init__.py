@@ -1,1 +1,1 @@
-"""Teleoperasyon: cihazdan bağımsız ActionSource, PS4/klavye ve telefon WebXR."""
+"""Teleoperasyon: cihazdan bağımsız ActionSource, PS4/klavye, telefon WebXR ve PS Move."""

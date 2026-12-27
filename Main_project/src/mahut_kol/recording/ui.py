@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import os
 import time
-from typing import Any, Dict, List, Optional, Set
+from typing import Any, Callable, Dict, List, Optional, Set
 
 import numpy as np
 
@@ -96,7 +96,8 @@ class TerminalUI:
     def update(self, obs, status: str, success: bool, overlay: Optional[Overlay] = None) -> Set[str]:
         return set()
 
-    def confirm(self, prompt: str) -> str:
+    def confirm(self, prompt: str, device_events: Optional[Callable[[], Set[str]]] = None) -> str:
+        """Kararı klavyeden bekler; `device_events` (kumanda tuşları) burada dinlenmez, input() bloklar."""
         try:
             ans = input(f"{prompt} [Enter=kaydet / r=at ve yeniden dene / q=çık]: ").strip().lower()
         except EOFError:
@@ -206,10 +207,13 @@ class PygameUI:
         pg.draw.circle(layer, (255, 255, 255, 220), (cx, cy), 3)
         surf.blit(layer, (0, 0))
 
-    def confirm(self, prompt: str) -> str:
-        print(f"{prompt}  (pencerede Enter=kaydet, R=at, Q=çık)", flush=True)
+    def confirm(self, prompt: str, device_events: Optional[Callable[[], Set[str]]] = None) -> str:
+        """Pencereden ya da teleop cihazından karar bekler: "save", "discard" ya da "quit"."""
+        print(f"{prompt}  (pencerede Enter=kaydet, R=at, Q=çık; PS Move'da ✕=kaydet, ○=at)", flush=True)
         while True:
-            ev = self._events()
+            ev = self._events() | (device_events() if device_events else set())
+            if "reset" in ev:  # telefondaki "Sıfırla"
+                ev.add("discard")
             for k in ("save", "discard", "quit"):
                 if k in ev:
                     return k
