@@ -496,3 +496,20 @@ Kol tasarımı üç kez değişti ve yine değişebilir. Bu turda kola ait değe
 * **Ne:** `.github/workflows/test.yml`. Boş bir makinede kılavuzdaki komutlarla sıfırdan kurar (Python 3.10 ve 3.12), sonra ana paketin ve `Real-Sim` sürücüsünün bütün testlerini koşar. `lerobot 0.1.0` kuran bozuk `requirements.txt` gibi hataları push anında yakalar. `Paper/`, `docs/` ve `.md` değişiklikleri testi başlatmaz.
 * **İlk sonuç:** iki sürümde de 354 test geçti, 4'ü atlandı (PS Move kitaplığı `libpsmoveapi` kurulu değil). Bu geliştirme ortamında huggingface.co kapalı olduğu için koşamayan 2 ses testi de orada geçti. Süre yaklaşık 5 dakika.
 * **Kapsamadığı:** ekran kartı, gerçek kol, kameralar ve Modal eğitimi. Kurulumdan tek farkı torch'un ekran kartsız sürümü.
+
+## 2026-12-27: İki kamera: kıskaç (`wrist`) ve tepe (`top`)
+* **Ne:** operatör tarafındaki `front` kamerasının yerini tepedeki `top` aldı (masadan 46 cm yukarıda, 30° eğik, görüş açısı 45°). Veri anahtarı `observation.images.top` oldu; `mahut-run --front` artık `--top`. **`front` ile toplanmış veri kümesine ekleme yapılamaz**, eski modeller de bu kamerayla kullanılamaz.
+* **Neden 30°:** 30 sahnede ölçüldü. Tam dik bakışta taşınan nesne adımların %42'sinde kolun arkasında kalıyor; 10°'de %6, 20°'de %4, 30°'de %3. 40°'de hiç kaybolmuyor ama bakış artık tepeden sayılmaz. Nesne 30°'de ortalama 205 piksel kaplıyor (eski `front`: 73). Tablo: `docs/VLA_GOREV_TANIMLARI.md`.
+* **Doğrulanmadı:** ölçüm bugünkü kolla ve simülasyonda. Kol değişince `scripts/task/render_task_cameras.py`, gerçek kamerayı yerleştirince `mahut-run --camera-check`.
+
+## 2026-12-27: `mahut-generate` paralel, `mahut-eval --replay`
+* **Paralel üretim:** `--workers N` sahneyi N süreçte aynı anda oynatır (varsayılan en çok 4). Veri kümesine ve kuyruğa tek süreç yazar; Ctrl+C'den sonra aynı komut kaldığı yerden sürer. Süreç başına ~1,1 GB bellek.
+* **Hız:** ekran kartsız 4 çekirdekte bölüm başına ~26 s'den ~17–19 s'ye indi; burada sınır, çizimin zaten bütün çekirdekleri kullanması. Ekran kartında ölçülmedi.
+* **`--replay <veri kökü>`:** kaydedilen sahneleri aynı komut, tohum ve görünümle oynatır. Burada da başarısızsa model öğrenmemiştir; burada iyi, yeni sahnede kötüyse genelleyememiştir.
+* **Eğitim girişinde iki düzeltme:** cihaz artık ayardan seçilir (`device: cpu`); ayardaki `null` değeri lerobot'a `None` yazısı olarak gidip hata veriyordu.
+
+## 2026-12-27: Kod temizliği
+* `scripts/` işe göre `arm/`, `task/` ve `devices/` klasörlerine ayrıldı; liste `scripts/README.md`. Bu günlükteki daha eski kayıtlarda geçen `scripts/<ad>.py` yolları taşınmadan önceki yerlerdir.
+* `kinematics.py`'nin dosya okuma kısmı `robots/urdf.py`'ye çıktı. Planlayıcıda ve `mahut-record`'da uzun fonksiyonlar bölündü.
+* Ortak kod denetimi: `ruff check .` (ayar `pyproject.toml`'da), GitHub testinde de koşar. `CLAUDE.md` baştan yazıldı.
+* Davranış değişmedi: planlayıcı, IK, komut çözücü ve doğrulayıcı çıktısı `tests/snapshots/behavior.json` ile aynı. 367 test geçti; 2 ses testi bu ortamda huggingface.co kapalı olduğu için koşamadı.

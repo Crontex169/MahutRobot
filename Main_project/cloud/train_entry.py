@@ -167,7 +167,7 @@ def run_training(argv: list[str], run_dir: Path) -> dict:
     update_s = data_s = 0.0
     first_step, last_step = None, 0
     losses = []
-    with open(run_dir / "train.log", "a") as log:
+    with open(run_dir / "train.log", "a", buffering=1) as log:  # koşu sürerken okunabilsin
         log.write(f"\n===== deneme {time.strftime('%F %T')} =====\n{' '.join(cmd)}\n")
         process = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
         for line in process.stdout:

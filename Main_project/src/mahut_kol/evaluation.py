@@ -259,10 +259,12 @@ def run(env, policy, scene: Scene, args, object_poses=None) -> dict:
     video = None
     if args.save_video == "all" or (args.save_video == "failures" and not progress.success):
         video = _save_video(frames, args.video_dir, f"{seed}_{cmd.key.replace('|', '-')}_{reason}")
-    return {"command": cmd.key, "instruction": instruction, "seed": seed, "look_seed": look_seed,
-            "success": progress.success,
-            "outcome": reason, "stages": progress.stages(),
-            "steps": progress.steps, "success_step": progress.success_step, "video": video, "moved": moved, "end": {k: v.tolist() for k, v in end.items()}}
+    return {
+        "command": cmd.key, "instruction": instruction, "seed": seed, "look_seed": look_seed,
+        "success": progress.success, "outcome": reason, "stages": progress.stages(),
+        "steps": progress.steps, "success_step": progress.success_step, "video": video,
+        "moved": moved, "end": {k: v.tolist() for k, v in end.items()},
+    }
 
 
 def run_scenes(env, policy, scenes: list[Scene], label: str, args) -> list:
