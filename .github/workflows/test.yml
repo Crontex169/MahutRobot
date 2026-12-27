@@ -1,0 +1,46 @@
+name: Testler
+
+on:
+  push:
+    paths: ["Main_project/**", "Real-Sim/**", ".github/workflows/test.yml"]
+
+permissions:
+  contents: read
+
+# Aynı dala yeni push gelince eskisinin testi bırakılır
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.12"]  # desteklenen en eski ve en yeni sürüm
+    env:
+      OMP_NUM_THREADS: 1
+      SDL_VIDEODRIVER: dummy
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: |
+            Main_project/requirements.txt
+            Main_project/pyproject.toml
+            Real-Sim/lerobot_robot_mahut/pyproject.toml
+      - name: Ekran kartsız çizim (Vulkan) ve ses kitaplıkları
+        run: sudo apt-get update && sudo apt-get install -y libvulkan1 mesa-vulkan-drivers libgl1 libegl1 libportaudio2
+      # Kılavuzdaki komutlar; tek fark, torch'un ekran kartsız sürümü (indirmesi küçük)
+      - name: Sıfırdan kurulum
+        working-directory: Main_project
+        run: |
+          pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+          pip install -e ".[dev]" -e ../Real-Sim/lerobot_robot_mahut pytest-xdist
+      - name: Testler
+        working-directory: Main_project
+        run: python -m pytest -n 4 --dist loadfile tests ../Real-Sim/lerobot_robot_mahut/tests
