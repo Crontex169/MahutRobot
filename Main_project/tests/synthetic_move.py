@@ -10,6 +10,11 @@ import cv2
 import numpy as np
 from scipy.spatial.transform import Rotation
 
+from mahut_kol.envs.scripted_policy import MultiShapeScriptedPolicy
+from mahut_kol.robots.kinematics import get_kinematics
+from mahut_kol.robots.mahut_robot import ARM_DOF, GRIPPER_CLOSED
+from mahut_kol.teleop.psmove import PSMoveActionSource
+from mahut_kol.teleop.psmove_device import Button
 from mahut_kol.teleop.psmove_tracking import CAMERA_FOV_DEG, SPHERE_RADIUS_M
 
 HEIGHT, WIDTH = 480, 640
@@ -109,3 +114,59 @@ class FakeCamera:
 
     def close(self):
         pass
+
+
+class VirtualOperator:
+    """
+    Kola bakarak elini oynatan operatör: scripted planın yolunu PS Move ile izler.
+
+    Kontrol yalnızca kamera görüntüsü ve sensörlerden gider. Küre bileğin 15 cm önündedir, el dönünce savrulur.
+    """
+
+    CAMERA_TILT_DEG = 15.0
+    CORRECTION = 0.3     # gördüğü hatanın her adımda düzelttiği kısmı
+    REACHED_M, REACHED_RAD = 0.0085, 0.12  # bu kadar yaklaşınca yolun sonraki noktasına geçer
+
+    def __init__(self, env):
+        self.robot, self.K = env.unwrapped.agent.robot, get_kinematics()
+        qpos = self._qpos()
+        policy = MultiShapeScriptedPolicy(env.unwrapped)
+        policy.reset(qpos)
+        self.path = [policy.act(qpos) for _ in range(len(policy))]
+        self.reached = 0
+
+        self.move = FakeMove()
+        camera = FakeCamera([self.move], self.CAMERA_TILT_DEG)
+        self.source = PSMoveActionSource({"camera_tilt_deg": self.CAMERA_TILT_DEG}, [self.move], camera, camera.clock,
+                                         start_thread=False)
+        self.hand, self.pitch, self.twist = np.array([0.0, -0.12, 0.75]), np.radians(-20), 0.0
+        self.source.reset(qpos)
+        for buttons in (Button.MOVE, 0, Button.MOVE):  # renk ölçümü, bırak, sürmeye başla
+            self._hold(buttons)
+
+    def _qpos(self):
+        return self.robot.get_qpos()[0].cpu().numpy()
+
+    def _hold(self, buttons):
+        """Kumandayı bir kontrol adımı (üç kamera karesi) boyunca olduğu yerde tutar."""
+        self.move.buttons = buttons
+        self.move.rotation = Rotation.from_euler("YXZ", [0.3, self.pitch, self.twist])  # biraz yana bakıyor
+        self.move.position = self.hand + self.move.rotation.apply([0, 0, -0.15])
+        for _ in range(3):
+            self.source.reader.step()
+
+    def act(self):
+        """Kola gidecek eylem; ardından el, kolun yoldan sapmasını azaltacak yöne kayar."""
+        action = self.source.act(self._qpos())
+        goal = self.path[min(self.reached, len(self.path) - 1)]
+        offset = self.K.fk(goal[:ARM_DOF])[0] - self.K.fk(action[:ARM_DOF])[0]
+        tilt = self.K.tilt_of(goal[:ARM_DOF]) - self.K.tilt_of(action[:ARM_DOF])
+        roll = (goal[ARM_DOF - 1] - action[ARM_DOF - 1] + np.pi) % (2 * np.pi) - np.pi
+        self.reached += np.linalg.norm(offset) < self.REACHED_M and max(abs(tilt), abs(roll)) < self.REACHED_RAD
+        right, forward, up = self.source.mapper.basis.T  # bilek kamerasına göre yönler
+        self.hand = self.hand + self.CORRECTION * np.array([offset @ right, offset @ up, -(offset @ forward)])
+        self.pitch += self.CORRECTION * tilt
+        self.twist -= self.CORRECTION * roll
+        self.move.trigger = float(goal[ARM_DOF] / GRIPPER_CLOSED)
+        self._hold(Button.MOVE)
+        return action

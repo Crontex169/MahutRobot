@@ -6,7 +6,7 @@ değerlendirme. Python paketi: `src/mahut_kol`.
 
 ```bash
 cd Main_project
-pip install -r requirements.txt && pip install -e .   # Python >=3.10, numpy<2
+pip install -r requirements.txt && pip install -e .   # Python 3.10–3.12, ayrı sanal ortamda
 pytest tests/
 ```
 

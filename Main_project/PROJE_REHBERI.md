@@ -91,6 +91,7 @@ Main_project/
 │   ├── test_ps4.py           # Gamepad donanım test betiği
 │   ├── test_psmove.py        # PS Move + PS Eye canlı denetimi
 │   ├── compute_workspace.py  # Erişilebilir çalışma alanını FK/IK ile örnekler
+│   ├── render_site_media.py  # Kılavuz sitesinin (kökteki docs/) görsel ve videolarını üretir
 │   ├── render_task_cameras.py# front/wrist kameralarını render edip yön tanımlarını doğrular
 │   ├── make_heldout_split.py # Held-out komut listesini (bir kez) üretir
 │   └── open_loop_check.py    # Açık çevrim (ezber) hata ölçümü
@@ -141,10 +142,9 @@ debriyaj, tetik = kıskaç, ✕/○ = kaydet/at. Kurulum: [docs/PSMOVE.md](docs/
 
 ---
 
-## 6. 🚀 Hızlı Başlangıç
+## 6. 🚀 Hızlı Başlangıç ve Komut Kılavuzu
 
 `pip install -e .` şu komutları kurar: `mahut-record` (teleop kaydı), `mahut-generate` (scripted demolar), `mahut-validate` (veri doğrulama), `mahut-act-dataset` (ACT türev kümesi), `mahut-eval` (değerlendirme). Hepsi `--help` alır.
- ve Komut Kılavuzu
 
 ### 1. Görev sahnesini izleme:
 ```bash
@@ -219,10 +219,13 @@ Başarısız bölümlerin kamera videosu (front, wrist yan yana) raporun yanınd
 ---
 
 ## 7. ⚠️ Önemli Kurulum Notu
-Proje, simülasyon ve görüntü işleme kütüphanelerinin C-API uyumluluğu nedeniyle **NumPy 1.x** (`numpy<2`, örn. `1.26.4`) gerektirir:
+Python 3.10, 3.11 ya da 3.12 gerekir (ManiSkill'in bağımlılığı `mplib` 3.13 için yayımlanmadı). Ayrı bir sanal ortam kullanın:
 ```bash
-pip install "numpy<2"
+python3 -m venv ~/.venvs/lerobot && source ~/.venvs/lerobot/bin/activate
+pip install -r requirements.txt && pip install -e .
 ```
+Veri biçimi ve eğitim `lerobot==0.4.4` ile sınandı, o da NumPy 2 ister. Eski `numpy<2` kuralı bununla çeliştiği için
+pip sessizce lerobot 0.1.0'a düşüyordu; kaldırıldı.
 
 ---
 

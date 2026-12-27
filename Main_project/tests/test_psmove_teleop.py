@@ -8,7 +8,7 @@ from unittest import mock
 
 import numpy as np
 from scipy.spatial.transform import Rotation
-from synthetic_move import FPS, FakeCamera, FakeMove, operator_to_camera, render
+from synthetic_move import FPS, FakeCamera, FakeMove, VirtualOperator, operator_to_camera, render
 
 from mahut_kol.envs.multi_shape_task import ROBOT_REST_QPOS
 from mahut_kol.robots.kinematics import get_kinematics
@@ -324,57 +324,20 @@ class TestReaderThread(MoveTestCase):
 
 class TestVirtualOperator(unittest.TestCase):
     def test_hand_motion_completes_the_task(self):
-        """
-        Sanal operatör kola bakarak elini oynatır, simülasyondaki nesne hedefe yerleşir. Kontrol yalnızca
-        gürültülü kamera görüntüsü ve IMU üzerinden gider; el dönünce küre de 15 cm'lik kolla savrulur.
-        """
+        """Yalnızca kamera görüntüsü ve sensörle sürülen kol, simülasyondaki nesneyi hedefe yerleştirir."""
         import gymnasium as gym
         import torch
 
         import mahut_kol.envs  # noqa: F401
         from mahut_kol.commands import Command
         from mahut_kol.envs.episode_progress import EpisodeProgress
-        from mahut_kol.envs.scripted_policy import MultiShapeScriptedPolicy
 
         env = gym.make("MahutKol-MultiShapeRelational-v1", obs_mode="state_dict", control_mode="pd_joint_pos")
         self.addCleanup(env.close)
         env.reset(seed=22, options=Command("green_cube", "blue_cylinder", "LEFT").to_reset_options(4))
-        robot, K = env.unwrapped.agent.robot, get_kinematics()
-        qpos = robot.get_qpos()[0].cpu().numpy()
-        policy = MultiShapeScriptedPolicy(env.unwrapped)
-        policy.reset(qpos)
-        path = [policy.act(qpos) for _ in range(len(policy))]
-
-        move = FakeMove()
-        camera = FakeCamera([move], tilt_deg=15)
-        source = PSMoveActionSource({"camera_tilt_deg": 15}, [move], camera, camera.clock, start_thread=False)
-        hand, pitch, twist = np.array([0.0, -0.12, 0.75]), np.radians(-20), 0.0
-
-        def hold(buttons, frames=3):
-            move.buttons = buttons
-            move.rotation = Rotation.from_euler("YXZ", [0.3, pitch, twist])  # biraz yana bakarak tutuyor
-            move.position = hand + move.rotation.apply([0, 0, -0.15])
-            for _ in range(frames):
-                source.reader.step()
-
-        source.reset(qpos)
-        for buttons in (Button.MOVE, 0, Button.MOVE):  # renk ölçümü, bırak, sürmeye başla
-            hold(buttons)
-        progress, i = EpisodeProgress(env.unwrapped), 0
+        operator, progress = VirtualOperator(env), EpisodeProgress(env.unwrapped)
         for _ in range(500):
-            action = source.act(robot.get_qpos()[0].cpu().numpy())
-            right, forward, up = source.mapper.basis.T  # bilek kamerasına göre yönler
-            goal = path[min(i, len(path) - 1)]
-            offset = K.fk(goal[:ARM_DOF])[0] - K.fk(action[:ARM_DOF])[0]
-            tilt = K.tilt_of(goal[:ARM_DOF]) - K.tilt_of(action[:ARM_DOF])
-            roll = (goal[ARM_DOF - 1] - action[ARM_DOF - 1] + np.pi) % (2 * np.pi) - np.pi
-            i += np.linalg.norm(offset) < 0.0085 and max(abs(tilt), abs(roll)) < 0.12
-            # Gördüğü hatanın üçte birini her adımda düzeltir
-            hand = hand + 0.3 * np.array([offset @ right, offset @ up, -(offset @ forward)])
-            pitch, twist = pitch + 0.3 * tilt, twist - 0.3 * roll
-            move.trigger = float(goal[ARM_DOF] / GRIPPER_CLOSED)
-            hold(Button.MOVE)
-            progress.update(env.step(torch.as_tensor(action))[-1])
+            progress.update(env.step(torch.as_tensor(operator.act()))[-1])
             if progress.finished:
                 break
         self.assertTrue(progress.success, progress.failure_reason() if not progress.success else "")

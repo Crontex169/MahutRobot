@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>MahutKol kılavuzu</title>
+<meta name="claude:search" content="MahutKol robot kolunun Türkçe kılavuzu: ne olduğu, kurulumu, telefon, PS Move ya da oyun koluyla sürülmesi, veri toplama, VLA eğitimi (ACT, SmolVLA) ve değerlendirme. Beyaz ve sarı zeminli tek sayfa; simülasyondan videolar, etiketli kol çizimi ve kopyalanabilir komutlar içerir.">
+<meta name="description" content="MahutKol robot kolu: kurulum, teleoperasyon, veri toplama, VLA eğitimi ve değerlendirme.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17171b);--ink:light-dark(#19191d,#f4f2ee);--soft:light-dark(#55555e,#b9b7b2);
+  --line:light-dark(#d9d9dd,#3a3a41);--blue:light-dark(#1f5f9e,#8fc0f0);--red:light-dark(#b8302b,#ff938c);--yellow:#f2b33d;--code:light-dark(#1d1d22,#0c0c0f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 Rubik,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+img,video,svg{max-width:100%;height:auto;display:block}
+h1,h2,h3{line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,4.6vw,52px)}h2{font-size:clamp(28px,3.4vw,40px)}h3{font-size:20px}
+p,ul,ol,dl{margin:0}p{max-width:66ch}a{color:var(--blue);text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:4px}
+code{font:500 .9em "JetBrains Mono",ui-monospace,monospace;overflow-wrap:anywhere}
+.band{padding:clamp(40px,5.5vw,84px) max(5vw,16px)}
+.in{max-width:1180px;margin:auto;display:grid;gap:clamp(24px,3vw,40px)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.top{align-items:start}
+.stackv{display:grid;gap:16px;align-content:start}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:22px;align-items:center;overflow-x:auto;padding:0 max(5vw,16px);scrollbar-width:none}
+nav a{flex:none;color:var(--ink);text-decoration:none;padding:14px 0;font-weight:500}nav a:hover{text-decoration:underline}
+nav .logo{display:flex;gap:8px;align-items:center;font-weight:700;margin-right:auto;padding-right:16px}
+.hero{padding:0;background:var(--bg)}
+.hero .in{max-width:1400px;grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center;gap:0}
+.hero .text{padding:32px 0 32px max(5vw,16px);display:grid;gap:20px;justify-items:start}
+.hero .text p{font-size:18px}
+.pic{background:#fff;border-radius:14px;overflow:hidden;margin:0;color:#19191d}
+.hero .pic{border-radius:0}
+figure{margin:0}figcaption{color:var(--soft);font-size:14px;padding-top:10px;max-width:70ch}
+.go{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:10px;background:var(--yellow);color:#19191d;font:500 16px Rubik,sans-serif;text-decoration:none;border:0;cursor:pointer}
+.btn.b{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.yel{background:var(--yellow);color:#19191d;--blue:#123f6d;--soft:#3d2f0d;--line:#19191d44;--ink:#19191d}
+.flow{list-style:none;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:26px}
+.flow li{position:relative;border-top:4px solid #19191d;padding-top:14px;display:grid;gap:6px;align-content:start}
+.flow li:not(:last-child)::after{content:"";position:absolute;right:-20px;top:-10px;border:8px solid transparent;border-left:12px solid #19191d}
+.flow b{font-size:21px;font-weight:700}.flow span{font-size:15px}
+.tag{font-size:14px;font-weight:500;justify-self:start;border-radius:6px;padding:2px 9px;background:#19191d;color:#fff}
+.tag.no{background:#a92722}
+.code{position:relative;background:var(--code);border-radius:12px;color:#f4f2ee}
+.code pre{margin:0;padding:18px;overflow-x:auto;font:400 14px/1.7 "JetBrains Mono",ui-monospace,monospace}
+.code i{font-style:normal;color:#f2b33d}
+.code button{position:absolute;top:8px;right:8px;min-height:36px;padding:0 12px;border:0;border-radius:8px;background:#3a3a42;color:#fff;font:500 13px Rubik,sans-serif;cursor:pointer}
+.steps{padding-left:0;list-style:none;counter-reset:s;display:grid;gap:12px}
+.steps li{counter-increment:s;padding-left:42px;position:relative;max-width:68ch}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:8px;background:var(--yellow);color:#19191d;font-weight:700;display:grid;place-items:center;font-size:15px}
+.list{padding-left:20px;display:grid;gap:8px;max-width:68ch}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{text-align:left;padding:10px 14px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:500;color:var(--soft)}
+.note{border:2px solid var(--red);border-radius:10px;padding:12px 16px;max-width:72ch}
+.io{display:grid;grid-template-columns:minmax(0,3fr) auto minmax(0,1.2fr) auto minmax(0,1.6fr);gap:20px;align-items:center}
+.io .cams{display:grid;grid-template-columns:1fr 1fr;gap:12px}.io .cams img{width:100%;border-radius:10px}
+.io .say{grid-column:1/-1;border:2px solid var(--line);border-radius:10px;padding:10px 14px;font-size:15px}
+.io .model{background:var(--yellow);color:#19191d;border-radius:14px;padding:30px 12px;text-align:center;font-weight:700;font-size:22px}
+.arr{width:44px;color:var(--ink)}
+.bars{display:grid;gap:14px}.bars div{display:grid;gap:4px}.bars u{display:block;height:26px;border-radius:6px;background:var(--line);text-decoration:none;overflow:hidden}.bars u::before{content:"";display:block;height:100%;width:var(--w);background:var(--yellow)}
+.bars strong{font-size:22px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:0;list-style:none}.chips li{border:2px solid var(--line);border-radius:8px;padding:4px 12px;font-size:15px}
+.objs{display:flex;flex-wrap:wrap;gap:10px}.objs svg{width:44px}
+.red{color:#d6453f}.green{color:#35b44c}.blu{color:#3e6bd6}
+hr{border:0;border-top:1px solid var(--line);margin:0}
+footer a{margin-right:20px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 56px}
+dt{font-weight:500}dd{margin:2px 0 14px;color:var(--soft)}
+@media(max-width:860px){.two,.hero .in,.cols{grid-template-columns:minmax(0,1fr)}.hero .text{padding:32px max(5vw,16px) 16px}
+ .flow{grid-template-columns:minmax(0,1fr);gap:28px}.flow li:not(:last-child)::after{right:auto;left:0;top:auto;bottom:-24px;border:8px solid transparent;border-top:12px solid #19191d}
+ .io{grid-template-columns:minmax(0,1fr);justify-items:center}.code pre{padding-top:52px}.io>*{width:100%}.arr{width:44px;transform:rotate(90deg)}nav{gap:18px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="kup" viewBox="0 0 44 44"><path fill="currentColor" d="M22 4 40 13v18L22 41 4 31V13z"/><path fill="#fff" opacity=".28" d="M22 4 40 13 22 22 4 13z"/><path fill="#000" opacity=".28" d="M22 22 40 13v18L22 41z"/></symbol>
+ <symbol id="silindir" viewBox="0 0 44 44"><path fill="currentColor" d="M7 11v22c0 4 7 7 15 7s15-3 15-7V11z"/><path fill="#000" opacity=".25" d="M26 18c7-1 11-4 11-7v22c0 3-4 6-11 7z"/><ellipse cx="22" cy="11" rx="15" ry="7" fill="currentColor"/><ellipse cx="22" cy="11" rx="15" ry="7" fill="#fff" opacity=".28"/></symbol>
+ <symbol id="prizma" viewBox="0 0 44 44"><path fill="currentColor" d="M5 14 24 5l15 13v18L22 41 5 32z"/><path fill="#fff" opacity=".28" d="M5 14 24 5l15 13-17 5z"/><path fill="#000" opacity=".28" d="M22 23l17-5v18l-17 5z"/></symbol>
+ <symbol id="ok" viewBox="0 0 44 24"><path d="M2 12h34M26 3l11 9-11 9" fill="none" stroke="currentColor" stroke-width="4"/></symbol>
+</svg>
+
+<nav aria-label="Bölümler">
+ <a class="logo" href="#bas"><svg class="red" width="26" height="26" aria-hidden="true"><use href="#kup"/></svg>MahutKol</a>
+ <a href="#nasil">Nasıl çalışır</a><a href="#kurulum">Kurulum</a><a href="#surme">Kolu sürme</a><a href="#veri">Veri</a><a href="#egitim">Eğitim</a><a href="#sinama">Sınama</a><a href="#gercek">Gerçek kol</a><a href="#sorunlar">Sorunlar</a>
+</nav>
+
+<main>
+<section class="hero" id="bas"><div class="in">
+ <div class="text">
+  <h1>Cümleyle komut alan robot kol</h1>
+  <p>Videodaki komut: “Kırmızı küpü al, mavi silindirin sağına koy.” MahutKol, kendi tasarımımız olan bir robot kola böyle cümleleri öğretme projesidir. Önce kolu simülasyonda elle sürüp örnek topluyoruz, sonra bu örneklerle bir model eğitiyoruz.</p>
+  <div class="go"><a class="btn" href="#kurulum">Kuruluma başla</a><a class="btn b" href="https://github.com/Crontex169/MahutRobot">GitHub’daki kod</a></div>
+ </div>
+ <figure class="pic"><video id="v-gorev" src="gorsel/gorev.mp4" poster="gorsel/gorev.jpg" width="1280" height="800" autoplay muted loop playsinline aria-label="Simülasyondaki kol kırmızı küpü alıp mavi silindirin sağına koyuyor"></video></figure>
+</div></section>
+
+<section class="band yel" id="nasil"><div class="in">
+ <h2>Beş adımda baştan sona</h2>
+ <ol class="flow">
+  <li><b>Göster</b><span>Kolu telefon, PS Move ya da oyun koluyla sürün. İsterseniz bilgisayar kendisi örnek üretir.</span><span class="tag">simülasyonda çalışıyor</span></li>
+  <li><b>Kaydet</b><span>Her başarılı deneme görüntüsü, hareketi ve cümlesiyle veri kümesine eklenir.</span><span class="tag">çalışıyor</span></li>
+  <li><b>Eğit</b><span>Model, kiralık bir ekran kartında bu örnekleri taklit etmeyi öğrenir.</span><span class="tag">kısa denemeler yapıldı</span></li>
+  <li><b>Sına</b><span>Model, görmediği sahnelerde kolu tek başına sürer; başarısı ölçülür.</span><span class="tag">simülasyonda çalışıyor</span></li>
+  <li><b>Gerçek kola geç</b><span>Aynı model, aynı eylem biçimiyle masadaki kola bağlanır.</span><span class="tag no">henüz tek motorla denendi</span></li>
+ </ol>
+</div></section>
+
+<section class="band"><div class="in two">
+ <div class="stackv">
+  <h2>Görev: şunu al, şunun yanına koy</h2>
+  <div class="objs" role="img" aria-label="Kırmızı, yeşil ve mavi renkte küp, silindir ve üçgen prizma: dokuz nesne" id="objs"></div>
+  <p>Masada dokuz nesneden birkaçı durur. Komut, hangi nesnenin alınacağını, hangisinin yanına ve <strong>hangi yöne</strong> konacağını söyler. Beş yönle toplam 336 geçerli komut çıkar.</p>
+  <p>Yönler, karşıdan bakan kişiye göredir; “ön” robota yakın taraftır. Nesne hedefe 2,5 cm’den yakın, dik ve serbest duruyorsa deneme başarılıdır.</p>
+ </div>
+ <figure class="pic"><img src="gorsel/yonler.jpg" width="1200" height="760" alt="Mavi silindirin çevresinde işaretli beş hedef: ön, arka, sol, sağ ve üst"></figure>
+</div></section>
+
+<section class="band" id="kurulum" style="padding-top:0"><div class="in"><hr>
+ <div class="two top">
+ <div class="stackv">
+  <h2>Kurulum</h2>
+  <ul class="list">
+   <li>Linux önerilir. <strong>Python 3.10, 3.11 ya da 3.12</strong> gerekir; 3.13’te kurulmaz.</li>
+   <li>Yaklaşık 10 GB boş disk.</li>
+   <li>NVIDIA ekran kartı önerilir. Kartsız da çalışır, yalnızca yavaştır.</li>
+   <li>Robot, kamera ya da başka donanım gerekmez; her şey simülasyonda denenebilir.</li>
+  </ul>
+  <p>Son komut iki sahnede kolu otomatik sürer. İki satırda da ✅ görüyorsanız kurulum tamamdır.</p>
+ </div>
+ <div class="stackv">
+  <div class="code"><pre><i># 1. Kodu alın</i>
+git clone https://github.com/Crontex169/MahutRobot.git
+cd MahutRobot/Main_project
+
+<i># 2. Ayrı bir Python ortamına kurun</i>
+python3 -m venv ~/.venvs/lerobot
+source ~/.venvs/lerobot/bin/activate
+pip install -r requirements.txt
+pip install -e .
+
+<i># 3. Deneyin</i>
+mahut-eval --policy scripted --episodes 2 \
+  --heldout-episodes 0 --language-scenes 0</pre></div>
+  <p>Her yeni terminalde önce <code>source</code> satırını çalıştırın. Sahneyi pencerede görmek için: <code>python scripts/view_multi_shape.py</code></p>
+ </div></div>
+</div></section>
+
+<section class="band yel" id="surme"><div class="in">
+ <div class="two">
+  <div class="stackv">
+   <h2>Kolu elle sürme</h2>
+   <p>Bir düğmeyi (<strong>debriyaj</strong>) basılı tutarken kıskaç elinizi izler. Bırakınca kol durur; elinizi rahat bir yere alıp yeniden basarsınız. Masadan kaldırılan bilgisayar faresi gibi düşünün.</p>
+   <p>Sürerken pencerede yeşil çerçeveli görüntüye bakın: yönler o görüntüye göredir.</p>
+  </div>
+  <figure><svg viewBox="0 0 560 222" role="img" aria-label="Basılıyken kol eli izler, bırakınca kol yerinde kalır, yeniden basınca kaldığı yerden sürer" fill="none" stroke="#19191d" stroke-width="3" font-family="Rubik,sans-serif">
+   <defs><marker id="u" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 10 5 0 10z" fill="#19191d" stroke="none"/></marker>
+    <g id="kiskac"><path d="M0-34v14M-16-20h32M-16-20v14l8 12M16-20v14l-8 12" stroke-width="5"/></g>
+    <g id="el"><rect x="-10" y="-22" width="20" height="44" rx="7" fill="#19191d"/></g></defs>
+   <path d="M187 10v205M373 10v205" stroke-width="1.5" stroke-dasharray="4 6"/>
+   <use href="#kiskac" x="35" y="52" opacity=".3"/><use href="#kiskac" x="140" y="52"/><path d="M58 40h56" marker-end="url(#u)"/>
+   <use href="#el" x="35" y="122" opacity=".3"/><use href="#el" x="140" y="122"/><path d="M54 122h64" marker-end="url(#u)"/><circle cx="140" cy="112" r="5" fill="#f2b33d" stroke="none"/>
+   <use href="#kiskac" x="326" y="52"/><use href="#el" x="326" y="122" opacity=".3"/><use href="#el" x="221" y="122"/><path d="M307 122h-64" stroke-dasharray="7 6" marker-end="url(#u)"/>
+   <use href="#kiskac" x="407" y="52" opacity=".3"/><use href="#kiskac" x="512" y="52"/><path d="M430 40h56" marker-end="url(#u)"/>
+   <use href="#el" x="407" y="122" opacity=".3"/><use href="#el" x="512" y="122"/><path d="M426 122h64" marker-end="url(#u)"/><circle cx="512" cy="112" r="5" fill="#f2b33d" stroke="none"/>
+   <g fill="#19191d" stroke="none" font-size="21" font-weight="500" text-anchor="middle"><text x="88" y="180">Basılı:</text><text x="88" y="206">kol izler</text><text x="280" y="180">Bırakıldı:</text><text x="280" y="206">kol durur</text><text x="466" y="180">Yeniden basılı:</text><text x="466" y="206">kol izler</text></g>
+  </svg></figure>
+ </div></div></section>
+
+<section class="band"><div class="in">
+ <div class="two top">
+  <div class="stackv"><h3>Telefonla</h3>
+   <p>Android telefon yeter; telefonu elinizde kıskaç gibi tutarsınız.</p>
+   <ol class="steps">
+    <li>Telefonda USB hata ayıklamayı açın, Google Play’den “AR için Google Play Hizmetleri”ni kurun, USB ile bağlayın.</li>
+    <li>Bilgisayarda <code>adb reverse</code> ile başlayan iki komutu çalıştırın.</li>
+    <li>Telefonda Chrome ile <code>localhost:8000</code> adresini açın. Ekrana bakarken “AR Teleop Başlat”a dokunun.</li>
+    <li>DEBRİYAJ’ı basılı tutup telefonu oynatın. Kaydırıcı kıskacı açıp kapatır.</li>
+   </ol></div>
+  <div class="stackv">
+   <div class="code"><pre>adb reverse tcp:8000 tcp:8000
+mahut-record --device phone</pre></div>
+   <h3 style="margin-top:12px">Oyun kolu ya da klavyeyle</h3>
+   <p>Debriyaj yoktur, eklemler tek tek sürülür. Kol takılı değilse klavye kullanılır.</p>
+   <div class="code"><pre>mahut-record --device gamepad</pre></div>
+   <table><tr><th></th><th>Oyun kolu</th><th>Klavye</th></tr>
+    <tr><td>Taban, omuz</td><td>sol çubuk</td><td>A D, W S</td></tr>
+    <tr><td>Dirsek, bilek</td><td>sağ çubuk</td><td>ok tuşları</td></tr>
+    <tr><td>Bilek dönüşü</td><td>yön tuşları</td><td>Q E</td></tr>
+    <tr><td>Kıskaç kapat, aç</td><td>R2, L2</td><td>boşluk, F</td></tr></table>
+  </div></div>
+ <hr>
+ <div class="stackv">
+  <h3>PS Move ile</h3>
+  <p>PS3 kamerası (PS Eye) kumandanın ışıklı küresini izler, kıskaç küreyi takip eder. Elinizin dönüşünü kumandanın içindeki sensörler verir. MOVE tuşunu basılı tutarak sürersiniz, T tetiğini sıktıkça kıskaç kapanır. Bir kumanda yeter.</p>
+ </div>
+ <figure><div class="pic"><video src="gorsel/psmove.mp4" poster="gorsel/psmove.jpg" width="1280" height="480" autoplay muted loop playsinline controls aria-label="Solda kameranın gördüğü ışıklı küre, sağda küreyi izleyen kol"></video></div>
+  <figcaption>Solda kameranın gördüğü, sağda kolun yaptığı. Kamera görüntüsü burada bilgisayarda üretildi, kumandayı sanal bir operatör oynatıyor.</figcaption></figure>
+ <div class="two top">
+  <figure><svg viewBox="-85 0 475 280" role="img" aria-label="PS Move tuşları: küre, dört küçük tuş, ortada MOVE, arkada T tetiği" font-family="Rubik,sans-serif" font-size="20" fill="currentColor">
+   <path d="M92 92q-8 60 4 120 4 60 24 72 20-12 24-72 12-60 4-120z" fill="#2b2b31"/><path d="M92 92q-8 60 4 120 4 60 12 66-2-90-2-186z" fill="#fff" opacity=".08"/>
+   <circle cx="120" cy="54" r="42" fill="#e23ad8"/><ellipse cx="106" cy="38" rx="13" ry="9" fill="#fff" opacity=".45"/>
+   <rect x="98" y="90" width="44" height="12" rx="5" fill="#0f0f12"/>
+   <g fill="#55555f"><circle cx="105" cy="122" r="6"/><circle cx="135" cy="122" r="6"/><circle cx="105" cy="172" r="6"/><circle cx="135" cy="172" r="6"/></g>
+   <rect x="104" y="134" width="32" height="26" rx="11" fill="#f2b33d"/><path d="M89 128q-20 10-8 40l10-2z" fill="#55555f"/>
+   <g stroke="currentColor" stroke-width="2"><path d="M165 54h52M150 147h67M145 178l72 22M20 142h52"/><path d="M137 147h13" stroke="#f2b33d"/><path d="M139 175l6 3" stroke="#8d8d97"/></g>
+   <text x="224" y="61">Küre: konum</text><text x="14" y="149" text-anchor="end">T: kıskaç</text><text x="224" y="154">MOVE: debriyaj</text><text x="224" y="207">✕ kaydet, ○ at</text>
+  </svg></figure>
+  <div class="stackv">
+   <ol class="steps">
+    <li><a href="https://github.com/Crontex169/MahutRobot/blob/main/Main_project/docs/PSMOVE.md">PS Move kılavuzunu</a> izleyip kitaplığı derleyin, kumandayı USB ile bir kez eşleştirin.</li>
+    <li>Kamerayı size bakacak biçimde koyun, lensi mavi noktaya çevirin. El kameradan 50–100 cm uzakta olsun.</li>
+    <li>Önce denetim komutunu çalıştırıp yönlerin doğru olduğuna bakın, sonra kayda geçin.</li>
+   </ol>
+   <div class="code"><pre>python scripts/test_psmove.py    <i># denetim</i>
+mahut-record --device psmove     <i># kayıt</i></pre></div>
+   <p class="note">Gerçek kumanda ve kamerayla <strong>henüz denenmedi</strong>. İlk kullanımda denetim adımını atlamayın.</p>
+  </div></div>
+</div></section>
+
+<section class="band" id="veri" style="padding-top:0"><div class="in"><hr>
+ <div class="two top">
+  <div class="stackv"><h2>Veri toplama</h2>
+   <p><code>mahut-record</code> sıradaki komutu seçer, sahneyi kurar ve cümleyi gösterir. Nesneyi bırakıp kolu geri çekince kayıt kendiliğinden durur. <strong>Enter</strong> kaydeder, <strong>R</strong> atıp yeniden dener, <strong>Q</strong> çıkar.</p>
+   <p>Elle binlerce örnek toplamak uzun sürer. <code>mahut-generate</code> aynı veri kümesine otomatik örnek ekler. Ölçtüğümüz 270 yeni sahnenin hepsinde görevi tamamladı.</p>
+   <p>Veri <code>~/vla_data/mahut_multishape</code> klasöründe LeRobot biçiminde durur. Yeni kayıtlar hep sona eklenir, hiçbir şey silinmez.</p></div>
+  <div class="code"><pre><i># Kendiniz sürün</i>
+mahut-record --device phone --num-episodes 20
+
+<i># Komutu Türkçe yazarak ya da söyleyerek verin</i>
+mahut-record --command-source text
+mahut-record --command-source voice
+
+<i># Otomatik örnek üretin</i>
+mahut-generate --num-episodes 500
+
+<i># Veriyi denetleyin</i>
+mahut-validate --video-check sample</pre></div>
+ </div></div></section>
+
+<section class="band yel" id="egitim"><div class="in">
+ <div class="stackv"><h2>VLA eğitimi</h2>
+ <p>VLA, “görüntü, dil, eylem” demektir: model iki kamera görüntüsüne ve komuta bakar, kolun sonraki hareketini söyler. Eğitimde, kaydettiğiniz hareketleri taklit etmeyi öğrenir.</p></div>
+ <div class="io">
+  <div class="cams"><figure><img src="gorsel/kamera_front.png" width="224" height="224" alt="Sabit kameranın gördüğü masa ve kol"><figcaption>Karşıdaki kamera</figcaption></figure><figure><img src="gorsel/kamera_wrist.png" width="224" height="224" alt="Kıskacın üstündeki kameranın gördüğü kırmızı küp"><figcaption>Kıskaçtaki kamera</figcaption></figure>
+   <div class="say">“pick the red cube and place it to the right of the blue cylinder” ve eklemlerin şu anki açıları</div></div>
+  <svg class="arr" aria-hidden="true" viewBox="0 0 44 24"><use href="#ok"/></svg><div class="model" style="background:#19191d;color:#fff">Model</div><svg class="arr" aria-hidden="true" viewBox="0 0 44 24"><use href="#ok"/></svg>
+  <p>Her eklemin ve kıskacın sıradaki hedef açısı, saniyede 20 kez</p>
+ </div>
+</div></section>
+
+<section class="band"><div class="in two top">
+ <div class="stackv">
+  <h3>Hangi model?</h3>
+  <table><tr><th></th><th>SmolVLA</th><th>ACT</th></tr>
+   <tr><td>Komutu nasıl alır</td><td>cümle olarak</td><td>renk, şekil ve yön kodu olarak</td></tr>
+   <tr><td>Ne için</td><td>asıl hedef</td><td>ucuz kıyas</td></tr>
+   <tr><td>1000 adımın maliyeti</td><td>yaklaşık 0,20 $</td><td>yaklaşık 0,05 $</td></tr>
+   <tr><td>1000 adımın süresi</td><td>yaklaşık 9 dk</td><td>yaklaşık 2 dk</td></tr></table>
+  <p>Eğitim, kiralık ekran kartı sunan <a href="https://modal.com">Modal</a>’da çalışır; ölçümler oradaki A10 kartıyladır. Herkes kendi hesabını kullanır. Kesilen iş son kayıttan kendiliğinden sürer.</p>
+  <p>ACT cümle okuyamadığı için verisi önce <code>mahut-act-dataset</code> ile çevrilir.</p>
+  <p>Modal yerine Google Colab için <code>cloud/colab_train.ipynb</code> dosyasını açıp ilk hücredeki ayarları doldurun. Eğitimi arkadaşlar arasında devretmek için <a href="https://github.com/Crontex169/MahutRobot/blob/main/Main_project/docs/EGITIM_DEVIR_KILAVUZU.md">devir kılavuzuna</a> bakın.</p>
+ </div>
+ <div class="code"><pre><i># Bir kez: hesabınızı bağlayın</i>
+pip install modal==1.6.3
+modal setup
+
+<i># Veriyi yükleyin; her sürüme yeni ad verin</i>
+python cloud/mahut_cloud.py upload \
+  --src ~/vla_data/mahut_multishape --name veri_v1
+
+<i># Eğitin (5000 adım: ~50 dk, ~1 $)</i>
+python cloud/mahut_cloud.py train \
+  --config configs/training/smolvla.yaml \
+  --dataset veri_v1 --run smolvla_01 --steps 5000 \
+  --timeout-min 90 --max-timeout-min 90
+
+<i># Durumu görün, modeli indirin</i>
+python cloud/mahut_cloud.py ls --run smolvla_01
+python cloud/mahut_cloud.py download --run smolvla_01</pre></div>
+</div></section>
+
+<section class="band" id="sinama" style="padding-top:0"><div class="in"><hr>
+ <div class="two top">
+  <div class="stackv"><h2>Modeli sınama</h2>
+   <p>Model, eğitimde görmediği sahnelerde kolu tek başına sürer. Ayrıca hiç görmediği komutlarla ve aynı sahnede farklı cümlelerle denenir; böylece cümleyi gerçekten dinleyip dinlemediği anlaşılır.</p>
+   <div class="code"><pre>mahut-eval --checkpoint latest \
+  --episodes 45 --heldout-episodes 30 \
+  --language-scenes 10</pre></div>
+   <p>Rapor, modelin hangi aşamada takıldığını yazar ve başarısız denemelerin videosunu kaydeder:</p>
+   <ul class="chips"><li>ulaştı</li><li>kavradı</li><li>kaldırdı</li><li>taşıdı</li><li>yerleştirdi</li><li>başarılı</li></ul>
+   <h3 style="margin-top:12px">Şu anki sonuçlar</h3>
+   <div class="bars">
+    <div><span>Otomatik sürücü, dokuz nesneli görev (model değil, üst sınır)</span><strong>270 / 270</strong><u style="--w:100%"></u></div>
+    <div><span>Türkçe komutla eğitilen model (X-VLA), iki küplü kolay görev</span><strong>52 / 160</strong><u style="--w:32.5%"></u></div>
+    <div><span>SmolVLA ya da ACT, dokuz nesneli görev</span><strong>tam eğitim henüz yapılmadı</strong><u style="--w:0%"></u></div>
+   </div>
+  </div>
+  <figure><div class="pic"><video src="gorsel/iskalama.mp4" width="720" height="720" autoplay muted loop playsinline controls aria-label="Üstte küpü alan, altta ıskalayan iki deneme"></video></div>
+   <figcaption>İki küplü görevde aynı model. Üstte küpü alıyor, altta ıskalayıp kapalı kıskaçla takılıyor. İncelediğimiz 21 başarısız denemenin 16’sı böyleydi: model doğru küpe gidiyor ama yeterince isabetli tutamıyor.</figcaption></figure>
+ </div></div></section>
+
+<section class="band" id="gercek" style="padding-top:0"><div class="in"><hr>
+ <div class="two">
+  <figure class="pic"><img src="gorsel/kol.jpg" width="1000" height="1000" alt="Kolun eklemleri etiketli: taban, omuz, dirsek, bilek, bilek dönüşü ve kıskaç"></figure>
+  <div class="stackv"><h2>Gerçek kol</h2>
+   <p>Kolun parçaları 3B yazıcıyla basılır, her eklemi bir servo motor döndürür. Bilgisayar ESP32-S3 kartına USB ile bağlanır. Kart motorlara açı yazar ve motorların içindeki konum sensörünü okur.</p>
+   <p>Simülasyon ve gerçek kol aynı eylemi kullanır: eklem hedefleri ve kıskaç açısı. Eğitilen modeli gerçek kolda çalıştıran program ise henüz yazılmadı.</p>
+   <ul class="list"><li>Kol habersiz oynamaz: bağlanınca ne yapacağını yazar ve Enter bekler.</li>
+    <li>İlk harekette motorlar sıfır duruşuna hızla gider. Kolu elle sıfır duruşuna yakın bırakın, yanından çekilin.</li>
+    <li>Eklem sınırını aşan hedef sınıra çekilir; bozuk bir değer gelirse motora hiçbir şey yazılmaz.</li></ul>
+   <p class="note">Şimdiye kadar yalnızca tek motorla denendi. Bağlantı şeması ve kurallar: <a href="https://github.com/Crontex169/MahutRobot/blob/main/Real-Sim/HATIRLATICI.md">Real-Sim notları</a>.</p>
+  </div></div></div></section>
+
+<section class="band" id="sorunlar" style="padding-top:0"><div class="in"><hr>
+ <h2>Sık karşılaşılan sorunlar</h2>
+ <dl class="cols">
+  <div><dt><code>pip install</code> “ResolutionImpossible” diyor</dt><dd>Python sürümünüz büyük olasılıkla 3.13. Ortamı 3.12 ile kurun: <code>python3.12 -m venv ~/.venvs/lerobot</code></dd></div>
+  <div><dt><code>mahut-record: command not found</code></dt><dd>Ortam açık değil: <code>source ~/.venvs/lerobot/bin/activate</code></dd></div>
+  <div><dt>Windows’ta görüntü alınırken program kapanıyor</dt><dd>Komuta <code>--render-backend cpu</code> ekleyin.</dd></div>
+  <div><dt>Pencerede “YÖN KAYDI” yazıyor</dt><dd>Debriyajı bırakıp yeniden basın; yönler görüntüye yeniden oturur.</dd></div>
+  <div><dt>Telefonda sayfa açılmıyor</dt><dd><code>adb devices</code> telefonu göstermeli. Kabloyu çıkardıysanız <code>adb reverse</code> komutunu yineleyin.</dd></div>
+  <div><dt>Kolun tasarımı değişti</dt><dd><code>python scripts/check_arm.py</code> yeni kolu denetler ve neyin değişeceğini yazar. Bu sayfanın görsellerini <code>python scripts/render_site_media.py</code> yeniler.</dd></div>
+ </dl></div></section>
+</main>
+
+<footer class="band yel"><div class="in"><h3>Ayrıntılı belgeler</h3>
+ <p style="max-width:none"><a href="https://github.com/Crontex169/MahutRobot/blob/main/Main_project/PROJE_REHBERI.md">Proje rehberi</a> <a href="https://github.com/Crontex169/MahutRobot/blob/main/Main_project/docs/VLA_GOREV_TANIMLARI.md">Görev tanımları</a> <a href="https://github.com/Crontex169/MahutRobot/blob/main/Main_project/docs/PSMOVE.md">PS Move</a> <a href="https://github.com/Crontex169/MahutRobot/blob/main/Main_project/docs/DONANIM_BILGILERI.md">Donanım</a> <a href="https://github.com/Crontex169/MahutRobot/blob/main/Main_project/YAPILANLAR.md">Geliştirme günlüğü</a></p>
+</div></footer>
+
+<script>
+{
+  document.getElementById('objs').innerHTML = ['red', 'green', 'blu'].map(c => ['kup', 'silindir', 'prizma']
+    .map(s => `<svg class="${c}" viewBox="0 0 44 44" aria-hidden="true"><use href="#${s}"/></svg>`).join('')).join('');
+  for (const box of document.querySelectorAll('.code')) {
+    const button = document.createElement('button');
+    button.textContent = 'Kopyala';
+    button.onclick = async () => {
+      const text = box.querySelector('pre').textContent;
+      try { await navigator.clipboard.writeText(text); button.textContent = 'Kopyalandı'; }
+      catch { getSelection().selectAllChildren(box.querySelector('pre')); button.textContent = 'Seçildi'; }
+      setTimeout(() => button.textContent = 'Kopyala', 1500);
+    };
+    box.append(button);
+  }
+  const hero = document.getElementById('v-gorev');
+  hero.onclick = () => hero.paused ? hero.play() : hero.pause();
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches)
+    for (const v of document.querySelectorAll('video')) { v.autoplay = false; v.pause(); v.controls = true; }
+}
+</script>
+</body>
+</html>

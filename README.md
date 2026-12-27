@@ -1,6 +1,9 @@
 # MahutKol
 
-Özel 5-DOF robot kol + paralel tutucu projesi. Depo üç ana hattan oluşur:
+Özel 5-DOF robot kol + paralel tutucu projesi. **Projeye yeni bakıyorsanız önce kılavuz sitesini açın:**
+[`docs/index.html`](docs/index.html) (indirip tarayıcıda açmak yeterli; kurulum, kolu sürme, veri, VLA eğitimi, görsellerle).
+
+Depo üç ana hattan oluşur:
 
 | Klasör | Hat |
 |---|---|
@@ -8,11 +11,12 @@
 | `Real-Sim/` | Gerçek kol ↔ simülasyon/bilgisayar köprüsü: ESP32-S3 firmware, LeRobot robot sürücüsü (`lerobot_robot_mahut`). |
 | `Paper/` | Türkçe dil talimatlarıyla LIBERO üzerinde sonuçlar (makale çalışması). |
 
-Ortak: `Fikirler/` (PM notları ve promptlar), `graphify-out/` (otomatik üretilen bilgi grafı).
+Ortak: `docs/` (kılavuz sitesi; görselleri `Main_project/scripts/render_site_media.py` üretir), `Fikirler/` (PM notları ve promptlar), `graphify-out/` (otomatik üretilen bilgi grafı).
 
 Ana hat kurulumu:
 
 ```bash
+# Python 3.10–3.12, ayrı bir sanal ortamda
 cd Main_project && pip install -r requirements.txt && pip install -e .
 ```
 
