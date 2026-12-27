@@ -23,6 +23,7 @@ Kurulum şu komutları ekler (hepsi `--help` alır):
 - Genel kılavuz, akış, klasör yapısı ve tüm komutlar: [PROJE_REHBERI.md](PROJE_REHBERI.md)
 - Görev tanımları (yönler, başarı, kameralar): [docs/VLA_GOREV_TANIMLARI.md](docs/VLA_GOREV_TANIMLARI.md)
 - PS Move ile teleoperasyon: [docs/PSMOVE.md](docs/PSMOVE.md)
+- Kolun DH (Denavit–Hartenberg) tablosu ve çizimleri: [docs/DH.md](docs/DH.md)
 - Donanım: [docs/DONANIM_BILGILERI.md](docs/DONANIM_BILGILERI.md)
 - Eğitim devri: [docs/EGITIM_DEVIR_KILAVUZU.md](docs/EGITIM_DEVIR_KILAVUZU.md)
 - Geliştirme günlüğü: [YAPILANLAR.md](YAPILANLAR.md)

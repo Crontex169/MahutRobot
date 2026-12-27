@@ -78,12 +78,14 @@ Main_project/
 ├── docs/
 │   ├── DONANIM_BILGILERI.md  # Feetech FT5330M, ESP32-S3 ve mekanik hesaplar
 │   ├── VLA_GOREV_TANIMLARI.md # Yön tanımları, başarı kriteri, kameralar, çalışma alanı
+│   ├── DH.md, dh/            # Denavit–Hartenberg tablosu ve çizimleri (dh_parameters.py üretir)
 │   ├── EGITIM_DEVIR_KILAVUZU.md # Arkadaşlar için eğitim devri kılavuzu
 │   ├── workspace_map.txt     # Çalışma alanı FK/IK örnekleme çıktısı
 │   └── yeni_kol/             # Kamera görüntüleri (render_task_cameras.py)
 ├── scripts/                  # Depo içi bağımsız araçlar (pip paketine girmez); ana komutlar mahut-* (bkz. §6)
 │   ├── mjcf_to_urdf.py       # Kol MJCF -> URDF + kıskaç verisi (JSON) + mesh
 │   ├── check_arm.py          # Yeni kol için tek komutluk denetim (aşağıdaki üç betiği çağırır)
+│   ├── dh_parameters.py      # URDF'ten DH tablosu ve çizimleri (docs/DH.md)
 │   ├── check_urdf.py         # URDF doğrulama aracı
 │   ├── check_robot_control.py # Eklem adım cevabı + kavrama doğrulaması
 │   ├── view_multi_shape.py   # Görev sahnesi görüntüleyici
@@ -97,7 +99,7 @@ Main_project/
 │   └── open_loop_check.py    # Açık çevrim (ezber) hata ölçümü
 ├── src/mahut_kol/
 │   ├── assets/               # URDF + JSON + STL (mjcf_to_urdf.py üretir) ve prizma OBJ; pakete dahil
-│   ├── robots/               # kinematics.py (kolun tek tanımı, FK/IK) + MahutRobot (BaseAgent)
+│   ├── robots/               # kinematics.py (kolun tek tanımı, FK/IK), dh.py (DH tablosu) + MahutRobot (BaseAgent)
 │   ├── envs/                 # multi_shape_task.py, scripted_policy.py, shape_objects.py, prism_mesh.py
 │   ├── commands/             # Komut şeması, İngilizce talimat, slotlar, dengeli kuyruk, held-out
 │   ├── recording/            # writer.py (yazıcı, sidecar), session.py (döngü), ui.py (arayüz),
@@ -165,6 +167,7 @@ python scripts/view_multi_shape.py
    MAHUT_URDF=/yol/deneme.urdf python scripts/check_arm.py   # bugünkü kolu ezmeden denemek için
    ```
 3. Kameraları gözden geçirin (`python scripts/render_task_cameras.py`): bilek kamerasının yeri kola bağlıdır.
+   DH tablosunu ve çizimlerini yenileyin: `python scripts/dh_parameters.py`.
 4. Yeni bir veri kümesi kökü açın (`--root`). Başka kolla toplanmış kümeye ekleme reddedilir.
 5. Gerçek kolda: eklem sayısı değiştiyse `Real-Sim/firmware/main.py` içindeki `SERVO_PINS` ve `POT_MAP`'i
    güncelleyip karta yükleyin, sonra kolu yeniden kalibre edin. Sürücü adları ve limitleri kendisi okur.

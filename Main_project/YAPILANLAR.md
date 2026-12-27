@@ -469,3 +469,8 @@ Kol tasarımı üç kez değişti ve yine değişebilir. Bu turda kola ait değe
 * **Kurulum bozuktu:** `pip install -r requirements.txt` sıfırdan çalıştırılınca lerobot 0.1.0 kuruyordu. `numpy<2` kuralı, kodun gerektirdiği lerobot 0.4.4 (numpy ≥ 2) ile çelişiyordu. Artık `lerobot[smolvla]==0.4.4`, `numpy>=2,<2.3`; paket Python 3.10–3.12 ister (`mplib` 3.13 için yok).
 * **Doğrulama:** boş bir Python 3.11 ortamında belgedeki komutlarla kuruldu; `mahut-eval --policy scripted`, `mahut-generate` ve `mahut-validate` çalıştı, `tests/` 26 dosyanın 25'i geçti (kalan `test_stt_engine`, huggingface.co erişimi yok). Bu ortamda torch 2.10 kuruldu, önceki denemeler 2.6 ileydi. Site 390, 760 ve 1280 piksel genişlikte, açık ve koyu temada denetlendi.
 * **Doğrulanmadı:** Python 3.10 ve 3.12'de yalnızca paket çözümü denendi. Sitedeki Modal komutlarının seçenekleri sınandı, iş gönderilmedi.
+
+## 2026-12-27: Denavit–Hartenberg tablosu ve çizimleri
+* `src/mahut_kol/robots/dh.py` DH parametrelerini URDF'ten türetir (klasik ve Craig düzeni); `scripts/dh_parameters.py` tabloyu ve iki çizimi `docs/DH.md` ile `docs/dh/`ye yazar (PNG + PDF). Ölçü elle yazılmaz; kol değişince betik yeniden çalıştırılır.
+* **Doğrulama:** 300 rastgele duruşta uç pozu SAPIEN ile ve Robotics Toolbox'ın `DHRobot`'uyla (iki düzende) aynı, fark < 0,001 mm. `tests/test_dh.py` 5 ve 6 eklemli, aykırı eksenli ve CAD gürültülü kolları da dener.
+* Tablo CAD ölçüleridir; basılmış kolda ölçüm yapılmadı.
