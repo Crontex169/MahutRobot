@@ -13,6 +13,7 @@ from mahut_kol.speech import (
     VoiceCommander,
     turkish_lower,
 )
+from mahut_kol.speech.voice_commander import apply_confirmation
 
 
 class DummySTT:
@@ -75,6 +76,26 @@ class TestVoiceCommander(unittest.TestCase):
         transcript, cmd = commander.listen_and_parse(mode="vad")
         self.assertEqual(transcript, "Kırmızı küpü al yeşil silindirin sağına koy")
         self.assertTrue(cmd["valid"])
+
+    def test_unsure_transcript_must_be_confirmed(self):
+        """Gürültüde Whisper geçerli bir komut uydurabilir; emin olmadığı metin onaysız komut olmaz."""
+        sentence = "Kırmızı küpü al yeşil silindirin sağına koy"
+
+        def parse(text, **confidence):
+            stt = DummySTT(text)
+            stt.transcribe = lambda audio, language="tr": {"text": text, "duration": 1.0, **confidence}
+            return VoiceCommander(stt_engine=stt, recorder=DummyRecorder()).listen_and_parse()[1]
+
+        self.assertTrue(parse(sentence, avg_logprob=-0.4, no_speech_prob=0.1)["valid"])
+        for unsure in (dict(avg_logprob=-1.3, no_speech_prob=0.1), dict(avg_logprob=-0.4, no_speech_prob=0.9)):
+            command = parse(sentence, **unsure)
+            self.assertFalse(command["valid"])
+            self.assertTrue(command["needs_confirmation"])
+            self.assertIn(sentence, command["confirmation_prompt"])
+            self.assertEqual(command["manipulated_object"], "red_cube")  # onaylanırsa aynı komut sürer
+            self.assertTrue(apply_confirmation(command, True)["valid"])
+        # Zaten anlaşılmayan söz onayla geçerli olmaz
+        self.assertFalse(parse("bugün hava güzel", avg_logprob=-1.3, no_speech_prob=0.1).get("needs_confirmation"))
 
     def test_stt_error_propagation(self):
         """STT hatası olduğunda (örn. CUDA OOM) bu hatanın command nesnesine aktarıldığını doğrula."""

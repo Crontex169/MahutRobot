@@ -190,6 +190,9 @@ class STTEngine:
                 "language": target_lang,
                 "language_probability": getattr(info, "language_probability", 1.0),
                 "duration": getattr(info, "duration", 0.0),
+                # En az emin olunan parçanın değerleri; hiç söz yoksa emin olunacak bir şey de yok
+                "avg_logprob": min((s.avg_logprob for s in segment_list), default=0.0),
+                "no_speech_prob": max((s.no_speech_prob for s in segment_list), default=0.0),
                 "segments": [
                     {"start": s.start, "end": s.end, "text": s.text.strip()}
                     for s in segment_list
