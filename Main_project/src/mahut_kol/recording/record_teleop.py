@@ -43,7 +43,7 @@ from mahut_kol.recording import (
     build_frame,
     episode_meta,
 )
-from mahut_kol.recording.session import EpisodeResult, make_env, run_episode, wait_for_start
+from mahut_kol.recording.session import EVAL_SEED_BASE, EpisodeResult, make_env, run_episode, wait_for_start
 from mahut_kol.recording.ui import PygameUI, TerminalUI, goal_overlay
 
 # İnsan teleopu scripted politikadan yavaş: 60 s (ortamın 600 adımı = 30 s dar kalıyor)
@@ -156,7 +156,7 @@ def main(argv=None):
                 print(f"❌ Komut kabul edilmedi, bölüm başlatılmadı: {info.get('error')}")
                 continue
             # Sahne tohumu: veri kümesindeki bölüm sayısı + deneme -> oturumlar arası tekrar yok
-            seed = args.seed * 1_000_003 + writer.num_episodes * 101 + attempt
+            seed = (args.seed * 1_000_003 + writer.num_episodes * 101 + attempt) % EVAL_SEED_BASE
             attempt += 1
             obs, _ = env.reset(seed=seed, options=cmd.to_reset_options(args.num_distractors))
             instruction = to_english_instruction(cmd, seed=None if args.no_paraphrase else seed)

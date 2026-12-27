@@ -442,3 +442,17 @@ Kol tasarımı üç kez değişti ve yine değişebilir. Bu turda kola ait değe
 * **Değişen davranış:** `half presentation/iki_kup.py` aynı döngüyü kullandığı için yeni kayıtlarında geri çekilme de olur (`kontrol` 8/8). `degerlendir.py` kendi döngüsünü kullanır, değişmedi.
 * **Testler:** `tests/` 24 dosyanın 23'ü geçti; `test_stt_engine` içindeki 2 test huggingface.co erişimi olmadığı için çalıştırılamadı. **Doğrulanmadı:** teleopta geri çekilme gerçek telefon ve pencereyle denenmedi (sahte cihazla denendi).
 * **Not:** bundan önce kaydedilen bölümler geri çekilme içermez; yeni veriyle karıştırılmamalı.
+
+## 2026-12-27: Scripted veride hareket çeşitliliği, ayrı sahne tohumları
+* **Çeşitlilik:** `mahut-generate` her bölümde kavrama eğimini çözülebilenler arasından, hareket temposunu 0,75–1,25 aralığından rastgele seçiyor (sahne tohumuyla, yani yeniden üretilebilir). Önceden hep çözülebilen ilk eğim ve aynı hız kullanılıyordu. Tempo, süresini alt sınırın belirlediği kısa hareketlere (iniş, kaldırma, geri çekilme) de uygulanır. Sidecar'a `grasp_tilt_deg` yanında `pace` yazılır; `--fixed-motion` eski davranıştır (kıyas için).
+* **Neden güvenli:** ölçülen 100 sahnenin hepsinde en az 2 eğim çözülebiliyor; zor koşulda 0/10/20/30° ayrı ayrı denendiğinde 274 yürütmenin 273'ü başarılı.
+* **Al-bırak, rastgele eğim ve tempoyla (şekil başına 90 yeni sahne, geri çekilmeden sonra ölçüldü):**
+
+| | Küp | Silindir | Prizma |
+|---|---|---|---|
+| Normal koşul (üretim koşulu) | 90/90 | 90/90 | 90/90 |
+| Sürtünme 0,5 ve ±0,007 rad hata | 90/90 | 89/90 | 89/90 |
+
+* Seçilen eğimler (540 bölüm): 0° 10, 10° 120, 20° 204, 30° 206. 0° az, çünkü çoğu sahnede dikey kavrama taşıma yüksekliğinde çözülemiyor.
+* **Tohumlar:** kayıt tohumları 1 milyarın altında, `mahut-eval` tohumları üstünde (`EVAL_SEED_BASE`). Önceden telefonla kayıt ~120 bölümden sonra değerlendirme tohumlarına (12345...) denk gelebiliyordu. `mahut-eval` sahneleri bu yüzden değişti; eski raporlarla aynı sahneler değildir.
+* **Doğrulanmadı:** çeşitliliğin model başarısını artırdığı ölçülmedi; eğitim gerektirir. Aynı sahnede birden çok doğru hareket olması ACT gibi modellerin işini zorlaştırabilir de; `--fixed-motion` bu kıyas için var.

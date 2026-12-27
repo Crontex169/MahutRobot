@@ -257,8 +257,9 @@ Değerler `src/mahut_kol/envs/multi_shape_task.py` başındaki `CAMERA_*` sabitl
 Varsayılan kök `~/vla_data/mahut_multishape`, repo_id `local/mahut_multishape` (`--root`, `--repo-id`).
 Var olan veri kümesi her zaman açılıp sonuna eklenir; hiçbir şey silinmez; şema uyuşmazsa hata.
 Sidecar `<root>/mahut_episodes.jsonl`: bölüm indeksi, kolun parmak izi (`arm`), seed, komut JSON'u,
-talimat, slotlar, held-out bayrağı, `source: teleop|scripted`, başarı, süre. Parmak izi şimdiki koldan
-farklıysa kümeye ekleme yapılmaz.
+talimat, slotlar, held-out bayrağı, `source: teleop|scripted`, başarı, süre; scripted bölümlerde kavrama eğimi (`grasp_tilt_deg`) ve tempo (`pace`). Parmak izi şimdiki
+koldan farklıysa kümeye ekleme yapılmaz. Kayıt tohumları 1 milyarın altında, `mahut-eval` tohumları üstündedir
+(`EVAL_SEED_BASE`): model eğitimde gördüğü sahneyle sınanmaz.
 
 ### Komutlar
 ```bash
@@ -270,7 +271,8 @@ mahut-record --device gamepad
 # Komutu Türkçe yazarak ya da sesle vermek
 mahut-record --command-source text
 mahut-record --command-source voice --voice-mode push_to_talk
-# Otomatik scripted demolar (aynı veri kümesine eklenir, kaldığı yerden devam eder)
+# Otomatik scripted demolar (aynı veri kümesine eklenir, kaldığı yerden devam eder).
+# Kavrama eğimi ve hareket temposu bölümden bölüme değişir; --fixed-motion kapatır (kıyas için)
 mahut-generate --num-episodes 2000
 # Doğrulama + kapsama raporu
 mahut-validate --video-check sample

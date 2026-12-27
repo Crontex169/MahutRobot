@@ -7,6 +7,8 @@ yaklaş -> kavra -> kaldır -> hedefin üstüne taşı -> indir -> bırak -> ger
   limitler, servo hızı ve parmak geometrisi oradan gelir; kontrol frekansı ortamdan okunur.
 - Eğim: TILT_ORDER_DEG içinden planın tamamında (alma, taşıma, bırakma) çözülebilen ilk değer; taşıma
   boyunca sabit tutulur, böylece nesne dik bırakılır.
+- Çeşitlilik: `rng` verilirse eğimler rastgele sırayla denenir ve kol hareketlerinin temposu PACE_RANGE'den
+  seçilir; verilmezse aynı sahnede hep aynı plan çıkar.
 - Kavrama noktası nesne merkezinin biraz üstü. Parmakların açılma yönü bilek roll'u ile nesneye
   hizalanır: küpte yüzlere dik, prizmada bir parmak yan yüzde, öteki karşı köşede.
 - Kıskaç (servo açısı, rad): yaklaşmada tam açık, sonra tam kapalı hedef (kuvvet sınırlı), bırakmada tam açık.
@@ -43,6 +45,7 @@ CARRY_CLEARANCE = 0.03    # taşıma: alma/bırakma noktalarının en az bu kada
 PLACE_DZ = 0.004          # bırakma anında nesne alt yüzü hedefin bu kadar üstünde
 SPEED = 0.12              # m/s, kavrama noktasının ortalama hızı
 JOINT_SPEED_RATIO = 0.8   # planlanan eklem hızının servo hız sınırına oranı
+PACE_RANGE = (0.75, 1.25)  # `rng` ile seçilen tempo; 1 = SPEED ve aşağıdaki süreler
 TILT_ORDER_DEG = GRASP_TILTS_DEG
 PICK_RAISE_MAX = 0.010    # m; parmak köşesi masaya değiyorsa kavrama noktası en çok bu kadar yükseltilir
 PICK_RAISE_STEP = 0.002
@@ -91,9 +94,11 @@ def _move_gripper(q: np.ndarray, start: float, end: float, steps: int, settle_st
 class MultiShapeScriptedPolicy:
     name = "scripted"
 
-    def __init__(self, env, kin: Optional[MahutKinematics] = None):
+    def __init__(self, env, kin: Optional[MahutKinematics] = None, rng: Optional[np.random.Generator] = None):
         self.env = env  # unwrapped MultiShapeRelationalTask
         self.K = kin or get_kinematics()
+        self.rng = rng
+        self.pace = 1.0
         self.arm_dof = len(self.K.arm_joints)
         self.step_m = SPEED / env.control_freq
         self.max_joint_step = JOINT_SPEED_RATIO * self.K.max_velocity / env.control_freq  # rad, eklem başına
@@ -152,7 +157,7 @@ class MultiShapeScriptedPolicy:
 
     def _line(self, G0, G1, grasp: Grasp, q_prev, finger, min_steps):
         """Kavrama noktasını G0'dan G1'e düz çizgide götüren eklem hedefleri: (hedefler ya da None, son q)."""
-        n = max(min_steps, int(np.ceil(np.linalg.norm(G1 - G0) / self.step_m)))
+        n = int(np.ceil(max(min_steps, np.linalg.norm(G1 - G0) / self.step_m) / self.pace))
         targets = []
         q = q_prev
         for k in range(1, n + 1):
@@ -188,7 +193,11 @@ class MultiShapeScriptedPolicy:
         # hedef: nesne merkezi hedefte olacak şekilde, biraz yukarıdan bırak
         G_place = target + [0, 0, GRASP_DZ + PLACE_DZ]
 
-        for tilt_deg in TILT_ORDER_DEG:
+        tilts = TILT_ORDER_DEG
+        if self.rng is not None:
+            tilts = self.rng.permutation(TILT_ORDER_DEG)
+            self.pace = float(self.rng.uniform(*PACE_RANGE))
+        for tilt_deg in tilts:
             tilt = np.radians(tilt_deg)
             plan, phases, error = self._build(q0, G_pick, G_place, yaw, shape, tilt)
             if error is None:
@@ -250,8 +259,9 @@ class MultiShapeScriptedPolicy:
         # Nesnenin tam üstüne eklem uzayında yumuşak geçiş, sonra dikey iniş: açık parmak uçları nesneye
         # yalnızca ~1 mm pay bırakır; eğik inişte bilek dönükken bir uç nesneye çarpıp onu devirir
         pregrasp = np.r_[q_pre, FINGER_PREGRASP]
-        add("approach", [rest + (pregrasp - rest) * (0.5 - 0.5 * np.cos(np.pi * k / APPROACH_STEPS))
-                         for k in range(1, APPROACH_STEPS + 1)])
+        approach_steps = round(APPROACH_STEPS / self.pace)
+        add("approach", [rest + (pregrasp - rest) * (0.5 - 0.5 * np.cos(np.pi * k / approach_steps))
+                         for k in range(1, approach_steps + 1)])
 
         line, q = self._line(G_lift, G_pick, grasp, q_pre, FINGER_PREGRASP, DESCEND_PICK_MIN_STEPS)
         if line is None:

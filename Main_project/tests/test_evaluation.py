@@ -9,6 +9,7 @@ import torch
 from mahut_kol import evaluation as ev
 from mahut_kol.commands.onehot import ENV_STATE_KEY, ONEHOT_DIM
 from mahut_kol.recording import IMAGE_KEYS
+from mahut_kol.recording.session import EVAL_SEED_BASE
 from mahut_kol.robots.mahut_robot import ACTION_DIM
 
 
@@ -48,6 +49,8 @@ def test_trained_policy_runs_and_reports_action_range(tmp_path):
         assert result["outcome"] in ("not_reached", "wrong_object", "grasp_failed")
         assert summary[f"{group}_failures"] == {result["outcome"]: 1}
         assert summary[f"{group}_stages"]["success"] == "0/1 (%0)"
+    scenes = report["results"]["train"] + report["results"]["heldout"] + report["results"]["language"]
+    assert all(scene["seed"] >= EVAL_SEED_BASE for scene in scenes)  # kayıt sahneleriyle çakışmaz
     videos = [r["video"] for r in report["results"]["train"] + report["results"]["heldout"]]
     videos += [r["video"] for scene in report["results"]["language"] for r in scene["runs"]]
     assert len(set(videos)) == 4

@@ -56,10 +56,10 @@ Sonradan değiştirmesi pahalı olanlar önce:
 
 1. **Held-out merdiveni:** `configs/commands/heldout_ladder_v1.json` (mevcut dosyaya dokunmadan). Etkilenen: `commands/queue.py`, `generate_scripted_demos.py`, `validate_dataset.py`, `eval_policy.py`.
 2. **Bölüm sonu:** kayıt başarı anında kesiliyor; geri çekilme ve bekleme veriye girmiyor. Başarıdan sonra plan bitene kadar (ya da sabit N adım) kayda devam edilir; başarı adımı sidecar'a yazılır. **Yapıldı (2026-12-27):** bölüm kıskaç uzaklaşıp 1 s bekleyince biter.
-3. **Scripted çeşitlilik:** eğim sırası sabit (250 bölümün 230'u 50°) yerine çözülebilenler arasından rastgele; hız ve ön-kavrama ofsetinde küçük rastgelelik; bir kısmında kasıtlı sapma + düzeltme (F7).
+3. **Scripted çeşitlilik:** eğim sırası sabit (250 bölümün 230'u 50°) yerine çözülebilenler arasından rastgele; hız ve ön-kavrama ofsetinde küçük rastgelelik; bir kısmında kasıtlı sapma + düzeltme (F7). **Eğim ve tempo yapıldı (2026-12-27);** ön-kavrama ofseti ve kasıtlı sapma yapılmadı.
 4. **Erişilemeyen sahneler:** yerleşim örneklemesinde IK ön kontrolü ya da çalışma alanının daraltılması; böylece veri ve değerlendirme aynı sahne dağılımını görür.
 5. **Eylem boyutu (açık karar, bkz. §5):** iki parmak → tek kıskaç değeri (6 boyut).
-6. **Tohum ayrımı:** kayıt ve değerlendirme tohum aralıkları çakışmayacak şekilde sabitlenir.
+6. **Tohum ayrımı:** kayıt ve değerlendirme tohum aralıkları çakışmayacak şekilde sabitlenir. **Yapıldı (2026-12-27):** `EVAL_SEED_BASE`.
 
 Sonra üretim: yeni kök `~/vla_data/mahut_v1` (eski veriye dokunulmaz), 800–1000 scripted bölüm (~2 saat), `validate_dataset.py` + ACT türevi.
 

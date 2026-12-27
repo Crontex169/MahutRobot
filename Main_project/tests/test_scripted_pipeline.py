@@ -19,9 +19,9 @@ import mahut_kol.envs  # noqa: F401
 from mahut_kol.commands import Command
 from mahut_kol.envs.episode_progress import RETREAT_HOLD_STEPS
 from mahut_kol.envs.prism_mesh import prism_vertices
-from mahut_kol.envs.scripted_policy import MultiShapeScriptedPolicy
+from mahut_kol.envs.scripted_policy import PACE_RANGE, TILT_ORDER_DEG, MultiShapeScriptedPolicy
 from mahut_kol.recording import SIDECAR_NAME, read_sidecar
-from mahut_kol.recording.session import make_env
+from mahut_kol.recording.session import EVAL_SEED_BASE, make_env
 from mahut_kol.robots.kinematics import MahutKinematics
 
 
@@ -127,6 +127,40 @@ class TestScriptedPolicy(unittest.TestCase):
     def test_top(self):
         self.assertTrue(self._succeeds(Command("red_cylinder", "blue_cube", "TOP"), 4))
 
+    def _plan(self, rng=None):
+        self.env.reset(seed=1, options=Command("red_cube", "green_cylinder", "RIGHT").to_reset_options(2))
+        u = self.env.unwrapped
+        pol = MultiShapeScriptedPolicy(u, rng=rng)
+        pol.reset(u.agent.robot.get_qpos()[0].numpy())
+        self.assertIsNone(pol.plan_error)
+        return pol
+
+    def test_rng_varies_tilt_and_pace_of_the_same_scene(self):
+        plans = [self._plan(np.random.default_rng(k)) for k in range(12)]
+        self.assertGreater(len({round(np.degrees(p.tilt)) for p in plans}), 1)
+        # Tempo yalnızca taşımayı değil, süresini alt sınırın belirlediği kısa hareketleri de değiştirir
+        for phase in ("approach", "descend_pick", "transport", "retreat"):
+            durations = {end - start for p in plans for name, start, end in p.phases if name == phase}
+            self.assertGreater(len(durations), 3, phase)
+        for p in plans:
+            self.assertTrue(PACE_RANGE[0] <= p.pace <= PACE_RANGE[1])
+            step = np.abs(np.diff(np.array(p.plan)[:, : p.arm_dof], axis=0))
+            self.assertTrue((step <= p.max_joint_step + 1e-6).all(), "servo hız sınırı")
+
+    def test_same_rng_seed_gives_the_same_plan(self):
+        a, b = (self._plan(np.random.default_rng(5)) for _ in range(2))
+        np.testing.assert_array_equal(a.plan, b.plan)
+
+    def test_without_rng_the_first_solvable_tilt_is_used(self):
+        pol = self._plan()
+        self.assertEqual(pol.pace, 1.0)
+        unsolvable_before = [t for t in TILT_ORDER_DEG if t < round(np.degrees(pol.tilt))]
+        for tilt in unsolvable_before:
+            with mock.patch("mahut_kol.envs.scripted_policy.TILT_ORDER_DEG", (tilt,)):
+                other = MultiShapeScriptedPolicy(self.env.unwrapped)
+                other.reset(self.env.unwrapped.agent.robot.get_qpos()[0].numpy())
+                self.assertIsNotNone(other.plan_error)
+
     def test_fixed_scene_object_poses(self):
         env = self.env
         env.reset(seed=7, options=Command("red_cube", "green_cylinder", "BACK").to_reset_options(2))
@@ -161,18 +195,20 @@ class TestRecordingScripts(unittest.TestCase):
                     return e
 
                 with mock.patch.object(rec, "make_env", _make_env):
-                    rec.main(["--root", str(root), "--num-episodes", "1", "--no-display", "--seed", "3"])
+                    rec.main(["--root", str(root), "--num-episodes", "1", "--no-display", "--seed", "1234"])
             rows = read_sidecar(root / SIDECAR_NAME)
             self.assertEqual(len(rows), 1)
             self.assertEqual(rows[0]["source"], "teleop")
             self.assertTrue((root / "command_queue_state.json").exists())
             # 2) Scripted üretici aynı veri kümesine ekler
-            gen.main(["--root", str(root), "--num-episodes", "2", "--seed", "5"])
+            gen.main(["--root", str(root), "--num-episodes", "2", "--seed", "123"])
             rows = read_sidecar(root / SIDECAR_NAME)
             self.assertEqual([r["source"] for r in rows], ["teleop", "scripted", "scripted"])
             # Kayıt başarı anında kesilmez: geri çekilme ve bekleme de veri kümesindedir
             for row in rows:
                 self.assertGreater(row["num_frames"], row["success_step"] + RETREAT_HOLD_STEPS)
+                self.assertLess(row["seed"], EVAL_SEED_BASE)  # büyük --seed değerinde de
+            self.assertNotEqual(rows[1]["pace"], rows[2]["pace"])
             self.assertTrue((root / "scripted_generation_report.jsonl").exists())
             # 3) Doğrulayıcı
             out = Path(d) / "rapor.json"

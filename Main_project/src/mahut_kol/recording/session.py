@@ -15,6 +15,10 @@ from mahut_kol.envs.episode_progress import EpisodeProgress
 from mahut_kol.envs.multi_shape_task import DEFAULT_MAX_EPISODE_STEPS, ENV_ID
 from mahut_kol.recording.ui import Overlay
 
+# Tohum = sahne. Kayıt tohumları bunun altında, `mahut-eval` tohumları üstünde kalır: model eğitimde
+# gördüğü sahneyle sınanmaz.
+EVAL_SEED_BASE = 1_000_000_000
+
 
 def make_env(max_episode_steps: int = DEFAULT_MAX_EPISODE_STEPS, render_backend: Optional[str] = None, **kw):
     import gymnasium as gym

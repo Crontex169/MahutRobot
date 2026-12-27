@@ -6,6 +6,7 @@ Teleop kayıtlarıyla AYNI şema ve aynı LeRobot veri kümesi; sidecar'da `sour
 Yalnızca başarılı bölümler kaydedilir; kayıt kıskaç geri çekilene kadar sürer.
 Komutlar dengeli kuyruktan gelir (held-out hariç); teleop kuyruğunun dengesi bozulmasın diye
 kuyruk durumu ayrı dosyada tutulur (<root>/command_queue_state_scripted.json).
+Kavrama eğimi ve hareket temposu bölümden bölüme değişir (sahne tohumuyla belirlenir; `--fixed-motion` kapatır).
 Kesilirse aynı komutla tekrar çalıştırınca kaldığı yerden devam eder (veri kümesi ve kuyruk durumu eklemeli).
 
 Örnekler:
@@ -22,11 +23,13 @@ import time
 from collections import Counter
 from pathlib import Path
 
+import numpy as np
+
 from mahut_kol.commands import BalancedCommandQueue, load_heldout, to_english_instruction
 from mahut_kol.envs.multi_shape_task import DEFAULT_MAX_EPISODE_STEPS, DEFAULT_NUM_DISTRACTORS
 from mahut_kol.envs.scripted_policy import MultiShapeScriptedPolicy
 from mahut_kol.recording import DEFAULT_REPO_ID, DEFAULT_ROOT, FPS, VLADatasetWriter, build_frame, episode_meta
-from mahut_kol.recording.session import make_env, run_episode
+from mahut_kol.recording.session import EVAL_SEED_BASE, make_env, run_episode
 
 QUEUE_STATE_SCRIPTED = "command_queue_state_scripted.json"
 REPORT_NAME = "scripted_generation_report.jsonl"
@@ -44,6 +47,8 @@ def parse_args(argv=None):
     ap.add_argument("--include-heldout", action="store_true")
     ap.add_argument("--max-attempts-factor", type=float, default=3.0, help="deneme sınırı = faktör x bölüm")
     ap.add_argument("--no-paraphrase", action="store_true")
+    ap.add_argument("--fixed-motion", action="store_true",
+                    help="kavrama eğimi ve tempo rastgele seçilmesin (her sahnede en dik plan, aynı hız)")
     ap.add_argument("--render-backend", default=None, help="ör. 'cpu' (varsayılan: ManiSkill seçimi)")
     return ap.parse_args(argv)
 
@@ -99,11 +104,11 @@ def main(argv=None):
     try:
         while saved < args.num_episodes and attempts < max_attempts:
             cmd = queue.peek()
-            seed = args.seed * 10_000_000 + queue.n_committed + queue.n_failures
+            seed = (args.seed * 10_000_000 + queue.n_committed + queue.n_failures) % EVAL_SEED_BASE
             attempts += 1
             obs, _ = env.reset(seed=seed, options=cmd.to_reset_options(args.num_distractors))
             instruction = to_english_instruction(cmd, seed=None if args.no_paraphrase else seed)
-            policy = MultiShapeScriptedPolicy(task)
+            policy = MultiShapeScriptedPolicy(task, rng=None if args.fixed_motion else np.random.default_rng(seed))
             policy.reset(task.agent.robot.get_qpos()[0].cpu().numpy())
             shape_relation = (cmd.manipulated_object.split("_", 1)[1], cmd.relation)
             tried[shape_relation] += 1
@@ -128,7 +133,7 @@ def main(argv=None):
                     cmd, instruction, seed, source="scripted", heldout=cmd.key in heldout_keys,
                     success=True, duration_s=res.steps / FPS, steps=res.steps,
                     success_step=res.success_step, fps=FPS,
-                    grasp_tilt_deg=round(float(policy.tilt * 180 / math.pi), 1),
+                    grasp_tilt_deg=round(float(policy.tilt * 180 / math.pi), 1), pace=round(policy.pace, 3),
                 ),
             )
             queue.commit(cmd)

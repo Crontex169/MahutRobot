@@ -53,10 +53,10 @@ from mahut_kol.envs.multi_shape_task import (
     is_valid_command,
 )
 from mahut_kol.recording import FPS, IMAGE_KEYS
-from mahut_kol.recording.session import make_env
+from mahut_kol.recording.session import EVAL_SEED_BASE, make_env
 from mahut_kol.robots.mahut_robot import ACTION_DIM, robot_state
 
-# Bölüm grupları aynı sahneleri paylaşmasın diye --seed üstüne eklenir
+# Bölüm grupları aynı sahneleri paylaşmasın diye EVAL_SEED_BASE + --seed üstüne eklenir
 HELDOUT_SEED_OFFSET = 100_000
 LANGUAGE_SEED_OFFSET = 200_000
 MOVED_THRESHOLD_M = 0.02  # nesne bundan fazla kaydıysa robot onu hareket ettirmiş sayılır
@@ -294,7 +294,7 @@ def run_language_scenes(env, policy, args) -> list:
     for i, base in enumerate(base_commands):
         if len(scenes) >= args.language_scenes:
             break
-        seed = args.seed + LANGUAGE_SEED_OFFSET + i
+        seed = EVAL_SEED_BASE + args.seed + LANGUAGE_SEED_OFFSET + i
         env.reset(seed=seed, options=base.to_reset_options(args.num_distractors))
         poses = env.unwrapped.get_active_object_poses()
         variants = language_variants(env, base, poses, args.variants, rng)
@@ -382,7 +382,7 @@ def parse_args(argv=None):
     ap.add_argument("--max-steps", type=int, default=DEFAULT_MAX_EPISODE_STEPS)
     ap.add_argument("--num-distractors", type=int, default=DEFAULT_NUM_DISTRACTORS)
     ap.add_argument("--paraphrase", action="store_true", help="kanonik yerine seed'li paraphrase talimat")
-    ap.add_argument("--seed", type=int, default=12345, help="değerlendirme tohumu (kayıt tohumlarından farklı)")
+    ap.add_argument("--seed", type=int, default=12345, help="değerlendirme tohumu (kayıt sahneleriyle çakışmaz)")
     ap.add_argument("--render-backend", default=None, help="ör. 'cpu' (varsayılan: ManiSkill seçimi)")
     ap.add_argument("--save-video", choices=["failures", "all", "none"], default="failures",
                     help="hangi bölümlerin kamera videosu kaydedilsin (front | wrist)")
@@ -415,9 +415,10 @@ def main(argv=None):
     train_commands = BalancedCommandQueue(seed=args.seed).take(args.episodes)
     all_heldout = load_heldout()
     heldout_commands = [all_heldout[i % len(all_heldout)] for i in range(args.heldout_episodes)]
+    first_seed = EVAL_SEED_BASE + args.seed
     results = {
-        "train": run_commands(env, policy, train_commands, args.seed, "eğitim", args),
-        "heldout": run_commands(env, policy, heldout_commands, args.seed + HELDOUT_SEED_OFFSET, "held-out", args),
+        "train": run_commands(env, policy, train_commands, first_seed, "eğitim", args),
+        "heldout": run_commands(env, policy, heldout_commands, first_seed + HELDOUT_SEED_OFFSET, "held-out", args),
         "language": run_language_scenes(env, policy, args),
     }
     env.close()
