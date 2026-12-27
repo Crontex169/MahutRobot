@@ -4,8 +4,8 @@ Otomatik (scripted) VLA demo üretici - MultiShapeRelationalTask.
 
 Teleop kayıtlarıyla AYNI şema ve aynı LeRobot veri kümesi; sidecar'da `source: scripted`.
 Yalnızca başarılı bölümler kaydedilir; kayıt kıskaç geri çekilene kadar sürer.
-Komutlar dengeli kuyruktan gelir (held-out hariç); kuyruk durumu ayrı dosyada tutulur (<root>/command_queue_state_scripted.json) ki teleop
-kuyruğunun dengesini bozmasın. Kesilirse aynı komutla tekrar çalıştırınca kaldığı yerden
+Komutlar dengeli kuyruktan gelir (held-out hariç); teleop kuyruğunun dengesi bozulmasın diye
+kuyruk durumu ayrı dosyada tutulur (<root>/command_queue_state_scripted.json). Kesilirse aynı komutla tekrar çalıştırınca kaldığı yerden
 devam eder (veri kümesi ve kuyruk durumu eklemeli).
 
 Örnekler:
