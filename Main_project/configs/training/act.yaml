@@ -7,7 +7,7 @@ episodes: null
 gpu: A10,L4                      # Modal GPU (yedekli liste: kapasite yoksa sıradakini dener); maliyet modeli A10'a göre
 timeout_min: 30
 max_retries: 2
-steps: 300
+steps: 300                       # kısa deneme; asıl eğitimde --steps 100000 (PROJE_REHBERI.md bölüm 9)
 batch_size: 16
 save_freq: 5000
 log_freq: 20

@@ -7,7 +7,7 @@ episodes: null                   # null = hepsi; ör. [0,1,2,...,9] ezber testi 
 gpu: A10,L4                      # Modal GPU (yedekli liste: kapasite yoksa sıradakini dener); maliyet modeli A10'a göre
 timeout_min: 30                  # TEK deneme için üst sınır (kısa deneme <= 30)
 max_retries: 2                   # zaman aşımı/preemption sonrası otomatik yeniden başlatma (checkpoint'ten devam)
-steps: 300
+steps: 300                       # kısa deneme; asıl eğitimde --steps 30000 (PROJE_REHBERI.md bölüm 9)
 batch_size: 16
 save_freq: 1500                   # Volume'a kalıcı checkpoint sıklığı (adım)
 log_freq: 20

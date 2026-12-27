@@ -146,7 +146,7 @@ mahut-generate --root ~/vla_data/kol_v1 --num-episodes 2000 --workers 4         
 mahut-record   --root ~/vla_data/kol_v1 --device phone --num-episodes 50         #    isteğe bağlı elle kayıt
 mahut-validate --root ~/vla_data/kol_v1 --video-check sample                     # 3. denetim
 python cloud/mahut_cloud.py upload --src ~/vla_data/kol_v1 --name kol_v1         # 4. eğitim (§9)
-python cloud/mahut_cloud.py train --config configs/training/smolvla.yaml --dataset kol_v1 --run smolvla_kol_v1 --steps 5000 --timeout-min 90 --max-timeout-min 90
+python cloud/mahut_cloud.py train --config configs/training/smolvla.yaml --dataset kol_v1 --run smolvla_kol_v1 --steps 30000 --timeout-min 360 --max-timeout-min 360
 python cloud/mahut_cloud.py download --run smolvla_kol_v1
 mahut-eval --checkpoint latest --episodes 45 --heldout-episodes 30               # 5. simülasyonda ölçüm (madde 7)
 mahut-run --top 0 --wrist 2 --camera-check bakis.png                             # 6. gerçek kol (madde 8)
@@ -306,7 +306,7 @@ Değerler `src/mahut_kol/envs/multi_shape_task.py` başındaki `CAMERA_*` sabitl
 Varsayılan kök `~/vla_data/mahut_multishape`, repo_id `local/mahut_multishape` (`--root`, `--repo-id`).
 Var olan veri kümesi her zaman açılıp sonuna eklenir; hiçbir şey silinmez; şema uyuşmazsa hata.
 Sidecar `<root>/mahut_episodes.jsonl`: bölüm indeksi, kolun parmak izi (`arm`), seed, komut JSON'u,
-talimat, slotlar, held-out bayrağı, `source: teleop|scripted`, başarı, süre; scripted bölümlerde kavrama eğimi (`grasp_tilt_deg`) ve tempo (`pace`), görünüm tohumu (`look_seed`; `null` = standart görünüm). Parmak izi şimdiki
+talimat, slotlar, held-out bayrağı, `source: teleop|scripted|real`, başarı, süre; scripted bölümlerde kavrama eğimi (`grasp_tilt_deg`) ve tempo (`pace`), itilip itilmediği (`pushed`), görünüm tohumu (`look_seed`; `null` = standart görünüm). Parmak izi şimdiki
 koldan farklıysa kümeye ekleme yapılmaz. Kayıt tohumları 1 milyarın altında, `mahut-eval` tohumları üstündedir
 (`EVAL_SEED_BASE`): model eğitimde gördüğü sahneyle sınanmaz.
 
@@ -329,6 +329,11 @@ mahut-generate --num-episodes 2000 --workers 4   # aynı anda 4 sahne; her süre
 # Doğrulama + kapsama raporu
 mahut-validate --video-check sample
 ```
+Gerçek kolda aynı kumandalarla kayıt: `mahut-record-real` (`Real-Sim/HATIRLATICI.md`).
+
+`mahut-generate` bölümlerin yarısında (`--push-share`) kolu almadan ve bırakmadan önce yolundan hafifçe iter: eklem
+başına en çok 0,15 rad, uçta en çok 2 cm. Kayda itilmiş değil doğru hedef girer; model sapınca toparlamayı böyle görür.
+
 NVIDIA GPU'lu Windows'ta görüntü alınırken süreç çöküyorsa `mahut-record`, `mahut-generate` ve `mahut-eval`
 komutlarına `--render-backend cpu` ekleyin.
 
@@ -418,6 +423,20 @@ python cloud/mahut_cloud.py download --run smolvla_x_01              # ~/vla_run
 python cloud/mahut_cloud.py download --run smolvla_x_01 --with-training-state   # devam/taşıma için optimizer durumu dahil
 modal billing report --for today --show-resources                    # GERÇEK harcama (on_tahmin_usd yalnızca ön tahmin)
 ```
+**Asıl eğitim kaç adım?** Ayar dosyalarındaki `steps: 300` boru hattını deneyen kısa koşu içindir. Aşağıdaki adımlar
+LeRobot belgelerinin önerisinden; süre ve ücret, A10'da batch 16 ile ölçülmüş kısa koşulardan hesaplandı, denenmedi:
+
+| Politika | Adım | Tahmini süre | Tahmini ücret |
+|---|---|---|---|
+| SmolVLA | `--steps 30000` (öğrenme hızı takvimi 30.000 adımda biter) | 4,5 saat | 6 USD |
+| ACT | `--steps 100000` | 3 saat | 5 USD |
+
+2000 gösterim yaklaşık 400.000 karedir; batch 16 ile 30.000 adım veriyi bir kereden biraz çok görür. Son checkpoint en
+iyisi olmayabilir: birkaçını `mahut-eval` ile karşılaştırın.
+
+SmolVLA koşusunu küçük `--steps` değerleriyle bölmeyin: öğrenme hızı takvimi verilen adım sayısına göre kısalır ve
+model erken yavaşlar. Yarıda kalan koşuyu **aynı** `--steps` ile `--resume` ederek sürdürün.
+
 * Koşu adı benzersizdir: var olan koşu `--resume` olmadan HATA verir; silme/ezme yoktur.
 * `--detach` ile başlar (terminal kapansa da sürer). Her fonksiyonda `timeout_min` (varsayılan 30) ve en fazla 30 dk sınırı
   (`--max-timeout-min` ile bilerek yükseltilir). `max_retries: 2`: zaman aşımı/preemption sonrası Modal aynı girdiyle
