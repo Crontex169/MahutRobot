@@ -183,9 +183,8 @@ def _object_positions(task, object_ids) -> dict:
 def explain_failure(reason: str, moved: dict, manipulated: str) -> str:
     """Komuttaki nesne kaldırılmadan başka bir nesne ondan çok kaydıysa neden "wrong_object" olur."""
     most_moved = max(moved, key=moved.get)
-    if reason in ("not_reached", "grasp_failed") and most_moved != manipulated and moved[most_moved] > MOVED_THRESHOLD_M:
-        return "wrong_object"
-    return reason
+    moved_another = most_moved != manipulated and moved[most_moved] > MOVED_THRESHOLD_M
+    return "wrong_object" if moved_another and reason in ("not_reached", "grasp_failed") else reason
 
 
 def _camera_frame(obs) -> np.ndarray:
