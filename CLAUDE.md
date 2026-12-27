@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 MahutKol: özel 5-DOF robot kol + çift parmak paralel tutucu. Depo dört ana hattan oluşur:
 
 - **`Main_project/`**: ana hat. ManiSkill 3 (SAPIEN/PhysX) simülasyonu, teleoperasyonla demo toplama, LeRobot formatı, VLA eğitimi (ACT/SmolVLA) ve robotumuza göre ince ayar, kapalı çevrim değerlendirme. Python paketi `mahut_kol` burada.
-- **`Real-Sim/`**: gerçek kol ↔ simülasyon/bilgisayar köprüsü (ESP32-S3 MicroPython firmware, `lerobot_robot_mahut` sürücüsü).
+- **`Real-Sim/`**: gerçek kol ↔ simülasyon/bilgisayar köprüsü (ESP32-S3 MicroPython firmware, `lerobot_robot_mahut` sürücüsü). Kol habersiz oynamaz: `connect()` içinden çağrılan `start()` onay ister ve kolu simülasyondaki bölüm başı duruşuna götürür; ondan önce `send_action` hata verir. Kurallar: `Real-Sim/HATIRLATICI.md`.
 - **`Paper/`**: Türkçe dil talimatlarıyla LIBERO üzerinde sonuçlar. Her klasör `real/` (yayınlanacak ana hat) ve `other/` (ön test, sağlama, notlar) olarak ikiye ayrılır; koddaki her şey İngilizce, yalnızca veri ve notlar Türkçe. Yeni kod/veri de bu ayrıma uymalı. **`Paper/` ile ilgili bir sorun, deney veya literatür işine başlamadan önce `Paper/docs/README.md`yi oku** (hangi soru hangi dosyada, çözülmüş sorunlar, makale notları ve yerel tam metinler); yeni bir sonuç veya çözüm bulunca oraya ya da gösterdiği dosyaya ekle.
 - **`Side_project/`**: yalnızca MuJoCo teleoperasyon (SO-100); ana pakete bağlı değil. Yalnızca yerelde durur, git'e girmez (`.gitignore`).
 
@@ -55,7 +55,7 @@ python cloud/devir.py sabit-olustur --surum 1 --veri <kök> [--act-veri <kök>_a
 python cloud/devir.py kur ; python cloud/devir.py basla|devam --hat H --kisi K --adim N ; python cloud/devir.py paketle --hat H --kisi K
 ```
 
-Varsayılan veri kökü `~/vla_data/mahut_multishape` (repo_id `local/mahut_multishape`); veri her zaman eklenir, asla silinmez. Robot doğrulama: `scripts/check_urdf.py` (kütle/çarpışma/kendi kendine çarpışma), `scripts/check_robot_control.py` (adım cevabı + kavrama), `scripts/compute_workspace.py --spawn-check 300`.
+Varsayılan veri kökü `~/vla_data/mahut_multishape` (repo_id `local/mahut_multishape`); veri her zaman eklenir, asla silinmez. Robot doğrulama: `scripts/check_urdf.py` (kütle/çarpışma/kendi kendine çarpışma), `scripts/check_robot_control.py` (adım cevabı + kavrama), `scripts/compute_workspace.py --spawn-check 300`. Yeni ya da değişen kolda önce `python scripts/check_arm.py`: hepsini tek komutta çalıştırır, kalan denetimde hangi sabitin değişeceğini yazar. `MAHUT_URDF=/yol/kol.urdf` (yanında aynı adlı `.json`) bugünkü kolu ezmeden başka bir tasarımı kullandırır.
 
 ## Mimari (Main_project)
 
