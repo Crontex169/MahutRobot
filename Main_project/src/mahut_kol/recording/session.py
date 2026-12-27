@@ -11,6 +11,7 @@ from typing import Any, Callable, Dict, List, Optional, Set
 
 import numpy as np
 
+from mahut_kol.envs.episode_progress import EpisodeProgress
 from mahut_kol.envs.multi_shape_task import DEFAULT_MAX_EPISODE_STEPS, ENV_ID
 from mahut_kol.recording.ui import Overlay
 
@@ -34,13 +35,24 @@ def make_env(max_episode_steps: int = DEFAULT_MAX_EPISODE_STEPS, render_backend:
 
 @dataclass
 class EpisodeResult:
+    progress: EpisodeProgress
     frames: List[Dict[str, Any]] = field(default_factory=list)
-    success: bool = False
-    success_step: Optional[int] = None
-    steps: int = 0
     duration_s: float = 0.0
     aborted: Optional[str] = None  # "reset" | "quit" | None
-    info: Dict[str, Any] = field(default_factory=dict)
+
+    @property
+    def steps(self) -> int:
+        return self.progress.steps
+
+    @property
+    def success(self) -> bool:
+        """Bölüm sonunda, kıskaç geri çekildikten sonra."""
+        return self.progress.success
+
+    @property
+    def success_step(self) -> Optional[int]:
+        """Başarının ilk görüldüğü adım."""
+        return self.progress.success_step
 
 
 # ---------------------------------------------------------------------------
@@ -62,16 +74,6 @@ def _requested_abort(events: Set[str]) -> Optional[str]:
     if "discard" in events or "reset" in events:
         return "reset"
     return None
-
-
-def _scalar_info(info: Dict[str, Any]) -> Dict[str, Any]:
-    """Ortam bilgisindeki tek elemanlı tensörleri Python değerine çevirir; diğerleri None olur."""
-
-    def scalar(value):
-        is_single_tensor = hasattr(value, "item") and hasattr(value, "numel") and value.numel() == 1
-        return value.item() if is_single_tensor else None
-
-    return {k: scalar(v) for k, v in info.items()}
 
 
 def wait_for_start(
@@ -120,43 +122,39 @@ def run_episode(
     events_fn: Optional[Callable[[], Set[str]]] = None,
     on_success: Optional[Callable[[int], None]] = None,
     realtime_hz: Optional[float] = None,
-    step_cb: Optional[Callable[[int, Dict[str, Any]], None]] = None,
     overlay_fn: Optional[Callable[[], Overlay]] = None,
 ) -> EpisodeResult:
     """
     Gözlem -> eylem -> kare kaydı -> env.step döngüsü. Kare, eylemden ÖNCEKİ gözlem ile o
-    gözlemde verilen eylemi eşler (LeRobot kuralı). Başarı ilk görüldüğünde durur.
+    gözlemde verilen eylemi eşler (LeRobot kuralı). Başarıdan sonra kıskaç nesneden
+    uzaklaşana kadar sürer (`EpisodeProgress.finished`); `on_success` başarı ilk görüldüğünde çağrılır.
     """
     import torch
 
-    res = EpisodeResult()
+    progress = EpisodeProgress(env.unwrapped)
+    res = EpisodeResult(progress)
     episode_started = time.time()
     robot = env.unwrapped.agent.robot
     step_period = 1.0 / realtime_hz if realtime_hz else 0.0
-    for step in range(max_steps):
+    for _ in range(max_steps):
         step_started = time.time()
         qpos = robot.get_qpos()[0].cpu().numpy()
         action = np.asarray(act_fn(qpos), dtype=np.float32)
         res.frames.append(frame_fn(obs, action))
         obs, _, _, truncated, info = env.step(torch.as_tensor(action))
-        res.steps = step + 1
-        if step_cb is not None:
-            step_cb(step + 1, info)
-        success = bool(info["success"].item())
+        progress.update(info)
         events: Set[str] = set()
         if ui is not None:
             overlay = overlay_fn() if overlay_fn else None
-            events |= _update_ui(ui, obs, status_fn() if status_fn else "", success, overlay)
+            events |= _update_ui(ui, obs, status_fn() if status_fn else "", progress.success, overlay)
         if events_fn is not None:
             events |= events_fn()
         res.aborted = _requested_abort(events)
         if res.aborted:
             break
-        if success:
-            res.success = True
-            res.success_step = step + 1
-            if on_success:
-                on_success(step + 1)
+        if on_success and progress.success_step == progress.steps:
+            on_success(progress.steps)
+        if progress.finished:
             break
         if bool(truncated.item() if hasattr(truncated, "item") else truncated):
             break
@@ -165,5 +163,4 @@ def run_episode(
             if remaining > 0:
                 time.sleep(remaining)
     res.duration_s = time.time() - episode_started
-    res.info = _scalar_info(info) if res.steps else {}
     return res

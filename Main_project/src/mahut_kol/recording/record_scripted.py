@@ -3,7 +3,7 @@
 Otomatik (scripted) VLA demo üretici - MultiShapeRelationalTask.
 
 Teleop kayıtlarıyla AYNI şema ve aynı LeRobot veri kümesi; sidecar'da `source: scripted`.
-Yalnızca başarılı bölümler kaydedilir. Komutlar dengeli kuyruktan gelir (held-out hariç);
+Yalnızca başarılı bölümler kaydedilir; kayıt kıskaç geri çekilene kadar sürer. Komutlar dengeli kuyruktan gelir (held-out hariç);
 kuyruk durumu ayrı dosyada tutulur (<root>/command_queue_state_scripted.json) ki teleop
 kuyruğunun dengesini bozmasın. Kesilirse aynı komutla tekrar çalıştırınca kaldığı yerden
 devam eder (veri kümesi ve kuyruk durumu eklemeli).
@@ -30,27 +30,6 @@ from mahut_kol.recording.session import make_env, run_episode
 
 QUEUE_STATE_SCRIPTED = "command_queue_state_scripted.json"
 REPORT_NAME = "scripted_generation_report.jsonl"
-LIFTED_OBJECT_Z = 0.04  # nesne merkezi bunun üstündeyse masadan kalkmış sayılır (m)
-
-
-def classify_failure(policy, res, probes) -> str:
-    """Başarısız bölümün nedeni."""
-    if res.aborted:
-        return f"aborted_{res.aborted}"
-    if not probes.get("grasped_after_lift", False):
-        return "grasp_failed"
-    if not probes.get("grasped_before_place", False):
-        return "dropped_in_transport"
-    info = res.info or {}
-    if not info.get("is_upright", False):
-        return "toppled"
-    if not info.get("is_placed", False):
-        return "placement_miss"
-    if not info.get("is_released", False):
-        return "not_released"
-    if not info.get("is_static", False):
-        return "not_settled"
-    return "timeout"
 
 
 def parse_args(argv=None):
@@ -67,25 +46,6 @@ def parse_args(argv=None):
     ap.add_argument("--no-paraphrase", action="store_true")
     ap.add_argument("--render-backend", default=None, help="ör. 'cpu' (varsayılan: ManiSkill seçimi)")
     return ap.parse_args(argv)
-
-
-def make_grasp_probe(task, policy):
-    """
-    Nesnenin kaldırma sonunda ve bırakmadan önce hâlâ tutulup tutulmadığını ölçer.
-    Döner: (adım adım dolan sonuç sözlüğü, run_episode için step_cb).
-    """
-    probes = {}
-    lift_end, place_start = policy.phase_end("lift"), policy.phase_end("transport")
-
-    def probe(step, info):
-        object_z = float(task.get_manipulated_object().pose.p[0, 2])
-        grasped = bool(info["is_grasped"].item()) and object_z > LIFTED_OBJECT_Z
-        if step == lift_end:
-            probes["grasped_after_lift"] = grasped
-        if step == place_start:
-            probes["grasped_before_place"] = grasped
-
-    return probes, probe
 
 
 def build_report(attempts: int, saved: int, reasons: Counter, tried: Counter, succeeded: Counter,
@@ -152,23 +112,22 @@ def main(argv=None):
                 queue.report_failure(cmd)
                 continue
 
-            probes, probe = make_grasp_probe(task, policy)
             res = run_episode(
                 env, obs,
                 act_fn=policy.act,
                 frame_fn=lambda o, a: build_frame(o, a, instruction, cmd),
                 max_steps=min(args.max_steps, len(policy)),
-                step_cb=probe,
             )
             if not res.success:
-                reasons[classify_failure(policy, res, probes)] += 1
+                reasons[res.progress.failure_reason()] += 1
                 queue.report_failure(cmd)
                 continue
             ep = writer.add_episode(
                 res.frames,
                 episode_meta(
                     cmd, instruction, seed, source="scripted", heldout=cmd.key in heldout_keys,
-                    success=True, duration_s=res.steps / FPS, steps=res.steps, fps=FPS,
+                    success=True, duration_s=res.steps / FPS, steps=res.steps,
+                    success_step=res.success_step, fps=FPS,
                     grasp_tilt_deg=round(float(policy.tilt * 180 / math.pi), 1),
                 ),
             )

@@ -168,7 +168,7 @@ class PygameUI:
         text_color = (80, 230, 120) if success else (235, 235, 235)
         self.screen.blit(self.font.render(self.instruction, True, text_color), (10, text_y))
         self.screen.blit(self.small.render(status, True, (170, 170, 190)), (10, text_y + 32))
-        hint = "BAŞARILI - Enter: kaydet, R: at" if success else "R: at ve yeniden dene   Q: çık"
+        hint = "BAŞARILI - kolu uzaklaştır; kayıt durunca Enter: kaydet, R: at" if success else "R: at ve yeniden dene   Q: çık"
         self.screen.blit(self.small.render(hint, True, text_color), (10, text_y + 56))
         pg.display.flip()
         return self._events()

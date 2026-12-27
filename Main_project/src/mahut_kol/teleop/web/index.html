@@ -392,7 +392,7 @@
                         const box = document.getElementById('task-status');
                         if (box) {
                             box.textContent = (msg.instruction || "") +
-                                (msg.success ? "  ✅ BAŞARILI" : "") +
+                                (msg.success ? "  ✅ BAŞARILI: kolu nesneden uzaklaştırın" : "") +
                                 (msg.episode !== undefined ? `  (bölüm ${msg.episode})` : "");
                             box.style.color = msg.success ? "#4ade80" : "#e5e7eb";
                         }

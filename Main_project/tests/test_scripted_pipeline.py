@@ -17,6 +17,7 @@ from synthetic_arm import write_arm
 
 import mahut_kol.envs  # noqa: F401
 from mahut_kol.commands import Command
+from mahut_kol.envs.episode_progress import RETREAT_HOLD_STEPS
 from mahut_kol.envs.prism_mesh import prism_vertices
 from mahut_kol.envs.scripted_policy import MultiShapeScriptedPolicy
 from mahut_kol.recording import SIDECAR_NAME, read_sidecar
@@ -169,6 +170,9 @@ class TestRecordingScripts(unittest.TestCase):
             gen.main(["--root", str(root), "--num-episodes", "2", "--seed", "5"])
             rows = read_sidecar(root / SIDECAR_NAME)
             self.assertEqual([r["source"] for r in rows], ["teleop", "scripted", "scripted"])
+            # Kayıt başarı anında kesilmez: geri çekilme ve bekleme de veri kümesindedir
+            for row in rows:
+                self.assertGreater(row["num_frames"], row["success_step"] + RETREAT_HOLD_STEPS)
             self.assertTrue((root / "scripted_generation_report.jsonl").exists())
             # 3) Doğrulayıcı
             out = Path(d) / "rapor.json"

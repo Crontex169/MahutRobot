@@ -120,7 +120,8 @@ def review_episode(res: EpisodeResult, ui) -> str:
         return "discard"
     if not res.success:
         # Pencereyi dondurup tuş beklemek yerine doğrudan sonraki bölüme geçilir.
-        print(f"⏱️  {res.steps} adımda başarı yok; bölüm atıldı.")
+        reason = "başarı yok" if res.success_step is None else "nesne yerleştikten sonra başarı bozuldu"
+        print(f"⏱️  {res.steps} adımda {reason}; bölüm atıldı.")
         return "failed"
     choice = ui.confirm(f"✅ Başarılı ({res.steps} adım, {res.duration_s:.1f} s).")
     if choice == "quit":
@@ -177,6 +178,10 @@ def main(argv=None):
                 continue
             print(f"▶️  Bölüm başladı ({args.max_steps} adım = {args.max_steps / FPS:.0f} s).", flush=True)
 
+            def on_success(_step):
+                print("✅ Yerleşti. Kolu nesneden uzaklaştırın; kayıt kendiliğinden biter.", flush=True)
+                actions.publish_status(instruction=instruction, success=True)
+
             res = run_episode(
                 env, obs,
                 act_fn=actions.act,
@@ -185,7 +190,7 @@ def main(argv=None):
                 ui=ui,
                 status_fn=actions.status_text,
                 events_fn=actions.poll_events,
-                on_success=lambda s: actions.publish_status(instruction=instruction, success=True),
+                on_success=on_success,
                 realtime_hz=FPS,
                 overlay_fn=overlay_fn,
             )
@@ -201,7 +206,8 @@ def main(argv=None):
                 episode_meta(
                     cmd, instruction, seed, source="teleop", heldout=cmd.key in heldout_keys,
                     success=True, duration_s=res.duration_s, device=args.device,
-                    command_source=args.command_source, steps=res.steps, fps=FPS,
+                    command_source=args.command_source, steps=res.steps,
+                    success_step=res.success_step, fps=FPS,
                     command_input=info.get("raw_text") or info.get("transcript"),
                 ),
             )

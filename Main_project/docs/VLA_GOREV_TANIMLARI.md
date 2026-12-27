@@ -56,6 +56,11 @@ RIGHT'ın görüntüde LEFT'in sağında, FRONT'un BACK'in üstünde olduğunu d
 - `is_released`: kıskaç servo açısı < 0.05 rad (0 = açık, 2.094 = kapalı) ve temas kuvveti yok.
 - `is_static`: nesne ardışık 3 kontrol adımı boyunca hız < 0.02 m/s ve < 0.5 rad/s.
 
+**Bölümün bitişi** (`envs/episode_progress.py`; teleop, scripted kayıt ve `mahut-eval` aynı kuralı kullanır):
+bölüm başarı görülünce bitmez. Kavrama noktası nesne merkezinden 4 cm uzaklaşıp 20 adım (1 s) öyle kalınca
+biter; başarı o anda ölçülür. Böylece geri çekilme veriye girer, geri çekilirken nesneyi bozmak başarı sayılmaz.
+Başarının ilk görüldüğü adım sidecar'da `success_step`'tir.
+
 Tolerans gerekçesi: komşu iki yönün hedefleri arası Δ√2 = 0.085 m; başarı daireleri örtüşmesin
 diye yarıçap < 0.042 m. Ayrıca hedefe r uzaktaki nesne referansa en az Δ − r yakındır; iki 25 mm
 nesne iç içe geçmesin diye r ≤ 0.035 m; r = 0.025 m ile 1 cm pay kalır. Bu durumda bir nesne yalnızca kendi yönünün ±25°
