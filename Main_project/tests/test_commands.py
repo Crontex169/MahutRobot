@@ -19,6 +19,7 @@ from mahut_kol.commands import (
     coverage_tables,
     from_slots,
     load_heldout,
+    load_heldout_levels,
     select_heldout,
     to_english_instruction,
     to_slots,
@@ -68,21 +69,43 @@ class TestSchema(unittest.TestCase):
 
 
 class TestHeldout(unittest.TestCase):
-    def test_heldout_file_matches_selection(self):
-        held = load_heldout()
-        self.assertEqual(len(held), 30)
-        self.assertEqual([c.key for c in held], [c.key for c in select_heldout()])
-        per_rel = {r: sum(c.relation == r for c in held) for r in RELATIONS}
-        self.assertEqual(set(per_rel.values()), {6})
+    """Kademeler: H1 yeni üçlü, H2 yeni nesne çifti, H3 hiç taşınmamış nesne."""
 
-    def test_heldout_keeps_coverage(self):
+    def setUp(self):
+        self.levels = load_heldout_levels()
         held = {c.key for c in load_heldout()}
-        train = [c for c in all_valid_commands() if c.key not in held]
+        self.train = [c for c in all_valid_commands() if c.key not in held]
+
+    def test_file_matches_selection_and_levels_do_not_overlap(self):
+        self.assertEqual(self.levels, select_heldout())
+        self.assertEqual(list(self.levels), ["H1", "H2", "H3"])
+        keys = [c.key for commands in self.levels.values() for c in commands]
+        self.assertEqual(len(keys), len(set(keys)))
+        self.assertEqual(keys, [c.key for c in load_heldout()])
+
+    def test_each_level_holds_out_what_it_claims(self):
+        pairs = {(c.manipulated_object, c.reference_object) for c in self.train}
+        moved = {c.manipulated_object for c in self.train}
+        for c in self.levels["H1"]:  # çift eğitimde başka yönle var
+            self.assertIn((c.manipulated_object, c.reference_object), pairs)
+        for c in self.levels["H2"]:  # çift hiç yok, nesne başka referansla taşınıyor
+            self.assertNotIn((c.manipulated_object, c.reference_object), pairs)
+            self.assertIn(c.manipulated_object, moved)
+        (unseen,) = {c.manipulated_object for c in self.levels["H3"]}
+        self.assertNotIn(unseen, moved)
+        self.assertIn(unseen, {c.reference_object for c in self.train})  # referans olarak görülüyor
+
+    def test_training_still_covers_every_colour_shape_and_relation(self):
+        self.assertGreaterEqual(len(self.train), 220)
+        (unseen,) = {c.manipulated_object for c in self.levels["H3"]}
         all_m, all_r = coverage_tables(all_valid_commands())
-        cm, cr = coverage_tables(train)
-        self.assertEqual(set(cm), set(all_m))  # hiçbir hücre boşalmadı
+        cm, cr = coverage_tables(self.train)
+        self.assertEqual(set(cm), {cell for cell in all_m if cell[0] != unseen})
         self.assertEqual(set(cr), set(all_r))
-        self.assertGreaterEqual(min(cm.values()), 4)
+        self.assertGreaterEqual(min(cm.values()), 3)
+        self.assertGreaterEqual(min(cr.values()), 3)
+        for level in ("H1", "H2", "H3"):
+            self.assertEqual({c.relation for c in self.levels[level]}, set(RELATIONS))
 
 
 class TestBalancedQueue(unittest.TestCase):
@@ -92,7 +115,7 @@ class TestBalancedQueue(unittest.TestCase):
         held = {c.key for c in load_heldout()}
         self.assertFalse(any(c.key in held for c in cmds))
         cm, cr = coverage_tables(cmds)
-        self.assertEqual(len(cm), 45)   # 9 nesne x 5 yön
+        self.assertEqual(len(cm), 40)   # 8 nesne x 5 yön (biri H3: eğitimde hiç taşınmaz)
         self.assertEqual(len(cr), 42)   # prizma referans x TOP yok: 45 - 3
         # Her yön içinde hücreler dengeli. TOP'ta 9 manipüle hücresine karşı 6 referans hücresi
         # olduğu için (prizma referans olamaz) iki aile aynı anda eşitlenemez; TOP hücreleri
@@ -147,7 +170,7 @@ class TestBalancedQueue(unittest.TestCase):
         q = BalancedCommandQueue(seed=0, include_heldout=True)
         self.assertEqual(len(q.commands), 336)
         q2 = BalancedCommandQueue(seed=0)
-        self.assertEqual(len(q2.commands), 306)
+        self.assertEqual(len(q2.commands), 336 - len(load_heldout()))
         with self.assertRaises(ValueError):
             q2.commit(load_heldout()[0])
 

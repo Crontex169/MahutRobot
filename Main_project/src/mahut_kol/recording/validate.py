@@ -29,7 +29,14 @@ from pathlib import Path
 
 import numpy as np
 
-from mahut_kol.commands import Command, load_heldout, to_slots
+from mahut_kol.commands import (
+    Command,
+    all_valid_commands,
+    coverage_tables,
+    load_heldout,
+    load_heldout_levels,
+    to_slots,
+)
 from mahut_kol.envs.multi_shape_task import CAMERA_HEIGHT, CAMERA_WIDTH, OBJECT_IDS, RELATIONS
 from mahut_kol.recording import (
     DEFAULT_REPO_ID,
@@ -212,31 +219,30 @@ def _check_videos(root: Path, repo_id: str, episodes, video_check: str, video_sa
     rep.info["video_episodes_checked"] = len(episode_ids)
 
 
-def _collect_coverage(rows, rep: Report) -> None:
-    """(nesne × yön) kapsama tabloları: tümü ve kaynağa göre."""
-    valid_manipulated = {(obj, rel) for obj in OBJECT_IDS for rel in RELATIONS}
-    valid_reference = {(obj, rel) for obj, rel in valid_manipulated
-                       if not (rel == "TOP" and obj.endswith("triangular_prism"))}
+def _collect_coverage(rows, allow_heldout: bool, rep: Report) -> None:
+    """(nesne × yön) kapsama tabloları: tümü ve kaynağa göre. Eğitimde komutu olmayan hücre boş sayılmaz."""
+    heldout_keys = set() if allow_heldout else {c.key for c in load_heldout()}
+    valid_cells = coverage_tables(c for c in all_valid_commands() if c.key not in heldout_keys)
     coverage = {}
     for source in ["all"] + sorted({r.get("source", "?") for r in rows}):
         subset = rows if source == "all" else [r for r in rows if r.get("source") == source]
         coverage[source] = (coverage_table(subset, "manipulated_object"),
                             coverage_table(subset, "reference_object"), len(subset))
     rep.info["coverage"] = coverage
-    rep.info["valid_cells"] = (valid_manipulated, valid_reference)
+    rep.info["valid_cells"] = tuple(set(cells) for cells in valid_cells)
     rep.info["sources"] = dict(Counter(r.get("source", "?") for r in rows))
 
 
 def _check_heldout(rows, allow_heldout: bool, rep: Report) -> None:
-    heldout_keys = {c.key for c in load_heldout()}
+    level_of = {c.key: level for level, commands in load_heldout_levels().items() for c in commands}
     leaked = defaultdict(list)
     for row in rows:
         command = row["command"]
         key = f"{command['manipulated_object']}|{command['reference_object']}|{command['relation']}"
-        if key in heldout_keys:
-            leaked[key].append(row["episode_index"])
-        if bool(row.get("heldout")) != (key in heldout_keys):
-            rep.err(f"bölüm {row['episode_index']}: heldout bayrağı {row.get('heldout')} ama listede {key in heldout_keys}")
+        if key in level_of:
+            leaked[f"{level_of[key]} {key}"].append(row["episode_index"])
+        if bool(row.get("heldout")) != (key in level_of):
+            rep.err(f"bölüm {row['episode_index']}: heldout bayrağı {row.get('heldout')} ama listede {key in level_of}")
     rep.info["heldout_leak"] = dict(leaked)
     if leaked:
         msg = f"held-out komutları veri kümesinde: {len(leaked)} komut, {sum(map(len, leaked.values()))} bölüm"
@@ -275,7 +281,7 @@ def validate(root: Path, repo_id: str, video_check: str, video_samples: int, all
 
     if video_check != "none" and len(episodes):
         _check_videos(root, repo_id, episodes, video_check, video_samples, rep)
-    _collect_coverage(rows, rep)
+    _collect_coverage(rows, allow_heldout, rep)
     _check_heldout(rows, allow_heldout, rep)
     return rep
 

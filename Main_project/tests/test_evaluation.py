@@ -8,7 +8,7 @@ import pytest
 import torch
 
 from mahut_kol import evaluation as ev
-from mahut_kol.commands import Command
+from mahut_kol.commands import Command, load_heldout_levels
 from mahut_kol.commands.onehot import ENV_STATE_KEY, ONEHOT_DIM
 from mahut_kol.recording import IMAGE_KEYS, SIDECAR_NAME
 from mahut_kol.recording.session import EVAL_SEED_BASE
@@ -136,6 +136,16 @@ def test_replay_plays_only_the_recorded_scenes(tmp_path):
     assert list(report["results"]) == ["replay"]
     assert [(r["seed"], r["look_seed"]) for r in report["results"]["replay"]] == [(7, 7), (8, None)]
     assert report["summary"]["replay_success"] == "2/2 (%100, aralık %34-100)"
+
+
+def test_heldout_episodes_are_shared_between_the_levels():
+    levels = load_heldout_levels()
+    level_of = {c.key: level for level, commands in levels.items() for c in commands}
+    chosen = ev.heldout_commands(12, seed=0)
+    assert [level_of[c.key] for c in chosen] == ["H1", "H2", "H3"] * 4
+    assert len({c.key for c in chosen}) == 12
+    assert len({c.relation for c in chosen}) >= 4  # listeler yöne göre sıralı, baştan alınsa tek yön gelirdi
+    assert len(ev.heldout_commands(300, seed=0)) == 300  # kademedeki komut bitince baştan sürer
 
 
 def test_moving_another_object_is_reported_as_wrong_object():

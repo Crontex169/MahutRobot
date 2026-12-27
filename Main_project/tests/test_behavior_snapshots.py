@@ -235,8 +235,8 @@ def validator_snapshot():
     from mahut_kol.commands import Command, to_english_instruction, to_slots
     from mahut_kol.recording import SIDECAR_NAME, VLADatasetWriter, episode_meta, read_sidecar, validate as val
 
-    commands = [Command("blue_cube", "red_cylinder", "RIGHT"), Command("red_cube", "green_cube", "TOP"),
-                Command("green_cylinder", "blue_triangular_prism", "FRONT")]
+    commands = [Command("blue_cube", "red_cylinder", "RIGHT"), Command("red_cube", "blue_cube", "TOP"),
+                Command("blue_cylinder", "blue_triangular_prism", "FRONT")]
 
     def frames(command, count, flat):
         for i in range(count):

@@ -8,6 +8,7 @@ from mahut_kol.commands.queue import (
     BalancedCommandQueue,
     coverage_tables,
     load_heldout,
+    load_heldout_levels,
     select_heldout,
     write_heldout,
 )
@@ -42,6 +43,7 @@ __all__ = [
     "DEFAULT_HELDOUT_PATH",
     "coverage_tables",
     "load_heldout",
+    "load_heldout_levels",
     "select_heldout",
     "write_heldout",
     "CommandSource",

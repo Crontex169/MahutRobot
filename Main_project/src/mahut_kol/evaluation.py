@@ -44,7 +44,13 @@ from typing import NamedTuple
 import numpy as np
 import torch
 
-from mahut_kol.commands import BalancedCommandQueue, Command, load_heldout, to_english_instruction, to_slots
+from mahut_kol.commands import (
+    BalancedCommandQueue,
+    Command,
+    load_heldout_levels,
+    to_english_instruction,
+    to_slots,
+)
 from mahut_kol.commands.onehot import ENV_STATE_KEY, slots_to_onehot
 from mahut_kol.envs.episode_progress import EpisodeProgress
 from mahut_kol.envs.multi_shape_task import (
@@ -403,10 +409,19 @@ def _group_summary(name: str, results: list) -> dict:
             f"{name}_failures": _failure_counts(results)}
 
 
+def heldout_commands(n: int, seed: int) -> list[Command]:
+    """n held-out komut; kademeler sırayla gelir (H1, H2, H3, H1, ...), kademe içi sıra karışıktır."""
+    rng = np.random.default_rng(seed)
+    levels = [itertools.cycle(rng.permutation(np.array(commands, dtype=object)))
+              for commands in load_heldout_levels().values()]
+    return [next(levels[i % len(levels)]) for i in range(n)]
+
+
 def summarize(results: dict) -> dict:
     if "replay" in results:
         return _group_summary("replay", results["replay"])
     train, heldout = results["train"], results["heldout"]
+    level_of = {c.key: level for level, commands in load_heldout_levels().items() for c in commands}
     language_runs = [run_result for scene in results["language"] for run_result in scene["runs"]]
     return {
         **_group_summary("train", train),
@@ -415,6 +430,7 @@ def summarize(results: dict) -> dict:
         "train_by_relation": _success_by(train, lambda c: c.relation),
         "train_by_shape": _success_by(train, lambda c: c.manipulated_object.split("_", 1)[1]),
         **_group_summary("heldout", heldout),
+        "heldout_by_level": _success_by(heldout, lambda c: level_of[c.key]),
         "heldout_by_relation": _success_by(heldout, lambda c: c.relation),
         "language_scenes": len(results["language"]),
         "language_success": rate([r["success"] for r in language_runs]),
@@ -443,7 +459,7 @@ def parse_args(argv=None):
     ap.add_argument("--episodes", type=int, default=45, help="eğitim komutlarından bölüm (dengeli kuyruk)")
     ap.add_argument("--replay", metavar="VERİ_KÖKÜ",
                     help="yeni sahne yerine bu veri kümesinde kayıtlı ilk --episodes sahneyi oynat")
-    ap.add_argument("--heldout-episodes", type=int, default=30, help="held-out komutlarından bölüm")
+    ap.add_argument("--heldout-episodes", type=int, default=30, help="held-out komutlarından bölüm (üç kademeye eşit)")
     ap.add_argument("--language-scenes", type=int, default=10, help="dil duyarlılığı için sahne sayısı")
     ap.add_argument("--variants", type=int, default=3, help="sahne başına alternatif komut")
     ap.add_argument("--max-steps", type=int, default=DEFAULT_MAX_EPISODE_STEPS)
@@ -480,8 +496,7 @@ def evaluate(env, policy, args) -> dict:
         return {"replay": run_scenes(env, policy, scenes, "kayıt", args)}
     first_seed = EVAL_SEED_BASE + args.seed
     train = BalancedCommandQueue(seed=args.seed).take(args.episodes)
-    all_heldout = load_heldout()
-    heldout = [all_heldout[i % len(all_heldout)] for i in range(args.heldout_episodes)]
+    heldout = heldout_commands(args.heldout_episodes, args.seed)
     train_scenes = new_scenes(train, first_seed, args.varied_look)
     heldout_scenes = new_scenes(heldout, first_seed + HELDOUT_SEED_OFFSET, args.varied_look)
     return {

@@ -26,7 +26,7 @@ Kol değişince yalnızca ilk ikisi yeter: `mjcf_to_urdf.py`, sonra `check_arm.p
 | `render_task_cameras.py` | İki kameranın görüntüsünü çizer, yönleri ve görüş alanını denetler |
 | `render_site_media.py` | Kılavuz sitesinin resim ve videolarını üretir |
 | `open_loop_check.py` | Modelin eğitim verisindeki eylemi ne kadar iyi tekrarladığını ölçer |
-| `make_heldout_split.py` | Eğitimde kullanılmayacak komutların listesi (bir kez çalıştırıldı) |
+| `make_heldout_split.py` | Eğitimde kullanılmayacak komutların üç kademeli listesi (bir kez çalıştırıldı) |
 
 ## `devices/`: elle denenen cihazlar
 

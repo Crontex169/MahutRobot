@@ -223,6 +223,24 @@ yerleştirdi, sonunda başarılı) ve başarısızlık nedenlerini (`*_failures`
 | `not_settled` | nesne durulmadan süre bitti |
 | `disturbed_after_success` | yerleştirdi, sonra bozdu (ör. kolu geri çekerken) |
 
+Her oranın yanında %95 güven aralığı yazar, ör. `3/8 (%38, aralık %14-69)`. İki modelin aralıkları örtüşüyorsa
+hangisinin iyi olduğu belli değildir; bölüm sayısını artırın.
+
+Eğitime hiç girmeyen 98 komut (`heldout_commands.json`; 336 geçerli komutun kalanı 238'i eğitimde) üç kademedir ve
+`--heldout-episodes` bölümleri kademelere eşit dağılır (raporda `heldout_by_level`):
+
+| Kademe | Eğitimde olmayan | Komut |
+|---|---|---|
+| H1 | yalnızca yön: "kırmızı küp – mavi silindir" çifti başka yönle görülmüş | 24 |
+| H2 | nesne çifti: iki nesne de görülmüş ama hiç birlikte değil | 37 |
+| H3 | taşınan nesne: yeşil silindir hiç taşınmamış, yalnızca referans olmuş | 37 |
+
+H1 iyi, H2 kötüyse model çiftleri ezberlemiştir. H2 iyi, H3 kötüyse renk ile şekli ayrı ayrı öğrenememiştir.
+
+Model her bakışta bir dizi adım tahmin eder. `--n-action-steps N` kaç adımda bir yeniden bakacağını seçer (az = daha
+çabuk tepki, daha çok hesap); `--temporal-ensemble 0.01` her adımda bakıp tahminlerin ortalamasını alır (yalnız ACT).
+İkisi de yeniden eğitim istemez, `mahut-run` da aynı seçenekleri alır. Verilmezse checkpoint'teki değer kullanılır.
+
 Başarı düşükse önce kaydedilen sahnelerde ölçün: `mahut-eval --checkpoint latest --replay <veri kökü> --episodes 20`.
 Orada da düşükse model öğrenmemiştir (daha çok adım); orada yüksekse yeni sahnelere uyamıyordur (daha çok veri).
 

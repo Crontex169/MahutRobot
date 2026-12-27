@@ -7,18 +7,19 @@ Dengeli kuyruk:
   eşitlikler (seed, ilerleme) ile belirlenen karıştırmayla bozulur -> sıra karışık ama
   tamamen tekrarlanabilir. Aynı komutun tekrarını azaltmak için komut sayacı da küçük
   ağırlıkla skora eklenir; sürekli başarısız olan komutlar (scripted) geri plana itilir.
-- Not: TOP için 9 manipüle hücresine karşılık yalnızca 6 referans hücresi vardır (prizma
+- Not: TOP için 8 manipüle hücresine karşılık yalnızca 6 referans hücresi vardır (prizma
   referans olamaz). Her komut iki aileye de 1 ekler; bu yüzden TOP'ta iki aile aynı anda
   diğer yönlerle eşitlenemez. Algoritma her yön içinde hücreleri ±1 dengede tutar; TOP'un
-  manipüle hücreleri biraz az, referans hücreleri biraz fazla görülür (900 komutta ~17 / ~25,
-  diğer yönlerde 20-21).
+  manipüle hücreleri biraz az, referans hücreleri biraz fazla görülür (900 komutta ~19 / 25,
+  diğer yönlerde 20-24).
 - Sayaçlar yalnızca `commit` ile (bölüm kaydedildiğinde) artar; atılan bölümler kapsamayı
   bozmaz. Durum JSON dosyasına atomik yazılır (geçici dosya + rename), asla silinmez.
 
-Held-out:
-- 336 geçerli komuttan 30 tanesi (yön başına 6) değerlendirme için ayrılır. Hiçbir
-  (manipüle×yön) ya da (referans×yön) hücresinden birden fazla seçilmez; böylece her hücrenin
-  eğitimde en az 4 komutu kalır. Liste sabit JSON'dur (mahut_kol/commands/heldout_commands.json, pakete dahil).
+Held-out: 336 geçerli komutun bir bölümü eğitime hiç girmez, değerlendirmeye ayrılır. Zorluğu artan üç kademe:
+- H1: nesne çifti eğitimde var, bu yönle yok. (manipüle×yön) ve (referans×yön) hücresi başına en çok bir komut.
+- H2: nesne çifti eğitimde hiç yok; iki nesne de başka eşlerle görülür.
+- H3: bir nesne eğitimde hiç taşınmaz, yalnızca referans olur.
+H1 iyi, H2 kötüyse model çiftleri ezberlemiştir. Liste sabit JSON'dur (heldout_commands.json, pakete dahil).
 """
 
 from __future__ import annotations
@@ -32,10 +33,10 @@ from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple, Union
 
 from mahut_kol.commands.schema import Command, all_valid_commands
-from mahut_kol.envs.multi_shape_task import RELATIONS
+from mahut_kol.envs.multi_shape_task import OBJECT_IDS, RELATIONS
 
 DEFAULT_HELDOUT_PATH = Path(__file__).resolve().parent / "heldout_commands.json"
-HELDOUT_PER_RELATION = 6
+H1_PER_RELATION, H1_PER_OBJECT = 6, 4  # bir kısmı H2 ya da H3'e de uyar, oraya yazılır
 HELDOUT_SEED = 20261107
 
 PathLike = Union[str, os.PathLike]
@@ -46,36 +47,36 @@ PathLike = Union[str, os.PathLike]
 # ---------------------------------------------------------------------------
 
 
-def select_heldout(
-    seed: int = HELDOUT_SEED,
-    per_relation: int = HELDOUT_PER_RELATION,
-    max_per_object: int = 4,
-) -> List[Command]:
-    """Kapsamayı bozmayacak şekilde held-out komutları seçer (deterministik)."""
-    cmds = all_valid_commands()
+def select_heldout(seed: int = HELDOUT_SEED) -> Dict[str, List[Command]]:
+    """Kademe -> komutlar (deterministik)."""
     rng = random.Random(seed)
+    cmds = all_valid_commands()
     rng.shuffle(cmds)
-    used_m, used_r = set(), set()
-    per_rel: Counter = Counter()
-    per_m: Counter = Counter()
-    per_r: Counter = Counter()
-    out: List[Command] = []
+
+    unseen_relations, count = set(), Counter()
     for c in cmds:
-        if per_rel[c.relation] >= per_relation:
-            continue
-        if (c.manipulated_object, c.relation) in used_m or (c.reference_object, c.relation) in used_r:
-            continue
-        if per_m[c.manipulated_object] >= max_per_object or per_r[c.reference_object] >= max_per_object:
-            continue
-        out.append(c)
-        used_m.add((c.manipulated_object, c.relation))
-        used_r.add((c.reference_object, c.relation))
-        per_rel[c.relation] += 1
-        per_m[c.manipulated_object] += 1
-        per_r[c.reference_object] += 1
-    if len(out) != per_relation * len(RELATIONS):
-        raise RuntimeError(f"Held-out seçimi tamamlanamadı: {len(out)}")
-    return sorted(out, key=lambda c: (RELATIONS.index(c.relation), c.key))
+        moved, reference = ("m", c.manipulated_object), ("r", c.reference_object)
+        if (count[c.relation] < H1_PER_RELATION and max(count[moved], count[reference]) < H1_PER_OBJECT
+                and not count[moved, c.relation] + count[reference, c.relation]):
+            unseen_relations.add(c)
+            count.update([c.relation, moved, reference, (moved, c.relation), (reference, c.relation)])
+
+    never_moved = rng.choice(OBJECT_IDS)
+    moved = [obj for obj in OBJECT_IDS if obj != never_moved]
+    references = rng.sample(OBJECT_IDS, len(moved))
+    while any(m == r for m, r in zip(moved, references)):
+        references = rng.sample(OBJECT_IDS, len(moved))
+    unseen_pairs = set(zip(moved, references))  # her nesne en çok bir kez taşınan, bir kez referans
+
+    levels: Dict[str, List[Command]] = {"H1": [], "H2": [], "H3": []}
+    for c in sorted(cmds, key=lambda c: (RELATIONS.index(c.relation), c.key)):
+        if c.manipulated_object == never_moved:
+            levels["H3"].append(c)
+        elif (c.manipulated_object, c.reference_object) in unseen_pairs:
+            levels["H2"].append(c)
+        elif c in unseen_relations:
+            levels["H1"].append(c)
+    return levels
 
 
 def write_heldout(path: PathLike = DEFAULT_HELDOUT_PATH, seed: int = HELDOUT_SEED) -> Path:
@@ -84,25 +85,30 @@ def write_heldout(path: PathLike = DEFAULT_HELDOUT_PATH, seed: int = HELDOUT_SEE
     if path.exists():
         raise FileExistsError(f"Held-out dosyası zaten var, üzerine yazılmaz: {path}")
     path.parent.mkdir(parents=True, exist_ok=True)
-    cmds = select_heldout(seed)
     data = {
-        "description": "Değerlendirme için ayrılan komutlar; kayıtta atlanır (--include-heldout ile açılır).",
+        "description": "Değerlendirme için ayrılan komutlar (taşınan|referans|yön); kayıtta atlanır, "
+                       "--include-heldout ile açılır. Kademeler: commands/queue.py başı.",
         "seed": seed,
-        "count": len(cmds),
-        "commands": [c.to_dict() for c in cmds],
+        "levels": {level: [c.key for c in held] for level, held in select_heldout(seed).items()},
     }
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return path
 
 
-def load_heldout(path: PathLike = DEFAULT_HELDOUT_PATH) -> List[Command]:
+def load_heldout_levels(path: PathLike = DEFAULT_HELDOUT_PATH) -> Dict[str, List[Command]]:
+    """Kademe ("H1", "H2", "H3") -> komutlar."""
     path = Path(path)
     if not path.exists():
         raise FileNotFoundError(
             f"Held-out dosyası yok: {path}. Üretmek için: python3 scripts/task/make_heldout_split.py"
         )
     data = json.loads(path.read_text(encoding="utf-8"))
-    return [Command.from_dict(d) for d in data["commands"]]
+    return {level: [Command.from_key(key) for key in keys] for level, keys in data["levels"].items()}
+
+
+def load_heldout(path: PathLike = DEFAULT_HELDOUT_PATH) -> List[Command]:
+    """Bütün kademelerin komutları."""
+    return [c for held in load_heldout_levels(path).values() for c in held]
 
 
 # ---------------------------------------------------------------------------
