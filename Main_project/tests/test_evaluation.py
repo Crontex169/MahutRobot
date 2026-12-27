@@ -2,6 +2,7 @@
 
 import json
 
+import imageio
 import numpy as np
 import torch
 
@@ -39,10 +40,46 @@ def test_trained_policy_runs_and_reports_action_range(tmp_path):
     save_tiny_act(ckpt)
     ev.main(["--checkpoint", str(ckpt), "--device", "cpu", "--episodes", "1", "--heldout-episodes", "1",
              "--language-scenes", "1", "--variants", "1", "--max-steps", "6", "--out", str(out)])
-    summary = json.loads(out.read_text(encoding="utf-8"))["summary"]
+    report = json.loads(out.read_text(encoding="utf-8"))
+    summary = report["summary"]
+    # 6 adımda görev bitmez: neden ve başarısız bölümlerin videosu raporda (rastgele ağırlıklar nesneye çarpabilir)
+    for group in ("train", "heldout"):
+        (result,) = report["results"][group]
+        assert result["outcome"] in ("not_reached", "wrong_object", "grasp_failed")
+        assert summary[f"{group}_failures"] == {result["outcome"]: 1}
+        assert summary[f"{group}_stages"]["success"] == "0/1 (%0)"
+    videos = [r["video"] for r in report["results"]["train"] + report["results"]["heldout"]]
+    videos += [r["video"] for scene in report["results"]["language"] for r in scene["runs"]]
+    assert len(set(videos)) == 4
+    for video in videos:
+        frames = imageio.mimread(video, memtest=False)
+        assert len(frames) == 6 and frames[0].shape == (224, 448, 3)  # front | wrist
     stats = summary["policy_stats"]
     assert summary["policy"] == "000001"
     assert stats["act_calls"] == 4 * 6 and stats["nonfinite_actions"] == 0  # eğitim + held-out + dil sahnesinde 2 komut
     lo, hi = np.array(stats["action_min"]), np.array(stats["action_max"])
     assert lo.shape == hi.shape == (ACTION_DIM,)
     assert np.isfinite(lo).all() and (lo <= hi).all()
+
+
+def test_scripted_oracle_passes_every_stage_and_saves_no_video(tmp_path):
+    out = tmp_path / "rapor.json"
+    ev.main(["--policy", "scripted", "--episodes", "2", "--heldout-episodes", "0", "--language-scenes", "0",
+             "--out", str(out)])
+    report = json.loads(out.read_text(encoding="utf-8"))
+    assert set(report["summary"]["train_stages"].values()) == {"2/2 (%100)"}
+    assert report["summary"]["train_failures"] == {}
+    for result in report["results"]["train"]:
+        assert result["steps"] > result["success_step"]  # başarı geri çekilmeden sonra ölçülür
+        assert result["video"] is None
+    assert [p.name for p in tmp_path.iterdir()] == ["rapor.json"]
+
+
+def test_moving_another_object_is_reported_as_wrong_object():
+    moved = {"red_cube": 0.001, "blue_cube": 0.08}
+    assert ev.explain_failure("grasp_failed", moved, "red_cube") == "wrong_object"
+    assert ev.explain_failure("not_reached", moved, "red_cube") == "wrong_object"
+    assert ev.explain_failure("grasp_failed", {"red_cube": 0.03, "blue_cube": 0.01}, "red_cube") == "grasp_failed"
+    assert ev.explain_failure("not_reached", {"red_cube": 0.0, "blue_cube": 0.001}, "red_cube") == "not_reached"
+    assert ev.explain_failure("placement_miss", moved, "red_cube") == "placement_miss"
+    assert ev.explain_failure("success", moved, "red_cube") == "success"

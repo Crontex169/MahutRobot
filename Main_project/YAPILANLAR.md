@@ -433,3 +433,12 @@ Kol tasarımı üç kez değişti ve yine değişebilir. Bu turda kola ait değe
 * Konum bilinse de `start()` onayı olmadan `send_action` hata verir. Sürücü testleri 38/38; **donanımda denenmedi**, karta yeni `firmware/main.py` yüklenmeli.
 * `half presentation/iki_kup.py kontrol` geçen denetimde de 1 çıkış kodu veriyordu; artık 0.
 * `CLAUDE.md`'ye `check_arm.py`, `MAHUT_URDF` ve `start()` eklendi.
+
+## 2026-12-27: Geri çekilme veriye giriyor, değerlendirme nedenini söylüyor
+* **Sorun:** kayıt başarı görülür görülmez kesiliyordu. Bu an hep bırakma aşamasıydı: parmaklar hâlâ nesnenin iki yanındayken. Geri çekilme hiçbir bölümde yoktu; model bırakınca ne yapacağını öğrenemezdi. `mahut-eval` de aynı anda durduğu için bu simülasyonda görünmezdi.
+* **Bölümün bitişi:** teleop, scripted kayıt ve `mahut-eval` artık aynı kuralı kullanıyor (`envs/episode_progress.py`): kıskaç nesneden 4 cm uzaklaşıp 1 s kalınca biter, başarı o anda ölçülür. Scripted bölüm ~157 yerine ~193 adım. İlk başarı adımı sidecar'da `success_step`.
+* **Neden sınıflandırması:** plan aşamalarına bağlı `classify_failure` yerine bölümün kendisini izleyen `EpisodeProgress`; böylece planı olmayan eğitilmiş modelde de çalışıyor. `mahut-eval` geçilen aşamaları, nedenleri ve başarısız bölümlerin videosunu veriyor (`--save-video failures|all|none`). Nedenlerin anlamı: `PROJE_REHBERI.md` §6.
+* **Ölçüm:** normal koşulda 160 sahnenin 160'ında başarı plan sonuna dek bozulmadı. Zor koşulda (sürtünme 0,5 ve ±0,007 rad hata) şekil başına 90 yeni sahnede küp, silindir ve prizma 90/90, geri çekilmeden sonra ölçüldü.
+* **Değişen davranış:** `half presentation/iki_kup.py` aynı döngüyü kullandığı için yeni kayıtlarında geri çekilme de olur (`kontrol` 8/8). `degerlendir.py` kendi döngüsünü kullanır, değişmedi.
+* **Testler:** `tests/` 24 dosyanın 23'ü geçti; `test_stt_engine` içindeki 2 test huggingface.co erişimi olmadığı için çalıştırılamadı. **Doğrulanmadı:** teleopta geri çekilme gerçek telefon ve pencereyle denenmedi (sahte cihazla denendi).
+* **Not:** bundan önce kaydedilen bölümler geri çekilme içermez; yeni veriyle karıştırılmamalı.

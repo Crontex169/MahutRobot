@@ -13,6 +13,11 @@ observation.state = 6 boyutlu robot_state (5 kol + kıskaç servo açısı), tas
      Politika dili yok sayıyorsa komut değişse de aynı nesneyi aynı yere götürür. Ölçülen:
      her komutta doğru nesneyi hareket ettirme oranı, başarı ve "diğer komutun hedefine
      yerleştirme" (yanlış dil izleme) oranı.
+  Eğitim ve held-out için ayrıca geçilen aşamalar (`*_stages`) ve başarısızlık nedenleri (`*_failures`).
+
+Başarı bölüm sonunda ölçülür: politika nesneyi bıraktıktan sonra kolu geri çekerken de çalışır, bu sırada
+nesneyi bozarsa bölüm başarısızdır (`disturbed_after_success`). Başarısız bölümlerin videosu raporun
+yanındaki `<rapor>_videos/` klasörüne yazılır (`--save-video`).
 
 Örnekler:
     mahut-eval --checkpoint ~/vla_runs/<koşu>/checkpoints/last/pretrained_model
@@ -29,7 +34,7 @@ import itertools
 import json
 import os
 import time
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 import numpy as np
@@ -37,6 +42,7 @@ import torch
 
 from mahut_kol.commands import BalancedCommandQueue, Command, load_heldout, to_english_instruction, to_slots
 from mahut_kol.commands.onehot import ENV_STATE_KEY, slots_to_onehot
+from mahut_kol.envs.episode_progress import EpisodeProgress
 from mahut_kol.envs.multi_shape_task import (
     SUCCESS_XY_TOLERANCE,
     SUCCESS_Z_TOLERANCE,
@@ -46,7 +52,7 @@ from mahut_kol.envs.multi_shape_task import (
     compute_relational_target_position,
     is_valid_command,
 )
-from mahut_kol.recording import IMAGE_KEYS
+from mahut_kol.recording import FPS, IMAGE_KEYS
 from mahut_kol.recording.session import make_env
 from mahut_kol.robots.mahut_robot import ACTION_DIM, robot_state
 
@@ -54,6 +60,7 @@ from mahut_kol.robots.mahut_robot import ACTION_DIM, robot_state
 HELDOUT_SEED_OFFSET = 100_000
 LANGUAGE_SEED_OFFSET = 200_000
 MOVED_THRESHOLD_M = 0.02  # nesne bundan fazla kaydıysa robot onu hareket ettirmiş sayılır
+AFTER_SUCCESS_STEPS = 100  # kolu geri çekmeyen politika için başarıdan sonra en çok bu kadar adım (5 s)
 
 
 def latest_checkpoint() -> str:
@@ -173,6 +180,26 @@ def _object_positions(task, object_ids) -> dict:
     return {k: task.manipulation_objects[k].pose.p[0].cpu().numpy().copy() for k in object_ids}
 
 
+def explain_failure(reason: str, moved: dict, manipulated: str) -> str:
+    """Komuttaki nesne kaldırılmadan başka bir nesne ondan çok kaydıysa neden "wrong_object" olur."""
+    most_moved = max(moved, key=moved.get)
+    if reason in ("not_reached", "grasp_failed") and most_moved != manipulated and moved[most_moved] > MOVED_THRESHOLD_M:
+        return "wrong_object"
+    return reason
+
+
+def _camera_frame(obs) -> np.ndarray:
+    """Politikanın gördüğü kameralar yan yana (front | wrist)."""
+    return np.hstack([obs["sensor_data"][cam]["rgb"][0].cpu().numpy() for cam in IMAGE_KEYS.values()])
+
+
+def _save_video(frames: list, directory: Path, name: str) -> str:
+    from mani_skill.utils.visualization.misc import images_to_video
+
+    images_to_video(frames, str(directory), name, fps=FPS, verbose=False)
+    return str(directory / f"{name}.mp4")
+
+
 def run(env, policy, cmd: Command, seed: int, args, object_poses=None) -> dict:
     """Tek bölüm. `object_poses` verilirse sahne birebir o nesne ve pozlarla kurulur."""
     options = cmd.to_reset_options(args.num_distractors)
@@ -187,18 +214,27 @@ def run(env, policy, cmd: Command, seed: int, args, object_poses=None) -> dict:
     start = _object_positions(task, object_ids)
     instruction = to_english_instruction(cmd, seed=seed if args.paraphrase else None)
     policy.reset(env, instruction, cmd)
-    success, steps = False, 0
-    for steps in range(1, args.max_steps + 1):
+    progress = EpisodeProgress(task)
+    frames = []
+    for _ in range(args.max_steps):
+        if args.save_video != "none":
+            frames.append(_camera_frame(obs))
         obs, _, _, truncated, info = env.step(policy.act(obs, env))
-        if info["success"].item():
-            success = True
+        progress.update(info)
+        if progress.finished or progress.steps_since_success >= AFTER_SUCCESS_STEPS:
             break
         if bool(truncated.item() if hasattr(truncated, "item") else truncated):
             break
     end = _object_positions(task, start)
     moved = {k: float(np.linalg.norm(end[k][:2] - start[k][:2])) for k in start}
-    return {"command": cmd.key, "instruction": instruction, "seed": seed, "success": success,
-            "steps": steps, "moved": moved, "end": {k: v.tolist() for k, v in end.items()}}
+    reason = explain_failure(progress.failure_reason(), moved, cmd.manipulated_object)
+    video = None
+    if args.save_video == "all" or (args.save_video == "failures" and not progress.success):
+        video = _save_video(frames, args.video_dir, f"{seed}_{cmd.key.replace('|', '-')}_{reason}")
+    return {"command": cmd.key, "instruction": instruction, "seed": seed, "success": progress.success,
+            "outcome": reason, "stages": progress.stages(), "steps": progress.steps,
+            "success_step": progress.success_step, "video": video,
+            "moved": moved, "end": {k: v.tolist() for k, v in end.items()}}
 
 
 def run_commands(env, policy, commands, first_seed: int, label: str, args) -> list:
@@ -206,8 +242,8 @@ def run_commands(env, policy, commands, first_seed: int, label: str, args) -> li
     for i, cmd in enumerate(commands):
         result = run(env, policy, cmd, first_seed + i, args)
         results.append(result)
-        print(f"[{label} {i + 1}/{len(commands)}] {'✅' if result['success'] else '❌'} {result['instruction']}",
-              flush=True)
+        mark = "✅" if result["success"] else f"❌ {result['outcome']}:"
+        print(f"[{label} {i + 1}/{len(commands)}] {mark} {result['instruction']}", flush=True)
     return results
 
 
@@ -302,17 +338,29 @@ def _success_by(results, group_of) -> dict:
     return {group: rate(outcomes) for group, outcomes in sorted(groups.items())}
 
 
+def _stage_rates(results) -> dict:
+    return {stage: rate([r["stages"][stage] for r in results]) for stage in (results[0]["stages"] if results else ())}
+
+
+def _failure_counts(results) -> dict:
+    return dict(Counter(r["outcome"] for r in results if not r["success"]).most_common())
+
+
 def summarize(results: dict, policy_name: str) -> dict:
     train, heldout = results["train"], results["heldout"]
     language_runs = [run_result for scene in results["language"] for run_result in scene["runs"]]
     return {
         "policy": policy_name,
         "train_success": rate([r["success"] for r in train]),
+        "train_stages": _stage_rates(train),
+        "train_failures": _failure_counts(train),
         "train_by_manipulated_object": _success_by(train, lambda c: c.manipulated_object),
         "train_by_reference_object": _success_by(train, lambda c: c.reference_object),
         "train_by_relation": _success_by(train, lambda c: c.relation),
         "train_by_shape": _success_by(train, lambda c: c.manipulated_object.split("_", 1)[1]),
         "heldout_success": rate([r["success"] for r in heldout]),
+        "heldout_stages": _stage_rates(heldout),
+        "heldout_failures": _failure_counts(heldout),
         "heldout_by_relation": _success_by(heldout, lambda c: c.relation),
         "language_scenes": len(results["language"]),
         "language_success": rate([r["success"] for r in language_runs]),
@@ -337,6 +385,8 @@ def parse_args(argv=None):
     ap.add_argument("--paraphrase", action="store_true", help="kanonik yerine seed'li paraphrase talimat")
     ap.add_argument("--seed", type=int, default=12345, help="değerlendirme tohumu (kayıt tohumlarından farklı)")
     ap.add_argument("--render-backend", default=None, help="ör. 'cpu' (varsayılan: ManiSkill seçimi)")
+    ap.add_argument("--save-video", choices=["failures", "all", "none"], default="failures",
+                    help="hangi bölümlerin kamera videosu kaydedilsin (front | wrist)")
     ap.add_argument("--out", default=None, help="JSON rapor yolu (varsayılan: eval_results/<adım>_<zaman>.json)")
     args = ap.parse_args(argv)
     if args.policy == "lerobot" and not args.checkpoint:
@@ -357,6 +407,9 @@ def load_policy(args):
 def main(argv=None):
     args = parse_args(argv)
     policy, policy_name = load_policy(args)
+    default_out = Path("eval_results") / f"{policy_name}_{time.strftime('%Y%m%d_%H%M%S')}.json"
+    out = Path(args.out) if args.out else default_out
+    args.video_dir = out.with_name(f"{out.stem}_videos")
     env = make_env(args.max_steps, render_backend=args.render_backend)
     started = time.time()
 
@@ -377,8 +430,6 @@ def main(argv=None):
     print("\n===== ÖZET =====")
     for k, v in summary.items():
         print(f"{k}: {v}")
-    default_out = Path("eval_results") / f"{policy_name}_{time.strftime('%Y%m%d_%H%M%S')}.json"
-    out = Path(args.out) if args.out else default_out
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps({"summary": summary, "results": results}, indent=1, ensure_ascii=False, default=float),
                    encoding="utf-8")

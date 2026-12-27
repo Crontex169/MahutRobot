@@ -191,6 +191,23 @@ mahut-eval --checkpoint latest --episodes 45 --heldout-episodes 30 --language-sc
 # model olmadan boru hattı duman testi:
 mahut-eval --policy scripted --episodes 3 --heldout-episodes 2 --language-scenes 1
 ```
+Rapor yalnız başarıyı değil, geçilen aşamaları (`*_stages`: nesneye ulaştı, kavradı, kaldırdı, hedefe götürdü,
+yerleştirdi, sonunda başarılı) ve başarısızlık nedenlerini (`*_failures`) de verir:
+
+| Neden | Anlamı |
+|---|---|
+| `wrong_object` | komuttaki nesne yerine başka bir nesneyi hareket ettirdi |
+| `not_reached` | kıskaç nesnenin yanına varmadı |
+| `grasp_failed` | vardı ama nesneyi kaldıramadı |
+| `dropped_in_transport` | taşırken düşürdü |
+| `toppled` | bıraktı, nesne devrildi |
+| `placement_miss` | bıraktı, yer yanlış |
+| `not_released` | bırakmadı |
+| `not_settled` | nesne durulmadan süre bitti |
+| `disturbed_after_success` | yerleştirdi, sonra bozdu (ör. kolu geri çekerken) |
+
+Başarısız bölümlerin kamera videosu (front, wrist yan yana) raporun yanındaki `<rapor>_videos/` klasörüne yazılır;
+`--save-video all|none` ile değişir. Başarı bölüm sonunda ölçülür; 2026-12-27'den önceki raporlar ilk anı ölçüyordu.
 
 ---
 
@@ -261,8 +278,8 @@ mahut-validate --video-check sample
 NVIDIA GPU'lu Windows'ta görüntü alınırken süreç çöküyorsa `mahut-record`, `mahut-generate` ve `mahut-eval`
 komutlarına `--render-backend cpu` ekleyin.
 
-Kayıt penceresinde: **Enter** kaydet (başarı otomatik algılandıktan sonra), **R** at ve yeniden
-dene, **Q** çık. Held-out komutlar kayıtta atlanır (`--include-heldout` ile açılır).
+Kayıt penceresinde: **Enter** kaydet (kayıt bittikten sonra), **R** at ve yeniden dene, **Q** çık. Başarı algılanınca
+kayıt sürer: kolu nesneden uzaklaştırın, kayıt 1 s sonra kendiliğinden biter. Held-out komutlar kayıtta atlanır (`--include-heldout` ile açılır).
 
 ### Telefonla teleop (WebXR) – adım adım deneme
 1. Android telefonda Geliştirici seçenekleri → **USB hata ayıklama** açık; telefonda **Google Play
@@ -292,7 +309,8 @@ dene, **Q** çık. Held-out komutlar kayıtta atlanır (`--include-heldout` ile 
    tam hedef) iki kamerada da gösterilir; başarıda kenarı yeşile döner. İşaret sahneye eklenmez,
    yalnızca ekrana çizilir: kaydedilen görüntüler işaretsizdir (`--no-goal-marker` ile kapatılır).
    Kaydırıcı: %100 tam açık, %0 kapalı. Nesneyi kavrayıp hedefe koyun, kaydırıcıyı açarak bırakın.
-9. Başarı algılanınca pencere yeşile döner: **Enter** kaydet, **R** at. Telefondaki "Sıfırla"
+9. Başarı algılanınca pencere yeşile döner; kıskaç açıkken telefonu yukarı kaldırıp kolu nesneden uzaklaştırın.
+   Kayıt durunca **Enter** kaydet, **R** at. Telefondaki "Sıfırla"
    düğmesi bölümü atıp yeniden başlatır.
 10. Ters giden bir eksen varsa `src/mahut_kol/teleop/phone_webxr.py` içindeki `CONFIG["axis_signs"]`
     / `tilt_from` / `roll_from` işaretlerini değiştirin.

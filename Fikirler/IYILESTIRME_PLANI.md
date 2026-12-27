@@ -41,8 +41,8 @@ Amaç: mevcut 0/5 sonucunun hat hatası mı, kısa eğitim mi, yürütme ayarı 
 - `scripts/eval_policy.py`:
   - `--n-action-steps` ve ACT için `--temporal-ensemble-coeff` (yüklemeden önce `cfg` üzerinde; yeniden eğitim gerekmez).
   - `--replay-sidecar <kök> --episodes 0-9`: `mahut_episodes.jsonl`'daki seed + komutla eğitim sahnesini birebir kurar.
-  - Faz metrikleri: doğru nesneye yaklaştı, kavradı, kaldırdı, doğru bölgeye taşıdı, bıraktı. Hata sınıflandırması `generate_scripted_demos.classify_failure` ile aynı mantık.
-  - Başarısız bölümlerin `front` videosunu kaydetme (`--save-video failures`).
+  - Faz metrikleri: doğru nesneye yaklaştı, kavradı, kaldırdı, doğru bölgeye taşıdı, bıraktı. Hata sınıflandırması `generate_scripted_demos.classify_failure` ile aynı mantık. **Yapıldı (2026-12-27):** `mahut-eval`, `envs/episode_progress.py`.
+  - Başarısız bölümlerin `front` videosunu kaydetme (`--save-video failures`). **Yapıldı (2026-12-27).**
   - Wilson güven aralığı.
 - `scripts/open_loop_check.py`: `--horizon 50`.
 - Deney: `act_ezber_01` ve `smolvla_ezber_01`, eğitimdeki 10 bölüm, `n_action_steps` ∈ {5, 10, 25, 50}; ACT'te ayrıca temporal ensembling.
@@ -55,7 +55,7 @@ Amaç: mevcut 0/5 sonucunun hat hatası mı, kısa eğitim mi, yürütme ayarı 
 Sonradan değiştirmesi pahalı olanlar önce:
 
 1. **Held-out merdiveni:** `configs/commands/heldout_ladder_v1.json` (mevcut dosyaya dokunmadan). Etkilenen: `commands/queue.py`, `generate_scripted_demos.py`, `validate_dataset.py`, `eval_policy.py`.
-2. **Bölüm sonu:** kayıt başarı anında kesiliyor; geri çekilme ve bekleme veriye girmiyor. Başarıdan sonra plan bitene kadar (ya da sabit N adım) kayda devam edilir; başarı adımı sidecar'a yazılır.
+2. **Bölüm sonu:** kayıt başarı anında kesiliyor; geri çekilme ve bekleme veriye girmiyor. Başarıdan sonra plan bitene kadar (ya da sabit N adım) kayda devam edilir; başarı adımı sidecar'a yazılır. **Yapıldı (2026-12-27):** bölüm kıskaç uzaklaşıp 1 s bekleyince biter.
 3. **Scripted çeşitlilik:** eğim sırası sabit (250 bölümün 230'u 50°) yerine çözülebilenler arasından rastgele; hız ve ön-kavrama ofsetinde küçük rastgelelik; bir kısmında kasıtlı sapma + düzeltme (F7).
 4. **Erişilemeyen sahneler:** yerleşim örneklemesinde IK ön kontrolü ya da çalışma alanının daraltılması; böylece veri ve değerlendirme aynı sahne dağılımını görür.
 5. **Eylem boyutu (açık karar, bkz. §5):** iki parmak → tek kıskaç değeri (6 boyut).
