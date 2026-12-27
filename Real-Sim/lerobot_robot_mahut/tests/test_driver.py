@@ -198,6 +198,43 @@ def test_start_goes_to_zero_then_slowly_to_the_start_pose(robot, monkeypatch):
     assert np.abs(np.subtract(poses, list(driver.START_POSE.values()))).max(initial=0) < 2e-3
 
 
+def test_reconnect_continues_from_the_held_pose(board, tmp_path, monkeypatch, capsys):
+    held = {**driver.START_POSE, "joint0": 0.6}
+    robot = make_robot(tmp_path)
+    robot.connect()
+    drive(robot, held, 10)
+    robot.disconnect()
+
+    robot = make_robot(tmp_path, start_on_connect=False)
+    capsys.readouterr()
+    robot.connect()
+    assert robot.get_observation() == pytest.approx(held, abs=2e-3)
+    with pytest.raises(RuntimeError, match="start()"):  # konum bilinse de onaysız sürülemez
+        robot.send_action(held)
+    poses = [list(held.values())]
+    write = robot._write_us
+    monkeypatch.setattr(robot, "_write_us", lambda us: (poses.append(list(robot._us_to_rad(us).values())), write(us)))
+    robot.start()
+    assert "TAM HIZLA" not in capsys.readouterr().out
+    assert np.abs(np.diff(poses, axis=0)).max() / driver.START_DT <= driver.START_SPEED * 1.1
+    assert poses[-1] == pytest.approx(list(driver.START_POSE.values()), abs=2e-3)
+
+
+@pytest.mark.parametrize("released_or_old", ["sinyal kesik", "eski firmware"])
+def test_reconnect_with_unknown_pose_announces_the_jump(board, tmp_path, capsys, released_or_old):
+    robot = make_robot(tmp_path, disconnect_release=released_or_old == "sinyal kesik")
+    robot.connect()
+    robot.disconnect()
+    if released_or_old == "eski firmware":
+        handle = board.firmware["handle"]
+        old = {"I": "MAHUT 1", "P": "ERR bilinmeyen komut"}
+        board.firmware["handle"] = lambda line: old.get(line.strip()) or handle(line)
+    capsys.readouterr()
+    robot.connect()
+    assert "TAM HIZLA" in capsys.readouterr().out
+    assert robot.get_observation() == pytest.approx(driver.START_POSE, abs=2e-3)
+
+
 def test_without_start_the_arm_can_only_be_read(board, tmp_path):
     robot = make_robot(tmp_path, start_on_connect=False)
     robot.connect()

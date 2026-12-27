@@ -427,3 +427,9 @@ Kol tasarımı üç kez değişti ve yine değişebilir. Bu turda kola ait değe
 * **Testler:** `tests/` dosya başına ayrı süreçte, sürücü testleri 35/35; `test_stt_engine` içindeki 2 test huggingface.co erişimi olmadığı için çalıştırılamadı. `check_arm.py` bugünkü kolda ve 6 eklemli sentetik kolda geçti.
 * **Doğrulanmadı:** `start()` ve yeni kavrama gerçek kolda denenmedi.
 * **Not:** kavrama ve iniş değişti; bundan önceki scripted verinin hareketleri farklıdır.
+
+## 2026-12-27: Yeniden bağlanınca sıçramayan sürücü
+* **Firmware `MAHUT 2`:** `P` komutu servolara yazılı darbeleri bildirir. Kart kolu tutmaya devam ettiyse sürücü yeni oturumda sıfır duruşuna sıçramaz, bulunduğu yerden 0,5 rad/s ile gider. Eski firmware'le sürücü önceki gibi çalışır. Kalibrasyon da artık önce sıfır duruşuna gider, konum biliniyorsa yavaşça.
+* Konum bilinse de `start()` onayı olmadan `send_action` hata verir. Sürücü testleri 38/38; **donanımda denenmedi**, karta yeni `firmware/main.py` yüklenmeli.
+* `half presentation/iki_kup.py kontrol` geçen denetimde de 1 çıkış kodu veriyordu; artık 0.
+* `CLAUDE.md`'ye `check_arm.py`, `MAHUT_URDF` ve `start()` eklendi.

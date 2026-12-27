@@ -32,7 +32,7 @@ Gerçek kol ↔ simülasyon bağlantısı için notlar. Bu klasöre yazmaya deva
 ## LeRobot entegrasyonu (2026-11-20, tek motorla uçtan uca çalıştı)
 
 - `firmware/main.py`: ESP32 programı, kartta `main.py`. Satır protokolü: `W u0..u5` (us yaz), `R` (pot mV oku,
-  okunamayan -1), `D` (PWM kes), `I` (kimlik). Servo pinleri GPIO13-18, I2C SDA=2 SCL=42, ADS 0x48/0x49.
+  okunamayan -1), `P` (yazılı darbeler), `D` (PWM kes), `I` (kimlik). Servo pinleri GPIO13-18, I2C SDA=2 SCL=42, ADS 0x48/0x49.
   `R` ~210 Hz. **joint0 şimdilik GPIO1'den okunuyor** (`POT_MAP`), ADS gelince değiştir.
 - `lerobot_robot_mahut/`: LeRobot eklentisi, `robot.type=mahut_kol`. Kurulum:
   `~/.venvs/lerobot/bin/pip install -e Real-Sim/lerobot_robot_mahut` (pip>=23 gerekir; venv'de yükseltildi).
@@ -53,8 +53,11 @@ Hepsi gerçek `firmware/main.py` ve sahte seri portla sınandı, **donanımda he
 - **Kol habersiz oynamaz:** `connect()` sonunda `start()` çağrılır. Ne olacağını yazar ve ENTER bekler; Ctrl+C ile
   vazgeçilirse hiçbir darbe yazılmaz ve port kapanır. Onaydan sonra kol başlangıç duruşuna gider (simülasyondaki
   bölüm başı, kıskaç açık; `robots/kinematics.py` içindeki `REST_TCP_POS`). `start()` bölüm arasında da çağrılabilir.
-- **İlk hareket tam hızlıdır:** servonun konumu PWM almadan bilinmez. Bu yüzden oturum başında kol önce sıfır
+- **Sinyal yokken ilk hareket tam hızlıdır:** servonun konumu PWM almadan bilinmez. Bu yüzden kol önce sıfır
   duruşuna sıçrar, sonra 0.5 rad/s ile başlangıç duruşuna gider. Kolu elle sıfır duruşuna yakın bırakın.
+- **Yeniden bağlanınca sıçramaz:** kart servoları tutmaya devam ettiyse (`disconnect_release=False`, kart yeniden
+  başlamadı) sürücü yazılı darbeleri `P` komutuyla okur ve kol bulunduğu yerden yavaşça gider. Bunun için karta yeni
+  `firmware/main.py` (kimlik `MAHUT 2`) yüklenmeli; eski sürümle (`MAHUT 1`) sürücü önceki gibi çalışır.
 - Servo PWM almadan potunu beslemediği için (0.02 V) `start()`tan önce bütün eklemler `nan` döner; sonrasında ilk
   gözlem geçerlidir. Potu okunamayan eklem kalırsa `start()` adını yazarak uyarır: kol o hâliyle politikayla sürülemez.
 - `start_on_connect=False` ile bağlanınca kol oynamaz, yalnızca okunur; `start()` çağrılana kadar `send_action` hata verir.

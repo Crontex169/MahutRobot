@@ -5,8 +5,9 @@
 # Protokol (her komut bir satır, her cevap bir satır):
 #   W u0 .. u(n-1)   -> servolara darbe genişliği (us) yaz. Cevap: "OK"
 #   R                -> potları oku. Cevap: "S m0 .. m(n-1)" (mV, okunamayan kanal -1)
+#   P                -> yazılı darbeler. Cevap: "P u0 .. u(n-1)" (us, sinyali kesik kanal -1)
 #   D                -> PWM sinyallerini kes (servolar serbest). Cevap: "OK"
-#   I                -> kimlik. Cevap: "MAHUT 1"
+#   I                -> kimlik. Cevap: "MAHUT 2" (1: P komutu olmayan sürüm)
 # Hatalı komut: "ERR <açıklama>"
 #
 # Karta yükleme:  ~/.venvs/pio/bin/mpremote cp firmware/main.py :main.py + reset
@@ -39,6 +40,7 @@ for src in POT_MAP:
         adcs[src[1]] = ADC(Pin(src[1]), atten=ADC.ATTN_11DB)
 
 servos = [None] * len(SERVO_PINS)  # ilk W gelene kadar sinyal yok: açılışta kol sıçramasın
+pulses = [-1] * len(SERVO_PINS)  # us; bilgisayar yeniden bağlanınca kolun nerede tutulduğunu buradan öğrenir
 
 
 def read_ads(addr, ch):
@@ -83,15 +85,19 @@ def handle(line):
                 servos[i] = PWM(Pin(SERVO_PINS[i]), freq=50, duty_ns=u * 1000)
             else:
                 servos[i].duty_ns(u * 1000)
+            pulses[i] = u
         return "OK"
     if c == "D":
         for i, s in enumerate(servos):
             if s is not None:
                 s.deinit()
                 servos[i] = None
+                pulses[i] = -1
         return "OK"
+    if c == "P":
+        return "P " + " ".join(str(u) for u in pulses)
     if c == "I":
-        return "MAHUT 1"
+        return "MAHUT 2"
     return "ERR bilinmeyen komut"
 
 

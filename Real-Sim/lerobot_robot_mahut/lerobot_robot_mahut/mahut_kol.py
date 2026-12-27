@@ -54,7 +54,8 @@ class MahutKol(Robot):
         self.config = config
         self.calib_joints = config.calib_joints or list(JOINTS)
         self.ser: serial.Serial | None = None
-        self._us: list[int] | None = None  # bu bağlantıda yazılan son darbeler; None = henüz yazılmadı
+        self._us: list[int] | None = None  # servolara yazılı son darbeler; None = bilinmiyor
+        self._started = False  # bu bağlantıda start() tamamlandı mı
         self.cameras = make_cameras_from_configs(config.cameras)
 
     # --- şema ---
@@ -93,11 +94,12 @@ class MahutKol(Robot):
     def calibrate(self) -> None:
         print(
             "\nKalibrasyon: motorlar kendileri hareket edecek, elle tutmayın.\n"
-            "Önce bütün eklemler sıfır duruşuna tam hızla gider; kolu ona yakın bırakın.\n"
+            f"{self._first_move_notice()}\n"
             "Her eklem sıfır etrafında ±%.2f rad taranacak; kolun çevresinde engel olmasın."
             % self.config.calib_sweep_rad
         )
         input("Hazır olunca ENTER...")
+        self._go(dict.fromkeys(JOINTS, 0.0))
         for j in self.calib_joints:
             self._calibrate_joint(j)
         self._save_calibration()
@@ -109,7 +111,7 @@ class MahutKol(Robot):
         sweep = self.config.calib_sweep_rad
         rads = np.linspace(max(-sweep, LOWER[j]), min(sweep, UPPER[j]), 7)
         rads = np.concatenate([rads, rads[::-1]])  # gidiş-dönüş: histerezis ortalansın
-        cmd = self._last_us()
+        cmd = list(self._us)
         mvs = []
         for r in rads:
             cmd[i] = round(us0 + k * r)
@@ -142,12 +144,13 @@ class MahutKol(Robot):
         if self.ser is not None:
             raise RuntimeError(f"{self} zaten bağlı")
         self.ser = serial.Serial(self.config.port, 115200, timeout=1)
-        self._us = None
+        self._us, self._started = None, False
         try:
             time.sleep(0.2)
             ident = self._ask("I")
             if not ident.startswith("MAHUT"):
                 raise ConnectionError(f"{self.config.port} MahutKol firmware'i değil: {ident!r}")
+            self._us = self._read_pulses(ident)
             self._read_mv()  # kanal sayısı kolla uyuşmuyorsa hareket etmeden hata versin
             if calibrate and not self.is_calibrated:
                 self.calibrate()
@@ -163,25 +166,14 @@ class MahutKol(Robot):
     def start(self) -> None:
         """Haber verip onay bekler, sonra kolu START_POSE'a götürür. Bundan önce send_action hata verir.
 
-        Servolar PWM almadan nerede oldukları okunamaz; bu yüzden oturumun ilk hareketi kaçınılmaz olarak tam
-        hızlıdır ve sıfır duruşunadır. Sonrası START_SPEED ile yavaş gider.
-        """
+        Kart servoları hâlâ tutuyorsa kol bulunduğu yerden yavaşça gider; tutmuyorsa bkz. _go."""
         if self.ser is None:
             raise RuntimeError(f"{self} bağlı değil")
         print("\nKol hareket edecek: çevresinde engel ve el olmasın.")
-        if self._us is None:
-            print("Önce bütün eklemler TAM HIZLA sıfır duruşuna gider; kolu ona yakın bırakın.")
-        print("Sonra yavaşça başlangıç duruşuna gider.")
+        print(f"{self._first_move_notice()}\nSonra yavaşça başlangıç duruşuna gider.")
         input("Hazır olunca ENTER, vazgeçmek için Ctrl+C...")
-        if self._us is None:
-            self._write_us(self._last_us())
-            time.sleep(SERVO_SETTLE_S)
-        origin = self._us_to_rad(self._us)
-        distance = max(abs(START_POSE[j] - origin[j]) for j in JOINTS)
-        for s in np.linspace(0, 1, math.ceil(distance / (START_SPEED * START_DT)) + 1)[1:]:
-            self._write_us([self._rad_to_us(j, origin[j] + s * (START_POSE[j] - origin[j])) for j in JOINTS])
-            time.sleep(START_DT)
-        time.sleep(SERVO_SETTLE_S)
+        self._go(START_POSE)
+        self._started = True
         unmeasured = [j for j, rad in self._read_rad().items() if math.isnan(rad)]
         if unmeasured:
             logger.warning(
@@ -189,6 +181,27 @@ class MahutKol(Robot):
                 "Pot bağlantısını ve kalibrasyonu kontrol edin.",
                 ", ".join(unmeasured),
             )
+
+    def _first_move_notice(self) -> str:
+        if self._us is None:
+            return "Önce bütün eklemler TAM HIZLA sıfır duruşuna gider; kolu ona yakın bırakın."
+        return "Kart kolu hâlâ tutuyor: kol bulunduğu yerden yavaşça hareket eder."
+
+    def _go(self, pose: dict[str, float]) -> None:
+        """Kolu START_SPEED ile `pose`a (rad) götürür.
+
+        Servolar PWM almadan nerede oldukları okunamaz; konum bilinmiyorsa ilk hareket kaçınılmaz olarak tam
+        hızlıdır ve sıfır duruşunadır.
+        """
+        if self._us is None:
+            self._write_us([self._us_zero(j) for j in JOINTS])
+            time.sleep(SERVO_SETTLE_S)
+        origin = self._us_to_rad(self._us)
+        distance = max(abs(pose[j] - origin[j]) for j in JOINTS)
+        for s in np.linspace(0, 1, math.ceil(distance / (START_SPEED * START_DT)) + 1)[1:]:
+            self._write_us([self._rad_to_us(j, origin[j] + s * (pose[j] - origin[j])) for j in JOINTS])
+            time.sleep(START_DT)
+        time.sleep(SERVO_SETTLE_S)
 
     def configure(self) -> None:
         pass  # PWM servolarda ayarlanacak bir kayıtçı yok
@@ -227,14 +240,18 @@ class MahutKol(Robot):
             )
         return [int(x) for x in p[1:]]
 
+    def _read_pulses(self, ident: str) -> list[int] | None:
+        """Kartın servolara hâlâ yazdığı darbeler; sinyal kesikse ya da firmware bunu bildirmiyorsa None."""
+        if ident.split()[1:] == ["1"]:  # P komutu olmayan eski sürüm
+            return None
+        us = [int(x) for x in self._ask("P").split()[1:]]
+        return us if len(us) == len(JOINTS) and min(us) >= 0 else None
+
     def _write_us(self, us: list[int]) -> None:
         out = self._ask("W " + " ".join(str(u) for u in us))
         if out != "OK":
             raise ConnectionError(f"ESP32 darbe komutunu onaylamadı: {out!r}")
         self._us = list(us)
-
-    def _last_us(self) -> list[int]:
-        return list(self._us) if self._us else [self._us_zero(j) for j in JOINTS]
 
     # --- dönüşümler ---
     def _mv_to_rad(self, j: str, mv: int) -> float:
@@ -276,12 +293,12 @@ class MahutKol(Robot):
         bad = [j for j in JOINTS if not math.isfinite(goal[j])]
         if bad:
             raise ValueError(f"Eylemde sonlu olmayan değer var ({', '.join(bad)}); hiçbir şey yazılmadı")
-        if self._us is None:
+        if not self._started:
             raise RuntimeError("Kol henüz başlangıç duruşunda değil: önce start() çağrılmalı; hiçbir şey yazılmadı")
         lim = self.config.max_relative_target
         if lim is not None:
             pot = self._read_rad()
-            last = self._us_to_rad(self._last_us())  # potla ölçülemeyen eklemde son komut temel alınır
+            last = self._us_to_rad(self._us)  # potla ölçülemeyen eklemde son komut temel alınır
             for j in JOINTS:
                 base = last[j] if math.isnan(pot[j]) else pot[j]
                 goal[j] = base + max(-lim, min(lim, goal[j] - base))
