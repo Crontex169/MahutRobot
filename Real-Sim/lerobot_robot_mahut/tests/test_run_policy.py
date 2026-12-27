@@ -136,6 +136,62 @@ def test_run_ends_when_the_model_stops_moving_the_arm(launch, capsys):
     assert "kol durdu" in capsys.readouterr().out
 
 
+OPEN, CLOSED = driver.LOWER["gripper"], driver.UPPER["gripper"]
+HERE = START[:-1]
+AWAY = [HERE[0] + 0.5, *HERE[1:]]  # taban döner, el yana gider
+
+
+def finished_at(*parts):
+    """parts: (adım sayısı, kol duruşu, ölçülen kıskaç, istenen kıskaç). İşin bittiği adım; bitmezse None."""
+    watch = run_policy.ReleaseWatch()
+    steps = [part[1:] for part in parts for _ in range(part[0])]
+    for i, (arm, measured, wanted) in enumerate(steps):
+        if watch.update([*arm, measured], [*arm, wanted]):
+            return i
+    return None
+
+
+RELEASE = (10, HERE, OPEN, OPEN)
+LEAVE = (60, AWAY, OPEN, OPEN)
+# Parmakların nesnede durduğu açı: kıskaç nesneden az ya da çok geniş olabilir
+on_object = pytest.mark.parametrize("grip", [OPEN + share * (CLOSED - OPEN) for share in (0.05, 0.5, 0.8)])
+
+
+@on_object
+def test_work_is_done_after_the_object_is_released_and_left(grip):
+    assert 70 < finished_at((60, HERE, grip, CLOSED), RELEASE, LEAVE) < 70 + 30
+
+
+@on_object
+def test_work_is_not_done_while_the_gripper_is_still_there(grip):
+    hold = (60, HERE, grip, CLOSED)
+    assert finished_at(hold, (200, HERE, OPEN, OPEN)) is None
+    assert finished_at(hold, (200, AWAY, grip, CLOSED)) is None  # nesneyle birlikte uzaklaştı
+
+
+@on_object
+def test_gripper_that_never_held_the_object_may_try_again(grip):
+    hold, empty = (60, HERE, grip, CLOSED), (60, HERE, CLOSED, CLOSED)
+    assert finished_at(empty, RELEASE, LEAVE) is None
+    assert finished_at(hold, empty, RELEASE, LEAVE) is None  # nesne parmakların arasından kaydı
+    assert finished_at(empty, RELEASE, LEAVE, hold, RELEASE, LEAVE) is not None
+
+
+@on_object
+def test_short_retreat_is_seen_despite_noisy_measurement(grip):
+    """Dar yerde el ancak birkaç santim çekilebilir; potun ölçümü de sabit durmaz."""
+    x, y = driver.ARM.fk(HERE)[0][:2]
+    nearby = [HERE[0] + 2 * math.asin(0.045 / 2 / math.hypot(x, y)), *HERE[1:]]
+    rng, missed = np.random.default_rng(0), 0
+    for _ in range(20):
+        watch, done = run_policy.ReleaseWatch(), False
+        for steps, arm, measured, wanted in ((60, HERE, grip, CLOSED), RELEASE, (60, nearby, OPEN, OPEN)):
+            for _ in range(steps):
+                done = done or watch.update([*arm, measured] + rng.normal(0, 0.012, len(JOINTS)), [*arm, wanted])
+        missed += not done
+    assert missed == 0
+
+
 def test_lost_measurement_stops_the_arm(launch, board):
     policy = FakePolicy([[a + 0.1 for a in START]])
 
@@ -243,7 +299,7 @@ class SimulatedArm(FakeBoard):
             self.env.step(torch.tensor([angles(self)], dtype=torch.float32))
 
 
-def test_finishes_the_task_on_the_simulated_arm(launch, monkeypatch):
+def test_finishes_the_task_on_the_simulated_arm_and_stops(launch, monkeypatch, capsys):
     from mahut_kol.commands import Command
     from mahut_kol.envs.scripted_policy import MultiShapeScriptedPolicy
     from mahut_kol.recording.session import make_env
@@ -264,7 +320,13 @@ def test_finishes_the_task_on_the_simulated_arm(launch, monkeypatch):
         def predict(self, images, state):
             self.states.append(state[0].tolist())
             assert self.states[-1] == pytest.approx(arm._state(), abs=2e-3)
-            return torch.as_tensor(self.plan.act(None))[None]
+            action = torch.as_tensor(self.plan.act(None))[None].clone()
+            extra = len(self.states) - len(self.plan)
+            if extra > 0:  # iş bitti ama model durmuyor
+                action[0, 0] += 0.3 * math.sin(extra / 5)
+            return action
 
-    launch(Oracle(), "--command", COMMAND)
+    policy = Oracle()
+    launch(policy, "--command", COMMAND)
     assert bool(task.evaluate()["success"])
+    assert "bırakıp uzaklaştı" in capsys.readouterr().out and len(policy.states) < len(policy.plan) + 30
