@@ -72,7 +72,7 @@ def parse_args(argv=None):
     ap.add_argument("--no-goal-marker", action="store_true",
                     help="hedef bölgeyi pencerede gösterme (işaret zaten kayda girmez)")
     ap.add_argument("--control-frame", choices=["wrist", "world"], default="wrist",
-                    help="telefon/PS Move hareketi hangi kameraya göre: wrist = kıskaç kamerası, world = front kamera")
+                    help="telefon/PS Move hareketi hangi kameraya göre: wrist = kıskaç kamerası, world = tepe kamerası")
     ap.add_argument("--camera", type=int, default=None, help="PS Move'u izleyen kamera (varsayılan: PS Eye)")
     ap.add_argument("--camera-tilt", type=float, default=0.0, help="o kameranın aşağı eğimi (derece)")
     ap.add_argument("--no-paraphrase", action="store_true", help="hep kanonik talimat")
@@ -116,7 +116,7 @@ def make_ui(args):
         return TerminalUI()
     control_camera = None
     if args.device in ("phone", "psmove"):
-        control_camera = "wrist" if args.control_frame == "wrist" else "front"
+        control_camera = "wrist" if args.control_frame == "wrist" else "top"
     return PygameUI(control_camera=control_camera)
 
 

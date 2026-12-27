@@ -61,9 +61,9 @@ class FakeCamera:
 
 @pytest.fixture
 def cameras(monkeypatch):
-    """640x480: kırpılacak yanlar beyaz, ortadaki kare kırmızı (front) ya da mavi (wrist)."""
+    """640x480: kırpılacak yanlar beyaz, ortadaki kare kırmızı (top) ya da mavi (wrist)."""
     fakes = {}
-    for name, colour in {"front": (255, 0, 0), "wrist": (0, 0, 255)}.items():
+    for name, colour in {"top": (255, 0, 0), "wrist": (0, 0, 255)}.items():
         image = np.full((480, 640, 3), 255, np.uint8)
         image[:, 80:560] = colour
         fakes[name] = FakeCamera(image)
@@ -82,7 +82,7 @@ def launch(board, cameras, monkeypatch, tmp_path):
 
     def run(policy, *args):
         monkeypatch.setattr(run_policy, "LeRobotPolicy", lambda *a: policy)
-        run_policy.main(["--checkpoint", "sahte", "--id", "kol", "--front", "0", "--wrist", "1", *args])
+        run_policy.main(["--checkpoint", "sahte", "--id", "kol", "--top", "0", "--wrist", "1", *args])
 
     return run
 
@@ -100,7 +100,7 @@ def test_model_gets_the_command_the_joint_angles_and_square_images(launch, board
     assert len(policy.states) == 3
     assert policy.states[0].dtype == torch.float32
     assert policy.states[0][0].tolist() == pytest.approx(START, abs=2e-3)
-    for camera, channel in {"front": 0, "wrist": 2}.items():
+    for camera, channel in {"top": 0, "wrist": 2}.items():
         image = policy.images[0][camera]
         assert image.shape == (1, 224, 224, 3) and image.dtype == torch.uint8
         assert (image[..., channel] == 255).all() and image.sum() == 255 * 224 * 224  # yanlar kırpıldı, renk doğru
@@ -209,7 +209,7 @@ def test_camera_check_shows_both_views_next_to_the_simulation(launch, board, tmp
     out = tmp_path / "bakis.png"
     launch(None, "--camera-check", str(out))
     image = cv2.imread(str(out))[..., ::-1]
-    assert image.shape == (448, 448, 3)  # üstte gerçek, altta simülasyon; solda front, sağda wrist
+    assert image.shape == (448, 448, 3)  # üstte gerçek, altta simülasyon; solda top, sağda wrist
     assert (image[:224, :224] == (255, 0, 0)).all() and (image[:224, 224:] == (0, 0, 255)).all()
     assert image[224:].std() > 10
     assert not board.pulses

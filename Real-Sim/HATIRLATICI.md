@@ -77,14 +77,14 @@ simülasyondaki kol bağlanarak sınandı. Model yerine otomatik sürücüyle 90
 Kurulum: `Main_project`in tam kurulumu (simülatör dahil), sonra depo kökünde `pip install -e Real-Sim/lerobot_robot_mahut`.
 
 ```bash
-mahut-run --front 0 --wrist 2 --camera-check bakis.png   # 1) kameraları yerleştir, kol oynamaz
-mahut-run --front 0 --wrist 2 --checkpoint latest --hz 10  # 2) yarı hızda dene, komutu Türkçe yaz
-mahut-run --front 0 --wrist 2 --checkpoint latest        # 3) eğitimdeki hız (20 adım/s); --voice: sesle komut
+mahut-run --top 0 --wrist 2 --camera-check bakis.png   # 1) kameraları yerleştir, kol oynamaz
+mahut-run --top 0 --wrist 2 --checkpoint latest --hz 10  # 2) yarı hızda dene, komutu Türkçe yaz
+mahut-run --top 0 --wrist 2 --checkpoint latest        # 3) eğitimdeki hız (20 adım/s); --voice: sesle komut
 ```
 
 - **Kameralar:** `bakis.png`de üstteki gerçek görüntü alttaki simülasyona benzemeli: masa, kolun tabanı ve parmaklar
-  aynı yerde. Eğitim verisi ön kamerada ±2 cm ve ±2° kaymaya alışıktır, daha fazlasına değil. Simülasyondaki yerler:
-  `front` taban ekseninin 62 cm önünde, 56 cm yukarıda, 14 cm öndeki noktaya bakar, dikey görüş açısı 55°; `wrist`
+  aynı yerde. Eğitim verisi tepe kamerasında ±2 cm ve ±2° kaymaya alışıktır, daha fazlasına değil. Simülasyondaki yerler:
+  `top` taban ekseninin 40 cm önünde, 46 cm yukarıda, 15 cm öndeki noktaya bakar, dikey görüş açısı 45°; `wrist`
   kıskacın üstünde, 35° aşağı bakar, dikey görüş açısı 80° (geniş açılı mercek ister). Görüntünün ortasındaki kare kullanılır.
 - **Sıra:** masa boşken başlat → kol başlangıç duruşuna gider → nesneleri koy → komutu ver → onayla. Her komuttan önce
   onay istenir ve kol başlangıç duruşuna döner; bu dönüş 90 sahnenin hiçbirinde nesnelere değmedi.

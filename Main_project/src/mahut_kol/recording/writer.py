@@ -29,7 +29,7 @@ from mahut_kol.commands.schema import SLOT_NAMES, Command, to_slots
 from mahut_kol.envs.multi_shape_task import (
     CAMERA_HEIGHT,
     CAMERA_WIDTH,
-    FRONT_CAMERA_NAME,
+    TOP_CAMERA_NAME,
     WRIST_CAMERA_NAME,
 )
 from mahut_kol.robots.mahut_robot import ACTION_DIM, ARM, STATE_NAMES, robot_state
@@ -43,7 +43,7 @@ SIDECAR_NAME = "mahut_episodes.jsonl"
 QUEUE_STATE_NAME = "command_queue_state.json"
 
 IMAGE_KEYS = {
-    f"observation.images.{FRONT_CAMERA_NAME}": FRONT_CAMERA_NAME,
+    f"observation.images.{TOP_CAMERA_NAME}": TOP_CAMERA_NAME,
     f"observation.images.{WRIST_CAMERA_NAME}": WRIST_CAMERA_NAME,
 }
 SLOTS_KEY = "command.slots"

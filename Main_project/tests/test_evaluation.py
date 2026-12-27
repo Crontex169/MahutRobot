@@ -58,7 +58,7 @@ def test_trained_policy_runs_and_reports_action_range(tmp_path):
     floors = []
     for video in videos:
         frames = imageio.mimread(video, memtest=False)
-        assert len(frames) == 6 and frames[0].shape == (224, 448, 3)  # front | wrist
+        assert len(frames) == 6 and frames[0].shape == (224, 448, 3)  # top | wrist
         floors.append(frames[0][:8, :8].mean(axis=(0, 1)))
     # --varied-look: sahneler başka görünümde, aynı sahnenin dil çeşitleri aynı görünümde
     assert summary["look"] == "varied"

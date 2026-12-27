@@ -31,11 +31,14 @@ shape_objects.OBJECT_COLORS.update(RENKLER)
 mst.OBJECT_IDS = schema.OBJECT_IDS = tuple(f"{c}_{s}" for c in RENKLER for s in shape_objects.OBJECT_SHAPES)
 schema.COLORS = tuple(RENKLER)
 
-# Ön kamera yalnızca çalışma alanını görür: küp ~94 yerine ~350 piksel. v1 verisiyle eğitilen modeller
+# Bu deneyin verisi ve modelleri ana paketin eski ön kamerasıyla ("front") hazırlandı; burada o kamera kullanılır.
+# Kamera yalnızca çalışma alanını görür: küp ~94 yerine ~350 piksel. v1 verisiyle eğitilen modeller
 # (en_*, tr_*) eski görüşle test edilmeli: IKI_KUP_KAMERA=eski
-if os.environ.get("IKI_KUP_KAMERA") != "eski":
-    mst.FRONT_CAMERA_FOV_DEG = 30.0
-    mst.FRONT_CAMERA_TARGET = (0.15, 0.0, 0.02)
+mst.TOP_CAMERA_NAME, mst.TOP_CAMERA_EYE = "front", (0.62, 0.0, 0.56)
+if os.environ.get("IKI_KUP_KAMERA") == "eski":
+    mst.TOP_CAMERA_TARGET, mst.TOP_CAMERA_FOV_DEG = (0.14, 0.0, 0.10), 55.0
+else:
+    mst.TOP_CAMERA_TARGET, mst.TOP_CAMERA_FOV_DEG = (0.15, 0.0, 0.02), 30.0
 
 from mahut_kol.envs import scripted_policy as sp  # noqa: E402
 from mahut_kol.envs.scripted_policy import MultiShapeScriptedPolicy  # noqa: E402
@@ -81,8 +84,8 @@ def cesitle(u, rng):
     _boya(u.table_scene.table, np.clip(ton + rng.uniform(-0.15, 0.15, 3), 0.12, 0.75))
     _boya(u.manipulation_objects["black_cube"], np.full(3, rng.uniform(0.0, 0.05)))
     _boya(u.manipulation_objects["white_cube"], np.full(3, rng.uniform(0.85, 1.0)))
-    on = sapien_utils.look_at(mst.FRONT_CAMERA_EYE + rng.uniform(-0.03, 0.03, 3),
-                              mst.FRONT_CAMERA_TARGET + rng.uniform(-0.02, 0.02, 3)).sp
+    on = sapien_utils.look_at(mst.TOP_CAMERA_EYE + rng.uniform(-0.03, 0.03, 3),
+                              mst.TOP_CAMERA_TARGET + rng.uniform(-0.02, 0.02, 3)).sp
     aci = np.radians(mst.WRIST_CAMERA_PITCH_DEG + rng.uniform(-5, 5)) / 2
     bilek = sapien.Pose(mst.WRIST_CAMERA_POS + rng.uniform(-0.005, 0.005, 3), [np.cos(aci), 0, np.sin(aci), 0])
     for ad, poz in (("front", on), ("wrist", bilek)):

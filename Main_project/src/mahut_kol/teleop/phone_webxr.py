@@ -16,7 +16,7 @@ Varsayılan konum eşlemesi (CONFIG["control_frame"] = "wrist"): kıskaç kamera
 telefon sağa -> görüntüde sağa, ileri -> görüntünün üstü, yukarı -> +z (bkz. wrist_control_basis).
 
 "world" eksen eşlemesi (ManiSkill dünyası: robot +x'e bakar; operatör x > 0 tarafında robota, yani -x
-yönüne bakar; sabit "front" kamera da oradadır, görüntünün sağı = +y):
+yönüne bakar; tepe kamerasının görüntüsü de öyledir: sağı = +y, üstü = -x):
     WebXR telefon ekseni: +X sağ, +Y yukarı, +Z kullanıcıya doğru (ileri = -Z).
     Telefonu ileri (robota doğru) itmek  -> TCP -x   : Δx_dünya = +ΔZ_telefon
     Telefonu sağa götürmek               -> TCP +y   : Δy_dünya = +ΔX_telefon
@@ -66,7 +66,7 @@ CONFIG: Dict[str, Any] = {
     #   "wrist": bilek (kıskaç) kamerası görüntüsüne göre - telefon sağa -> görüntüde sağa,
     #            ileri itmek -> görüntünün üstüne doğru (kameranın baktığı yatay yön), yukarı -> +z.
     #            Çerçeve debriyaja basıldığı anda sabitlenir (vuruş boyunca dönmez).
-    #   "world": sabit front kameraya göre (axis_map / axis_signs).
+    #   "world": tepe kamerasının görüntüsüne göre (axis_map / axis_signs).
     "control_frame": "wrist",
     # Δdünya[i] = işaret[i] * Δtelefon[eksen[i]]  ("world" çerçevesi; bkz. modül açıklaması)
     "axis_map": {"x": 2, "y": 0, "z": 1},

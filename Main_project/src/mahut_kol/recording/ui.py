@@ -15,7 +15,7 @@ import numpy as np
 from mahut_kol.envs.multi_shape_task import (
     CAMERA_HEIGHT,
     CAMERA_WIDTH,
-    FRONT_CAMERA_NAME,
+    TOP_CAMERA_NAME,
     SUCCESS_XY_TOLERANCE,
     WRIST_CAMERA_NAME,
 )
@@ -24,7 +24,7 @@ from mahut_kol.envs.multi_shape_task import (
 # Hedef bölge işareti (yalnızca operatör ekranı)
 # ---------------------------------------------------------------------------
 
-CAMERAS = (FRONT_CAMERA_NAME, WRIST_CAMERA_NAME)  # pencerede soldan sağa
+CAMERAS = (TOP_CAMERA_NAME, WRIST_CAMERA_NAME)  # pencerede soldan sağa
 TEXT_AREA_HEIGHT = 90  # görüntülerin altındaki talimat/durum alanı (piksel)
 
 Overlay = Dict[str, List[np.ndarray]]  # kamera adı -> [poligon (N, 2) piksel, merkez (1, 2) piksel]
@@ -110,13 +110,13 @@ class TerminalUI:
 
 class PygameUI:
     """
-    Pencere: front + wrist kamera görüntüsü, talimat ve durum. Tuşlar:
+    Pencere: top + wrist kamera görüntüsü, talimat ve durum. Tuşlar:
     Enter = kaydet (başarı sonrası), R = at ve yeniden dene, Q/Esc = çık.
     Klavye teleopu (GamepadKeyboardActionSource) da bu pencerenin odağını kullanır.
     """
 
     def __init__(self, scale: int = 3, control_camera: Optional[str] = None):
-        # Telefon hareketinin göre olduğu kamera ("front" | "wrist"); None = etiket yok
+        # Telefon hareketinin göre olduğu kamera ("top" | "wrist"); None = etiket yok
         self.control_camera = control_camera
         # SDL varsayılan olarak SIGINT/SIGTERM'i yakalayıp pencereye QUIT olayı gönderir; bu da
         # betiğin "çıkılıyor" deyip sessizce kapanmasına yol açıyordu. Sinyaller Python'da kalsın.

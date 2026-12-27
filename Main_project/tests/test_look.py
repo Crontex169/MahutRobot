@@ -10,7 +10,7 @@ from mahut_kol.envs.scripted_policy import MultiShapeScriptedPolicy
 from mahut_kol.recording.session import make_env
 
 COMMAND = Command("red_cube", "blue_cylinder", "RIGHT")
-CAMERAS = ("front", "wrist")
+CAMERAS = ("top", "wrist")
 
 
 @pytest.fixture(scope="module")
@@ -70,7 +70,7 @@ def test_objects_keep_their_colour_and_stand_out_from_the_table(env):
             for name, actor in objects.items():
                 pixels = rgb[ids == int(actor.per_scene_id[0])]
                 if len(pixels) < 12:  # bilek kamerası bütün masayı görmez
-                    assert camera == "wrist", f"{name} ön kamerada görünmüyor (look_seed={look_seed})"
+                    assert camera == "wrist", f"{name} tepe kamerasında görünmüyor (look_seed={look_seed})"
                     continue
                 colour = np.median(pixels, axis=0)
                 wanted = ("red", "green", "blue").index(name.split("_")[0])
@@ -80,13 +80,13 @@ def test_objects_keep_their_colour_and_stand_out_from_the_table(env):
                 assert contrast > 0.1, (name, camera, look_seed, colour, table_colour)  # standart görünümde 0.12
 
 
-def test_front_camera_always_sees_the_whole_workspace(env):
+def test_top_camera_always_sees_the_whole_workspace(env):
     reset(env)
     task = env.unwrapped
     corners = torch.tensor([[x, y, 0.0, 1.0] for x in task.workspace_x_bounds for y in task.workspace_y_bounds])
     for look_seed in range(200):
         task._apply_look(look_seed)
-        params = task.get_sensor_params()["front"]
+        params = task.get_sensor_params()["top"]
         u, v, w = params["intrinsic_cv"][0] @ params["extrinsic_cv"][0] @ corners.T
         pixels = torch.stack([u / w, v / w])
         assert 5 < pixels.min() and pixels.max() < CAMERA_WIDTH - 5, look_seed
@@ -97,8 +97,8 @@ def test_camera_parameters_follow_the_moved_camera(env):
     task = env.unwrapped
     for look_seed in range(5):
         obs = reset(env, look_seed)
-        params = obs["sensor_param"]["front"]
-        ids = obs["sensor_data"]["front"]["segmentation"][0, ..., 0].numpy()
+        params = obs["sensor_param"]["top"]
+        ids = obs["sensor_data"]["top"]["segmentation"][0, ..., 0].numpy()
         for actor in task.manipulation_objects.values():
             rows, columns = np.nonzero(ids == int(actor.per_scene_id[0]))
             point = params["extrinsic_cv"][0] @ torch.cat([actor.pose.p[0], torch.ones(1)])

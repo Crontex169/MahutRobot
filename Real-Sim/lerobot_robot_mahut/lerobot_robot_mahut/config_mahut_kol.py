@@ -18,4 +18,4 @@ class MahutKolConfig(RobotConfig):
     # Kalibre edilecek eklemler (None: hepsi); potu henüz bağlı olmayanları dışarıda bırak
     calib_joints: list[str] | None = None
     disconnect_release: bool = False  # True: kapatınca PWM kesilir, kol yer çekimiyle düşebilir
-    cameras: dict[str, CameraConfig] = field(default_factory=dict)  # sim ile aynı: "front", "wrist"
+    cameras: dict[str, CameraConfig] = field(default_factory=dict)  # sim ile aynı: "top", "wrist"

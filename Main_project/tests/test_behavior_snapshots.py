@@ -244,7 +244,7 @@ def validator_snapshot():
             image = np.full((224, 224, 3), 90, np.uint8)
             if not flat:
                 image[:, 112:] = 200
-            yield {"observation.images.front": image, "observation.images.wrist": image,
+            yield {"observation.images.top": image, "observation.images.wrist": image,
                    "observation.state": np.full(6, i, np.float32), "action": np.full(6, -i, np.float32),
                    "command.slots": to_slots(command), "task": to_english_instruction(command)}
 

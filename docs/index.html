@@ -243,14 +243,14 @@ mahut-generate --num-episodes 500
 mahut-validate --video-check sample</pre></div>
  </div>
  <figure><div class="pic"><img src="gorsel/gorunumler.jpg" width="1344" height="448" alt="Aynı sahnenin altı görünümü: turuncu ahşap, gri, koyu ve pembe masalar, değişen gölge ve ışık"></div>
-  <figcaption>Aynı sahne, altı farklı görünüm (üstte karşıdaki, altta kıskaçtaki kamera). Işık, masa ve kameranın yeri her kayıtta biraz değişir; model tek bir masayı ezberlemesin, gerçek kamerada da nesneleri tanısın diye.</figcaption></figure>
+  <figcaption>Aynı sahne, altı farklı görünüm (üstte tepe kamerası, altta kıskaçtaki). Işık, masa ve kameranın yeri her kayıtta biraz değişir; model tek bir masayı ezberlemesin, gerçek kamerada da nesneleri tanısın diye.</figcaption></figure>
  </div></section>
 
 <section class="band yel" id="egitim"><div class="in">
  <div class="stackv"><h2>VLA eğitimi</h2>
  <p>VLA, “görüntü, dil, eylem” demektir: model iki kamera görüntüsüne ve komuta bakar, kolun sonraki hareketini söyler. Eğitimde, kaydettiğiniz hareketleri taklit etmeyi öğrenir.</p></div>
  <div class="io">
-  <div class="cams"><figure><img src="gorsel/kamera_front.png" width="224" height="224" alt="Sabit kameranın gördüğü masa ve kol"><figcaption>Karşıdaki kamera</figcaption></figure><figure><img src="gorsel/kamera_wrist.png" width="224" height="224" alt="Kıskacın üstündeki kameranın gördüğü kırmızı küp"><figcaption>Kıskaçtaki kamera</figcaption></figure>
+  <div class="cams"><figure><img src="gorsel/kamera_top.png" width="224" height="224" alt="Tepe kamerasının gördüğü masa ve kol"><figcaption>Tepe kamerası</figcaption></figure><figure><img src="gorsel/kamera_wrist.png" width="224" height="224" alt="Kıskacın üstündeki kameranın gördüğü kırmızı küp"><figcaption>Kıskaçtaki kamera</figcaption></figure>
    <div class="say">“pick the red cube and place it to the right of the blue cylinder” ve eklemlerin şu anki açıları</div></div>
   <svg class="arr" aria-hidden="true" viewBox="0 0 44 24"><use href="#ok"/></svg><div class="model" style="background:#19191d;color:#fff">Model</div><svg class="arr" aria-hidden="true" viewBox="0 0 44 24"><use href="#ok"/></svg>
   <p>Her eklemin ve kıskacın sıradaki hedef açısı, saniyede 20 kez</p>
@@ -315,11 +315,11 @@ python cloud/mahut_cloud.py download --run smolvla_01</pre></div>
    <p>Kolun parçaları 3B yazıcıyla basılır, her eklemi bir servo motor döndürür. Bilgisayar ESP32-S3 kartına USB ile bağlanır. Kart motorlara açı yazar ve motorların içindeki konum sensörünü okur.</p>
    <p>Simülasyon ve gerçek kol aynı eylemi kullanır: eklem hedefleri ve kıskaç açısı. Eğitilen modeli kolda <code>mahut-run</code> çalıştırır: iki kameraya ve eklem açılarına bakar, komutu Türkçe alır, saniyede 20 hedef gönderir.</p>
    <div class="code"><pre><i># Önce kameraları yerleştirin; kol oynamaz</i>
-mahut-run --front 0 --wrist 2 \
+mahut-run --top 0 --wrist 2 \
   --camera-check bakis.png
 
 <i># İlk denemeler yarı hızda</i>
-mahut-run --front 0 --wrist 2 \
+mahut-run --top 0 --wrist 2 \
   --checkpoint latest --hz 10</pre></div>
    <ul class="list"><li>Kol habersiz oynamaz: bağlanınca ne yapacağını yazar ve Enter bekler.</li>
     <li>İlk harekette motorlar sıfır duruşuna hızla gider. Masayı boşaltın, kolu elle sıfır duruşuna yakın bırakın, yanından çekilin. Nesneleri kol yerine geçince koyun.</li>

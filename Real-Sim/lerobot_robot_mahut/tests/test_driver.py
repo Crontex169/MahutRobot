@@ -186,7 +186,7 @@ def test_failed_connect_closes_the_port_and_can_be_retried(robot, board):
 
 
 def test_camera_failure_closes_the_port(robot, board):
-    robot.cameras = {"front": mock.Mock(is_connected=False, connect=mock.Mock(side_effect=RuntimeError("kamera yok")))}
+    robot.cameras = {"top": mock.Mock(is_connected=False, connect=mock.Mock(side_effect=RuntimeError("kamera yok")))}
     with pytest.raises(RuntimeError, match="kamera yok"):
         robot.connect()
     assert not board.is_open

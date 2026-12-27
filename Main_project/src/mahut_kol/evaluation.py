@@ -2,7 +2,7 @@
 """
 Eğitilmiş LeRobot politikasını MahutKol-MultiShapeRelational-v1'de kapalı çevrim değerlendirir.
 
-Kayıt şemasıyla aynı girdiler: observation.images.front + observation.images.wrist (224x224),
+Kayıt şemasıyla aynı girdiler: observation.images.top + observation.images.wrist (224x224),
 observation.state = 6 boyutlu robot_state (5 kol + kıskaç servo açısı), task = İngilizce talimat (kayıttaki
 şablonlar). Komutlar reset(options) ile komut JSON'undan verilir.
 
@@ -81,7 +81,7 @@ def latest_checkpoint() -> str:
 class LeRobotPolicy:
     """lerobot 0.4.4 politika + ön/son işlemciler. Gözlem anahtarları EĞİTİMDEKİ (kayıt şeması) ile aynı.
 
-    * Kamera adı eşlemesi (SmolVLA: front->camera1, wrist->camera2) ve `empty_cameras` doldurması
+    * Kamera adı eşlemesi (SmolVLA: top->camera1, wrist->camera2) ve `empty_cameras` doldurması
       checkpoint'teki ön işlemci/yapılandırmadan gelir; burada yeniden uygulanmaz (çift eşleme olmasın).
       `--rename` yalnızca eski checkpoint'lerde ön işlemci eşlemesi eksikse içindir.
     * ACT (dilsiz kıyas): yapılandırmada `observation.environment_state` varsa komutun 5 slotu eğitimdeki
@@ -195,7 +195,7 @@ def explain_failure(reason: str, moved: dict, manipulated: str) -> str:
 
 
 def _camera_frame(obs) -> np.ndarray:
-    """Politikanın gördüğü kameralar yan yana (front | wrist)."""
+    """Politikanın gördüğü kameralar yan yana (top | wrist)."""
     return np.hstack([obs["sensor_data"][cam]["rgb"][0].cpu().numpy() for cam in IMAGE_KEYS.values()])
 
 
@@ -381,7 +381,7 @@ def parse_args(argv=None):
     ap.add_argument("--policy", choices=["lerobot", "scripted"], default="lerobot")
     ap.add_argument("--device", default=os.environ.get("EVAL_DEVICE"))
     ap.add_argument("--rename", action="append", default=[], metavar="KAYNAK=HEDEF",
-                    help="gözlem anahtarı yeniden adlandırma (ör. observation.images.front=observation.images.camera1)")
+                    help="gözlem anahtarı yeniden adlandırma (ör. observation.images.top=observation.images.camera1)")
     ap.add_argument("--episodes", type=int, default=45, help="eğitim komutlarından bölüm (dengeli kuyruk)")
     ap.add_argument("--heldout-episodes", type=int, default=30, help="held-out komutlarından bölüm")
     ap.add_argument("--language-scenes", type=int, default=10, help="dil duyarlılığı için sahne sayısı")
@@ -394,7 +394,7 @@ def parse_args(argv=None):
     ap.add_argument("--seed", type=int, default=12345, help="değerlendirme tohumu (kayıt sahneleriyle çakışmaz)")
     ap.add_argument("--render-backend", default=None, help="ör. 'cpu' (varsayılan: ManiSkill seçimi)")
     ap.add_argument("--save-video", choices=["failures", "all", "none"], default="failures",
-                    help="hangi bölümlerin kamera videosu kaydedilsin (front | wrist)")
+                    help="hangi bölümlerin kamera videosu kaydedilsin (top | wrist)")
     ap.add_argument("--out", default=None, help="JSON rapor yolu (varsayılan: eval_results/<adım>_<zaman>.json)")
     args = ap.parse_args(argv)
     if args.policy == "lerobot" and not args.checkpoint:

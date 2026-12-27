@@ -2,10 +2,10 @@
 """
 MultiShapeRelationalTask kameralarını render eder ve yön tanımlarını görsel olarak doğrular.
 
-Front (sabit) kamera görüntüsüne referans nesnenin 5 yön hedefi (FRONT/BACK/LEFT/RIGHT/TOP)
+Tepe kamerası (top) görüntüsüne referans nesnenin 5 yön hedefi (FRONT/BACK/LEFT/RIGHT/TOP)
 kamera iç/dış parametreleriyle izdüşürülüp etiketlenir; yanına bilek kamerası eklenir.
 Beklenen: RIGHT etiketi referansın görüntüde SAĞINDA, FRONT robota doğru (görüntüde yukarı).
-Ek (G5): çalışma alanı köşeleri ve kol TCP'si front görüntüsünün içinde mi; scripted politika
+Ayrıca çalışma alanı köşeleri ve kol TCP'si top görüntüsünün içinde mi; scripted politika
 kavrama anına kadar oynatılıp bilek kamerasında manipüle nesne görünüyor mu (nesne maskesi).
 
 Kullanım:
@@ -102,8 +102,8 @@ def main():
         options=dict(manipulated_object="blue_cube", reference_object="red_cylinder", relation="RIGHT"),
     )
     task = env.unwrapped
-    intrinsic = obs["sensor_param"]["front"]["intrinsic_cv"][0].numpy()
-    extrinsic = obs["sensor_param"]["front"]["extrinsic_cv"][0].numpy()
+    intrinsic = obs["sensor_param"]["top"]["intrinsic_cv"][0].numpy()
+    extrinsic = obs["sensor_param"]["top"]["extrinsic_cv"][0].numpy()
 
     def to_pixel(point):
         return project(intrinsic, extrinsic, point)
@@ -117,25 +117,25 @@ def main():
     workspace_visible = all(is_in_image(to_pixel(corner)) for corner in corners)
     tcp_visible = is_in_image(to_pixel(task.agent.tcp.pose.p[0].numpy()))
 
-    front, wrist = camera_image(obs, "front", args.scale), camera_image(obs, "wrist", args.scale)
-    draw = ImageDraw.Draw(front)
+    top, wrist = camera_image(obs, "top", args.scale), camera_image(obs, "wrist", args.scale)
+    draw = ImageDraw.Draw(top)
     draw_directions(draw, to_pixel, task.get_reference_object().pose.p[0].numpy(), targets, args.scale)
     for corner in corners:
         x, y = to_pixel(corner) * args.scale
         draw.rectangle([x - 3, y - 3, x + 3, y + 3], outline=CYAN)
-    add_label(front, "front (sabit kamera)")
+    add_label(top, "top (tepe kamerasi)")
     add_label(wrist, "wrist (bilek kamerasi)")
 
     obs, object_area, plan_error = play_until_grasped(env, obs)
-    front_grasp, wrist_grasp = camera_image(obs, "front", args.scale), camera_image(obs, "wrist", args.scale)
-    add_label(front_grasp, "front - kavrama ani")
+    top_grasp, wrist_grasp = camera_image(obs, "top", args.scale), camera_image(obs, "wrist", args.scale)
+    add_label(top_grasp, "top - kavrama ani")
     add_label(wrist_grasp, "wrist - kavrama ani")
 
-    width, height = front.size
+    width, height = top.size
     canvas = Image.new("RGB", (2 * width, 2 * height))
-    canvas.paste(front, (0, 0))
+    canvas.paste(top, (0, 0))
     canvas.paste(wrist, (width, 0))
-    canvas.paste(front_grasp, (0, height))
+    canvas.paste(top_grasp, (0, height))
     canvas.paste(wrist_grasp, (width, height))
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     canvas.save(args.out)
@@ -147,7 +147,7 @@ def main():
     ok = right_ok and front_ok and workspace_visible and tcp_visible and grasp_ok
     print(f"Kaydedildi: {args.out}, {base}_genel{ext}")
     print(f"RIGHT görüntüde LEFT'in sağında: {right_ok}; FRONT görüntüde BACK'in üstünde (robota doğru): {front_ok}")
-    print(f"Çalışma alanı köşeleri front görüntüsünde: {workspace_visible}; TCP front görüntüsünde: {tcp_visible}")
+    print(f"Çalışma alanı köşeleri top görüntüsünde: {workspace_visible}; TCP top görüntüsünde: {tcp_visible}")
     print(f"Kavrama anında manipüle nesne bilek görüntüsünün oranı: "
           f"{'plan yok: ' + str(plan_error) if object_area is None else f'{object_area:.1%}'}")
     print("SONUÇ:", "GEÇTİ" if ok else "KALDI")

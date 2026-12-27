@@ -94,7 +94,7 @@ Main_project/
 │   ├── test_psmove.py        # PS Move + PS Eye canlı denetimi
 │   ├── compute_workspace.py  # Erişilebilir çalışma alanını FK/IK ile örnekler
 │   ├── render_site_media.py  # Kılavuz sitesinin (kökteki docs/) görsel ve videolarını üretir
-│   ├── render_task_cameras.py# front/wrist kameralarını render edip yön tanımlarını doğrular
+│   ├── render_task_cameras.py# top/wrist kameralarını render edip yön tanımlarını doğrular
 │   ├── make_heldout_split.py # Held-out komut listesini (bir kez) üretir
 │   └── open_loop_check.py    # Açık çevrim (ezber) hata ölçümü
 ├── src/mahut_kol/
@@ -219,14 +219,14 @@ yerleştirdi, sonunda başarılı) ve başarısızlık nedenlerini (`*_failures`
 | `not_settled` | nesne durulmadan süre bitti |
 | `disturbed_after_success` | yerleştirdi, sonra bozdu (ör. kolu geri çekerken) |
 
-Başarısız bölümlerin kamera videosu (front, wrist yan yana) raporun yanındaki `<rapor>_videos/` klasörüne yazılır;
+Başarısız bölümlerin kamera videosu (top, wrist yan yana) raporun yanındaki `<rapor>_videos/` klasörüne yazılır;
 `--save-video all|none` ile değişir. Başarı bölüm sonunda ölçülür; 2026-12-27'den önceki raporlar ilk anı ölçüyordu.
 
 ### 8. Eğitilen Modeli Gerçek Kolda Çalıştırma:
 ```bash
 pip install -e ../Real-Sim/lerobot_robot_mahut
-mahut-run --front 0 --wrist 2 --camera-check bakis.png     # önce kameraları yerleştirin
-mahut-run --front 0 --wrist 2 --checkpoint latest --hz 10
+mahut-run --top 0 --wrist 2 --camera-check bakis.png     # önce kameraları yerleştirin
+mahut-run --top 0 --wrist 2 --checkpoint latest --hz 10
 ```
 Çalıştırma sırası ve güvenlik kuralları: `../Real-Sim/HATIRLATICI.md`. Donanımda henüz denenmedi.
 
@@ -259,20 +259,20 @@ Dengeli komut kuyruğu (varsayılan) ────────────┘    
 Eğitime giren metin her zaman İngilizce şablondur; ham Türkçe/STT metni yalnızca sidecar'da
 (`command_input`) saklanır. Geçersiz/onay bekleyen komutta bölüm başlatılmaz.
 
-### Yön tanımları (front kamera görüntüsüne göre)
-Robot +x'e bakar; sabit kamera operatör tarafında (x > 0) robota bakar → **görüntünün sağı = +y**.
-FRONT = referansın robota bakan tarafı (−x), BACK = kameraya bakan tarafı (+x), LEFT = −y,
+### Yön tanımları (tepe kamerasının görüntüsüne göre)
+Robot +x'e bakar; tepe kamerası masaya operatörün gözünden bakar → **görüntünün sağı = +y, üstü = robota doğru**.
+FRONT = referansın robota bakan tarafı (−x), BACK = operatöre bakan tarafı (+x), LEFT = −y,
 RIGHT = +y, TOP = üstü (referans üçgen prizmaysa geçersiz). Δ = 0.06 m. 336 geçerli komut.
 
-### Kameralar (geçici; donanım netleşince güncellenecek)
-* **front:** sabit, operatör tarafında, 224×224.
+### Kameralar
+* **top:** masanın üstünde, düşeyden 30° operatöre doğru kaydırılmış, 224×224. Tam tepeden bakınca kol nesneyi örtüyor.
 * **wrist:** kıskacın uç kısmına, üst tarafa (TCP çerçevesi) monte, parmak uçlarına bakar, 224×224.
 Değerler `src/mahut_kol/envs/multi_shape_task.py` başındaki `CAMERA_*` sabitlerinde tek yerden değişir.
 
 ### Veri şeması (LeRobotDataset, lerobot 0.4.4, fps 20)
 | Özellik | Tür | Şekil |
 |---|---|---|
-| `observation.images.front`, `observation.images.wrist` | video | 224×224×3 |
+| `observation.images.top`, `observation.images.wrist` | video | 224×224×3 |
 | `observation.state` | float32 | 6 (joint0-4, kıskaç servo açısı rad; `robot_state(qpos)`) |
 | `action` | float32 | 6 (mutlak `pd_joint_pos` hedefi: joint0-4 + kıskaç 0..2.094 rad) |
 | `command.slots` | int64 | 5 |
@@ -326,7 +326,7 @@ kayıt sürer: kolu nesneden uzaklaştırın, kayıt 1 s sonra kendiliğinden bi
    görüntünün üstüne doğru, yukarı kaldırmak → yukarı (çerçeve her debriyaj basışında kıskacın o
    anki yönüne göre sabitlenir). Tek basışta uzun yana hareket ederseniz kol tabanda döner ve
    yönler kayar; kayma 30°'yi geçince pencerenin durum satırında **"YÖN KAYDI: debriyajı bırakıp
-   tekrar basın"** uyarısı çıkar. Bırakıp yeniden basınca yönler görüntüye yeniden oturur. Eski front kamera eşlemesi için `--control-frame world`
+   tekrar basın"** uyarısı çıkar. Bırakıp yeniden basınca yönler görüntüye yeniden oturur. Tepe kamerasına göre eşleme için `--control-frame world`
    (ileri → robota doğru −x, sağa → +y). Telefonun burnunu aşağı
    eğmek kıskacı dikleştirir; direksiyon gibi çevirmek bilek roll'ü. Düğmeyi bırakınca kol durur
    (yeniden konumlanmak için bırakıp telefonu rahat pozisyona getirin). Bölüm ve süre sayacı
@@ -400,7 +400,7 @@ modal billing report --for today --show-resources                    # GERÇEK h
 * Checkpoint `save_freq` adımda bir yazılır, Volume'a 45 sn'de bir ve çıkışta `commit` edilir.
 * GPU: `--gpu L4`; kapasite yoksa yedekli liste `--gpu "L4,A10"` (deneme sırasında L4 kapasitesi 13 dk beklendi).
 * Video okuma: `pyav` açıkça seçili (`video_backend: pyav`).
-* SmolVLA: `front`→`camera1`, `wrist`→`camera2`, `empty_cameras: 1` (smolvla_base 3 kamera ile eğitildi).
+* SmolVLA: `top`→`camera1`, `wrist`→`camera2`, `empty_cameras: 1` (smolvla_base 3 kamera ile eğitildi).
 * ACT: komut 5 slottan 17 boyutlu one-hot (`observation.environment_state`); türev veri kümesi gerekir.
 
 ### Colab alternatifi (Modal kredisi yokken)

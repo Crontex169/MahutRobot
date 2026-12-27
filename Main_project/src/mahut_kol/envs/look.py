@@ -16,8 +16,8 @@ import numpy as np
 import sapien
 from transforms3d.euler import euler2quat
 
-# Kamera başına en büyük kayma (m): ön kamera elle yerleştirilir, bilek kamerası kıskaca vidalıdır
-CAMERA_SHIFT = {"front": 0.02, "wrist": 0.003}
+# Kamera başına en büyük kayma (m): tepe kamerası elle yerleştirilir, bilek kamerası kıskaca vidalıdır
+CAMERA_SHIFT = {"top": 0.02, "wrist": 0.003}
 CAMERA_TURN_DEG = 2.0  # her eksende en büyük dönme
 CAMERA_ZOOM = 0.03  # görüş açısının en büyük oransal değişimi
 SHADOW_HALF_SIZE = 1.0  # m: gölge haritasının kapsadığı alan

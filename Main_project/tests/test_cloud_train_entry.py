@@ -43,7 +43,7 @@ def test_resume_picks_highest_step_checkpoint(tmp_path):
 
 
 def test_build_argv_smolvla_has_rename_and_empty_cameras():
-    c = _cfg("smolvla", rename_map={"observation.images.front": "observation.images.camera1"},
+    c = _cfg("smolvla", rename_map={"observation.images.top": "observation.images.camera1"},
              policy_args={"path": "lerobot/smolvla_base", "empty_cameras": 1}, episodes=[0, 1])
     a = te.build_argv(c, Path("/d"), Path("/o"), "r", None)
     assert "--policy.path=lerobot/smolvla_base" in a and "--policy.empty_cameras=1" in a

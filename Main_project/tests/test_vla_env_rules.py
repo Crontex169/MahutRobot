@@ -5,7 +5,7 @@ Aşama 1 (VLA veri toplama) ortam kuralları:
 - TOP + üçgen prizma referansı geçersiz, 336 geçerli kombinasyon
 - Hedef noktası boş ve çalışma alanı içinde
 - Başarı = hedefte + bırakılmış + durağan (anlık mesafe yetmez)
-- 224x224 front + wrist kameraları, 600 adım
+- 224x224 top + wrist kameraları, 600 adım
 """
 
 import itertools
@@ -16,6 +16,7 @@ import numpy as np
 import torch
 
 import mahut_kol.envs  # noqa: F401
+from mahut_kol.commands import Command
 from mahut_kol.envs.multi_shape_task import (
     CAMERA_HEIGHT,
     CAMERA_WIDTH,
@@ -36,6 +37,8 @@ from mahut_kol.envs.multi_shape_task import (
     valid_command_combinations,
     validate_command,
 )
+from mahut_kol.envs.scripted_policy import MultiShapeScriptedPolicy
+from mahut_kol.recording.session import make_env
 from mahut_kol.robots.kinematics import GRASP_TILTS_DEG, get_kinematics, solve_grasp_ik
 
 
@@ -166,11 +169,33 @@ class TestEnvRules(unittest.TestCase):
 
     def test_cameras(self):
         obs, _ = self.env.reset(seed=1)
-        for cam in ("front", "wrist"):
+        for cam in ("top", "wrist"):
             self.assertEqual(
                 tuple(obs["sensor_data"][cam]["rgb"].shape[1:]), (CAMERA_HEIGHT, CAMERA_WIDTH, 3)
             )
         self.assertEqual((CAMERA_WIDTH, CAMERA_HEIGHT), (224, 224))
+
+    def test_top_camera_sees_the_object_while_the_arm_works_over_it(self):
+        """Tam yukarıdan bakan kamerada kol nesneyi görevin %42'sinde örtüyordu; eğim bunun için var."""
+        env = make_env(obs_mode="rgb+segmentation")
+        task = env.unwrapped
+        for seed, command in enumerate((Command("red_cube", "blue_cylinder", "RIGHT"),
+                                        Command("green_cylinder", "red_cube", "TOP"),
+                                        Command("blue_triangular_prism", "green_cube", "FRONT"))):
+            obs, _ = env.reset(seed=seed, options=command.to_reset_options(2))
+            object_id = task.get_manipulated_object().per_scene_id[0].item()
+
+            def visible():
+                return (obs["sensor_data"]["top"]["segmentation"] == object_id).sum().item()
+
+            at_start = visible()
+            self.assertGreater(at_start, 100)  # piksel
+            policy = MultiShapeScriptedPolicy(task)
+            policy.reset(task.agent.robot.get_qpos()[0].numpy())
+            for step in range(policy.phase_end("transport")):
+                obs, *_ = env.step(torch.as_tensor(policy.act(None)))
+                self.assertGreater(visible(), 0.3 * at_start, (command, step))
+        env.close()
 
     def test_reset_rejects_top_on_prism(self):
         with self.assertRaises(ValueError):

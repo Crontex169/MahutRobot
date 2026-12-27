@@ -9,8 +9,8 @@ yerleştirme görevi (ManiSkill 3 / SAPIEN).
   (kayıtta 2 -> toplam 4 aktif nesne).
 - Çakışmasız yerleşim (rejection sampling, merkezler arası >= MIN_PAIRWISE_DISTANCE).
   Hedef noktası her zaman çalışma alanı içinde ve boş tutulur.
-- Yön tanımları (dünya ekseni; robot tabanı orijinde, +x'e bakar; sabit "front" kamera
-  operatör tarafında, x > 0'dan -x yönüne bakar, böylece görüntünün sağı = +y):
+- Yön tanımları (dünya ekseni; robot tabanı orijinde, +x'e bakar; "top" kamerası masaya
+  operatörün gözünden, yukarıdan bakar: görüntünün sağı = +y, üstü = robota doğru):
     FRONT: (x - Δ, y, z)   referansın robota bakan tarafı
     BACK:  (x + Δ, y, z)   referansın operatöre/kameraya bakan tarafı
     LEFT:  (x, y - Δ, z)   görüntüde referansın solu
@@ -118,15 +118,16 @@ DEFAULT_MAX_EPISODE_STEPS = 600
 SOLVER_POSITION_ITERATIONS = 50
 
 # ---------------------------------------------------------------------------
-# Kameralar (geçici; donanım netleşince güncellenecek) - tek yerden ayarlanır
+# Kameralar - gerçek kameralar takılınca yalnızca burası değişir (denetim: mahut-run --camera-check)
 # ---------------------------------------------------------------------------
 CAMERA_WIDTH = 224
 CAMERA_HEIGHT = 224
-# Sabit kamera: operatör tarafında (x > 0), robota (-x) bakar -> görüntü sağı = +y = RIGHT.
-FRONT_CAMERA_NAME = "front"
-FRONT_CAMERA_EYE = (0.62, 0.0, 0.56)
-FRONT_CAMERA_TARGET = (0.14, 0.0, 0.10)
-FRONT_CAMERA_FOV_DEG = 55.0
+# Tepe kamerası: masanın üstünde, düşeyden 30° operatöre doğru kaydırılmış. Tam yukarıdan bakınca kol, alınan
+# nesneyi görevin %42'sinde örtüyordu; 30°'de %3 (docs/VLA_GOREV_TANIMLARI.md, "Kameralar").
+TOP_CAMERA_NAME = "top"
+TOP_CAMERA_EYE = (0.40, 0.0, 0.46)
+TOP_CAMERA_TARGET = (0.15, 0.0, 0.03)
+TOP_CAMERA_FOV_DEG = 45.0
 # Bilek kamerası: link_gripper_center'a (TCP) monte, kıskacın üst tarafında, parmak uçlarına bakar.
 # Poz TCP çerçevesinde (x = parmak yönü, z = kıskacın üst tarafı). Kamera ekseni: +x ileri, +z yukarı.
 WRIST_CAMERA_NAME = "wrist"
@@ -301,7 +302,8 @@ class MultiShapeRelationalTask(BaseEnv):
     # ------------------------------------------------------------------
     @property
     def _default_sensor_configs(self) -> List[CameraConfig]:
-        front_pose = sapien_utils.look_at(eye=list(FRONT_CAMERA_EYE), target=list(FRONT_CAMERA_TARGET))
+        # Görüntünün üstü robota doğru (-x); tam yukarıdan bakan bir kamerada da tanımlı kalır
+        top_pose = sapien_utils.look_at(eye=list(TOP_CAMERA_EYE), target=list(TOP_CAMERA_TARGET), up=[-1, 0, 0])
         pitch = np.radians(WRIST_CAMERA_PITCH_DEG)
         # Kamera +x ekseni TCP +x'ten aşağı (TCP -z) doğru eğik: y ekseni etrafında +pitch
         wrist_pose = sapien.Pose(
@@ -309,8 +311,8 @@ class MultiShapeRelationalTask(BaseEnv):
         )
         return [
             CameraConfig(
-                FRONT_CAMERA_NAME, front_pose, CAMERA_WIDTH, CAMERA_HEIGHT,
-                np.deg2rad(FRONT_CAMERA_FOV_DEG), 0.01, 100,
+                TOP_CAMERA_NAME, top_pose, CAMERA_WIDTH, CAMERA_HEIGHT,
+                np.deg2rad(TOP_CAMERA_FOV_DEG), 0.01, 100,
             ),
             CameraConfig(
                 WRIST_CAMERA_NAME, wrist_pose, CAMERA_WIDTH, CAMERA_HEIGHT,

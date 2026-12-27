@@ -216,7 +216,7 @@ class TestRecordingScripts(unittest.TestCase):
             self.assertEqual([r["look_seed"] for r in rows], [r["seed"] for r in rows])
             ds = LeRobotDataset("local/x", root=root, video_backend="pyav")
             starts = np.cumsum([0] + [r["num_frames"] for r in rows[:-1]])
-            floors = [ds[int(i)]["observation.images.front"][:, 0, 0].numpy() for i in starts]
+            floors = [ds[int(i)]["observation.images.top"][:, 0, 0].numpy() for i in starts]
             for a, b in itertools.combinations(floors, 2):
                 self.assertGreater(np.abs(a - b).max(), 0.03)
             self.assertTrue((root / "scripted_generation_report.jsonl").exists())

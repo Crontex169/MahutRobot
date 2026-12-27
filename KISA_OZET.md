@@ -18,7 +18,7 @@ Kolun bilgisayar modelini çıkardık ve bir fizik simülasyonuna yerleştirdik.
 
 ### 2. Görev
 
-Masada küp, silindir ve üçgen prizmadan oluşan, kırmızı, yeşil ve mavi renklerde 9 nesne var. Kol bir nesneyi alıp başka bir nesnenin önüne, arkasına, sağına, soluna ya da üstüne koyuyor. Toplam 336 farklı komut mümkün. Sahneyi biri önde, biri kolun ucunda iki kamera görüyor.
+Masada küp, silindir ve üçgen prizmadan oluşan, kırmızı, yeşil ve mavi renklerde 9 nesne var. Kol bir nesneyi alıp başka bir nesnenin önüne, arkasına, sağına, soluna ya da üstüne koyuyor. Toplam 336 farklı komut mümkün. Sahneyi biri tepede, biri kolun ucunda iki kamera görüyor.
 
 ### 3. Veri toplama
 

@@ -22,7 +22,7 @@ from matplotlib import font_manager
 from PIL import Image, ImageDraw, ImageFont
 
 from mahut_kol.commands import Command
-from mahut_kol.envs.multi_shape_task import ENV_ID, FRONT_CAMERA_EYE, FRONT_CAMERA_TARGET
+from mahut_kol.envs.multi_shape_task import ENV_ID, TOP_CAMERA_EYE, TOP_CAMERA_TARGET
 from mahut_kol.envs.scripted_policy import MultiShapeScriptedPolicy
 from mahut_kol.robots.mahut_robot import ARM
 
@@ -111,8 +111,8 @@ def render_task() -> None:
 
 
 def render_directions() -> None:
-    """yonler: bir referans nesnenin çevresindeki beş hedef, front kameranın baktığı yönden."""
-    env = make_env((1200, 760), FRONT_CAMERA_EYE, [FRONT_CAMERA_TARGET[0] + 0.02, 0.03, 0.0], 24, objects=2)
+    """yonler: bir referans nesnenin çevresindeki beş hedef, tepe kamerasının baktığı yönden."""
+    env = make_env((1200, 760), TOP_CAMERA_EYE, [TOP_CAMERA_TARGET[0] + 0.02, 0.03, 0.0], 24, objects=2)
     task = env.unwrapped
     targets = {name: p[0].numpy() for name, p in task.get_all_relational_target_positions().items()}
     centre = pixel_of(env, task.get_reference_object().pose.p[0].numpy())
@@ -152,7 +152,7 @@ def render_arm() -> None:
 
 
 def render_cameras() -> None:
-    """kamera_front, kamera_wrist: modelin gördüğü iki görüntü, kavramadan hemen önce."""
+    """kamera_top, kamera_wrist: modelin gördüğü iki görüntü, kavramadan hemen önce."""
     env = make_env((64, 64), **HERO_VIEW, obs_mode="rgb", studio=False)
     policy = scripted_policy(env)
     for _ in range(policy.phase_end("approach")):
@@ -162,7 +162,7 @@ def render_cameras() -> None:
 
 
 def render_looks() -> None:
-    """gorunumler: aynı sahne başka ışık, masa ve kamera yerleşimleriyle; üstte front, altta wrist."""
+    """gorunumler: aynı sahne başka ışık, masa ve kamera yerleşimleriyle; üstte top, altta wrist."""
     env = make_env((64, 64), **HERO_VIEW, obs_mode="rgb", studio=False)
     columns = []
     for look_seed in (None, 1, 2, 3, 4, 5):  # None = standart görünüm

@@ -17,7 +17,7 @@ video_backend: pyav              # torchcodec Modal imajında denenmedi; pyav a�
 wandb: false
 # SmolVLA'ya özgü: kamera adlarını smolvla_base'in beklediği adlara eşle; 3. kamera boş doldurulur.
 rename_map:
-  observation.images.front: observation.images.camera1
+  observation.images.top: observation.images.camera1
   observation.images.wrist: observation.images.camera2
 policy_args:
   path: lerobot/smolvla_base

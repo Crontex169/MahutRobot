@@ -6,13 +6,12 @@ Tüm sabitler bu dosyanın başındadır; burada yazan değerler onların açık
 ## Koordinatlar ve yönler
 
 - Dünya çerçevesi: masa üstü z = 0, robot tabanı orijinde (z = 0), robot **+x**'e bakar.
-- Sabit kamera (`front`) **operatör tarafındadır**: x > 0'da durur, robota (−x yönüne) bakar.
-  Bu yüzden **görüntünün sağı = +y**, görüntünün üstü = robota doğru (−x).
+- Tepe kamerası (`top`) masaya **operatörün gözünden** bakar: **görüntünün sağı = +y**, üstü = robota doğru (−x).
 
-| Yön | Hedef (referans merkezine göre) | Görüntüde (front) | İngilizce şablon |
+| Yön | Hedef (referans merkezine göre) | Görüntüde (top) | İngilizce şablon |
 |---|---|---|---|
 | FRONT | (x − Δ, y, z) | referansın üstü (robota doğru) | `in front of` |
-| BACK | (x + Δ, y, z) | referansın altı (kameraya doğru) | `behind` |
+| BACK | (x + Δ, y, z) | referansın altı (operatöre doğru) | `behind` |
 | LEFT | (x, y − Δ, z) | referansın solu | `to the left of` |
 | RIGHT | (x, y + Δ, z) | referansın sağı | `to the right of` |
 | TOP | (x, y, z + h) | referansın üstünde | `on top of` |
@@ -20,7 +19,7 @@ Tüm sabitler bu dosyanın başındadır; burada yazan değerler onların açık
 Δ = 0.06 m, h = 0.025 m (nesneler 25 mm, 2026-12). FRONT "robota doğru" olarak tanımlıdır: operatör masaya robotun
 karşısından bakar, referansın "önü" robotun tarafıdır.
 
-![front ve wrist kameraları](yeni_kol/kameralar.png)
+![top ve wrist kameraları](yeni_kol/kameralar.png)
 
 Sarı noktalar referansın (kırmızı silindir) 5 yön hedefidir; görsel
 `python3 scripts/render_task_cameras.py --out docs/yeni_kol/kameralar.png` ile üretilir ve betik
@@ -39,7 +38,7 @@ standart görünümle (soldaki) ölçer.
 | Işık | parlaklık 0,65–1,35 kat, sıcak/soğuk ton ±%12, her yönden; bölümlerin %70'inde gölge |
 | Masa | yarısı düz renk, yarısı boyanmış ahşap; soluk renkler (doygunluk ≤ 0,3), nesneler ayırt edilsin diye |
 | Zemin | düz, soluk renk |
-| `front` kamerası | her eksende ±2 cm, ±2°, görüş açısı ±%3 |
+| `top` kamerası | her eksende ±2 cm, ±2°, görüş açısı ±%3 |
 | `wrist` kamerası | her eksende ±3 mm, ±2°, görüş açısı ±%3 |
 
 ## Komut kuralları
@@ -82,15 +81,29 @@ diye yarıçap < 0.042 m. Ayrıca hedefe r uzaktaki nesne referansa en az Δ −
 nesne iç içe geçmesin diye r ≤ 0.035 m; r = 0.025 m ile 1 cm pay kalır. Bu durumda bir nesne yalnızca kendi yönünün ±25°
 diliminde başarılı sayılır.
 
-## Kameralar (geçici; donanım netleşince güncellenecek)
+## Kameralar
 
 | Ad | Konum | Çözünürlük | FOV |
 |---|---|---|---|
-| `front` | göz (0.62, 0, 0.56) → hedef (0.14, 0, 0.10) | 224 × 224 | 55° |
+| `top` | göz (0.40, 0, 0.46) → hedef (0.15, 0, 0.03): 50 cm uzakta, düşeyden 30° eğik | 224 × 224 | 45° |
 | `wrist` | `link_gripper_center`'a monte, TCP çerçevesinde (−0.02, 0, 0.045), 35° aşağı eğik | 224 × 224 | 80° |
 
-Değerler `multi_shape_task.py` başındaki `CAMERA_*`, `FRONT_CAMERA_*`, `WRIST_CAMERA_*`
-sabitlerinden tek yerden değiştirilir.
+Değerler `multi_shape_task.py` başındaki `CAMERA_*`, `TOP_CAMERA_*`, `WRIST_CAMERA_*` sabitlerinden değiştirilir. Gerçek
+kameralar takılınca `mahut-run --camera-check` iki görüntüyü yan yana koyar.
+
+**Tepe kamerası neden 30° eğik?** 30 scripted görevde (3 şekil × 5 yön × 2) alınan nesnenin görünen pikselleri ölçüldü:
+
+| Düşeyden eğim | Nesne neredeyse görünmüyor (başlangıcının < %20'si) | Başlangıçta en küçük nesne | Nesnenin ortalama boyu |
+|---|---|---|---|
+| 0° (tam tepeden) | adımların %42'si | 0 piksel | 89 piksel |
+| 10° | %6 | 0 | 123 |
+| 20° | %4 | 8 | 180 |
+| **30°** | **%3** | **52** | **205** |
+| 40° | %0 | 144 | 230 |
+| eski ön kamera (46°, 67 cm) | %0 | 49 | 73 |
+
+Kol tabanı arkada olduğu için kamera öne kaydıkça kıskacın altı açılır. 40° daha iyi görür; 30° tepeye en yakın yeterli
+açıdır. Kol bu kameraya çarpmaz: 6000 rastgele duruşta kavrama noktası ona en çok 10 cm yaklaştı.
 
 ## Süre
 

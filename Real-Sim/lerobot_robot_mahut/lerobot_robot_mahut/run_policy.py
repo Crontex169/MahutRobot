@@ -1,12 +1,12 @@
 """Eğitilmiş modeli gerçek kolda çalıştırır: kameralar ve eklem açıları → model → servo hedefleri.
 
     # 1) Kameraları yerleştir (kol oynamaz): üstte gerçek görüntü, altta simülasyondaki; ikisi benzemeli
-    mahut-run --front 0 --wrist 2 --camera-check bakis.png
+    mahut-run --top 0 --wrist 2 --camera-check bakis.png
     # 2) İlk denemeler yarı hızda: kol aynı yolu izler, iki kat uzun sürer
-    mahut-run --front 0 --wrist 2 --checkpoint latest --hz 10
+    mahut-run --top 0 --wrist 2 --checkpoint latest --hz 10
     # 3) Komutu yazmak yerine söylemek ya da tek komut verip çıkmak
-    mahut-run --front 0 --wrist 2 --voice
-    mahut-run --front 0 --wrist 2 --command "kırmızı küpü mavi silindirin sağına koy"
+    mahut-run --top 0 --wrist 2 --voice
+    mahut-run --top 0 --wrist 2 --command "kırmızı küpü mavi silindirin sağına koy"
 
 Masa boşken başlatın: kol başlangıç duruşuna gider, nesneler ondan sonra konur. Her komuttan önce onay istenir ve kol
 aynı duruşa döner. Ctrl+C hareketi durdurur, servolar kolu son hedefte tutar; komut beklerken Ctrl+C programdan çıkarır.
@@ -98,7 +98,7 @@ def save_camera_check(configs: dict, path: Path) -> None:
     simulated = np.hstack([obs["sensor_data"][name]["rgb"][0].cpu().numpy() for name in CAMERAS])
     if not cv2.imwrite(str(path), np.vstack([real, simulated])[..., ::-1]):
         raise OSError(f"{path} yazılamadı")
-    print(f"{path}: üstte gerçek, altta simülasyon; solda front, sağda wrist. Masa, kolun tabanı ve parmaklar "
+    print(f"{path}: üstte gerçek, altta simülasyon; solda top, sağda wrist. Masa, kolun tabanı ve parmaklar "
           "alttakiyle aynı yerde görünmeli.")
 
 
