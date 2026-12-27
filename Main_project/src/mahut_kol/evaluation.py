@@ -89,9 +89,13 @@ class LeRobotPolicy:
     * ACT (dilsiz kıyas): yapılandırmada `observation.environment_state` varsa komutun 5 slotu eğitimdeki
       `commands.onehot.slots_to_onehot` ile 17 boyutlu one-hot'a çevrilip verilir (birebir aynı kod).
     * Dil girdisi (`task`): SmolVLA gibi dil kullanan politikalara İngilizce talimat verilir; ACT yok sayar.
+    * Model her bakışta `chunk_size` adımlık plan üretir. `n_action_steps`: planın kaç adımı uygulanıp yeniden
+      bakılacağı. `temporal_ensemble` (yalnız ACT): her adımda bakılır, planlar bu katsayıyla ortalanır.
+      İkisi de verilmezse checkpoint'teki ayar geçerlidir; yeniden eğitim gerekmez.
     """
 
-    def __init__(self, ckpt: str, device: str | None, rename: dict):
+    def __init__(self, ckpt: str, device: str | None, rename: dict,
+                 n_action_steps: int | None = None, temporal_ensemble: float | None = None):
         from lerobot.configs.policies import PreTrainedConfig
         from lerobot.policies.factory import get_policy_class, make_pre_post_processors
 
@@ -100,6 +104,14 @@ class LeRobotPolicy:
         if action_dim != ACTION_DIM:
             raise ValueError(f"Model {action_dim} eylemli bir kolla eğitilmiş, şimdiki kolda {ACTION_DIM} eylem var")
         cfg.device = device or cfg.device
+        if temporal_ensemble is not None:
+            if cfg.type != "act":
+                raise ValueError(f"Plan ortalaması yalnız ACT'de var, bu model {cfg.type}")
+            cfg.temporal_ensemble_coeff, n_action_steps = temporal_ensemble, 1
+        if n_action_steps is not None:
+            if not 1 <= n_action_steps <= cfg.chunk_size:
+                raise ValueError(f"Model en çok {cfg.chunk_size} adımlık plan üretir, istenen: {n_action_steps}")
+            cfg.n_action_steps = n_action_steps
         self.policy = get_policy_class(cfg.type).from_pretrained(ckpt, config=cfg).to(cfg.device).eval()
         overrides = {"device_processor": {"device": str(cfg.device)}}
         if rename:
@@ -153,6 +165,7 @@ class LeRobotPolicy:
     def stats(self) -> dict:
         lat = np.array(self.act_lat) if self.act_lat else np.zeros(1)
         out = {
+            "n_action_steps": self.policy.config.n_action_steps,
             "act_calls": len(self.act_lat), "nonfinite_actions": self.n_nan,
             "action_min": self.act_min.round(3).tolist(), "action_max": self.act_max.round(3).tolist(),
             "act_latency_ms_mean": round(float(lat.mean() * 1000), 2),
@@ -359,7 +372,15 @@ def run_language_scenes(env, policy, args) -> list:
 
 
 def rate(outcomes) -> str:
-    return f"{sum(outcomes)}/{len(outcomes)} (%{100 * sum(outcomes) / max(len(outcomes), 1):.0f})"
+    """Başarı oranı ve %95 Wilson aralığı: gerçek oran büyük olasılıkla bu iki yüzdenin arasındadır."""
+    n, z = len(outcomes), 1.96
+    if n == 0:
+        return "0/0"
+    p = sum(outcomes) / n
+    center = (p + z * z / (2 * n)) / (1 + z * z / n)
+    half = z * np.sqrt(p * (1 - p) / n + (z / (2 * n)) ** 2) / (1 + z * z / n)
+    low, high = 100 * max(center - half, 0), 100 * min(center + half, 1)
+    return f"{sum(outcomes)}/{n} (%{100 * p:.0f}, aralık %{low:.0f}-{high:.0f})"
 
 
 def _success_by(results, group_of) -> dict:
@@ -402,11 +423,21 @@ def summarize(results: dict) -> dict:
     }
 
 
+def add_execution_args(ap) -> None:
+    """Modelin planını nasıl uygulayacağı; `mahut-run` ile ortak."""
+    group = ap.add_mutually_exclusive_group()
+    group.add_argument("--n-action-steps", type=int, metavar="N",
+                       help="her N adımda bir yeniden bak (varsayılan: eğitimdeki ayar)")
+    group.add_argument("--temporal-ensemble", type=float, metavar="KATSAYI",
+                       help="yalnız ACT: her adımda bak, planları ortala (ör. 0.01)")
+
+
 def parse_args(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--checkpoint", default=None, help="pretrained_model klasörü ya da 'latest'")
     ap.add_argument("--policy", choices=["lerobot", "scripted"], default="lerobot")
     ap.add_argument("--device", default=os.environ.get("EVAL_DEVICE"))
+    add_execution_args(ap)
     ap.add_argument("--rename", action="append", default=[], metavar="KAYNAK=HEDEF",
                     help="gözlem anahtarı yeniden adlandırma (ör. observation.images.top=observation.images.camera1)")
     ap.add_argument("--episodes", type=int, default=45, help="eğitim komutlarından bölüm (dengeli kuyruk)")
@@ -438,7 +469,8 @@ def load_policy(args):
     checkpoint = latest_checkpoint() if args.checkpoint == "latest" else args.checkpoint
     checkpoint = os.path.realpath(os.path.expanduser(checkpoint))
     rename = dict(r.split("=", 1) for r in args.rename)
-    return LeRobotPolicy(checkpoint, args.device, rename), os.path.basename(os.path.dirname(checkpoint))
+    policy = LeRobotPolicy(checkpoint, args.device, rename, args.n_action_steps, args.temporal_ensemble)
+    return policy, os.path.basename(os.path.dirname(checkpoint))
 
 
 def evaluate(env, policy, args) -> dict:

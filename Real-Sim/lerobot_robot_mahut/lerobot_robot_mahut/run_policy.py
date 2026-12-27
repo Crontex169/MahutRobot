@@ -27,7 +27,7 @@ from lerobot.cameras.opencv import OpenCVCameraConfig
 from lerobot.cameras.utils import make_cameras_from_configs
 from mahut_kol.commands import Command, TextCommandSource, VoiceCommandSource, to_english_instruction
 from mahut_kol.envs.multi_shape_task import CAMERA_HEIGHT, CAMERA_WIDTH, DEFAULT_MAX_EPISODE_STEPS
-from mahut_kol.evaluation import LeRobotPolicy, latest_checkpoint
+from mahut_kol.evaluation import LeRobotPolicy, add_execution_args, latest_checkpoint
 from mahut_kol.recording import FPS, IMAGE_KEYS
 from mahut_kol.recording.session import make_env
 from mahut_kol.robots.kinematics import finger_min_z
@@ -58,6 +58,7 @@ def parse_args(argv=None):
         ap.add_argument(f"--{camera}", required=True, metavar="KAMERA", help=f"{camera} kamerası: sıra no ya da yol")
     ap.add_argument("--checkpoint", default="latest", help="pretrained_model yolu ya da latest")
     ap.add_argument("--device", default=None, help="cuda | cpu (varsayılan: checkpoint'teki)")
+    add_execution_args(ap)
     ap.add_argument("--command", type=turkish_command, help="tek Türkçe komut; verilmezse sırayla sorulur")
     ap.add_argument("--voice", action="store_true", help="komutu mikrofondan al")
     ap.add_argument("--hz", type=float, default=FPS, help=f"saniyedeki adım (eğitimde {FPS}); azaltınca kol yavaşlar")
@@ -158,7 +159,7 @@ def main(argv=None):
         save_camera_check(cameras, args.camera_check)
         return
     checkpoint = latest_checkpoint() if args.checkpoint == "latest" else args.checkpoint
-    policy = LeRobotPolicy(checkpoint, args.device, {})
+    policy = LeRobotPolicy(checkpoint, args.device, {}, args.n_action_steps, args.temporal_ensemble)
     if args.command:
         commands = [args.command]
     else:
