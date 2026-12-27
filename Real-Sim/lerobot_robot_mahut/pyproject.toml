@@ -11,7 +11,9 @@ requires-python = ">=3.10"
 dependencies = ["lerobot>=0.4.4", "pyserial"]
 
 [project.scripts]
-mahut-run = "lerobot_robot_mahut.run_policy:main"  # simülatör dahil tam mahut_kol kurulumu ister
+# İkisi de simülatör dahil tam mahut_kol kurulumu ister
+mahut-run = "lerobot_robot_mahut.run_policy:main"
+mahut-record-real = "lerobot_robot_mahut.record_demos:main"
 
 [tool.setuptools]
 packages = ["lerobot_robot_mahut"]

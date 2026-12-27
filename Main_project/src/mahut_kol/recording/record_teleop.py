@@ -54,8 +54,8 @@ from mahut_kol.recording.ui import PygameUI, TerminalUI, goal_overlay
 TELEOP_MAX_STEPS = 1200
 
 
-def parse_args(argv=None):
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+def add_operator_args(ap: argparse.ArgumentParser) -> None:
+    """Kumanda, komut ve veri kümesi seçenekleri; gerçek kolun kaydı da (`mahut-record-real`) bunları kullanır."""
     ap.add_argument("--device", choices=["phone", "psmove", "gamepad", "keyboard"], default="phone")
     ap.add_argument("--command-source", choices=["queue", "text", "voice"], default="queue")
     ap.add_argument("--voice-mode", choices=["push_to_talk", "vad"], default="push_to_talk")
@@ -67,17 +67,22 @@ def parse_args(argv=None):
     ap.add_argument("--seed", type=int, default=0, help="komut kuyruğu ve sahne tohumu tabanı")
     ap.add_argument("--max-steps", type=int, default=TELEOP_MAX_STEPS,
                     help=f"bölüm adım sınırı ({FPS} Hz; varsayılan {TELEOP_MAX_STEPS})")
-    ap.add_argument("--num-distractors", type=int, default=DEFAULT_NUM_DISTRACTORS)
     ap.add_argument("--include-heldout", action="store_true", help="held-out komutları da kaydet")
     ap.add_argument("--no-display", action="store_true", help="pygame penceresi yerine terminal")
-    ap.add_argument("--port", type=int, default=8000, help="telefon sunucusu portu")
-    ap.add_argument("--no-goal-marker", action="store_true",
-                    help="hedef bölgeyi pencerede gösterme (işaret zaten kayda girmez)")
+    ap.add_argument("--phone-port", type=int, default=8000, help="telefon sunucusu portu")
     ap.add_argument("--control-frame", choices=["wrist", "world"], default="wrist",
                     help="telefon/PS Move hareketi hangi kameraya göre: wrist = kıskaç kamerası, world = tepe kamerası")
     ap.add_argument("--camera", type=int, default=None, help="PS Move'u izleyen kamera (varsayılan: PS Eye)")
     ap.add_argument("--camera-tilt", type=float, default=0.0, help="o kameranın aşağı eğimi (derece)")
     ap.add_argument("--no-paraphrase", action="store_true", help="hep kanonik talimat")
+
+
+def parse_args(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    add_operator_args(ap)
+    ap.add_argument("--num-distractors", type=int, default=DEFAULT_NUM_DISTRACTORS)
+    ap.add_argument("--no-goal-marker", action="store_true",
+                    help="hedef bölgeyi pencerede gösterme (işaret zaten kayda girmez)")
     ap.add_argument("--fixed-look", action="store_true", help="ışık, masa ve kamera her bölümde aynı kalsın")
     ap.add_argument("--render-backend", default=None, help="ör. 'cpu' (varsayılan: ManiSkill seçimi)")
     return ap.parse_args(argv)
@@ -87,7 +92,7 @@ def make_action_source(args):
     if args.device == "phone":
         from mahut_kol.teleop.phone_webxr import PhoneActionSource
 
-        return PhoneActionSource(config={"port": args.port, "control_frame": args.control_frame})
+        return PhoneActionSource(config={"port": args.phone_port, "control_frame": args.control_frame})
     if args.device == "psmove":
         from mahut_kol.teleop.psmove import PSMoveActionSource
 
@@ -106,11 +111,16 @@ def make_command_source(args, root: Path, heldout):
             BalancedCommandQueue(queue_path, seed=args.seed, include_heldout=args.include_heldout, heldout=heldout)
         )
     if args.command_source == "text":
-        return TextCommandSource(heldout_keys=heldout_keys, include_heldout=args.include_heldout)
+        return TextCommandSource(input_fn=input, heldout_keys=heldout_keys, include_heldout=args.include_heldout)
     return VoiceCommandSource(
         mode=args.voice_mode, heldout_keys=heldout_keys, include_heldout=args.include_heldout,
         model_size=args.whisper_model,
     )
+
+
+def take_seed(base: int, episodes: int, attempt: int) -> int:
+    """Denemenin tohumu (sahne ve talimat): veri kümesindeki bölüm sayısı + deneme -> oturumlar arası tekrar yok."""
+    return (base * 1_000_003 + episodes * 101 + attempt) % EVAL_SEED_BASE
 
 
 def make_ui(args):
@@ -218,8 +228,7 @@ def main(argv=None):
             if cmd is None:
                 print(f"❌ Komut kabul edilmedi, bölüm başlatılmadı: {info.get('error')}")
                 continue
-            # Sahne tohumu: veri kümesindeki bölüm sayısı + deneme -> oturumlar arası tekrar yok
-            seed = (args.seed * 1_000_003 + writer.num_episodes * 101 + attempt) % EVAL_SEED_BASE
+            seed = take_seed(args.seed, writer.num_episodes, attempt)
             attempt += 1
             take = record_take(env, actions, ui, cmd, seed, writer.num_episodes, args)
             if take.outcome == "quit":

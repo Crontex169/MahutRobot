@@ -96,6 +96,24 @@ mahut-run --top 0 --wrist 2 --checkpoint latest        # 3) eğitimdeki hız (20
   servolar son hedefi tutar.
 - **Korumadığı durumlar:** kolun nesneye, kameraya ya da kendine çarpması algılanmaz; ilk denemelerde eliniz güçte olsun.
 
+## Gerçek kolda gösterim kaydı (`mahut-record-real`)
+
+Simülasyondaki `mahut-record`ın kumandaları (telefon, PS Move, gamepad), komutları ve veri şemasıyla gerçek kolda kayıt.
+Sahte kart ve simülasyondaki kolla sınandı; **gerçek kolda denenmedi**.
+
+```bash
+mahut-run --top 0 --wrist 2 --camera-check bakis.png      # önce kameralar
+mahut-record-real --top 0 --wrist 2 --device phone        # ya da psmove, gamepad
+mahut-validate --root ~/vla_data/mahut_real --video-check sample
+```
+
+- **Sıra:** komutu oku, nesneleri koy → ENTER, kol başlangıç duruşuna gider → kumandayla görevi yap → bırakıp
+  uzaklaşınca kayıt kendiliğinden biter (pencerede Enter de bitirir) → doğru yere konduysa Enter, değilse R.
+- **Veri ayrı kümeye yazılır** (`~/vla_data/mahut_real`, sidecar'da `source: real`). Kol aynıysa `--root` ile
+  simülasyon kümesine de eklenebilir. `mahut-eval --replay` bu bölümleri kabul etmez: sahneleri simülasyonda kurulamaz.
+- **Masa:** kumanda parmakları masanın 5 mm'den fazla altına isterse kol son hedefinde bekler.
+- **Hız:** adımların %5'inden fazlası 50 ms'ye sığmazsa uyarır; o kayıttaki hareketler gerçekte olduğundan hızlı görünür.
+
 ## Komutlar
 
 ```bash

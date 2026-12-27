@@ -57,12 +57,17 @@ def turkish_command(text: str) -> Command:
     return cmd
 
 
-def parse_args(argv=None):
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+def add_robot_args(ap: argparse.ArgumentParser) -> None:
+    """Kart ve kameralar; `mahut-run` ve `mahut-record-real` paylaşır."""
     ap.add_argument("--port", default=MahutKolConfig.port, help="kartın seri portu (Windows'ta ör. COM3)")
     ap.add_argument("--id", default="mahut", help="kalibrasyon dosyasının adı")
     for camera in CAMERAS:
         ap.add_argument(f"--{camera}", required=True, metavar="KAMERA", help=f"{camera} kamerası: sıra no ya da yol")
+
+
+def parse_args(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    add_robot_args(ap)
     ap.add_argument("--checkpoint", default="latest", help="pretrained_model yolu ya da latest")
     ap.add_argument("--device", default=None, help="cuda | cpu (varsayılan: checkpoint'teki)")
     add_execution_args(ap)
@@ -139,14 +144,19 @@ class ReleaseWatch:
         return self.away_steps > RETREAT_HOLD_STEPS
 
 
-def next_target(robot: MahutKol, policy) -> tuple[list, list]:
-    """Ölçülen açılar ve modelin onlara bakıp istediği hedefler (JOINTS sırasıyla, rad)."""
+def measure(robot: MahutKol) -> tuple[dict, list]:
+    """(kamera adı -> eğitimdeki boyutta görüntü, eklem açıları); açılar JOINTS sırasıyla, rad."""
     obs = robot.get_observation()
     unmeasured = [j for j in JOINTS if math.isnan(obs[j])]
     if unmeasured:
         raise RuntimeError(f"Açısı ölçülemeyen eklem var ({', '.join(unmeasured)}); kol son hedefinde tutuluyor")
-    images = {name: torch.from_numpy(model_view(obs[name]))[None] for name in CAMERAS}
-    measured = [obs[j] for j in JOINTS]
+    return {name: model_view(obs[name]) for name in CAMERAS}, [obs[j] for j in JOINTS]
+
+
+def next_target(robot: MahutKol, policy) -> tuple[list, list]:
+    """Ölçülen açılar ve modelin onlara bakıp istediği hedefler."""
+    images, measured = measure(robot)
+    images = {name: torch.from_numpy(image)[None] for name, image in images.items()}
     target = policy.predict(images, torch.tensor([measured]))[0].tolist()
     lowest = finger_min_z(ARM, target[:-1])
     if lowest < -TABLE_MARGIN:

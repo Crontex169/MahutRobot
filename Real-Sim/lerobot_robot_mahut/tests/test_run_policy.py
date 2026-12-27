@@ -4,14 +4,13 @@ Son test sahte kartın ucuna simülasyondaki kolu bağlar: yazılan darbeler onu
 Çalıştırma: test_driver.py'nin başındaki komut. `mahut_kol` simülatörüyle birlikte kurulu olmalı.
 """
 
-import json
 import math
 from types import SimpleNamespace
 
 import cv2
 import numpy as np
 import pytest
-from fake_board import CALIBRATION, JOINTS, FakeBoard
+from fake_board import JOINTS, SimulatedArm, angles
 
 pytest.importorskip("mani_skill")
 
@@ -43,52 +42,15 @@ class FakePolicy:
         return torch.tensor([answer])
 
 
-class FakeCamera:
-    is_connected = False
-
-    def __init__(self, image):
-        self.image = image
-
-    def connect(self):
-        self.is_connected = True
-
-    def disconnect(self):
-        self.is_connected = False
-
-    def read_latest(self):
-        return self.image
-
-
 @pytest.fixture
-def cameras(monkeypatch):
-    """640x480: kırpılacak yanlar beyaz, ortadaki kare kırmızı (top) ya da mavi (wrist)."""
-    fakes = {}
-    for name, colour in {"top": (255, 0, 0), "wrist": (0, 0, 255)}.items():
-        image = np.full((480, 640, 3), 255, np.uint8)
-        image[:, 80:560] = colour
-        fakes[name] = FakeCamera(image)
-    monkeypatch.setattr(driver, "make_cameras_from_configs", lambda configs: fakes)
-    monkeypatch.setattr(run_policy, "make_cameras_from_configs", lambda configs: fakes)
-    return fakes
-
-
-@pytest.fixture
-def launch(board, cameras, monkeypatch, tmp_path):
+def launch(board, cameras, calibrated, monkeypatch):
     """`mahut-run`ı kayıtlı kalibrasyonla ve verilen modelle çalıştırır."""
-    monkeypatch.setattr("lerobot.robots.robot.HF_LEROBOT_CALIBRATION", tmp_path)
-    calibration = tmp_path / "robots" / "mahut_kol" / "kol.json"
-    calibration.parent.mkdir(parents=True)
-    calibration.write_text(json.dumps(CALIBRATION))
 
     def run(policy, *args):
         monkeypatch.setattr(run_policy, "LeRobotPolicy", lambda *a: policy)
         run_policy.main(["--checkpoint", "sahte", "--id", "kol", "--top", "0", "--wrist", "1", *args])
 
     return run
-
-
-def angles(board):
-    return [(board.us(j) - driver.DEFAULT_US_ZERO[j]) / driver.US_PER_RAD for j in JOINTS]
 
 
 def test_model_gets_the_command_the_joint_angles_and_square_images(launch, board):
@@ -269,34 +231,6 @@ def test_camera_check_shows_both_views_next_to_the_simulation(launch, board, tmp
     assert (image[:224, :224] == (255, 0, 0)).all() and (image[:224, 224:] == (0, 0, 255)).all()
     assert image[224:].std() > 10
     assert not board.pulses
-
-
-class SimulatedArm(FakeBoard):
-    """Kartın ucunda simülasyondaki kol var: her darbe yazımı bir kontrol adımıdır."""
-
-    def __init__(self, env):
-        super().__init__()
-        self.env = env
-
-    def _state(self):
-        from mahut_kol.robots.mahut_robot import robot_state
-
-        return robot_state(self.env.unwrapped.agent.robot.get_qpos())[0].tolist()
-
-    def _read_pot(self, joint):
-        if self.us(joint) is None:
-            return super()._read_pot(joint)
-        line = CALIBRATION[joint]
-        return round(line["mv_zero"] + line["mv_per_rad"] * self._state()[JOINTS.index(joint)])
-
-    def write(self, data):
-        super().write(data)
-        if data.startswith(b"W"):
-            self.hold(1)
-
-    def hold(self, steps):
-        for _ in range(steps):
-            self.env.step(torch.tensor([angles(self)], dtype=torch.float32))
 
 
 def test_finishes_the_task_on_the_simulated_arm_and_stops(launch, monkeypatch, capsys):

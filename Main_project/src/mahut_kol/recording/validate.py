@@ -179,7 +179,7 @@ def _check_sidecar(rows, episodes, data, rep: Report) -> None:
             rep.err(f"sidecar bölüm {ei}: slotlar komutla uyuşmuyor")
         if slots_by_ep.get(ei) is not None and slots_by_ep[ei] != row.get("slots"):
             rep.err(f"bölüm {ei}: parquet command.slots {slots_by_ep[ei]} != sidecar {row.get('slots')}")
-        if row.get("source") not in ("teleop", "scripted"):
+        if row.get("source") not in ("teleop", "scripted", "real"):
             rep.warn(f"sidecar bölüm {ei}: bilinmeyen source '{row.get('source')}'")
         if not row.get("success", False):
             rep.warn(f"sidecar bölüm {ei}: success=False")

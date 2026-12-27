@@ -86,3 +86,53 @@ def make_robot(tmp_path, calibrated=True, **config):
     if calibrated:
         robot.calibration = copy.deepcopy(CALIBRATION)
     return robot
+
+
+def angles(board):
+    return [(board.us(j) - driver.DEFAULT_US_ZERO[j]) / driver.US_PER_RAD for j in JOINTS]
+
+
+class SimulatedArm(FakeBoard):
+    """Kartın ucunda simülasyondaki kol var: her darbe yazımı bir kontrol adımıdır."""
+
+    def __init__(self, env):
+        super().__init__()
+        self.env = env
+
+    def _state(self):
+        from mahut_kol.robots.mahut_robot import robot_state
+
+        return robot_state(self.env.unwrapped.agent.robot.get_qpos())[0].tolist()
+
+    def _read_pot(self, joint):
+        if self.us(joint) is None:
+            return super()._read_pot(joint)
+        line = CALIBRATION[joint]
+        return round(line["mv_zero"] + line["mv_per_rad"] * self._state()[JOINTS.index(joint)])
+
+    def write(self, data):
+        super().write(data)
+        if data.startswith(b"W"):
+            self.hold(1)
+
+    def hold(self, steps):
+        import torch
+
+        for _ in range(steps):
+            self.env.step(torch.tensor([angles(self)], dtype=torch.float32))
+
+
+class FakeCamera:
+    is_connected = False
+
+    def __init__(self, image):
+        self.image = image
+
+    def connect(self):
+        self.is_connected = True
+
+    def disconnect(self):
+        self.is_connected = False
+
+    def read_latest(self):
+        return self.image
