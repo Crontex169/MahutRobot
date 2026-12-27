@@ -8,7 +8,7 @@ Depo üç ana hattan oluşur:
 | Klasör | Hat |
 |---|---|
 | `Main_project/` | Ana hat: ManiSkill simülasyonu, teleop demo kaydı, LeRobot veri kümesi, VLA eğitimi (Modal) ve robotumuza göre ince ayar, kapalı çevrim değerlendirme. Python paketi `mahut_kol` burada. |
-| `Real-Sim/` | Gerçek kol ↔ simülasyon/bilgisayar köprüsü: ESP32-S3 firmware, LeRobot robot sürücüsü (`lerobot_robot_mahut`). |
+| `Real-Sim/` | Gerçek kol ↔ simülasyon/bilgisayar köprüsü: ESP32-S3 firmware, LeRobot robot sürücüsü (`lerobot_robot_mahut`), eğitilmiş modeli kolda çalıştıran `mahut-run`. |
 | `Paper/` | Türkçe dil talimatlarıyla LIBERO üzerinde sonuçlar (makale çalışması). |
 
 Ortak: `docs/` (kılavuz sitesi; görselleri `Main_project/scripts/render_site_media.py` üretir), `Fikirler/` (PM notları ve promptlar), `graphify-out/` (otomatik üretilen bilgi grafı).

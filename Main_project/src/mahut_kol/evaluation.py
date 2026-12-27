@@ -94,6 +94,9 @@ class LeRobotPolicy:
         from lerobot.policies.factory import get_policy_class, make_pre_post_processors
 
         cfg = PreTrainedConfig.from_pretrained(ckpt)
+        action_dim = cfg.output_features["action"].shape[0]
+        if action_dim != ACTION_DIM:
+            raise ValueError(f"Model {action_dim} eylemli bir kolla eğitilmiş, şimdiki kolda {ACTION_DIM} eylem var")
         cfg.device = device or cfg.device
         self.policy = get_policy_class(cfg.type).from_pretrained(ckpt, config=cfg).to(cfg.device).eval()
         overrides = {"device_processor": {"device": str(cfg.device)}}
@@ -120,11 +123,13 @@ class LeRobotPolicy:
             self.onehot = torch.as_tensor(slots_to_onehot(to_slots(cmd)))[None]
 
     def act(self, obs, env):
-        batch = {
-            key: obs["sensor_data"][cam]["rgb"].permute(0, 3, 1, 2).float() / 255.0
-            for key, cam in IMAGE_KEYS.items()
-        }
-        batch["observation.state"] = robot_state(obs["agent"]["qpos"]).float()  # 5 kol + kıskaç
+        images = {cam: obs["sensor_data"][cam]["rgb"] for cam in IMAGE_KEYS.values()}
+        return self.predict(images, robot_state(obs["agent"]["qpos"]))
+
+    def predict(self, images: dict, state: torch.Tensor) -> torch.Tensor:
+        """Kamera adına göre (1, yükseklik, genişlik, 3) uint8 görüntüler ve (1, 5 kol + kıskaç) açılardan eylem."""
+        batch = {key: images[cam].permute(0, 3, 1, 2).float() / 255.0 for key, cam in IMAGE_KEYS.items()}
+        batch["observation.state"] = state.float()
         batch["task"] = [self.instruction]
         if self.uses_env_state:
             batch[ENV_STATE_KEY] = self.onehot.clone()

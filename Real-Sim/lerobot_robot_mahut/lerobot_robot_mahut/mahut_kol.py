@@ -95,11 +95,11 @@ class MahutKol(Robot):
         print(
             "\nKalibrasyon: motorlar kendileri hareket edecek, elle tutmayın.\n"
             f"{self._first_move_notice()}\n"
-            "Her eklem sıfır etrafında ±%.2f rad taranacak; kolun çevresinde engel olmasın."
+            "Her eklem başlangıç duruşunun çevresinde ±%.2f rad taranacak; kolun çevresinde engel olmasın."
             % self.config.calib_sweep_rad
         )
         input("Hazır olunca ENTER...")
-        self._go(dict.fromkeys(JOINTS, 0.0))
+        self._go(START_POSE)  # sıfır duruşunda taransa parmaklar masaya çarpardı
         for j in self.calib_joints:
             self._calibrate_joint(j)
         self._save_calibration()
@@ -108,8 +108,8 @@ class MahutKol(Robot):
     def _calibrate_joint(self, j: str) -> None:
         i = JOINTS.index(j)
         us0, k = self._us_zero(j), self._us_per_rad(j)
-        sweep = self.config.calib_sweep_rad
-        rads = np.linspace(max(-sweep, LOWER[j]), min(sweep, UPPER[j]), 7)
+        center, sweep = START_POSE[j], self.config.calib_sweep_rad
+        rads = np.linspace(max(center - sweep, LOWER[j]), min(center + sweep, UPPER[j]), 7)
         rads = np.concatenate([rads, rads[::-1]])  # gidiş-dönüş: histerezis ortalansın
         cmd = list(self._us)
         mvs = []
@@ -131,7 +131,7 @@ class MahutKol(Robot):
             "mv_per_rad": float(mv_per_rad),
         }
         print(f"  {j}: {mv_per_rad:.1f} mV/rad, sıfırda {mv_zero:.0f} mV, en büyük hata {err_deg:.2f}°")
-        cmd[i] = us0
+        cmd[i] = self._rad_to_us(j, center)
         self._write_us(cmd)
         time.sleep(0.6)
 
@@ -184,7 +184,10 @@ class MahutKol(Robot):
 
     def _first_move_notice(self) -> str:
         if self._us is None:
-            return "Önce bütün eklemler TAM HIZLA sıfır duruşuna gider; kolu ona yakın bırakın."
+            return (
+                "Masayı boşaltın: önce bütün eklemler TAM HIZLA sıfır duruşuna gider, kıskaç orada masaya yakındır.\n"
+                "Kolu sıfır duruşuna yakın bırakın."
+            )
         return "Kart kolu hâlâ tutuyor: kol bulunduğu yerden yavaşça hareket eder."
 
     def _go(self, pose: dict[str, float]) -> None:

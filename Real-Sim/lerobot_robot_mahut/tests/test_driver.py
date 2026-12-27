@@ -9,109 +9,16 @@ import importlib
 import math
 import subprocess
 import sys
-from pathlib import Path
-from types import SimpleNamespace
 from unittest import mock
 
 import numpy as np
 import pytest
+from fake_board import JOINTS, MV_PER_RAD, UNPOWERED_MV, make_robot
 
-pytest.importorskip("lerobot")
-pytest.importorskip("serial")
+from lerobot_robot_mahut import mahut_kol as driver
+from mahut_kol.robots.kinematics import finger_min_z
 
-from lerobot_robot_mahut import MahutKolConfig  # noqa: E402
-from lerobot_robot_mahut import mahut_kol as driver  # noqa: E402
-from mahut_kol.robots.kinematics import finger_min_z  # noqa: E402
-
-FIRMWARE = Path(__file__).parents[2] / "firmware" / "main.py"
-JOINTS = driver.JOINTS
 ZERO = dict.fromkeys(JOINTS, 0.0)
-# joint0'ın ölçülmüş pot doğrusu (HATIRLATICI.md): mV = 1650 - 873 * rad; PWM yokken 20 mV
-MV_ZERO, MV_PER_RAD, UNPOWERED_MV = 1650.0, -873.0, 20
-
-
-class FakeBoard:
-    """Seri portun ucundaki ESP32: firmware'i çalıştırır, her servonun potu o servonun açısını gösterir."""
-
-    def __init__(self):
-        self.pulses = {}  # pin -> us; anahtar yoksa servo PWM almıyor
-        self.pots = set(JOINTS)  # potu bağlı eklemler
-        self.mute = False
-        self.is_open = True
-        self._replies = []
-        machine = mock.MagicMock()
-        machine.Pin = lambda pin: pin
-        machine.I2C.return_value.scan.return_value = []
-        machine.PWM = self._pwm
-        setup, _main_loop = FIRMWARE.read_text(encoding="utf-8").split("\nwhile True:")
-        self.firmware = {}
-        with mock.patch.dict(sys.modules, {"machine": machine}):
-            exec(compile(setup, str(FIRMWARE), "exec"), self.firmware)
-        self.firmware["POT_MAP"] = JOINTS
-        self.firmware["read_pot"] = self._read_pot
-
-    def _pwm(self, pin, freq, duty_ns):
-        def write(ns):
-            self.pulses[pin] = ns // 1000
-
-        write(duty_ns)
-        return SimpleNamespace(duty_ns=write, deinit=lambda: self.pulses.pop(pin))
-
-    def _read_pot(self, joint):
-        if joint not in self.pots:
-            return -1
-        us = self.us(joint)
-        if us is None:
-            return UNPOWERED_MV
-        return round(MV_ZERO + MV_PER_RAD * (us - driver.DEFAULT_US_ZERO[joint]) / driver.US_PER_RAD)
-
-    def us(self, joint):
-        return self.pulses.get(self.firmware["SERVO_PINS"][JOINTS.index(joint)])
-
-    # --- pyserial arayüzü ---
-    def write(self, data):
-        try:
-            reply = self.firmware["handle"](data.decode())
-        except ValueError:
-            reply = "ERR sayi bekleniyor"
-        if not self.mute:
-            self._replies.append(reply + "\n")
-
-    def readline(self):
-        return self._replies.pop(0).encode() if self._replies else b""
-
-    def reset_input_buffer(self):
-        self._replies.clear()
-
-    def close(self):
-        self.is_open = False
-
-
-@pytest.fixture
-def board(monkeypatch):
-    fake = FakeBoard()
-
-    def open_port(port, baudrate, timeout):
-        fake.is_open = True
-        return fake
-
-    monkeypatch.setattr(driver.serial, "Serial", open_port)
-    monkeypatch.setattr(driver.time, "sleep", lambda s: None)
-    monkeypatch.setattr("builtins.input", lambda *a: "")  # onay istenince ENTER
-    return fake
-
-
-@pytest.fixture
-def robot(board, tmp_path):
-    return make_robot(tmp_path)
-
-
-def make_robot(tmp_path, calibrated=True, **config):
-    robot = driver.MahutKol(MahutKolConfig(port="sahte", id="test", calibration_dir=tmp_path, **config))
-    if calibrated:
-        line = dict(us_per_rad=driver.US_PER_RAD, mv_zero=MV_ZERO, mv_per_rad=MV_PER_RAD)
-        robot.calibration = {j: dict(us_zero=driver.DEFAULT_US_ZERO[j], **line) for j in JOINTS}
-    return robot
 
 
 def drive(robot, action, steps):
@@ -315,6 +222,16 @@ def test_calibration_recovers_the_pot_line(board, tmp_path):
     drive(robot, ZERO, 10)
     assert drive(robot, {**ZERO, "joint3": 0.3}, 3)["joint3"] == pytest.approx(0.3, abs=2e-3)
     assert robot.get_observation()["joint3"] == pytest.approx(0.3, abs=5e-3)
+
+
+def test_calibration_keeps_the_fingers_above_the_table(board, tmp_path, monkeypatch):
+    robot = make_robot(tmp_path, calibrated=False)
+    poses = []
+    write = robot._write_us
+    monkeypatch.setattr(robot, "_write_us", lambda us: (poses.append(list(robot._us_to_rad(us).values())), write(us)))
+    robot.connect()
+    assert np.ptp(poses, axis=0).min() > 0.4  # her eklem tarandı
+    assert min(finger_min_z(driver.ARM, pose[:-1]) for pose in poses) > 0
 
 
 def test_missing_arm_package_explains_the_install():

@@ -313,11 +313,18 @@ python cloud/mahut_cloud.py download --run smolvla_01</pre></div>
   <figure class="pic"><img src="gorsel/kol.jpg" width="1000" height="1000" alt="Kolun eklemleri etiketli: taban, omuz, dirsek, bilek, bilek dönüşü ve kıskaç"></figure>
   <div class="stackv"><h2>Gerçek kol</h2>
    <p>Kolun parçaları 3B yazıcıyla basılır, her eklemi bir servo motor döndürür. Bilgisayar ESP32-S3 kartına USB ile bağlanır. Kart motorlara açı yazar ve motorların içindeki konum sensörünü okur.</p>
-   <p>Simülasyon ve gerçek kol aynı eylemi kullanır: eklem hedefleri ve kıskaç açısı. Eğitilen modeli gerçek kolda çalıştıran program ise henüz yazılmadı.</p>
+   <p>Simülasyon ve gerçek kol aynı eylemi kullanır: eklem hedefleri ve kıskaç açısı. Eğitilen modeli kolda <code>mahut-run</code> çalıştırır: iki kameraya ve eklem açılarına bakar, komutu Türkçe alır, saniyede 20 hedef gönderir.</p>
+   <div class="code"><pre><i># Önce kameraları yerleştirin; kol oynamaz</i>
+mahut-run --front 0 --wrist 2 \
+  --camera-check bakis.png
+
+<i># İlk denemeler yarı hızda</i>
+mahut-run --front 0 --wrist 2 \
+  --checkpoint latest --hz 10</pre></div>
    <ul class="list"><li>Kol habersiz oynamaz: bağlanınca ne yapacağını yazar ve Enter bekler.</li>
-    <li>İlk harekette motorlar sıfır duruşuna hızla gider. Kolu elle sıfır duruşuna yakın bırakın, yanından çekilin.</li>
-    <li>Eklem sınırını aşan hedef sınıra çekilir; bozuk bir değer gelirse motora hiçbir şey yazılmaz.</li></ul>
-   <p class="note">Şimdiye kadar yalnızca tek motorla denendi. Bağlantı şeması ve kurallar: <a href="https://github.com/Crontex169/MahutRobot/blob/main/Real-Sim/HATIRLATICI.md">Real-Sim notları</a>.</p>
+    <li>İlk harekette motorlar sıfır duruşuna hızla gider. Masayı boşaltın, kolu elle sıfır duruşuna yakın bırakın, yanından çekilin. Nesneleri kol yerine geçince koyun.</li>
+    <li>Eklem sınırını aşan hedef sınıra çekilir; bozuk bir değer ya da masanın altını gösteren bir hedef gelirse motora hiçbir şey yazılmaz. Durdurmak için Ctrl+C.</li></ul>
+   <p class="note">Şimdiye kadar yalnızca tek motorla denendi; <code>mahut-run</code> simülasyondaki kola bağlanarak sınandı, gerçek kolda henüz çalıştırılmadı. Bağlantı şeması ve kurallar: <a href="https://github.com/Crontex169/MahutRobot/blob/main/Real-Sim/HATIRLATICI.md">Real-Sim notları</a>.</p>
   </div></div></div></section>
 
 <section class="band" id="sorunlar" style="padding-top:0"><div class="in"><hr>

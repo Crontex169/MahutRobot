@@ -4,6 +4,7 @@ import json
 
 import imageio
 import numpy as np
+import pytest
 import torch
 
 from mahut_kol import evaluation as ev
@@ -68,6 +69,13 @@ def test_trained_policy_runs_and_reports_action_range(tmp_path):
     lo, hi = np.array(stats["action_min"]), np.array(stats["action_max"])
     assert lo.shape == hi.shape == (ACTION_DIM,)
     assert np.isfinite(lo).all() and (lo <= hi).all()
+
+
+def test_checkpoint_of_another_arm_is_rejected(tmp_path, monkeypatch):
+    save_tiny_act(tmp_path)
+    monkeypatch.setattr(ev, "ACTION_DIM", ACTION_DIM + 1)
+    with pytest.raises(ValueError, match=f"{ACTION_DIM} eylemli"):
+        ev.LeRobotPolicy(str(tmp_path), "cpu", {})
 
 
 def test_scripted_oracle_passes_every_stage_and_saves_no_video(tmp_path):

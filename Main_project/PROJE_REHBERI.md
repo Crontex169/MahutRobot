@@ -222,6 +222,14 @@ yerleştirdi, sonunda başarılı) ve başarısızlık nedenlerini (`*_failures`
 Başarısız bölümlerin kamera videosu (front, wrist yan yana) raporun yanındaki `<rapor>_videos/` klasörüne yazılır;
 `--save-video all|none` ile değişir. Başarı bölüm sonunda ölçülür; 2026-12-27'den önceki raporlar ilk anı ölçüyordu.
 
+### 8. Eğitilen Modeli Gerçek Kolda Çalıştırma:
+```bash
+pip install -e ../Real-Sim/lerobot_robot_mahut
+mahut-run --front 0 --wrist 2 --camera-check bakis.png     # önce kameraları yerleştirin
+mahut-run --front 0 --wrist 2 --checkpoint latest --hz 10
+```
+Çalıştırma sırası ve güvenlik kuralları: `../Real-Sim/HATIRLATICI.md`. Donanımda henüz denenmedi.
+
 ---
 
 ## 7. ⚠️ Önemli Kurulum Notu

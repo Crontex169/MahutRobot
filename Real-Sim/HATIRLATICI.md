@@ -37,7 +37,7 @@ Gerçek kol ↔ simülasyon bağlantısı için notlar. Bu klasöre yazmaya deva
 - `lerobot_robot_mahut/`: LeRobot eklentisi, `robot.type=mahut_kol`. Kurulum:
   `~/.venvs/lerobot/bin/pip install -e Real-Sim/lerobot_robot_mahut` (pip>=23 gerekir; venv'de yükseltildi).
   Şema sim ile aynı: `joint0..4, gripper`, radyan. Potu olmayan/kalibre edilmemiş eklem `nan` döner.
-- Kalibrasyon: eklem başına ±0.5 rad tarama, `mV = mv_zero + mv_per_rad * rad` doğrusu, JSON
+- Kalibrasyon: her eklem başlangıç duruşunun çevresinde ±0.5 rad taranır (2026-12-27'ye kadar sıfır duruşunda taranıyordu; tam kolda parmaklar masaya çarpardı), `mV = mv_zero + mv_per_rad * rad` doğrusu, JSON
   `~/.cache/huggingface/lerobot/calibration/robots/mahut_kol/<id>.json`. Sıfır duruşu = servonun 1500 us konumu; sim'deki 0 duruşuyla eşleşmesi montajda (servo kolu takılırken) sağlanır, kalibrasyonda elle bir şey yapılmaz.
   joint0 sonucu: -873 mV/rad, sıfırda 1650 mV, en büyük hata 1.4°; komut→pot farkı < 1°.
 - Varsayım: 500-2500 us = 180°, kıskaç 0 rad = 500 us. `max_relative_target` varsayılan 0.2 rad/adım.
@@ -55,6 +55,8 @@ Hepsi gerçek `firmware/main.py` ve sahte seri portla sınandı, **donanımda he
   bölüm başı, kıskaç açık; `robots/kinematics.py` içindeki `REST_TCP_POS`). `start()` bölüm arasında da çağrılabilir.
 - **Sinyal yokken ilk hareket tam hızlıdır:** servonun konumu PWM almadan bilinmez. Bu yüzden kol önce sıfır
   duruşuna sıçrar, sonra 0.5 rad/s ile başlangıç duruşuna gider. Kolu elle sıfır duruşuna yakın bırakın.
+  **Masa boş olmalı:** sıfır duruşunda parmaklar masanın 1 cm üstündedir; simülasyonda 30 sahnenin yarısında
+  masadaki nesnelere çarptı. Nesneleri kol başlangıç duruşuna gittikten sonra koyun.
 - **Yeniden bağlanınca sıçramaz:** kart servoları tutmaya devam ettiyse (`disconnect_release=False`, kart yeniden
   başlamadı) sürücü yazılı darbeleri `P` komutuyla okur ve kol bulunduğu yerden yavaşça gider. Bunun için karta yeni
   `firmware/main.py` (kimlik `MAHUT 2`) yüklenmeli; eski sürümle (`MAHUT 1`) sürücü önceki gibi çalışır.
@@ -64,7 +66,34 @@ Hepsi gerçek `firmware/main.py` ve sahte seri portla sınandı, **donanımda he
 - Eklem limitini 0.15 rad'dan fazla aşan pot değeri ölçüm sayılmaz (`nan`), adım sınırı son komuta göre uygulanır.
 - Eklem sayısı değişince firmware'de yalnız `SERVO_PINS` ve `POT_MAP` güncellenir. Kanal sayısı kolla uyuşmuyorsa
   sürücü hareket etmeden hata verir. Karttaki eski firmware 6 kanallı kolla çalışmaya devam eder.
-- Test: `lerobot_robot_mahut/tests/test_driver.py` (çalıştırma komutu dosyanın başında).
+- Test: `lerobot_robot_mahut/tests/` (çalıştırma komutu `test_driver.py`nin başında).
+
+## Eğitilmiş modeli kolda çalıştırma: `mahut-run` (2026-12-27)
+
+`lerobot_robot_mahut/run_policy.py`. **Donanımda henüz denenmedi**; firmware, sürücü ve program birlikte, ucuna
+simülasyondaki kol bağlanarak sınandı. Model yerine otomatik sürücüyle 90 farklı sahnenin 90'ında görev tamamlandı
+(yarısında pot ölçümüne 0.012 rad gürültü eklendi).
+
+Kurulum: `Main_project`in tam kurulumu (simülatör dahil), sonra depo kökünde `pip install -e Real-Sim/lerobot_robot_mahut`.
+
+```bash
+mahut-run --front 0 --wrist 2 --camera-check bakis.png   # 1) kameraları yerleştir, kol oynamaz
+mahut-run --front 0 --wrist 2 --checkpoint latest --hz 10  # 2) yarı hızda dene, komutu Türkçe yaz
+mahut-run --front 0 --wrist 2 --checkpoint latest        # 3) eğitimdeki hız (20 adım/s); --voice: sesle komut
+```
+
+- **Kameralar:** `bakis.png`de üstteki gerçek görüntü alttaki simülasyona benzemeli: masa, kolun tabanı ve parmaklar
+  aynı yerde. Eğitim verisi ön kamerada ±2 cm ve ±2° kaymaya alışıktır, daha fazlasına değil. Simülasyondaki yerler:
+  `front` taban ekseninin 62 cm önünde, 56 cm yukarıda, 14 cm öndeki noktaya bakar, dikey görüş açısı 55°; `wrist`
+  kıskacın üstünde, 35° aşağı bakar, dikey görüş açısı 80° (geniş açılı mercek ister). Görüntünün ortasındaki kare kullanılır.
+- **Sıra:** masa boşken başlat → kol başlangıç duruşuna gider → nesneleri koy → komutu ver → onayla. Her komuttan önce
+  onay istenir ve kol başlangıç duruşuna döner; bu dönüş 90 sahnenin hiçbirinde nesnelere değmedi.
+- **`--hz` yalnızca hızı değiştirir:** hedefler mutlak açı olduğu için kol aynı yolu daha yavaş izler. Yavaşlatmak için
+  `max_relative_target`ı küçültmeyin: kol hedefin gerisinde kalır ve köşeleri keser, nesneye ya da masaya çarpabilir.
+- **Durma:** Ctrl+C; kol 60 adım kıpırdamazsa; adım sınırı dolunca. Açısı ölçülemeyen eklem, 0.5 s'den eski görüntü,
+  sonlu olmayan hedef ya da masanın 5 mm'den fazla altına giden parmak hedefi programı hatayla bitirir. Hepsinde
+  servolar son hedefi tutar.
+- **Korumadığı durumlar:** kolun nesneye, kameraya ya da kendine çarpması algılanmaz; ilk denemelerde eliniz güçte olsun.
 
 ## Komutlar
 

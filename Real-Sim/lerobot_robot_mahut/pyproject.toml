@@ -10,5 +10,8 @@ requires-python = ">=3.10"
 # Ayrıca bu depodaki mahut_kol paketi gerekir (PyPI'da yok): pip install --no-deps -e Main_project
 dependencies = ["lerobot>=0.4.4", "pyserial"]
 
+[project.scripts]
+mahut-run = "lerobot_robot_mahut.run_policy:main"  # simülatör dahil tam mahut_kol kurulumu ister
+
 [tool.setuptools]
 packages = ["lerobot_robot_mahut"]

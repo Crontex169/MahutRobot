@@ -478,7 +478,16 @@ Kol tasarımı üç kez değişti ve yine değişebilir. Bu turda kola ait değe
 ## 2026-12-27: Görüntü çeşitliliği (ışık, masa, kamera)
 * **Ne:** `mahut-record` ve `mahut-generate` artık her bölümü başka ışık, gölge, masa, zemin ve biraz kaymış kamerayla çeker (`envs/look.py`, aralıklar `docs/VLA_GOREV_TANIMLARI.md`). Amaç, modelin tek bir masayı ezberlememesi. Tohum sidecar'da `look_seed`; `--fixed-look` eski davranıştır. **Büyük veri toplamadan önce eklendi; bundan önceki bölümler tek görünümlüdür.**
 * **Değerlendirme:** `mahut-eval` varsayılan olarak standart görünümle ölçer, eski raporlarla kıyaslanabilir. `--varied-look` aynı sahneleri değişen görünümle koşar; dil testinde aynı sahnenin bütün komutları aynı görünümü alır.
-* **Doğrulama:** görünüm fiziği değiştirmiyor (aynı sahnede eklem ve nesne pozu birebir). 180 görünümde 9 nesnenin hepsi ön kamerada görünüyor ve kendi renginde (kendi kanalı öbürlerinin en az 1,5 katı). 200 görünümde çalışma alanının köşeleri ön kameranın içinde. En zor ayrım, standart görünümde olduğu gibi, turuncu ahşap üstünde kırmızı nesne.
+* **Doğrulama:** görünüm fiziği değiştirmiyor (aynı sahnede eklem ve nesne pozu birebir). 40 görünümde 9 nesnenin hepsi ön kamerada görünüyor; 180 görünümde görünen her nesne kendi renginde (kendi kanalı öbürlerinin en az 1,5 katı). 200 görünümde çalışma alanının köşeleri ön kameranın içinde. En zor ayrım, standart görünümde olduğu gibi, turuncu ahşap üstünde kırmızı nesne.
 * **Hız:** gölge, işlemcide çizimi yaklaşık iki kat yavaşlatıyor (görüntü başına 63 → 125 ms); ekran kartında ölçülmedi.
 * **Testler:** `tests/` 28 dosyanın 27'si geçti; `test_stt_engine` içindeki 2 test huggingface.co erişimi olmadığı için çalıştırılamadı.
 * **Doğrulanmadı:** çeşitliliğin gerçek kameradaki başarıyı artırdığı ölçülmedi; eğitim ve gerçek kol gerektirir.
+
+## 2026-12-27: Eğitilmiş modeli gerçek kolda çalıştıran program (`mahut-run`)
+* **Ne:** `Real-Sim/lerobot_robot_mahut/lerobot_robot_mahut/run_policy.py`. Türkçe komutu (yazı ya da ses) alır, iki kamerayı ve eklem açılarını okur, modeli `mahut-eval` ile aynı kodla (`LeRobotPolicy.predict`) çalıştırır, hedefleri sürücüye yazar. `--camera-check` kameraları simülasyondaki görüntüyle karşılaştırır, `--hz 10` aynı yolu yarı hızda izletir. Kullanım ve durma kuralları: `Real-Sim/HATIRLATICI.md`.
+* **Bu sırada bulunan iki tehlike, ikisi de düzeltildi:**
+  * Kalibrasyon eklemleri sıfır duruşunda tarıyordu; omuz taranırken parmaklar masanın 87 mm altına isteniyordu. Tam kolda çarpardı. Artık başlangıç duruşunda taranıyor, parmaklar en az 22 mm yukarıda.
+  * Servoların yeri bilinmezken ilk hareket masaya 1 cm yakın sıfır duruşuna gidiyor; masada nesne varsa 30 sahnenin yarısında çarpıyor. Sürücü artık masayı boşaltmayı söylüyor, `mahut-run` nesneleri kol yerine geçince istiyor.
+* **Doğrulama:** program + sürücü + gerçek firmware kodu, ucunda simülasyondaki kolla: şekil başına 30, toplam 90 farklı sahnenin 90'ında görev tamamlandı (model yerine otomatik sürücü; yarısında pot gürültüsü 0,012 rad). Rastgele ağırlıklı gerçek bir ACT ve LeRobot'un kamera koduyla (sahte aygıt) uçtan uca çalıştı. Sürücü ve program testleri 51/51.
+* **`mahut-eval`:** başka eklem sayılı kolla eğitilmiş checkpoint artık anlaşılır hatayla reddediliyor.
+* **Doğrulanmadı:** gerçek kol, gerçek kameralar, mikrofon ve ekran kartındaki gecikme denenmedi. Eğitilmiş model olmadığı için modelin gerçek kameradaki başarısı bilinmiyor.
